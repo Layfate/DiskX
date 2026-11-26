@@ -187,11 +187,31 @@ def cmd_silent(args):
     return report(failures, f"silent: {args.ip or ''} {args.mac or ''} sent no boot traffic")
 
 
+def is_boot_server_echo(e, granted):
+    """A PXE boot-server ACK on UDP 4011 answers a client that already holds
+    an address and echoes that address in yiaddr. It allocates nothing, as long
+    as the address is one a DHCP server (port 67) granted to that client and
+    the reply goes to that address."""
+    return (e["sport"] == 4011 and e["msg"] == "ACK"
+            and e["yiaddr"] in granted.get(e["chaddr"], set())
+            and e["dst_ip"] == e["yiaddr"])
+
+
+def allocations(dhcp_events):
+    """Replies that offer or grant an address: every address-bearing reply
+    except boot-server echoes."""
+    replies = [e for e in dhcp_events if e["op"] == "reply" and e["yiaddr"] != "0.0.0.0"]
+    granted = {}
+    for e in replies:
+        if e["sport"] == 67 and e["msg"] == "ACK":
+            granted.setdefault(e["chaddr"], set()).add(e["yiaddr"])
+    return [e for e in replies if not is_boot_server_echo(e, granted)]
+
+
 def cmd_answered(args):
     """The server offered an address to the client; with --only, no other host
     offered an address to anyone on this segment."""
-    evs = [e for e in events(args.pcap) if e["kind"] == "dhcp" and e["op"] == "reply"
-           and e["yiaddr"] != "0.0.0.0"]
+    evs = allocations([e for e in events(args.pcap) if e["kind"] == "dhcp"])
     failures = []
     mine = [e for e in evs if e["src_ip"] == args.server_ip and e["chaddr"] == args.client_mac.lower()]
     if not mine:
@@ -218,15 +238,16 @@ def cmd_boot(args):
     ipxe_reqs = [e for e in client_reqs if e["xid"] in ipxe_xids]
     replies = [e for e in dhcp if e["op"] == "reply" and e["chaddr"] == mac]
     diskora_replies = [e for e in replies if e["src_ip"] == args.diskora_ip]
-    leases = [e for e in replies if e["msg"] == "ACK" and e["yiaddr"] != "0.0.0.0"]
+    allocs = allocations(replies)
+    leases = [e for e in allocs if e["msg"] == "ACK"]
     client_ips = {e["yiaddr"] for e in leases}
 
     # Who assigns addresses.
     if not leases:
         failures.append(f"{mac} never received a lease")
     if args.mode == "proxy":
-        for e in diskora_replies:
-            if e["yiaddr"] != "0.0.0.0":
+        for e in allocs:
+            if e["src_ip"] == args.diskora_ip:
                 failures.append(f"Diskora assigned {e['yiaddr']} in proxy mode ({e['msg']} t={e['t']})")
         if args.upstream_ip:
             bad = {e["src_ip"] for e in leases} - {args.upstream_ip}

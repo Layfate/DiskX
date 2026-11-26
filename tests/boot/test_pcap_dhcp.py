@@ -183,6 +183,31 @@ class AnalyzerTest(unittest.TestCase):
         code, out = self.run_tool(frames, "silent", "--ip", DISKORA[0], "--mac", DISKORA[1])
         self.assertEqual(code, 0, out)
 
+    def proxy_4011(self, yiaddr, dst):
+        """iPXE's boot-server REQUEST (xid 0, from its leased address) and
+        dnsmasq's 4011 ACK, as captured from the Legacy run."""
+        request = udp_frame(CLIENT, LEASED, 68, DISKORA[0], 4011,
+                            dhcp(1, 3, 0, CLIENT, opts=ipxe_opts(0)), DISKORA[1])
+        reply = udp_frame(DISKORA[1], DISKORA[0], 4011, dst, 68,
+                          dhcp(2, 5, 0, CLIENT, yiaddr, ENTRY.encode(), opts=[(60, b"PXEClient")]))
+        return [request, reply]
+
+    def test_boot_server_echo_is_not_an_allocation(self):
+        # dnsmasq's 4011 ACK echoes the address the upstream server granted.
+        code, out = self.boot(good_uefi_boot() + self.proxy_4011(LEASED, LEASED), "--diag")
+        self.assertEqual(code, 0, out)
+
+    def test_boot_server_ack_with_other_address_fails(self):
+        code, out = self.boot(good_uefi_boot() + self.proxy_4011("192.168.50.99", "192.168.50.99"))
+        self.assertEqual(code, 1)
+        self.assertIn("Diskora assigned 192.168.50.99", out)
+
+    def test_boot_server_echo_without_upstream_grant_fails(self):
+        frames = [fr for fr in good_uefi_boot() if not (mac(UPSTREAM[1]) == fr[6:12])]
+        code, out = self.boot(frames + self.proxy_4011(LEASED, LEASED))
+        self.assertEqual(code, 1)
+        self.assertIn("Diskora assigned", out)
+
     def test_answered_by_offer_alone(self):
         # UEFI PXE declines an offer without boot info: OFFER, no ACK.
         frames = [
