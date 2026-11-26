@@ -52,6 +52,8 @@ EFI_BOOTSTRAP=ipxe.efi
 NAMESPACES=(dsk-sw dsk-srv dsk-upa dsk-upb)
 
 declare -A PID=()
+declare -A TAP=()
+TAPS=0
 W=""
 FAILED=0
 
@@ -319,7 +321,11 @@ cap_start() { # name bridge outdir
 cap_stop() { sleep 1; stop_bg "cap-$1" INT; }
 
 vm_start() { # name firmware segment mac console
-    local name=$1 fw=$2 seg=$3 mac=$4 console=$5 tap="t-$1"
+    local name=$1 fw=$2 seg=$3 mac=$4 console=$5
+    # Interface names are limited to 15 characters; number the taps.
+    TAPS=$((TAPS + 1))
+    local tap="dsktap$TAPS"
+    TAP[$name]=$tap
     ip -n dsk-sw tuntap add dev "$tap" mode tap
     ip -n dsk-sw link set "$tap" master "br-$seg" up
     local args=(-name "$name" -m 512 -smp 1 -accel "$ACCEL" -cpu "$CPU"
@@ -345,7 +351,8 @@ vm_start() { # name firmware segment mac console
 
 vm_stop() { # name
     stop_bg "vm-$1"
-    ip -n dsk-sw link del "t-$1" 2>/dev/null || true
+    ip -n dsk-sw link del "${TAP[$1]:-}" 2>/dev/null || true
+    unset "TAP[$1]"
 }
 
 check_pcap() { # scenario step args...
@@ -387,13 +394,11 @@ scenario_proxy() { # firmware
     grep -q DISKORA_DIAG_READY "$out/$fw-off.console.log" && die "diagnostic booted with boot disabled"
     [ "$(catalog_count "$cfg_off")" -eq 0 ] || die "client cataloged with boot disabled"
     check_pcap "$sc" disabled-silent silent "$out/disabled-a.pcap" --ip 192.168.50.10 --mac "$BOOT0_MAC"
-    # The failure must be at discovery, not in the lab network: the client
-    # still reached the upstream DHCP server.
-    python3 "$PCAP_TOOL" summary "$out/disabled-a.pcap" | python3 -c '
-import json, sys
-f = json.load(sys.stdin)["facts"]
-sys.exit(0 if any(l[0] == sys.argv[1] and l[2] == "192.168.50.2" for l in f["leases"]) else 1)' "$mac" \
-        || die "client got no upstream lease while boot was disabled (lab network broken)"
+    # The failure must be at discovery, not in the lab network: the upstream
+    # DHCP server answered the client. UEFI PXE declines an offer that has no
+    # boot information, so an OFFER (not an ACK) is the proof.
+    check_pcap "$sc" disabled-upstream-answered answered "$out/disabled-a.pcap" \
+        --server-ip 192.168.50.2 --client-mac "$mac" --only
     result "$sc" disabled-bounded-failure passed "{\"window_s\":$QUIET_WINDOW}"
     stop_server
 
@@ -454,13 +459,8 @@ sys.exit(0 if any(l[0] == sys.argv[1] and l[2] == "192.168.50.2" for l in f["lea
     check_pcap "$sc" segment-b-silent silent "$out/seg-b.pcap" --ip 192.168.60.10 --mac "$OTHER0_MAC"
     check_pcap "$sc" segment-c-silent silent "$out/seg-c.pcap" --ip 192.168.70.10 --mac "$ISO0_MAC"
     client_field "$cfg" "$stranger" state >/dev/null 2>&1 && die "stranger on segment B was cataloged"
-    python3 "$PCAP_TOOL" summary "$out/seg-b.pcap" | python3 -c '
-import json, sys
-f = json.load(sys.stdin)["facts"]
-ok = any(l[0] == sys.argv[1] and l[2] == "192.168.60.2" for l in f["leases"])
-sys.exit(0 if ok and f["lease_issuers"] == ["192.168.60.2"] else 1)' "$stranger" \
-        || die "segment B leases did not all come from its upstream DHCP server"
-    result "$sc" segment-b-upstream-only passed
+    check_pcap "$sc" segment-b-upstream-only answered "$out/seg-b.pcap" \
+        --server-ip 192.168.60.2 --client-mac "$stranger" --only
     stop_server
     stop_dnsmasq
 }

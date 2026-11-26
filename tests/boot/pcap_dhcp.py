@@ -6,6 +6,8 @@ Standard library only. Reads classic libpcap files with Ethernet framing
 
   pcap_dhcp.py summary  CAP                     JSON event list + facts
   pcap_dhcp.py silent   CAP --ip IP [--mac MAC] no DHCP/TFTP/HTTP from host
+  pcap_dhcp.py answered CAP --server-ip IP --client-mac MAC [--only]
+                        server offered the client an address (OFFER or ACK)
   pcap_dhcp.py boot     CAP --diskora-ip IP --client-mac MAC --mode proxy|dedicated
                         [--upstream-ip IP] [--range START END]
                         [--bootstrap FILE ...] [--entry-url URL] [--diag]
@@ -185,6 +187,23 @@ def cmd_silent(args):
     return report(failures, f"silent: {args.ip or ''} {args.mac or ''} sent no boot traffic")
 
 
+def cmd_answered(args):
+    """The server offered an address to the client; with --only, no other host
+    offered an address to anyone on this segment."""
+    evs = [e for e in events(args.pcap) if e["kind"] == "dhcp" and e["op"] == "reply"
+           and e["yiaddr"] != "0.0.0.0"]
+    failures = []
+    mine = [e for e in evs if e["src_ip"] == args.server_ip and e["chaddr"] == args.client_mac.lower()]
+    if not mine:
+        failures.append(f"{args.server_ip} never offered an address to {args.client_mac}")
+    if args.only:
+        others = sorted({e["src_ip"] for e in evs} - {args.server_ip})
+        if others:
+            failures.append(f"addresses also offered by {others}")
+    msgs = sorted({e["msg"] for e in mine})
+    return report(failures, f"answered: {args.server_ip} -> {args.client_mac} ({', '.join(msgs)})")
+
+
 def cmd_boot(args):
     evs = events(args.pcap)
     mac = args.client_mac.lower()
@@ -295,6 +314,12 @@ def main():
     s.add_argument("--ip")
     s.add_argument("--mac")
     s.set_defaults(fn=cmd_silent)
+    s = sub.add_parser("answered")
+    s.add_argument("pcap")
+    s.add_argument("--server-ip", required=True)
+    s.add_argument("--client-mac", required=True)
+    s.add_argument("--only", action="store_true")
+    s.set_defaults(fn=cmd_answered)
     s = sub.add_parser("boot")
     s.add_argument("pcap")
     s.add_argument("--diskora-ip", required=True)

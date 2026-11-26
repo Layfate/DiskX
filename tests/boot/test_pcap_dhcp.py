@@ -183,6 +183,27 @@ class AnalyzerTest(unittest.TestCase):
         code, out = self.run_tool(frames, "silent", "--ip", DISKORA[0], "--mac", DISKORA[1])
         self.assertEqual(code, 0, out)
 
+    def test_answered_by_offer_alone(self):
+        # UEFI PXE declines an offer without boot info: OFFER, no ACK.
+        frames = [
+            udp_frame(CLIENT, "0.0.0.0", 68, "255.255.255.255", 67, dhcp(1, 1, 0x1, CLIENT, opts=firmware_opts())),
+            udp_frame(UPSTREAM[1], UPSTREAM[0], 67, "255.255.255.255", 68, dhcp(2, 2, 0x1, CLIENT, LEASED)),
+        ]
+        code, out = self.run_tool(frames, "answered", "--server-ip", UPSTREAM[0], "--client-mac", CLIENT, "--only")
+        self.assertEqual(code, 0, out)
+        self.assertIn("OFFER", out)
+
+    def test_answered_only_rejects_second_server(self):
+        code, out = self.run_tool(good_uefi_boot(diskora_lease=True), "answered",
+                                  "--server-ip", UPSTREAM[0], "--client-mac", CLIENT, "--only")
+        self.assertEqual(code, 1)
+        self.assertIn("also offered by ['192.168.50.10']", out)
+
+    def test_answered_fails_without_reply(self):
+        code, out = self.run_tool(good_uefi_boot(), "answered", "--server-ip", "192.168.50.99",
+                                  "--client-mac", CLIENT)
+        self.assertEqual(code, 1)
+
     def test_summary_reports_facts(self):
         code, out = self.run_tool(good_uefi_boot(), "summary")
         self.assertEqual(code, 0, out)
