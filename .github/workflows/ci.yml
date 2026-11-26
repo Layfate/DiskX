@@ -1,0 +1,89 @@
+name: ci
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  rust:
+    name: fmt, clippy, test
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      # rust-toolchain.toml pins the version; rustup installs it on first use.
+      - run: rustup show active-toolchain
+      - uses: Swatinem/rust-cache@v2
+      - run: cargo fmt --all -- --check
+      - run: cargo clippy --workspace --all-targets --all-features --locked -- -D warnings
+      - run: cargo test --workspace --locked
+
+  scripts:
+    name: shell scripts, payload reproducibility, pcap analyzer
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - run: sudo apt-get update && sudo apt-get install -y busybox-static shellcheck
+      - run: shellcheck boot/diagnostic/build.sh tests/boot/run.sh
+      - run: shellcheck --shell=sh boot/diagnostic/init
+      - run: python3 tests/boot/test_pcap_dhcp.py -v
+      - name: Build payload twice and compare digests
+        run: |
+          echo fake-kernel > /tmp/vmlinuz
+          KERNEL=/tmp/vmlinuz boot/diagnostic/build.sh /tmp/a
+          KERNEL=/tmp/vmlinuz boot/diagnostic/build.sh /tmp/b
+          diff /tmp/a/SHA256SUMS /tmp/b/SHA256SUMS
+
+  boot-harness:
+    name: boot harness (${{ matrix.scenario }})
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    strategy:
+      fail-fast: false
+      matrix:
+        scenario: [uefi, legacy, dedicated]
+    steps:
+      - uses: actions/checkout@v4
+      - name: Enable KVM
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' \
+            | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+          ls -l /dev/kvm || echo "no /dev/kvm: harness falls back to TCG"
+      - name: Install lab packages
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends \
+            qemu-system-x86 ovmf ipxe ipxe-qemu seabios dnsmasq-base tcpdump busybox-static cpio
+          ls -l /usr/lib/ipxe/ | head -50
+      - uses: Swatinem/rust-cache@v2
+      - run: cargo build --release --locked
+      - name: Build diagnostic payload from the runner kernel
+        run: |
+          sudo install -m 0644 "/boot/vmlinuz-$(uname -r)" /tmp/vmlinuz
+          KERNEL=/tmp/vmlinuz boot/diagnostic/build.sh out/diagnostic
+      - name: Run harness
+        run: |
+          sudo env DIAG_DIR="$PWD/out/diagnostic" EVIDENCE_DIR="$PWD/evidence/${{ matrix.scenario }}" \
+            DISKORA_BIN_DIR="$PWD/target/release" tests/boot/run.sh "${{ matrix.scenario }}"
+      - name: Show results
+        if: always()
+        run: |
+          sudo chown -R "$(id -u)" evidence || true
+          cat evidence/*/results.jsonl 2>/dev/null || true
+          tail -n 60 evidence/*/harness.log 2>/dev/null || true
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: boot-evidence-${{ matrix.scenario }}
+          path: evidence/
+          retention-days: 30

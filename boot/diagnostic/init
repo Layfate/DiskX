@@ -1,0 +1,44 @@
+#!/bin/busybox sh
+# Diskora linux-diagnostic /init.
+#
+# Mounts the pseudo-filesystems, prints the ready marker that the boot
+# harness and physical runs look for, then reports basic hardware facts and
+# drops to a shell on the console.
+
+/bin/busybox --install -s /bin
+export PATH=/bin
+
+mount -t proc     proc     /proc
+mount -t sysfs    sysfs    /sys
+mount -t devtmpfs devtmpfs /dev 2>/dev/null || mdev -s
+
+# /dev/console is the last console= on the kernel command line. Also write the
+# marker to every other active console so it is captured wherever the
+# operator is watching (serial for the VM harness, screen for physical runs).
+emit() {
+    echo "$1" > /dev/console
+    for c in $(sed -n 's/^\([a-zA-Z0-9]*\) .*/\1/p' /proc/consoles 2>/dev/null); do
+        [ -c "/dev/$c" ] && echo "$1" > "/dev/$c" 2>/dev/null
+    done
+}
+
+emit "DISKORA_DIAG_READY"
+
+{
+    echo "--- diskora diagnostic ---"
+    echo "kernel:  $(uname -r) $(uname -m)"
+    echo "cmdline: $(cat /proc/cmdline)"
+    if [ -d /sys/firmware/efi ]; then echo "firmware: UEFI"; else echo "firmware: BIOS/legacy"; fi
+    echo "cpus:    $(grep -c ^processor /proc/cpuinfo)"
+    echo "memory:  $(sed -n 's/^MemTotal: *//p' /proc/meminfo)"
+    echo "network interfaces:"
+    for n in /sys/class/net/*; do
+        echo "  $(basename "$n") $(cat "$n/address" 2>/dev/null) driver=$(basename "$(readlink "$n/device/driver" 2>/dev/null)" 2>/dev/null)"
+    done
+    echo "block devices:"
+    for b in /sys/block/*; do
+        echo "  $(basename "$b") $(cat "$b/size" 2>/dev/null) sectors"
+    done
+} > /dev/console 2>&1
+
+exec setsid cttyhack sh

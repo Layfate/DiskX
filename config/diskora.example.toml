@@ -1,0 +1,35 @@
+# Diskora server configuration (v0.1.0).
+# Validate with: diskora config check --config /etc/diskora/diskora.toml
+
+[admin]
+# Loopback only in this release. Remote management needs TLS and scoped auth.
+listen = "127.0.0.1:7480"
+# One line, at least 32 characters, mode 0600, owned by the service user:
+#   head -c 32 /dev/urandom | base64 | install -m 0600 /dev/stdin /etc/diskora/admin.token
+token_file = "/etc/diskora/admin.token"
+
+[catalog]
+path = "/var/lib/diskora/catalog.db"
+
+[boot]
+# disabled (default) | proxy | dedicated
+#   proxy:     ProxyDHCP alongside the segment's existing DHCP server.
+#   dedicated: Diskora hands out leases. Needs allow_dedicated_dhcp = true and
+#              an approved, isolated subnet.
+mode = "disabled"
+# interface = "enp3s0"
+# subnet = "192.168.50.0/24"
+# boot_address = "192.168.50.10"   # this server, on the boot segment
+# gateway = "192.168.50.1"
+# http_port = 8080                 # boot listener, bound on boot_address
+
+# Dedicated mode only:
+# allow_dedicated_dhcp = true
+# lease_range = { start = "192.168.50.100", end = "192.168.50.200" }
+
+# Required when boot is enabled. Build with boot/diagnostic/build.sh, which
+# prints this block with the real checksums.
+# [profiles.linux-diagnostic]
+# kernel = { path = "/var/lib/diskora/payloads/diagnostic/vmlinuz", sha256 = "<64 hex>" }
+# initrd = { path = "/var/lib/diskora/payloads/diagnostic/initrd", sha256 = "<64 hex>" }
+# cmdline = "console=tty0 console=ttyS0,115200n8"
