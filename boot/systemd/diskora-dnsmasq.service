@@ -1,0 +1,20 @@
+[Unit]
+Description=Diskora boot-segment dnsmasq (ProxyDHCP/DHCP + TFTP)
+Documentation=file:///usr/share/doc/diskora/network-boot.md
+After=network-online.target diskora-server.service
+Wants=network-online.target
+# A separate instance: the host's own dnsmasq.service and /etc/dnsmasq.d are
+# not read or modified.
+ConditionPathExists=/etc/diskora/dnsmasq.conf
+
+[Service]
+Type=exec
+ExecStartPre=/usr/sbin/dnsmasq --test --conf-file=/etc/diskora/dnsmasq.conf
+ExecStart=/usr/sbin/dnsmasq --keep-in-foreground --conf-file=/etc/diskora/dnsmasq.conf \
+    --pid-file=/run/diskora-dnsmasq/dnsmasq.pid --user=dnsmasq --group=nogroup --log-facility=-
+RuntimeDirectory=diskora-dnsmasq
+Restart=on-failure
+RestartSec=2s
+
+[Install]
+WantedBy=multi-user.target

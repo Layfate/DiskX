@@ -17,9 +17,10 @@ mount -t devtmpfs devtmpfs /dev 2>/dev/null || mdev -s
 # operator is watching (serial for the VM harness, screen for physical runs).
 emit() {
     echo "$1" > /dev/console
-    for c in $(sed -n 's/^\([a-zA-Z0-9]*\) .*/\1/p' /proc/consoles 2>/dev/null); do
+    [ -r /proc/consoles ] || return 0
+    while read -r c _; do
         [ -c "/dev/$c" ] && echo "$1" > "/dev/$c" 2>/dev/null
-    done
+    done < /proc/consoles
 }
 
 emit "DISKORA_DIAG_READY"

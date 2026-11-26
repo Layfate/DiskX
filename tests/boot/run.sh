@@ -35,7 +35,7 @@
 #   EVIDENCE_DIR     output (default tests/boot/evidence/<UTC timestamp>)
 #   DIAG_BOOTS       cold diagnostic boots per proxy scenario (default 3)
 
-set -euo pipefail
+set -Eeuo pipefail
 
 REPO=$(cd "$(dirname "$0")/../.." && pwd)
 PCAP_TOOL="$REPO/tests/boot/pcap_dhcp.py"
@@ -200,8 +200,8 @@ build_lab() {
     attach dsk-srv boot0 a 192.168.50.10/24
     attach dsk-srv other0 b 192.168.60.10/24
     attach dsk-srv iso0 c 192.168.70.10/24
-    attach dsk-upa up0 a 192.168.50.2/24
-    attach dsk-upb up0 b 192.168.60.2/24
+    attach dsk-upa upa0 a 192.168.50.2/24
+    attach dsk-upb upb0 b 192.168.60.2/24
     OTHER0_MAC=$(mac_of dsk-srv other0)
     ISO0_MAC=$(mac_of dsk-srv iso0)
     BOOT0_MAC=$(mac_of dsk-srv boot0)
@@ -218,7 +218,7 @@ build_lab() {
     for p in a:50 b:60; do
         start_bg "upstream-${p%%:*}" "$EVIDENCE/upstream-dhcp-${p%%:*}.log" \
             ip netns exec "dsk-up${p%%:*}" dnsmasq --keep-in-foreground --conf-file=/dev/null \
-            --port=0 --interface=up0 --bind-interfaces --log-dhcp --log-facility=- \
+            --port=0 --interface="up${p%%:*}0" --bind-interfaces --log-dhcp --log-facility=- \
             --dhcp-range="192.168.${p##*:}.100,192.168.${p##*:}.150,255.255.255.0,10m" \
             --dhcp-option="option:router,192.168.${p##*:}.1" \
             --dhcp-leasefile="$W/leases/upstream-${p%%:*}.leases" \
@@ -533,6 +533,7 @@ main() {
     mkdir -p "$EVIDENCE"
     : > "$EVIDENCE/results.jsonl"
     trap cleanup EXIT
+    trap 'log "error: line $LINENO: $BASH_COMMAND"' ERR
     preflight
     W=$(mktemp -d /tmp/diskora-lab.XXXXXX)
     record_environment

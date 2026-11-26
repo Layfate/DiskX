@@ -1,0 +1,34 @@
+[Unit]
+Description=Diskora control plane (catalog, admin API, boot listener)
+Documentation=file:///usr/share/doc/diskora/network-boot.md
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=exec
+User=diskora
+Group=diskora
+ExecStartPre=/usr/bin/diskora config check --config /etc/diskora/diskora.toml
+ExecStart=/usr/bin/diskora-server --config /etc/diskora/diskora.toml
+Restart=on-failure
+RestartSec=2s
+
+StateDirectory=diskora
+StateDirectoryMode=0750
+NoNewPrivileges=yes
+ProtectSystem=strict
+ProtectHome=yes
+PrivateTmp=yes
+PrivateDevices=yes
+ProtectKernelTunables=yes
+ProtectKernelModules=yes
+ProtectControlGroups=yes
+RestrictAddressFamilies=AF_INET AF_INET6 AF_UNIX
+RestrictNamespaces=yes
+LockPersonality=yes
+MemoryDenyWriteExecute=yes
+SystemCallArchitectures=native
+ReadOnlyPaths=/etc/diskora
+
+[Install]
+WantedBy=multi-user.target
