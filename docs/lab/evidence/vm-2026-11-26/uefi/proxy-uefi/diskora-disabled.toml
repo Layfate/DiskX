@@ -1,0 +1,11 @@
+[admin]
+listen = "127.0.0.1:7480"
+token_file = "<lab-tmp>/admin.token"
+[catalog]
+path = "<lab-tmp>/proxy-uefi.db"
+[boot]
+mode = "disabled"
+[profiles.linux-diagnostic]
+kernel = { path = "<lab-tmp>/payload/vmlinuz", sha256 = "1499d4e93269e5607c0aed401f55a6c256d4ca82e91b6b79f4032d0a181f22e5" }
+initrd = { path = "<lab-tmp>/payload/initrd", sha256 = "e67d3037947fcf288f5887097f712acace25ae86d0537e744f08a8cbfc49843b" }
+cmdline = "console=tty0 console=ttyS0,115200n8"

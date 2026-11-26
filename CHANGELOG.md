@@ -28,29 +28,56 @@ Each release records the evidence behind its gate. Untested paths are not claime
   readiness return `503`. `boot/diagnostic/build.sh` builds a reproducible
   busybox initramfs that prints `DISKORA_DIAG_READY`.
 
+- **Task 4: isolated UEFI and Legacy PXE.**
+  - `diskora boot dnsmasq-config` renders a read-only preview of a
+    self-contained dnsmasq config. It covers ProxyDHCP via `pxe-service`, or
+    dedicated DHCP via `dhcp-boot`. iPXE is tagged by option 175 or user class
+    `iPXE`, and every bootstrap rule is `tag:!ipxe`. It binds to one
+    interface, disables DNS, and uses `leasefile-ro` in proxy mode.
+  - New `[boot]` keys: `tftp_root`, `lease_file`, and
+    `bootstrap.{bios,efi_x86_64}`.
+  - `GET /boot/v1/entry.ipxe` chains by `${netX/mac}`.
+  - systemd units for `diskora-server` and a separate `diskora-dnsmasq`
+    instance.
+  - `docs/lab/network-boot.md` covers install, capture points, expected
+    responses, and uninstall.
+  - `tests/boot/run.sh` is a network-namespace lab: upstream DHCP, a
+    competing segment, an isolated dedicated segment, and OVMF/SeaBIOS QEMU
+    clients. `tests/boot/pcap_dhcp.py` checks every boot from packet
+    captures and has 16 unit tests.
+
 ### Evidence
 
-- `cargo test --workspace --locked` passes 29 tests, all on Windows 11 (dev
-  host, Rust 1.100.0):
-  - 6 unit tests
-  - 7 `startup` tests
-  - 7 `enrollment` tests
-  - 7 `boot_policy` tests
-  - 2 CLI end-to-end tests (discover → enroll → assign → diagnostic script
-    over real loopback sockets)
-- Mutation check: disabling the dedicated-DHCP opt-in, the lease-range
-  exclusion, the enrollment precondition, token checking, the assignment gate
-  in boot policy, or `no-store` each makes the corresponding suite fail.
-- `cargo fmt --check` and `cargo clippy -D warnings` are clean.
-- **Not yet run:** the Linux CI job, `boot/diagnostic/build.sh` on a real
-  Linux host, any dnsmasq/iPXE/QEMU boot (Task 4), and any physical boot
-  (Task 5).
+- Unit and integration tests pass on Windows 11 (dev host, Rust 1.100.0)
+  and on Ubuntu 24.04 in CI: 12 unit tests, 7 `startup`, 7 `enrollment`,
+  7 `boot_policy`, and 2 CLI end-to-end tests. A mutation check, in which six
+  key rules were broken on purpose, made the matching suite fail each time.
+  `cargo fmt --check`, `clippy -D warnings`, and `shellcheck` are clean. The
+  diagnostic initramfs builds byte-identically twice.
+- **VM boot harness, all passing**
+  ([evidence](docs/lab/evidence/vm-2026-11-26/)): CI run 45813321003 on
+  GitHub Ubuntu 24.04 with KVM, using QEMU 8.2.2, OVMF 2024.02, SeaBIOS
+  1.16.3, iPXE 1.21.1+git-20220113, and dnsmasq 2.91. Binary digests are in
+  each `environment.txt`.
+
+  | Scenario | Result |
+  | --- | --- |
+  | Proxy, UEFI (client-arch 7) | Bounded failure with boot disabled: upstream offered, the client was never cataloged, and Diskora sent nothing. Discovery returned the exit script. Enrolled and assigned through the CLI. 3/3 cold boots reached `DISKORA_DIAG_READY` in 20 s each. One `ipxe.efi` bootstrap per boot (tsize probe + download), and none after iPXE started. |
+  | Proxy, Legacy (client-arch 0) | Same steps. 3/3 cold boots, 10–11 s each. |
+  | Dedicated, UEFI + Legacy | Leases came only from Diskora, inside `lease_range`. Boots took 18 s and 10 s. Segments A and B stayed silent. |
+  | Competing segment B | Every lease came from B's own DHCP server. Diskora's interface on B sent no DHCP, TFTP or HTTP. The stranger client was never cataloged. |
+
+- **Observed protocol detail:** in proxy mode, both firmware and iPXE get
+  their boot file in dnsmasq's UDP 4011 boot-server ACK. That ACK echoes the
+  address the upstream server granted, and the analyzer treats it as an echo,
+  not an allocation, only under that exact condition.
+- **VM limits:** QEMU's Legacy NIC ROM is itself iPXE, so the
+  `undionly.kpxe` TFTP bootstrap is not exercised in VMs. VM results are not
+  physical results.
 
 ### v0.1.0 gate: not passed
 
 Outstanding:
 
-- Task 4: dnsmasq/iPXE integration and the isolated UEFI and Legacy QEMU
-  harness.
-- Task 5: three physical Linux cold boots, and a recorded Windows 11 iSCSI
-  outcome.
+- Task 5: three physical Linux cold boots, including a BIOS client with a
+  vendor PXE ROM, and a recorded Windows 11 iSCSI outcome.

@@ -1,0 +1,21 @@
+[11:45:49] building isolated lab network
+[11:45:50] === proxy-uefi (client 52:54:00:d5:00:01, accel kvm)
+<repo>/evidence/uefi/proxy-uefi/diskora-disabled.toml: valid (boot mode: disabled)
+[11:46:54] proxy-uefi / disabled-silent: passed
+[11:46:54] proxy-uefi / disabled-upstream-answered: passed
+[11:46:54] proxy-uefi / disabled-bounded-failure: passed
+<repo>/evidence/uefi/proxy-uefi/diskora-proxy.toml: valid (boot mode: proxy)
+[11:47:22] proxy-uefi / discovery-dhcp: passed
+[11:47:22] proxy-uefi / discovery: passed
+[11:47:22] proxy-uefi / enroll-assign: passed
+[11:47:47] proxy-uefi / diag-1-dhcp: passed
+[11:47:47] proxy-uefi / diag-boot-1: passed
+[11:48:11] proxy-uefi / diag-2-dhcp: passed
+[11:48:11] proxy-uefi / diag-boot-2: passed
+[11:48:36] proxy-uefi / diag-3-dhcp: passed
+[11:48:36] proxy-uefi / diag-boot-3: passed
+[11:48:38] proxy-uefi / segment-b-silent: passed
+[11:48:38] proxy-uefi / segment-c-silent: passed
+[11:48:38] proxy-uefi / segment-b-upstream-only: passed
+[11:48:38] results: <repo>/evidence/uefi/results.jsonl
+[11:48:38] HARNESS PASSED

@@ -1,0 +1,13 @@
+[11:46:04] building isolated lab network
+[11:46:05] === dedicated (segment C, accel kvm)
+<repo>/evidence/dedicated/dedicated/diskora-dedicated.toml: valid (boot mode: dedicated)
+[11:46:33] dedicated / uefi-discovery-dhcp: passed
+[11:46:55] dedicated / uefi-diag-dhcp: passed
+[11:46:55] dedicated / uefi-diag-boot: passed
+[11:47:11] dedicated / legacy-discovery-dhcp: passed
+[11:47:25] dedicated / legacy-diag-dhcp: passed
+[11:47:25] dedicated / legacy-diag-boot: passed
+[11:47:27] dedicated / segment-a-silent: passed
+[11:47:28] dedicated / segment-b-silent: passed
+[11:47:28] results: <repo>/evidence/dedicated/results.jsonl
+[11:47:28] HARNESS PASSED

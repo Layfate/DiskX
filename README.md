@@ -5,8 +5,10 @@ labs, and other managed fleets. Local-first: no account, subscription, cloud
 dependency, or client cap.
 
 > **Status: pre-release (working toward 0.1.0).** This release covers the Rust
-> service, CLI, enrollment, and boot policy for one Linux diagnostic profile. It
-> does not yet boot an operating system from network storage. See
+> service, CLI, enrollment, and boot policy for one Linux diagnostic profile.
+> The PXE → iPXE → HTTP boot chain is verified in VMs (UEFI and Legacy, with
+> ProxyDHCP and dedicated DHCP) but not yet on physical hardware. It does not
+> yet boot an operating system from network storage. See
 > [the implementation plan](Diskora_IMPLEMENTATION_PLAN.md) for the roadmap and
 > [CHANGELOG.md](CHANGELOG.md) for what each gate has actually proven.
 
@@ -26,7 +28,11 @@ operator ──diskora CLI──▶ admin API (127.0.0.1 only) ─────�
 - A client is **discovered** the first time it requests a script. It gets a script that exits back to firmware until an operator **enrolls** it and **assigns** it `linux-diagnostic`.
 - Boot is **disabled by default**. Proxy mode needs an explicit interface and subnet. Dedicated DHCP also needs `allow_dedicated_dhcp = true` and a lease range.
 
-dnsmasq integration and the QEMU boot harness come next (plan Task 4) and are not in the tree yet.
+`diskora boot dnsmasq-config` renders the dnsmasq configuration for the boot
+segment as a read-only preview. See [docs/lab/network-boot.md](docs/lab/network-boot.md)
+for install, packet-capture diagnostics, and uninstall. `tests/boot/run.sh` boots
+OVMF and SeaBIOS VMs through the whole chain in an isolated namespace lab, and
+CI runs it on every push.
 
 ## Build and test
 
@@ -95,6 +101,9 @@ returns `400` without a catalog write. Every response sets
 | `apps/cli` | `diskora` operator CLI |
 | `migrations/` | SQLite schema |
 | `boot/diagnostic/` | Diagnostic initramfs `/init` and reproducible build script |
+| `boot/systemd/` | `diskora-server` and `diskora-dnsmasq` units |
+| `tests/boot/` | Namespace/QEMU boot harness and packet-capture analyzer |
+| `docs/lab/` | Lab guide and archived boot evidence |
 | `config/` | Example configuration |
 
 ## License

@@ -1,0 +1,6 @@
+[    1.502039] Run /init as init process
+DISKORA_DIAG_READY
+DISKORA_DIAG_READY
+--- diskora diagnostic ---
+kernel:  7.0.0-1014-aws x86_64
+firmware: BIOS/legacy

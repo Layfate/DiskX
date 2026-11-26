@@ -1,0 +1,17 @@
+  NBP filename is ipxe.efi
+  NBP filesize is 1043968 Bytes
+ Downloading NBP file...
+  NBP file downloaded successfully.
+BdsDxe: loading Boot0001 "UEFI PXEv4 (MAC:525400D50001)" from PciRoot(0x0)/Pci(0x2,0x0)/MAC(525400D50001,0x1)/IPv4(0.0.0.0,0x0,DHCP,0.0.0.0,0.0.0.0,0.0.0.0)
+BdsDxe: starting Boot0001 "UEFI PXEv4 (MAC:525400D50001)" from PciRoot(0x0)/Pci(0x2,0x0)/MAC(525400D50001,0x1)/IPv4(0.0.0.0,0x0,DHCP,0.0.0.0,0.0.0.0,0.0.0.0)
+iPXE 1.21.1+git-20220113.fbbdc3926-0ubuntu2 -- Open Source Network Boot Firmware -- https://ipxe.org
+Filename: http://192.168.50.10:8080/boot/v1/entry.ipxe
+http://192.168.50.10:8080/boot/v1/entry.ipxe... ok
+entry.ipxe : 91 bytes [script]
+http://192.168.50.10:8080/boot/v1/clients/52:54:00:d5:00:01.ipxe... ok
+[    1.916193] Run /init as init process
+DISKORA_DIAG_READY
+DISKORA_DIAG_READY
+--- diskora diagnostic ---
+kernel:  7.0.0-1017-azure x86_64
+firmware: UEFI

@@ -1,0 +1,31 @@
+date_utc: 2026-11-26T11:46:08Z
+host: Linux 7.0.0-1014-aws x86_64 GNU/Linux
+PRETTY_NAME="Ubuntu 24.04.5 LTS"
+VERSION_ID="24.04"
+accel: kvm
+qemu: QEMU emulator version 8.2.2 (Debian 1:8.2.2+ds-0ubuntu1.18)
+dnsmasq: Dnsmasq version 2.91  Copyright (c) 2000-2025 Simon Kelley
+tcpdump: tcpdump version 4.99.4
+--- packages
+busybox-static	1:1.36.1-6ubuntu3.1
+dnsmasq-base	2.91-0ubuntu0.24.04.2
+ipxe	1.21.1+git-20220113.fbbdc3926-0ubuntu2
+ipxe-qemu	1.21.1+git-20220113.fbbdc3926-0ubuntu2
+ovmf	2024.02-2ubuntu0.10
+qemu-system-x86	1:8.2.2+ds-0ubuntu1.18
+seabios	1.16.3-2
+--- sha256
+ad23261d43116abc3747d59a7837fbf578c9586a8993f4eeba064cd07eccb083  /usr/share/OVMF/OVMF_CODE_4M.fd
+5d2ac383371b408398accee7ec27c8c09ea5b74a0de0ceea6513388b15be5d1e  /usr/share/OVMF/OVMF_VARS_4M.fd
+a1a4644405c9dd430ef2832ce0c357cc22dfe3df7af5f099a39e52d326f99924  /usr/lib/ipxe/undionly.kpxe
+079471ff9733ebe350839b9ee97d208309d06cbeeb3d309f141a68c433ab300c  /usr/lib/ipxe/ipxe.efi
+a6a897d3b8c177c8736e8bce85b6b9cd8e3275f94107221ee93820fcd5388384  <repo>/out/diagnostic/vmlinuz
+e67d3037947fcf288f5887097f712acace25ae86d0537e744f08a8cbfc49843b  <repo>/out/diagnostic/initrd
+9e4674404fbf98eb7ba50c175abf9485918aa88951ffdec3764df3beb4b31dc2  <repo>/target/release/diskora
+8533b510e06a6021d91b3bce6b622d1941c72582657d307e64fad4a53cdbcad7  <repo>/target/release/diskora-server
+18a2e519231685541fc43330c009d1dbd3d4b6ede67c8d2676c7fdb795a0d7af  /usr/lib/ipxe/qemu/pxe-e1000.rom
+--- diagnostic payload
+kernel:  /tmp/vmlinuz
+busybox: BusyBox v1.36.1 (Ubuntu 1:1.36.1-6ubuntu3.1) multi-call binary.
+busybox sha256: dbac288c29ba568459550a2da9e7ae0ded6b1fc728ee9fad3044c44e62d6ac14
+SOURCE_DATE_EPOCH: 1735689600

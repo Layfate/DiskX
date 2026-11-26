@@ -1,0 +1,21 @@
+[11:46:08] building isolated lab network
+[11:46:09] === proxy-legacy (client 52:54:00:d5:00:02, accel kvm)
+<repo>/evidence/legacy/proxy-legacy/diskora-disabled.toml: valid (boot mode: disabled)
+[11:47:13] proxy-legacy / disabled-silent: passed
+[11:47:13] proxy-legacy / disabled-upstream-answered: passed
+[11:47:13] proxy-legacy / disabled-bounded-failure: passed
+<repo>/evidence/legacy/proxy-legacy/diskora-proxy.toml: valid (boot mode: proxy)
+[11:47:33] proxy-legacy / discovery-dhcp: passed
+[11:47:33] proxy-legacy / discovery: passed
+[11:47:33] proxy-legacy / enroll-assign: passed
+[11:47:47] proxy-legacy / diag-1-dhcp: passed
+[11:47:47] proxy-legacy / diag-boot-1: passed
+[11:48:02] proxy-legacy / diag-2-dhcp: passed
+[11:48:02] proxy-legacy / diag-boot-2: passed
+[11:48:18] proxy-legacy / diag-3-dhcp: passed
+[11:48:18] proxy-legacy / diag-boot-3: passed
+[11:48:20] proxy-legacy / segment-b-silent: passed
+[11:48:20] proxy-legacy / segment-c-silent: passed
+[11:48:20] proxy-legacy / segment-b-upstream-only: passed
+[11:48:20] results: <repo>/evidence/legacy/results.jsonl
+[11:48:20] HARNESS PASSED
