@@ -1,0 +1,11 @@
+[10:21:00] building isolated rehearsal network
+[10:21:00] setup / lio-targets: passed
+[10:21:02] === acl-deny: iqn.2026-11.invalid.diskora:client-stranger must not attach rehearse-legacy
+[10:22:04] acl-deny / denied: passed
+[10:22:04] === chap-deny: iqn.2026-11.invalid.diskora:client-legacy must not attach rehearse-legacy
+[10:23:05] chap-deny / denied: passed
+[10:23:05] === legacy sanboot from rehearse-legacy (client 52:54:00:d5:01:01, accel kvm)
+[10:23:23] legacy / sanboot: passed
+[10:23:23] === uefi sanboot from rehearse-uefi (client 52:54:00:d5:01:02, accel kvm)
+[10:23:48] uefi / sanboot: passed
+[10:23:48] REHEARSAL PASSED

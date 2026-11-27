@@ -1,0 +1,11 @@
+#!ipxe
+# Diskora lab iSCSI sanboot script for iqn.2026-11.invalid.diskora:lab-rehearse-legacy
+dhcp || goto failed
+set initiator-iqn iqn.2026-11.invalid.diskora:client-legacy
+set username lab-rehearse-legacy
+set password <redacted>
+echo Diskora lab: sanboot iscsi:192.168.80.1::::iqn.2026-11.invalid.diskora:lab-rehearse-legacy
+sanboot --keep iscsi:192.168.80.1::::iqn.2026-11.invalid.diskora:lab-rehearse-legacy || goto failed
+:failed
+echo Diskora lab: iSCSI step failed
+shell

@@ -1,0 +1,5 @@
+{"scenario":"setup","step":"lio-targets","status":"passed","detail":null}
+{"scenario":"acl-deny","step":"denied","status":"passed","detail":{"window_s":60}}
+{"scenario":"chap-deny","step":"denied","status":"passed","detail":{"window_s":60}}
+{"scenario":"legacy","step":"sanboot","status":"passed","detail":{"seconds_to_ready":13,"session_after_handoff":true}}
+{"scenario":"uefi","step":"sanboot","status":"passed","detail":{"seconds_to_ready":20,"session_after_handoff":true}}

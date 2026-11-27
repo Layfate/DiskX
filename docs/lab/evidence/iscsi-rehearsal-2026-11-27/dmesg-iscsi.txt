@@ -1,0 +1,13 @@
+[    1.455525] Demotion targets for Node 0: null
+[    1.988346] systemd[1]: Queued start job for default target graphical.target.
+[    2.048024] systemd[1]: Reached target integritysetup.target - Local Integrity Protected Volumes.
+[    2.050966] systemd[1]: Reached target slices.target - Slice Units.
+[    2.054024] systemd[1]: Reached target snapd.mounts-pre.target - Mounting snaps.
+[    2.056449] systemd[1]: Reached target snapd.mounts.target - Mounted snaps.
+[    2.058525] systemd[1]: Reached target swap.target - Swaps.
+[    2.061998] systemd[1]: Reached target time-set.target - System Time Set.
+[    2.066024] systemd[1]: Reached target veritysetup.target - Local Verity Protected Volumes.
+[   36.817537] db_root: cannot open: /etc/target
+[   55.508497] iSCSI Initiator Node: iqn.2026-11.invalid.diskora:client-stranger is not authorized to access iSCSI target portal group: 1.
+[   55.508553] iSCSI Login negotiation failed.
+[  117.576063] iSCSI Login negotiation failed.

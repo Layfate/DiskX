@@ -1,0 +1,30 @@
+date_utc: 2026-11-27T10:21:00Z
+host: Linux 7.0.0-1020-azure x86_64 GNU/Linux
+PRETTY_NAME="Ubuntu 24.04.5 LTS"
+VERSION_ID="24.04"
+accel: kvm
+qemu: QEMU emulator version 8.2.2 (Debian 1:8.2.2+ds-0ubuntu1.18)
+dnsmasq: Dnsmasq version 2.91  Copyright (c) 2000-2025 Simon Kelley
+grub: grub-mkstandalone (GRUB) 2.12-1ubuntu7.3
+rtslib-fb: unknown
+--- packages
+dnsmasq-base	2.91-0ubuntu0.24.04.2
+grub-efi-amd64-bin	2.12-1ubuntu7.3
+ipxe	1.21.1+git-20220113.fbbdc3926-0ubuntu2
+ipxe-qemu	1.21.1+git-20220113.fbbdc3926-0ubuntu2
+ovmf	2024.02-2ubuntu0.10
+python3-rtslib-fb	2.1.74-0ubuntu5
+qemu-system-x86	1:8.2.2+ds-0ubuntu1.18
+seabios	1.16.3-2
+--- kernel modules
+target_core_mod  /lib/modules/7.0.0-1020-azure/kernel/drivers/target/target_core_mod.ko.zst
+target_core_file  /lib/modules/7.0.0-1020-azure/kernel/drivers/target/target_core_file.ko.zst
+iscsi_target_mod 4.1.x /lib/modules/7.0.0-1020-azure/kernel/drivers/target/iscsi/iscsi_target_mod.ko.zst
+--- sha256
+ad23261d43116abc3747d59a7837fbf578c9586a8993f4eeba064cd07eccb083  /usr/share/OVMF/OVMF_CODE_4M.fd
+5d2ac383371b408398accee7ec27c8c09ea5b74a0de0ceea6513388b15be5d1e  /usr/share/OVMF/OVMF_VARS_4M.fd
+079471ff9733ebe350839b9ee97d208309d06cbeeb3d309f141a68c433ab300c  /usr/lib/ipxe/ipxe.efi
+18a2e519231685541fc43330c009d1dbd3d4b6ede67c8d2676c7fdb795a0d7af  /usr/lib/ipxe/qemu/pxe-e1000.rom
+c52a380f540b2910be75b3a56bff484e900cf207b8f0bbdf9ee63e46bd2aba49  <lab-tmp>/esp.img
+c3a3cc6afdc8b3a51d7bf0516f2dbda6f3a55cd009b5a4f80d0bb67e38979511  <lab-tmp>/legacy.img
+af5f2f8768160424dd8f16f839f544e27729da737f5a1e4ced0b5681483e2b9d  <lab-tmp>/uefi.img
