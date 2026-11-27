@@ -131,9 +131,12 @@ impl BoundServer {
         );
         let boot = self.boot.map(|(listener, router)| {
             tokio::spawn(
-                axum::serve(listener, router)
-                    .with_graceful_shutdown(wait(rx.clone()))
-                    .into_future(),
+                axum::serve(
+                    listener,
+                    router.into_make_service_with_connect_info::<SocketAddr>(),
+                )
+                .with_graceful_shutdown(wait(rx.clone()))
+                .into_future(),
             )
         });
 

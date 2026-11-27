@@ -34,6 +34,12 @@ for install, packet-capture diagnostics, and uninstall. `tests/boot/run.sh` boot
 OVMF and SeaBIOS VMs through the whole chain in an isolated namespace lab, and
 CI runs it on every push.
 
+The remaining v0.1.0 gate is physical. [docs/lab/physical-boot.md](docs/lab/physical-boot.md)
+covers the Linux cold-boot runs and the Windows 11 iSCSI feasibility experiment.
+`tests/physical/record.sh` records and checks each physical boot.
+`tests/iscsi/lio_lab.py` creates disposable LIO targets, and
+`tests/iscsi/rehearse.sh` rehearses their iSCSI sanboot in VMs on every push.
+
 ## Build and test
 
 Requires the Rust toolchain pinned in `rust-toolchain.toml`. SQLite is bundled.
@@ -91,7 +97,8 @@ Boot listener: `GET /boot/v1/entry.ipxe` (chains by `${netX/mac}`),
 `GET /boot/v1/clients/{mac}.ipxe`, and
 `GET /boot/v1/artifacts/linux-diagnostic/{kernel,initrd}`. A malformed MAC
 returns `400` without a catalog write. Every response sets
-`Cache-Control: no-store`.
+`Cache-Control: no-store`. Each request is logged as `boot request` with the
+peer address, path, status, and bytes sent.
 
 ## Layout
 
@@ -103,7 +110,9 @@ returns `400` without a catalog write. Every response sets
 | `boot/diagnostic/` | Diagnostic initramfs `/init` and reproducible build script |
 | `boot/systemd/` | `diskora-server` and `diskora-dnsmasq` units |
 | `tests/boot/` | Namespace/QEMU boot harness and packet-capture analyzer |
-| `docs/lab/` | Lab guide and archived boot evidence |
+| `tests/iscsi/` | Disposable LIO lab targets, scratch LUN builder, and the iSCSI sanboot rehearsal |
+| `tests/physical/` | Evidence recorder for physical boot runs |
+| `docs/lab/` | Network-boot and physical-boot lab guides, record template, and archived boot evidence |
 | `config/` | Example configuration |
 
 ## License

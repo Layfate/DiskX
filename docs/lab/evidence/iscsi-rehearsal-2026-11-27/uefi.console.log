@@ -1,0 +1,37 @@
+[2J[01;01H[=3h[2J[01;01H[2J[01;01H[=3h[2J[01;01H[2J[01;01H[=3h[2J[01;01H
+>>Start PXE over IPv4.
+  Station IP address is 192.168.80.147
+
+  Server IP address is 192.168.80.1
+  NBP filename is ipxe.efi
+  NBP filesize is 1043968 Bytes
+ Downloading NBP file...
+
+  NBP file downloaded successfully.
+BdsDxe: loading Boot0001 "UEFI PXEv4 (MAC:525400D50102)" from PciRoot(0x0)/Pci(0x2,0x0)/MAC(525400D50102,0x1)/IPv4(0.0.0.0,0x0,DHCP,0.0.0.0,0.0.0.0,0.0.0.0)
+BdsDxe: starting Boot0001 "UEFI PXEv4 (MAC:525400D50102)" from PciRoot(0x0)/Pci(0x2,0x0)/MAC(525400D50102,0x1)/IPv4(0.0.0.0,0x0,DHCP,0.0.0.0,0.0.0.0,0.0.0.0)
+iPXE initialising devices...ok
+
+
+
+[1m[37m[40miPXE 1.21.1+git-20220113.fbbdc3926-0ubuntu2[0m[37m[40m -- Open Source Network Boot Firmware -- [0m[36m[40mhttps://ipxe.org[0m[37m[40m
+Features: DNS HTTP HTTPS iSCSI NFS TFTP VLAN SRP AoE EFI Menu
+
+Press Ctrl-B for the iPXE command line...                                         net0: 52:54:00:d5:01:02 using SNP on SNP-0000:00:02.0 (Ethernet) [open]
+  [Link:up, TX:0 TXE:1 RX:0 RXE:0]
+  [TXE: 1 x "Network unreachable (https://ipxe.org/28086090)"]
+Configuring (net0 52:54:00:d5:01:02)...... ok
+net0: 192.168.80.147/255.255.255.0 gw 192.168.80.1
+net0: fe80::5054:ff:fed5:102/64
+Next server: 192.168.80.1
+Filename: http://192.168.80.1:8081/c-uefi.ipxe
+http://192.168.80.1:8081/c-uefi.ipxe... ok
+c-uefi.ipxe : 471 bytes [script]
+Configuring (net0 52:54:00:d5:01:02)...... ok
+Diskora lab: sanboot iscsi:192.168.80.1::::iqn.2026-11.invalid.diskora:lab-rehearse-uefi
+Registered SAN device 0x80
+Booting from SAN device 0x80
+DISKORA_SAN_HANDOFF
+DISKORA_SAN_READY
+
+
