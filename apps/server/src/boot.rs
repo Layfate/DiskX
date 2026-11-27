@@ -5,11 +5,14 @@
 //! unauthenticated, so everything here is read-only apart from recording that
 //! a well-formed MAC was seen.
 
+use std::net::SocketAddr;
 use std::path::PathBuf;
 use std::sync::Arc;
 
-use axum::extract::{Path, State};
+use axum::body::HttpBody;
+use axum::extract::{ConnectInfo, Path, Request, State};
 use axum::http::{header, HeaderValue, StatusCode};
+use axum::middleware::{self, Next};
 use axum::response::{IntoResponse, Response};
 use axum::routing::get;
 use axum::Router;
@@ -213,6 +216,32 @@ pub fn boot_router(service: Arc<BootService>) -> Router {
         .route("/boot/v1/clients/{file}", get(client_script))
         .route("/boot/v1/artifacts/linux-diagnostic/{name}", get(artifact))
         .with_state(service)
+        .layer(middleware::from_fn(access_log))
+}
+
+/// One log line per boot request: who asked for what, and what they got.
+/// Physical runs have no serial console, so this log, rather than the client
+/// console, ties a client's address to the scripts and artifacts it fetched.
+async fn access_log(request: Request, next: Next) -> Response {
+    let peer = request
+        .extensions()
+        .get::<ConnectInfo<SocketAddr>>()
+        .map_or_else(
+            || "unknown".to_owned(),
+            |ConnectInfo(addr)| addr.to_string(),
+        );
+    let path = request.uri().path().to_owned();
+    let response = next.run(request).await;
+    // Content-Length is filled in later by hyper; the body knows its size.
+    let bytes = response.body().size_hint().exact();
+    tracing::info!(
+        %peer,
+        path = %path.escape_debug(),
+        status = response.status().as_u16(),
+        bytes,
+        "boot request"
+    );
+    response
 }
 
 async fn entry(State(service): State<Arc<BootService>>) -> Response {

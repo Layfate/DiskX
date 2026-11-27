@@ -3,3 +3,5 @@
 *.db-shm
 *.db-wal
 /out/
+__pycache__/
+/tests/iscsi/evidence/
