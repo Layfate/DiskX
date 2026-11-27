@@ -6,9 +6,11 @@
 Writes a raw disk whose MBR boot sector, once firmware (iPXE's INT 13h SAN
 hook) hands over to it:
 
-  1. prints  DISKORA_SAN_HANDOFF  on COM1 (port 0x3f8);
+  1. prints  DISKORA_SAN_HANDOFF  on COM1 (port 0x3f8, for VMs) and on the
+     screen (INT 10h teletype, for physical clients);
   2. reads LBA 1 from the boot drive with INT 13h AH=42h (extended read);
-  3. prints the NUL-terminated text stored there: DISKORA_SAN_READY.
+  3. prints the NUL-terminated text stored there, DISKORA_SAN_READY, the
+     same way.
 
 The ready marker is only in sector 1, so seeing it on the serial console
 proves a block read over iSCSI succeeded after the firmware handoff.
@@ -98,13 +100,16 @@ def boot_sector():
     a.emit(0xBE), a.abs16("failed")             # mov si, failed
     a.emit(0xE8), a.rel16("print")              # call print
     a.emit(0xEB), a.rel8("halt")                # jmp halt
-    a.label("print")                            # print NUL-terminated DS:SI to COM1
-    a.emit(0xBA, 0xF8, 0x03)                    # mov dx, 0x3f8
+    a.label("print")                            # print NUL-terminated DS:SI to COM1 and screen
     a.label("print_loop")
     a.emit(0xAC)                                # lodsb
     a.emit(0x84, 0xC0)                          # test al, al
     a.emit(0x74), a.rel8("print_done")          # jz print_done
-    a.emit(0xEE)                                # out dx, al
+    a.emit(0xBA, 0xF8, 0x03)                    # mov dx, 0x3f8
+    a.emit(0xEE)                                # out dx, al          (serial: VMs)
+    a.emit(0xB4, 0x0E)                          # mov ah, 0x0e
+    a.emit(0xBB, 0x07, 0x00)                    # mov bx, 0x0007
+    a.emit(0xCD, 0x10)                          # int 0x10            (screen: physical)
     a.emit(0xEB), a.rel8("print_loop")          # jmp print_loop
     a.label("print_done")
     a.emit(0xC3)                                # ret

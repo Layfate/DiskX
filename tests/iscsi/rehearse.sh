@@ -2,6 +2,9 @@
 # Diskora iSCSI sanboot rehearsal (implementation plan, Task 5 preparation).
 #
 #   sudo tests/iscsi/rehearse.sh
+#   tests/iscsi/rehearse.sh images DIR   only build the scratch LUN images
+#                                        (legacy.img, uefi.img) for a physical
+#                                        attach check; see docs/lab/physical-boot.md
 #
 # Rehearses the storage half of the Windows 11 feasibility run in VMs, with
 # scratch volumes in place of Windows: before anyone spends a licensed image
@@ -81,8 +84,7 @@ stop_bg() { # name [signal]
     local name=$1 sig=${2:-TERM} pid=${PID[$1]:-}
     [ -n "$pid" ] || return 0
     kill "-$sig" "$pid" 2>/dev/null || true
-    local i
-    for i in $(seq 50); do
+    for _ in $(seq 50); do
         kill -0 "$pid" 2>/dev/null || break
         sleep 0.1
     done
@@ -183,10 +185,10 @@ build_legacy_image() {
 build_uefi_image() {
     # GRUB's config prints the handoff marker; the ready marker exists only as
     # a file on the ESP, so it appears on the console only after a read from
-    # the iSCSI disk.
+    # the iSCSI disk. GRUB writes to the firmware console only: OVMF mirrors
+    # that to serial in VMs, and on a physical client it is the screen. (Adding
+    # GRUB's own serial terminal interleaves every character twice.)
     cat > "$W/grub.cfg" <<'EOF'
-serial --unit=0 --speed=115200
-terminal_output console serial
 echo DISKORA_SAN_HANDOFF
 if search --no-floppy --file --set=esp /diskora-marker.txt; then
     cat ($esp)/diskora-marker.txt
@@ -196,7 +198,7 @@ fi
 sleep 3600
 EOF
     grub-mkstandalone -O x86_64-efi --locales= --themes= --fonts= \
-        --modules="part_gpt fat search search_fs_file cat echo serial terminal sleep" \
+        --modules="part_gpt fat search search_fs_file cat echo sleep" \
         -o "$W/BOOTX64.EFI" "boot/grub/grub.cfg=$W/grub.cfg"
     printf 'DISKORA_SAN_READY\n' > "$W/diskora-marker.txt"
 
@@ -376,7 +378,17 @@ scenario_deny() { # name target mac initiator script-tag
 }
 
 main() {
-    [ $# -eq 0 ] || { sed -n '2,4p' "$0" >&2; exit 2; }
+    if [ "${1:-}" = images ] && [ $# -eq 2 ]; then
+        W=$2
+        mkdir -p "$W"
+        build_legacy_image
+        build_uefi_image
+        rm -f "$W/esp.img" "$W/grub.cfg" "$W/BOOTX64.EFI" "$W/diskora-marker.txt"
+        (cd "$W" && sha256sum legacy.img uefi.img)
+        W=""
+        return
+    fi
+    [ $# -eq 0 ] || { sed -n '2,7p' "$0" >&2; exit 2; }
     mkdir -p "$EVIDENCE"
     : > "$EVIDENCE/results.jsonl"
     trap cleanup EXIT
