@@ -45,6 +45,10 @@ pub fn routes() -> Router<AdminState> {
         .route("/storage", get(storage_status))
         .route("/storage/reconcile", post(reconcile))
         .route("/storage/orphans", get(orphans))
+        .route("/storage/metrics", get(metrics))
+        .route("/storage/cache", get(cache_status))
+        .route("/storage/cache/attach", post(cache_attach))
+        .route("/storage/cache/detach", post(cache_detach))
         .route("/images", get(list_images).post(create_image))
         .route("/images/import", post(import_image))
         .route("/images/{image}", get(show_image))
@@ -317,6 +321,97 @@ async fn orphans(State(state): State<AdminState>) -> Result<Json<OrphanList>, Ap
     let service = storage(&state)?;
     Ok(Json(OrphanList {
         volumes: service.orphans().await?,
+    }))
+}
+
+/// Boot admission, boot preparation latency and pool usage, for dashboards
+/// and benchmarks. `pool` is absent when the helper cannot be asked.
+#[derive(Debug, Serialize, Deserialize)]
+pub struct StorageMetrics {
+    pub bootstorm: super::bootstorm::BootstormStatus,
+    pub prepare_ms: super::bootstorm::Percentiles,
+    pub live_sessions: usize,
+    pub pool: Option<diskora_storage::PoolStatus>,
+    pub cache: Option<CacheView>,
+}
+
+/// The read cache, with its hit ratio.
+#[derive(Debug, Serialize, Deserialize)]
+pub struct CacheView {
+    #[serde(flatten)]
+    pub status: diskora_storage::CacheStatus,
+    pub read_hit_ratio: Option<f64>,
+}
+
+impl From<diskora_storage::CacheStatus> for CacheView {
+    fn from(status: diskora_storage::CacheStatus) -> Self {
+        Self {
+            read_hit_ratio: status.read_hit_ratio(),
+            status,
+        }
+    }
+}
+
+async fn cache_status(State(state): State<AdminState>) -> Result<Json<CacheView>, ApiError> {
+    let service = storage(&state)?;
+    let status = service
+        .storage
+        .cache_status()
+        .await
+        .map_err(OpError::from)?;
+    Ok(Json(status.into()))
+}
+
+async fn cache_attach(
+    State(state): State<AdminState>,
+    headers: HeaderMap,
+) -> Result<Response, ApiError> {
+    let service = storage(&state)?;
+    let status = service
+        .storage
+        .cache_status()
+        .await
+        .map_err(OpError::from)?;
+    if !status.configured {
+        return Err(ApiError::new(
+            StatusCode::CONFLICT,
+            "cache_not_configured",
+            "no cache_volume is configured in the helper's helper.toml",
+        ));
+    }
+    submit(
+        service,
+        &headers,
+        ops::CACHE_ATTACH,
+        ops::POOL_RESOURCE.to_owned(),
+        json!({}),
+    )
+    .await
+}
+
+async fn cache_detach(
+    State(state): State<AdminState>,
+    headers: HeaderMap,
+) -> Result<Response, ApiError> {
+    let service = storage(&state)?;
+    submit(
+        service,
+        &headers,
+        ops::CACHE_DETACH,
+        ops::POOL_RESOURCE.to_owned(),
+        json!({}),
+    )
+    .await
+}
+
+async fn metrics(State(state): State<AdminState>) -> Result<Json<StorageMetrics>, ApiError> {
+    let service = storage(&state)?;
+    Ok(Json(StorageMetrics {
+        bootstorm: service.scheduler.status(),
+        prepare_ms: service.prepare_latency(),
+        live_sessions: service.catalog.live_sessions().await?.len(),
+        pool: service.storage.pool_status().await.ok(),
+        cache: service.storage.cache_status().await.ok().map(Into::into),
     }))
 }
 

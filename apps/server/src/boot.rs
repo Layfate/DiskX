@@ -30,10 +30,6 @@ use crate::db::{ClientState, ClientStore, Profile, StoreError};
 use crate::mac::MacAddress;
 use crate::storage::{BootPlan, SanbootTarget, StorageService};
 
-/// Seconds iPXE waits before asking again when a previous session of the
-/// client is still logged in.
-const RETRY_SECONDS: u32 = 10;
-
 /// Diagnostic payloads are a kernel and a small initramfs; refuse anything
 /// that would make holding them in memory unreasonable.
 const MAX_ARTIFACT_BYTES: u64 = 512 * 1024 * 1024;
@@ -220,10 +216,13 @@ impl BootService {
                             "serving system-disk script");
                         Script::ok(sanboot_script(mac, &target))
                     }
-                    BootPlan::Retry(why) => {
-                        tracing::info!(client.id = %client.id, %mac, reason = %why,
-                            "previous session still attached; client will retry");
-                        Script::ok(self.retry_script(mac, &why))
+                    BootPlan::Retry {
+                        reason,
+                        after_seconds,
+                    } => {
+                        tracing::info!(client.id = %client.id, %mac, %reason, after_seconds,
+                            "system-disk boot deferred; client will retry");
+                        Script::ok(self.retry_script(mac, &reason, after_seconds))
                     }
                     BootPlan::Refuse(why) => {
                         tracing::warn!(client.id = %client.id, %mac, reason = %why,
@@ -247,11 +246,11 @@ impl BootService {
         }
     }
 
-    fn retry_script(&self, mac: MacAddress, why: &str) -> String {
+    fn retry_script(&self, mac: MacAddress, why: &str, after: u32) -> String {
         format!(
             "#!ipxe\n\
-             echo Diskora: {mac} waits for its previous session to detach ({why})\n\
-             sleep {RETRY_SECONDS}\n\
+             echo Diskora: {mac} waits {after}s: {why}\n\
+             sleep {after}\n\
              chain --autofree --replace {base}/boot/v1/clients/{mac}.ipxe || exit\n",
             why = ipxe_text(why),
             base = self.base_url,

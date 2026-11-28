@@ -109,6 +109,10 @@ impl Service {
         Ok(v)
     }
 
+    fn cache_status(&self) -> HelperResult<diskora_storage::CacheStatus> {
+        self.lvm.cache_status(self.config.cache_volume.as_deref())
+    }
+
     fn device(&self, name: &VolumeName) -> PathBuf {
         self.config.device_path(name.as_str())
     }
@@ -285,6 +289,41 @@ impl Service {
                 Ok(Reply::Done)
             }
             Request::TargetSessions { name } => Ok(Reply::Sessions(self.lio.sessions(&name)?)),
+            Request::CacheStatus {} => Ok(Reply::Cache(self.cache_status()?)),
+            Request::CacheAttach {} => {
+                let cache = self.config.cache_volume.as_deref().ok_or_else(|| {
+                    HelperError::invalid("no cache_volume is configured in helper.toml")
+                })?;
+                let _m = lock(&self.metadata);
+                let status = self.cache_status()?;
+                if status.attached {
+                    if status.mode.as_deref() != Some("writethrough") {
+                        return Err(HelperError::new(
+                            ErrorCode::Exists,
+                            format!(
+                                "a cache in {} mode is already attached; Diskora only uses writethrough",
+                                status.mode.as_deref().unwrap_or("unknown")
+                            ),
+                        ));
+                    }
+                    return Ok(Reply::Cache(status));
+                }
+                if status.size_bytes.is_none() {
+                    return Err(HelperError::not_found(format!(
+                        "cache volume {}/{cache} does not exist",
+                        self.config.volume_group
+                    )));
+                }
+                self.lvm.cache_attach(cache)?;
+                Ok(Reply::Cache(self.cache_status()?))
+            }
+            Request::CacheDetach {} => {
+                let _m = lock(&self.metadata);
+                if self.cache_status()?.attached {
+                    self.lvm.cache_detach()?;
+                }
+                Ok(Reply::Cache(self.cache_status()?))
+            }
             Request::TargetList {} => Ok(Reply::Targets(self.lio.list()?)),
         }
     }

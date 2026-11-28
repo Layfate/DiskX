@@ -35,6 +35,10 @@ pub struct HelperConfig {
     pub configfs: PathBuf,
     #[serde(default = "default_max_volume")]
     pub max_volume_bytes: u64,
+    /// An LV in the same volume group, on a fast device (NVMe), that may be
+    /// attached as a writethrough read cache in front of the thin pool's data.
+    /// The operator creates it; the helper only attaches and detaches it.
+    pub cache_volume: Option<String>,
 }
 
 #[derive(Debug, thiserror::Error)]
@@ -58,6 +62,8 @@ pub enum ConfigError {
     RelativePath(String),
     #[error("max_volume_bytes must be positive")]
     ZeroMaxVolume,
+    #[error("cache_volume must be an LVM name that is neither the thin pool nor a dsk- volume")]
+    CacheVolume,
 }
 
 impl HelperConfig {
@@ -86,6 +92,14 @@ impl HelperConfig {
         }
         if self.max_volume_bytes == 0 {
             return Err(ConfigError::ZeroMaxVolume);
+        }
+        if let Some(cache) = &self.cache_volume {
+            if !lvm_name_ok(cache)
+                || cache == &self.thin_pool
+                || cache.starts_with(diskora_storage::names::OWNED_PREFIX)
+            {
+                return Err(ConfigError::CacheVolume);
+            }
         }
         let paths = std::iter::once(("socket", &self.socket))
             .chain(std::iter::once(("configfs", &self.configfs)))
@@ -177,6 +191,18 @@ export_dirs = ["/var/lib/diskora/export"]
             ("allowed_uids = [998]", "allowed_uids = []"),
             ("\"/var/lib/diskora/import\"", "\"relative/import\""),
             ("iqn.2026-11.invalid.diskora", "iqn.bad"),
+            (
+                "thin_pool = \"pool\"",
+                "thin_pool = \"pool\"\ncache_volume = \"pool\"",
+            ),
+            (
+                "thin_pool = \"pool\"",
+                "thin_pool = \"pool\"\ncache_volume = \"dsk-c\"",
+            ),
+            (
+                "thin_pool = \"pool\"",
+                "thin_pool = \"pool\"\ncache_volume = \"../x\"",
+            ),
         ] {
             let text = BASE.replace(from, to);
             assert!(parse(&text).is_err(), "{to}");

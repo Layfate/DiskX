@@ -9,6 +9,7 @@
 //! cannot prove is Diskora's is left in place and marked `unknown`.
 
 pub mod api;
+pub mod bootstorm;
 pub mod catalog;
 pub mod jobs;
 mod ops;
@@ -31,6 +32,7 @@ use diskora_storage::{
 use crate::config::StorageConfig;
 use crate::db::{Assignment, Client, ClientStore, StoreError, Writeback};
 use crate::mac::MacAddress;
+use bootstorm::{Admission, Samples, Scheduler};
 use catalog::{Catalog, NewSession, Session, SessionState, Snapshot, SnapshotState};
 use jobs::{Job, Jobs, Outcome};
 
@@ -139,8 +141,12 @@ pub fn image_resource(id: Uuid) -> String {
 #[derive(Debug)]
 pub enum BootPlan {
     Sanboot(SanbootTarget),
-    /// A previous session of this client is still logged in; ask again soon.
-    Retry(String),
+    /// Ask again after `after_seconds`: a previous session of this client is
+    /// still logged in, or BootStorm admission deferred it.
+    Retry {
+        reason: String,
+        after_seconds: u32,
+    },
     /// Policy: nothing to boot (no published version, wrong state).
     Refuse(String),
     /// Storage cannot serve this client right now.
@@ -182,9 +188,16 @@ pub struct StorageService {
     event_seq: AtomicU64,
     /// Turns true at shutdown; open event streams end on it.
     closed: watch::Sender<bool>,
+    pub scheduler: Scheduler,
+    provisioning: tokio::sync::Semaphore,
+    /// How long preparing a boot took (ms), for admitted boots.
+    prepare_ms: Mutex<Samples>,
 }
 
 pub const BOOT_ACTOR: &str = "boot-listener";
+
+/// Longest a boot waits for a provisioning slot before it is told to retry.
+const PROVISION_WAIT: Duration = Duration::from_secs(5);
 
 fn random_secret() -> String {
     const ALPHABET: &[u8] = b"ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz23456789";
@@ -218,12 +231,15 @@ impl StorageService {
             catalog: Catalog::new(pool.clone()),
             clients,
             storage: StorageClient::new(backend),
-            config,
             jobs: Jobs::new(pool),
             locks: KeyedLocks::default(),
             events,
             event_seq: AtomicU64::new(0),
             closed: watch::channel(false).0,
+            scheduler: Scheduler::new(config.bootstorm.clone()),
+            provisioning: tokio::sync::Semaphore::new(config.bootstorm.max_provisioning),
+            prepare_ms: Mutex::new(Samples::default()),
+            config,
         })
     }
 
@@ -383,7 +399,8 @@ impl StorageService {
 
     // ---- boot ----
 
-    /// Prepares a system-disk client's session and export for this boot.
+    /// Prepares a system-disk client's session and export for this boot,
+    /// subject to BootStorm admission.
     pub async fn prepare_boot(&self, client: &Client) -> BootPlan {
         let Some(Assignment::SystemDisk {
             image_id,
@@ -393,17 +410,82 @@ impl StorageService {
         else {
             return BootPlan::Refuse("not assigned system-disk".into());
         };
+        if let Admission::Defer {
+            position,
+            waiting,
+            booting,
+            retry_after,
+        } = self.scheduler.request(client.id, &client.mac.to_string())
+        {
+            return BootPlan::Retry {
+                reason: format!(
+                    "boot storm: {booting} booting, this client is {} of {waiting} waiting",
+                    position + 1
+                ),
+                after_seconds: retry_after,
+            };
+        }
+        let plan = self
+            .prepare_admitted(client, image_id, pin, writeback)
+            .await;
+        if !matches!(plan, BootPlan::Sanboot(_)) {
+            // Not booting from storage after all: free the slot.
+            self.scheduler.release(client.id);
+        }
+        plan
+    }
+
+    fn retry_after(&self, mac: MacAddress) -> u32 {
+        let retry = self.config.bootstorm.retry_seconds;
+        retry + bootstorm::jitter(&mac.to_string(), retry)
+    }
+
+    /// Recent prepare-boot latencies of admitted boots, in milliseconds.
+    pub fn prepare_latency(&self) -> bootstorm::Percentiles {
+        self.prepare_ms
+            .lock()
+            .unwrap_or_else(|e| e.into_inner())
+            .summary()
+    }
+
+    async fn prepare_admitted(
+        &self,
+        client: &Client,
+        image_id: Uuid,
+        pin: Option<Uuid>,
+        writeback: Writeback,
+    ) -> BootPlan {
+        let Ok(Ok(_permit)) =
+            tokio::time::timeout(PROVISION_WAIT, self.provisioning.acquire()).await
+        else {
+            return BootPlan::Retry {
+                reason: "storage is preparing other clients".into(),
+                after_seconds: self.retry_after(client.mac),
+            };
+        };
+        let started = tokio::time::Instant::now();
         let _guard = self.lock(&client_resource(client.id)).await;
-        match self.prepare_locked(client, image_id, pin, writeback).await {
+        let plan = match self.prepare_locked(client, image_id, pin, writeback).await {
             Ok(plan) => plan,
             Err(err) => match err.code {
-                "storage_busy" | "session_attached" => BootPlan::Retry(err.message),
+                "storage_busy" | "session_attached" => BootPlan::Retry {
+                    reason: err.message,
+                    after_seconds: self.retry_after(client.mac),
+                },
                 "no_published_version" | "invalid_state" | "not_found" => {
                     BootPlan::Refuse(err.message)
                 }
                 _ => BootPlan::Unavailable(err.to_string()),
             },
+        };
+        if matches!(plan, BootPlan::Sanboot(_)) {
+            let ms = u64::try_from(started.elapsed().as_millis()).unwrap_or(u64::MAX);
+            self.prepare_ms
+                .lock()
+                .unwrap_or_else(|e| e.into_inner())
+                .push(ms);
         }
+        plan
     }
 
     async fn prepare_locked(

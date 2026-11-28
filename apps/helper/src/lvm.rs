@@ -4,7 +4,7 @@
 //! [`VolumeName`] and that carry the `diskora` tag. Nothing else is listed,
 //! changed or removed.
 
-use diskora_storage::{PoolStatus, VolumeInfo, VolumeName};
+use diskora_storage::{CacheStatus, PoolStatus, VolumeInfo, VolumeName};
 use serde::Deserialize;
 
 use crate::args;
@@ -12,6 +12,10 @@ use crate::cmd::run;
 use crate::error::{HelperError, HelperResult};
 
 pub const OWNER_TAG: &str = "diskora";
+
+const CACHE_FIELDS: &str = "lv_name,lv_size,segtype,cache_mode,cache_total_blocks,\
+    cache_used_blocks,cache_dirty_blocks,cache_read_hits,cache_read_misses,\
+    cache_write_hits,cache_write_misses";
 
 pub struct Lvm {
     pub vg: String,
@@ -41,6 +45,15 @@ struct LvRow {
     lv_tags: String,
     data_percent: String,
     metadata_percent: String,
+    segtype: String,
+    cache_mode: String,
+    cache_total_blocks: String,
+    cache_used_blocks: String,
+    cache_dirty_blocks: String,
+    cache_read_hits: String,
+    cache_read_misses: String,
+    cache_write_hits: String,
+    cache_write_misses: String,
 }
 
 fn parse_report(json: &str) -> HelperResult<Vec<LvRow>> {
@@ -58,6 +71,49 @@ fn num(field: &str, value: &str) -> HelperResult<u64> {
 
 fn percent(value: &str) -> f64 {
     value.trim().parse().unwrap_or(0.0)
+}
+
+fn opt_num(value: &str) -> Option<u64> {
+    value.trim().parse().ok()
+}
+
+/// `[name]` (hidden) or `name`.
+fn bare(name: &str) -> &str {
+    name.trim_start_matches('[').trim_end_matches(']')
+}
+
+/// Cache state from an `lvs -a` report. When the pool's data is cached, the
+/// pool or its `_tdata` sub-volume has segment type `cache`, and the cache
+/// volume itself appears as `<name>_cvol`.
+fn cache_from_rows(rows: &[LvRow], pool: &str, cache: Option<&str>) -> CacheStatus {
+    let mut status = CacheStatus {
+        configured: cache.is_some(),
+        cache_volume: cache.map(str::to_owned),
+        ..CacheStatus::default()
+    };
+    if let Some(name) = cache {
+        let cvol = format!("{name}_cvol");
+        status.size_bytes = rows
+            .iter()
+            .find(|r| bare(&r.lv_name) == name || bare(&r.lv_name) == cvol)
+            .and_then(|r| opt_num(&r.lv_size));
+    }
+    let tdata = format!("{pool}_tdata");
+    if let Some(r) = rows
+        .iter()
+        .find(|r| r.segtype == "cache" && (bare(&r.lv_name) == pool || bare(&r.lv_name) == tdata))
+    {
+        status.attached = true;
+        status.mode = Some(r.cache_mode.trim().to_owned()).filter(|m| !m.is_empty());
+        status.total_blocks = opt_num(&r.cache_total_blocks);
+        status.used_blocks = opt_num(&r.cache_used_blocks);
+        status.dirty_blocks = opt_num(&r.cache_dirty_blocks);
+        status.read_hits = opt_num(&r.cache_read_hits);
+        status.read_misses = opt_num(&r.cache_read_misses);
+        status.write_hits = opt_num(&r.cache_write_hits);
+        status.write_misses = opt_num(&r.cache_write_misses);
+    }
+    status
 }
 
 /// Volumes from an `lvs` report that Diskora owns in `pool`.
@@ -212,6 +268,68 @@ impl Lvm {
             .ok_or_else(|| HelperError::backend(format!("{name} missing after snapshot")))
     }
 
+    pub fn cache_status(&self, cache: Option<&str>) -> HelperResult<CacheStatus> {
+        let out = run(
+            "lvm",
+            args![
+                "lvs",
+                "-a",
+                "--reportformat",
+                "json",
+                "--units",
+                "b",
+                "--nosuffix",
+                "-o",
+                CACHE_FIELDS,
+                self.vg
+            ],
+        )?;
+        Ok(cache_from_rows(&parse_report(&out)?, &self.pool, cache))
+    }
+
+    /// Runs `lvconvert` on the pool, or on its data sub-volume when this LVM
+    /// wants the cache placed there explicitly.
+    fn convert_pool_data(&self, args: &[&str]) -> HelperResult<()> {
+        let mut first_err = None;
+        for target in [self.pool.clone(), format!("{}_tdata", self.pool)] {
+            let qualified = self.qualified(&target);
+            let mut argv: Vec<&std::ffi::OsStr> = args.iter().map(std::ffi::OsStr::new).collect();
+            argv.push(std::ffi::OsStr::new(&qualified));
+            match run("lvm", &argv) {
+                Ok(_) => {
+                    tracing::info!(target = %qualified, op = %args.join(" "), "pool data converted");
+                    return Ok(());
+                }
+                Err(err) => {
+                    tracing::warn!(target = %qualified, error = %err, "lvconvert refused");
+                    first_err.get_or_insert(err);
+                }
+            }
+        }
+        Err(first_err.expect("tried at least once"))
+    }
+
+    /// Attaches `cache` in writethrough mode. Writeback is never used: the
+    /// pool must hold every acknowledged write.
+    pub fn cache_attach(&self, cache: &str) -> HelperResult<()> {
+        let cachevol = self.qualified(cache);
+        self.convert_pool_data(&[
+            "lvconvert",
+            "--yes",
+            "--type",
+            "cache",
+            "--cachevol",
+            &cachevol,
+            "--cachemode",
+            "writethrough",
+        ])
+    }
+
+    /// Detaches the cache and keeps its volume.
+    pub fn cache_detach(&self) -> HelperResult<()> {
+        self.convert_pool_data(&["lvconvert", "--yes", "--splitcache"])
+    }
+
     pub fn protect(&self, name: &VolumeName) -> HelperResult<()> {
         run(
             "lvm",
@@ -256,5 +374,37 @@ mod tests {
         assert!(vols[0].read_only && !vols[0].open);
         assert_eq!(vols[1].origin.as_deref(), Some("dsk-i-1"));
         assert!(!vols[1].read_only && vols[1].open);
+    }
+
+    #[test]
+    fn reads_cache_state_from_hidden_volumes() {
+        let detached = r#"{"report": [{"lv": [
+            {"lv_name":"pool","lv_size":"4294967296","segtype":"thin-pool"},
+            {"lv_name":"[pool_tdata]","lv_size":"4294967296","segtype":"linear"},
+            {"lv_name":"nvme","lv_size":"268435456","segtype":"linear"}
+        ]}]}"#;
+        let s = cache_from_rows(&parse_report(detached).unwrap(), "pool", Some("nvme"));
+        assert!(s.configured && !s.attached);
+        assert_eq!(s.size_bytes, Some(268_435_456));
+        assert_eq!(s.read_hit_ratio(), None);
+
+        let attached = r#"{"report": [{"lv": [
+            {"lv_name":"pool","lv_size":"4294967296","segtype":"thin-pool"},
+            {"lv_name":"[pool_tdata]","lv_size":"4294967296","segtype":"cache",
+             "cache_mode":"writethrough","cache_total_blocks":"4096","cache_used_blocks":"120",
+             "cache_dirty_blocks":"0","cache_read_hits":"300","cache_read_misses":"100",
+             "cache_write_hits":"5","cache_write_misses":"7"},
+            {"lv_name":"[pool_tdata_corig]","lv_size":"4294967296","segtype":"linear"},
+            {"lv_name":"[nvme_cvol]","lv_size":"268435456","segtype":"linear"}
+        ]}]}"#;
+        let s = cache_from_rows(&parse_report(attached).unwrap(), "pool", Some("nvme"));
+        assert!(s.attached);
+        assert_eq!(s.mode.as_deref(), Some("writethrough"));
+        assert_eq!(s.size_bytes, Some(268_435_456));
+        assert_eq!((s.used_blocks, s.dirty_blocks), (Some(120), Some(0)));
+        assert_eq!(s.read_hit_ratio(), Some(0.75));
+
+        let unconfigured = cache_from_rows(&parse_report(detached).unwrap(), "pool", None);
+        assert!(!unconfigured.configured && unconfigured.size_bytes.is_none());
     }
 }

@@ -19,8 +19,8 @@ use std::sync::Arc;
 pub use client::HelperClient;
 pub use names::{ChapCredentials, Iqn, IqnPrefix, NameError, TargetName, VolumeName};
 pub use protocol::{
-    ErrorCode, ImportResult, PartitionLayout, PoolStatus, Reply, Request, SourceFormat, TargetInfo,
-    VolumeInfo, VolumeRef,
+    CacheStatus, ErrorCode, ImportResult, PartitionLayout, PoolStatus, Reply, Request,
+    SourceFormat, TargetInfo, VolumeInfo, VolumeRef,
 };
 
 pub type BoxFuture<'a, T> = Pin<Box<dyn Future<Output = T> + Send + 'a>>;
@@ -225,6 +225,18 @@ impl StorageClient {
     pub async fn target_sessions(&self, name: &TargetName) -> Result<Vec<Iqn>, StorageError> {
         expect!(self, Request::TargetSessions { name: name.clone() },
             CallOptions::default(), Reply::Sessions(s) => s)
+    }
+
+    pub async fn cache_status(&self) -> Result<CacheStatus, StorageError> {
+        expect!(self, Request::CacheStatus {}, CallOptions::default(), Reply::Cache(c) => c)
+    }
+
+    pub async fn cache_attach(&self) -> Result<CacheStatus, StorageError> {
+        expect!(self, Request::CacheAttach {}, CallOptions::default(), Reply::Cache(c) => c)
+    }
+
+    pub async fn cache_detach(&self) -> Result<CacheStatus, StorageError> {
+        expect!(self, Request::CacheDetach {}, CallOptions::default(), Reply::Cache(c) => c)
     }
 
     pub async fn target_list(&self) -> Result<Vec<TargetInfo>, StorageError> {

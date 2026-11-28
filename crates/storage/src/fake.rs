@@ -11,8 +11,8 @@ use std::sync::Mutex;
 
 use crate::names::{ChapCredentials, Iqn, IqnPrefix, TargetName, VolumeName};
 use crate::protocol::{
-    ErrorCode, ImportResult, PartitionLayout, PoolStatus, Reply, Request, SourceFormat, TargetInfo,
-    VolumeInfo, VolumeRef,
+    CacheStatus, ErrorCode, ImportResult, PartitionLayout, PoolStatus, Reply, Request,
+    SourceFormat, TargetInfo, VolumeInfo, VolumeRef,
 };
 use crate::{blake3_hex, BoxFuture, CallOptions, Storage, StorageError};
 
@@ -42,6 +42,7 @@ struct State {
     calls: Vec<&'static str>,
     next_uuid: u64,
     available: bool,
+    cache: CacheStatus,
 }
 
 pub struct FakeStorage {
@@ -71,6 +72,12 @@ impl FakeStorage {
                 calls: Vec::new(),
                 next_uuid: 1,
                 available: true,
+                cache: CacheStatus {
+                    configured: true,
+                    cache_volume: Some("cache".into()),
+                    size_bytes: Some(1 << 30),
+                    ..CacheStatus::default()
+                },
             }),
             iqn_prefix: IqnPrefix::parse("iqn.2026-11.invalid.diskora").expect("valid"),
             portal: "192.0.2.10:3260".to_owned(),
@@ -96,6 +103,17 @@ impl FakeStorage {
         let mut s = self.lock();
         s.data_percent = data_percent;
         s.metadata_percent = metadata_percent;
+    }
+
+    /// Sets read counters on an attached cache; `configured` false makes
+    /// attach fail as with no cache volume in the helper's configuration.
+    pub fn set_cache(&self, configured: bool, read_hits: u64, read_misses: u64) {
+        let mut s = self.lock();
+        s.cache.configured = configured;
+        if s.cache.attached {
+            s.cache.read_hits = Some(read_hits);
+            s.cache.read_misses = Some(read_misses);
+        }
     }
 
     /// Ops called so far, in order.
@@ -399,6 +417,39 @@ impl FakeStorage {
                 } else {
                     Vec::new()
                 }))
+            }
+            Request::CacheStatus {} => Ok(Reply::Cache(s.cache.clone())),
+            Request::CacheAttach {} => {
+                if !s.cache.configured {
+                    return Err(bad("no cache_volume is configured"));
+                }
+                if !s.cache.attached {
+                    let c = &mut s.cache;
+                    c.attached = true;
+                    c.mode = Some("writethrough".into());
+                    c.total_blocks = Some(16384);
+                    for v in [
+                        &mut c.used_blocks,
+                        &mut c.dirty_blocks,
+                        &mut c.read_hits,
+                        &mut c.read_misses,
+                        &mut c.write_hits,
+                        &mut c.write_misses,
+                    ] {
+                        *v = Some(0);
+                    }
+                }
+                Ok(Reply::Cache(s.cache.clone()))
+            }
+            Request::CacheDetach {} => {
+                let configured = s.cache.configured;
+                s.cache = CacheStatus {
+                    configured,
+                    cache_volume: Some("cache".into()),
+                    size_bytes: Some(1 << 30),
+                    ..CacheStatus::default()
+                };
+                Ok(Reply::Cache(s.cache.clone()))
             }
             Request::TargetList {} => Ok(Reply::Targets(
                 s.targets

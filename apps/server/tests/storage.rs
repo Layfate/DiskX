@@ -47,6 +47,7 @@ fn storage_config(retention: u32) -> StorageConfig {
         max_metadata_percent: 75.0,
         snapshot_retention: retention,
         job_workers: 2,
+        bootstorm: Default::default(),
     }
 }
 
@@ -58,7 +59,11 @@ impl Rig {
     async fn with_retention(retention: u32) -> Self {
         let lab = Lab::new();
         let fake = Arc::new(FakeStorage::new());
-        Self::build(lab, fake, retention).await
+        Self::build(lab, fake, storage_config(retention)).await
+    }
+
+    async fn with_config(config: StorageConfig) -> Self {
+        Self::build(Lab::new(), Arc::new(FakeStorage::new()), config).await
     }
 
     /// A fresh service on the same catalog and backend, as after a restart.
@@ -67,12 +72,12 @@ impl Rig {
             lab, fake, store, ..
         } = self;
         store.close().await;
-        Self::build(lab, fake, 7).await
+        Self::build(lab, fake, storage_config(7)).await
     }
 
-    async fn build(lab: Lab, fake: Arc<FakeStorage>, retention: u32) -> Self {
+    async fn build(lab: Lab, fake: Arc<FakeStorage>, config: StorageConfig) -> Self {
         let store = lab.store().await;
-        let service = StorageService::new(store.clone(), fake.clone(), storage_config(retention));
+        let service = StorageService::new(store.clone(), fake.clone(), config);
         service.recover_at_startup().await.unwrap();
         let (tx, rx) = watch::channel(false);
         service.spawn_workers(rx);
@@ -534,7 +539,16 @@ async fn disposable_writes_are_discarded_after_verified_detach() {
     let reply = rig.boot(MAC_A).await;
     assert_eq!(reply.status, StatusCode::OK);
     let script = reply.text();
-    assert!(script.contains("sleep 10"), "{script}");
+    let sleep: u32 = script
+        .lines()
+        .find_map(|l| l.strip_prefix("sleep "))
+        .expect("a retry script sleeps")
+        .parse()
+        .unwrap();
+    assert!(
+        (10..=15).contains(&sleep),
+        "retry_seconds plus per-MAC jitter: {script}"
+    );
     assert!(script.contains(&format!(
         "chain --autofree --replace {BASE}/boot/v1/clients/{MAC_A}.ipxe"
     )));
@@ -1078,4 +1092,146 @@ async fn reconcile_finishes_removing_a_failed_imports_volume() {
     assert!(v2.volume_uuid.is_none());
     assert_eq!(rig.published_number("win11").await, Some(1));
     assert!(rig.service.orphans().await.unwrap().is_empty());
+}
+
+#[tokio::test]
+async fn boot_storm_admits_in_bounded_fair_waves() {
+    let mut config = storage_config(7);
+    config.bootstorm.max_booting = 2;
+    config.bootstorm.boot_window_seconds = 1;
+    let rig = Rig::with_config(config).await;
+    rig.published_image("win11", 1).await;
+    let macs = [
+        "52:54:00:bb:00:01",
+        "52:54:00:bb:00:02",
+        "52:54:00:bb:00:03",
+        "52:54:00:bb:00:04",
+    ];
+    let mut ids = Vec::new();
+    for mac in macs {
+        ids.push(rig.system_disk_client(mac, "win11", "persistent").await);
+    }
+    let sanboots = |script: &str| script.contains("sanboot --keep");
+
+    // Everyone powers on together: two are admitted, two wait in order.
+    for mac in &macs[..2] {
+        assert!(sanboots(&rig.boot(mac).await.text()));
+    }
+    for (i, mac) in macs[2..].iter().enumerate() {
+        let script = rig.boot(mac).await.text();
+        assert!(!sanboots(&script), "{script}");
+        assert!(
+            script.contains(&format!("this client is {} of", i + 1)),
+            "{script}"
+        );
+        assert!(script.contains("chain --autofree --replace"), "{script}");
+    }
+    assert!(
+        rig.session(ids[2]).await.is_none(),
+        "a deferred client has no session yet"
+    );
+    let m = get(&rig.admin, "/api/v1/storage/metrics", Some(TOKEN))
+        .await
+        .json();
+    assert_eq!(m["bootstorm"]["booting"], 2);
+    assert_eq!(m["bootstorm"]["waiting"][0], ids[2].to_string());
+    assert_eq!(m["bootstorm"]["waiting"][1], ids[3].to_string());
+    assert_eq!(m["live_sessions"], 2);
+    assert_eq!(m["prepare_ms"]["count"], 2);
+
+    // A repeat request inside a boot window is not a new slot.
+    assert!(sanboots(&rig.boot(macs[0]).await.text()));
+    // The fourth client cannot overtake the third.
+    assert!(!sanboots(&rig.boot(macs[3]).await.text()));
+
+    // The first wave's windows end; the waiters get in, in order.
+    tokio::time::sleep(std::time::Duration::from_millis(1100)).await;
+    assert!(sanboots(&rig.boot(macs[2]).await.text()));
+    assert!(sanboots(&rig.boot(macs[3]).await.text()));
+    let m = get(&rig.admin, "/api/v1/storage/metrics", Some(TOKEN))
+        .await
+        .json();
+    assert_eq!(m["bootstorm"]["admitted_total"], 4);
+    assert_eq!(m["bootstorm"]["waiting"].as_array().unwrap().len(), 0);
+    assert!(m["bootstorm"]["wait_ms"]["max"].as_u64().unwrap() >= 1000);
+}
+
+#[tokio::test]
+async fn a_refused_boot_frees_its_slot() {
+    let mut config = storage_config(7);
+    config.bootstorm.max_booting = 1;
+    let rig = Rig::with_config(config).await;
+    rig.published_image("win11", 1).await;
+    rig.system_disk_client(MAC_A, "win11", "persistent").await;
+    let b = rig.system_disk_client(MAC_B, "win11", "persistent").await;
+    // A's boot fails on storage, so it never holds the only slot.
+    rig.fake.set_available(false);
+    assert_eq!(
+        rig.boot(MAC_A).await.status,
+        StatusCode::SERVICE_UNAVAILABLE
+    );
+    rig.fake.set_available(true);
+    assert!(rig.boot(MAC_B).await.text().contains("sanboot --keep"));
+    assert!(rig.session(b).await.is_some());
+}
+
+#[tokio::test]
+async fn read_cache_attaches_writethrough_and_reports_hits() {
+    let rig = Rig::new().await;
+    let base = rig.published_image("win11", 1).await;
+    let client = rig.system_disk_client(MAC_A, "win11", "persistent").await;
+    rig.boot(MAC_A).await;
+
+    let job = rig
+        .job(Method::POST, "/api/v1/storage/cache/attach", None)
+        .await;
+    assert_eq!(job["state"], "succeeded", "{job}");
+    assert_eq!(job["result"]["mode"], "writethrough");
+    // Attaching again is a no-op, not a second cache.
+    let job = rig
+        .job(Method::POST, "/api/v1/storage/cache/attach", None)
+        .await;
+    assert_eq!(job["state"], "succeeded", "{job}");
+
+    rig.fake.set_cache(true, 300, 100);
+    let c = get(&rig.admin, "/api/v1/storage/cache", Some(TOKEN))
+        .await
+        .json();
+    assert_eq!(c["attached"], true);
+    assert_eq!(c["read_hit_ratio"], 0.75);
+    let m = get(&rig.admin, "/api/v1/storage/metrics", Some(TOKEN))
+        .await
+        .json();
+    assert_eq!(m["cache"]["read_hits"], 300);
+
+    // Clients keep booting and writing with the cache in place, and bases
+    // stay unchanged.
+    let session = rig.session(client).await.unwrap();
+    rig.fake.set_logged_in(&target_of(&session), true);
+    rig.fake
+        .guest_write(&volume_of(&session), 0, b"cached")
+        .unwrap();
+    rig.fake.set_logged_in(&target_of(&session), false);
+    assert!(rig.boot(MAC_A).await.text().contains("sanboot --keep"));
+    let base_name = rig.version_volume("win11", 1).await;
+    assert_eq!(rig.fake.volume_bytes(&base_name).unwrap(), base);
+
+    let job = rig
+        .job(Method::POST, "/api/v1/storage/cache/detach", None)
+        .await;
+    assert_eq!(job["state"], "succeeded", "{job}");
+    let c = get(&rig.admin, "/api/v1/storage/cache", Some(TOKEN))
+        .await
+        .json();
+    assert_eq!(c["attached"], false);
+    assert!(c["read_hit_ratio"].is_null());
+    let trail = get(&rig.admin, "/api/v1/audit", Some(TOKEN)).await.text();
+    assert!(trail.contains("cache.attach") && trail.contains("cache.detach"));
+
+    rig.fake.set_cache(false, 0, 0);
+    let reply = rig
+        .api(Method::POST, "/api/v1/storage/cache/attach", None)
+        .await;
+    assert_eq!(reply.status, StatusCode::CONFLICT);
+    assert_eq!(reply.json()["error"]["code"], "cache_not_configured");
 }

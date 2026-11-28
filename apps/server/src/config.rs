@@ -53,6 +53,9 @@ pub struct StorageConfig {
     /// Jobs that run at the same time (each on a different resource).
     #[serde(default = "default_job_workers")]
     pub job_workers: usize,
+    /// Boot admission when many clients start at once.
+    #[serde(default)]
+    pub bootstorm: crate::storage::bootstorm::BootstormConfig,
 }
 
 #[derive(Debug, Clone, Deserialize)]
@@ -307,6 +310,8 @@ pub enum ConfigError {
     InvalidWorkers,
     #[error("storage.helper_socket must be an absolute path")]
     RelativeHelperSocket,
+    #[error("{0}")]
+    InvalidBootstorm(&'static str),
 }
 
 impl ServerConfig {
@@ -515,6 +520,10 @@ fn validate_storage(storage: &StorageConfig) -> Result<(), ConfigError> {
     if !is_absolute_unixlike(&storage.helper_socket) {
         return Err(ConfigError::RelativeHelperSocket);
     }
+    storage
+        .bootstorm
+        .validate()
+        .map_err(ConfigError::InvalidBootstorm)?;
     Ok(())
 }
 

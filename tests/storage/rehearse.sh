@@ -30,6 +30,13 @@
 #              the next boot, and the base is unchanged
 #   snapshot   snapshot, overwrite, restore: the restored session holds the
 #              snapshot's data
+#   cache      a second loop device stands in for NVMe: its cache LV is
+#              attached writethrough in front of the pool's data, a client
+#              boots through it (counters move), the write and snapshot
+#              checks run with it in place, and after detach the data is on
+#              the pool with no dirty blocks
+#   storm      three clients power on together with max_booting = 2: never
+#              more than two admitted at once, all three reach ready
 #   admission  a pool threshold below current usage refuses a new session
 #   kill-helper / kill-server
 #              SIGKILL mid-import: the published pointer is unchanged, the
@@ -62,8 +69,10 @@ MAC_UEFI=52:54:00:d5:03:02
 MAC_HOST=52:54:00:d5:03:09
 
 declare -A PID=()
+declare -A VMTAP=()
 W=""
 LOOP=""
+LOOP2=""
 FAILED=0
 TAPS=0
 SVC_UID=""
@@ -163,10 +172,12 @@ cleanup() {
         lvm lvremove -y "$VG" >/dev/null 2>&1
         lvm vgremove -y "$VG" >/dev/null 2>&1
     fi
-    if [ -n "$LOOP" ]; then
-        lvm pvremove -y "$LOOP" >/dev/null 2>&1
-        losetup -d "$LOOP" 2>/dev/null
-    fi
+    local dev
+    for dev in "$LOOP" "$LOOP2"; do
+        [ -n "$dev" ] || continue
+        lvm pvremove -y "$dev" >/dev/null 2>&1
+        losetup -d "$dev" 2>/dev/null
+    done
     ip link del "$HOST_IF" 2>/dev/null
     ip netns del "$NS" 2>/dev/null
     [ -n "$W" ] && rm -rf "$W"
@@ -190,7 +201,7 @@ preflight() {
         [ -f "$f" ] || die "missing file: $f"
     done
     local m
-    for m in target_core_mod target_core_iblock iscsi_target_mod dm_thin_pool; do
+    for m in target_core_mod target_core_iblock iscsi_target_mod dm_thin_pool dm_cache; do
         modprobe "$m" || die "cannot load kernel module $m"
     done
     mountpoint -q /sys/kernel/config || mount -t configfs none /sys/kernel/config
@@ -237,9 +248,15 @@ build_pool() {
     LOOP=$(losetup --find --show "$W/pool.img")
     lvm pvcreate -y "$LOOP" > /dev/null
     lvm vgcreate -y "$VG" "$LOOP" > /dev/null
-    lvm lvcreate -y --type thin-pool -L 4G --poolmetadatasize 64M -n pool "$VG" > /dev/null
-    lvm lvs "$VG" > "$EVIDENCE/lvs-initial.txt"
-    result setup thin-pool passed "{\"loop\":\"$LOOP\",\"size\":\"4G\"}"
+    lvm lvcreate -y --type thin-pool -L 4G --poolmetadatasize 64M -n pool "$VG" "$LOOP" > /dev/null
+    # A second device stands in for NVMe and holds only the cache volume.
+    truncate -s 1G "$W/nvme.img"
+    LOOP2=$(losetup --find --show "$W/nvme.img")
+    lvm pvcreate -y "$LOOP2" > /dev/null
+    lvm vgextend -y "$VG" "$LOOP2" > /dev/null
+    lvm lvcreate -y -L 256M -n nvme "$VG" "$LOOP2" > /dev/null
+    lvm lvs -a "$VG" > "$EVIDENCE/lvs-initial.txt"
+    result setup thin-pool passed "{\"loop\":\"$LOOP\",\"size\":\"4G\",\"cache_device\":\"$LOOP2\"}"
 }
 
 build_users() {
@@ -287,7 +304,7 @@ EOF
     wait_for 10 grep -q "TFTP root is" "$EVIDENCE/dnsmasq.log" || die "dnsmasq did not start"
 }
 
-write_configs() { # max_data_percent
+write_configs() { # max_data_percent [max_booting]
     cat > "$W/helper.toml" <<EOF
 allowed_uids = [$SVC_UID]
 socket_gid = $SVC_GID
@@ -298,6 +315,7 @@ portal = "$PORTAL"
 iqn_prefix = "$PREFIX"
 import_dirs = ["$W/import"]
 export_dirs = ["$W/export"]
+cache_volume = "nvme"
 EOF
     cat > "$W/diskora.toml" <<EOF
 [admin]
@@ -321,6 +339,11 @@ portal = "$PORTAL"
 initiator_prefix = "$PREFIX"
 max_data_percent = $1
 snapshot_retention = 3
+
+[storage.bootstorm]
+max_booting = ${2:-16}
+boot_window_seconds = 20
+retry_seconds = 5
 EOF
 }
 
@@ -375,13 +398,14 @@ vm_start() { # name firmware mac console
     esac
     : > "$console"
     VM_STARTED_AT=$SECONDS
-    VM_TAP=$tap
+    VMTAP[$name]=$tap
     start_bg "vm-$name" "$EVIDENCE/$name.qemu.log" ip netns exec "$NS" qemu-system-x86_64 "${args[@]}"
 }
 
 vm_stop() { # name
     stop_bg "vm-$1" KILL
-    ip -n "$NS" link del "$VM_TAP" 2>/dev/null || true
+    ip -n "$NS" link del "${VMTAP[$1]}" 2>/dev/null || true
+    unset "VMTAP[$1]"
 }
 
 # ---------------------------------------------------------------- catalog helpers
@@ -634,6 +658,89 @@ scenario_write_and_snapshot() {
     HOST_ID=$id
 }
 
+cache_field() { # python expr over d (the cache view)
+    dsk --json storage cache status | jget "$1"
+}
+
+pool_data_segtype() {
+    lvm lvs -a --noheadings -o lv_name,segtype "$VG" | awk '$1 ~ /^\[?pool(_tdata)?\]?$/ {print $2}' | sort -u | tr '\n' ' '
+}
+
+scenario_cache_attach() {
+    log "=== cache: writethrough dm-cache in front of the pool's data"
+    [ "$(cache_field "d['configured'] and not d['attached']")" = True ] || die "cache not configured and detached"
+    dsk storage cache attach > "$EVIDENCE/cache-attach.txt" 2>&1 || die "cache attach failed: $(cat "$EVIDENCE/cache-attach.txt")"
+    lvm lvs -a -o lv_name,segtype,cache_mode,devices "$VG" > "$EVIDENCE/lvs-cached.txt"
+    grep -q writethrough "$EVIDENCE/lvs-cached.txt" || die "LVM does not report a writethrough cache"
+    [ "$(cache_field "d['mode']")" = writethrough ] || die "the cache is not writethrough"
+    result cache attached passed "{\"segtypes\":\"$(pool_data_segtype)\"}"
+
+    local before after
+    before=$(cache_field "(d['read_hits'] or 0) + (d['read_misses'] or 0)")
+    boot_check cache-boot legacy "$MAC_LEGACY" "$LEGACY_ID"
+    vm_stop cache-boot
+    wait_detached "$LEGACY_ID"
+    after=$(cache_field "(d['read_hits'] or 0) + (d['read_misses'] or 0)")
+    [ "$after" -gt "$before" ] || die "no reads went through the cache ($before -> $after)"
+    dsk --json storage cache status > "$EVIDENCE/cache-after-boot.json"
+    result cache boot-through-cache passed "{\"reads_before\":$before,\"reads_after\":$after,\"seconds_to_ready\":$BOOT_SECONDS}"
+}
+
+scenario_cache_detach() {
+    log "=== cache: detach keeps every acknowledged write on the pool"
+    [ "$(cache_field "d['dirty_blocks'] or 0")" -eq 0 ] || die "a writethrough cache has dirty blocks"
+    dsk storage cache detach > "$EVIDENCE/cache-detach.txt" 2>&1 || die "cache detach failed: $(cat "$EVIDENCE/cache-detach.txt")"
+    [ "$(cache_field "d['attached']")" = False ] || die "the cache is still attached"
+    lvm lvs "$VG/nvme" > /dev/null 2>&1 || die "detach removed the cache volume"
+    local vol
+    vol=$(session_field "$HOST_ID" "d['session']['volume_name']")
+    [ "$(read_marker "/dev/$VG/$vol")" = DISKORA_GUEST_WRITE_1 ] || die "data written under the cache is not on the pool"
+    result cache detached-data-on-pool passed "{\"segtypes\":\"$(pool_data_segtype)\"}"
+}
+
+scenario_storm() {
+    log "=== storm: three clients at once, max_booting = 2"
+    stop_bg server
+    write_configs 85 2
+    start_server
+    local macs=(52:54:00:d5:04:01 52:54:00:d5:04:02 52:54:00:d5:04:03) ids=() i
+    for i in 0 1 2; do
+        ids+=("$(enroll_assign "${macs[$i]}" legacy persistent)")
+    done
+    local started=$SECONDS
+    for i in 0 1 2; do
+        vm_start "storm-$i" legacy "${macs[$i]}" "$EVIDENCE/storm-$i.console.log"
+    done
+    local peak=0 booting ready deadline=$((SECONDS + BOOT_TIMEOUT * 2)) times=()
+    declare -A done_at=()
+    while [ "$SECONDS" -lt "$deadline" ]; do
+        booting=$(dsk --json storage metrics | jget "d['bootstorm']['booting']")
+        [ "$booting" -gt "$peak" ] && peak=$booting
+        ready=0
+        for i in 0 1 2; do
+            if grep -q DISKORA_SAN_READY "$EVIDENCE/storm-$i.console.log"; then
+                ready=$((ready + 1))
+                [ -n "${done_at[$i]:-}" ] || done_at[$i]=$((SECONDS - started))
+            fi
+        done
+        [ "$ready" -eq 3 ] && break
+        sleep 1
+    done
+    dsk --json storage metrics > "$EVIDENCE/storm-metrics.json"
+    for i in 0 1 2; do vm_stop "storm-$i"; done
+    [ "$ready" -eq 3 ] || die "storm: only $ready of 3 clients reached ready"
+    [ "$peak" -le 2 ] || die "storm: $peak clients admitted at once (limit 2)"
+    local deferred
+    deferred=$(jget "d['bootstorm']['deferred_total']" < "$EVIDENCE/storm-metrics.json")
+    [ "$deferred" -gt 0 ] || die "storm: no client was deferred"
+    for i in 0 1 2; do times+=("${done_at[$i]}"); done
+    result storm bounded-and-all-ready passed \
+        "{\"peak_booting\":$peak,\"deferred\":$deferred,\"seconds_to_ready\":[$(IFS=,; echo "${times[*]}")]}"
+    stop_bg server
+    write_configs 85
+    start_server
+}
+
 scenario_admission() {
     log "=== admission: thresholds read from the real pool"
     local data
@@ -710,6 +817,11 @@ main() {
     preflight
     W=$(mktemp -d /tmp/diskora-storage.XXXXXX)
     chmod 0755 "$W"
+    # The server runs as $SVC, which cannot reach a build tree under a home
+    # directory; run every binary from a copy.
+    install -d -m 0755 "$W/bin"
+    install -m 0755 "$BIN/diskora" "$BIN/diskora-server" "$BIN/diskora-helper" "$W/bin/"
+    BIN=$W/bin
     "$REPO/tests/iscsi/rehearse.sh" images "$W/import" > /dev/null
     chmod 0644 "$W/import"/*.img
     record_environment
@@ -722,7 +834,10 @@ main() {
     scenario_legacy_and_detach
     scenario_uefi
     scenario_disposable
+    scenario_cache_attach
     scenario_write_and_snapshot
+    scenario_cache_detach
+    scenario_storm
     scenario_admission
     scenario_faults
     dsk audit --limit 200 > "$EVIDENCE/audit.txt" 2>&1 || true

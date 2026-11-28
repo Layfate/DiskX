@@ -30,6 +30,11 @@ pub const CLIENT_RESTORE: &str = "client.restore";
 pub const CLIENT_PROMOTE: &str = "client.promote";
 pub const SNAPSHOT_CREATE: &str = "snapshot.create";
 pub const SNAPSHOT_DELETE: &str = "snapshot.delete";
+pub const CACHE_ATTACH: &str = "cache.attach";
+pub const CACHE_DETACH: &str = "cache.detach";
+
+/// Jobs on the thin pool as a whole (cache changes) run one at a time.
+pub const POOL_RESOURCE: &str = "pool";
 
 /// Source formats an import accepts. `wim` deploys a Windows image onto a new
 /// GPT disk; the others are copied block for block.
@@ -152,6 +157,7 @@ pub(super) async fn run(service: &StorageService, job: &Job) -> OpResult<Value> 
         CLIENT_PROMOTE => promote(&ctx, payload(job)?).await,
         SNAPSHOT_CREATE => snapshot_create(&ctx, payload(job)?).await,
         SNAPSHOT_DELETE => snapshot_delete(&ctx, payload(job)?).await,
+        CACHE_ATTACH | CACHE_DETACH => cache_change(&ctx, job.kind == CACHE_ATTACH).await,
         other => Err(OpError::invalid(format!("unknown job kind {other:?}"))),
     }
 }
@@ -886,6 +892,47 @@ async fn snapshot_delete(ctx: &Ctx<'_>, p: SnapshotDeletePayload) -> OpResult<Va
     }
     delete_snapshot(s, &snap).await?;
     Ok(json!({ "snapshot_id": snap.id, "deleted": true }))
+}
+
+// ---- cache ----
+
+async fn cache_change(ctx: &Ctx<'_>, attach: bool) -> OpResult<Value> {
+    let s = ctx.service;
+    let status = if attach {
+        s.storage.cache_attach().await?
+    } else {
+        s.storage.cache_detach().await?
+    };
+    if attach && status.mode.as_deref() != Some("writethrough") {
+        return Err(OpError::new(
+            "backend_failed",
+            format!("the cache reports mode {:?}, not writethrough", status.mode),
+        ));
+    }
+    let action = if attach {
+        "cache.attach"
+    } else {
+        "cache.detach"
+    };
+    ctx.audit(
+        action,
+        POOL_RESOURCE,
+        "succeeded",
+        status.cache_volume.as_deref(),
+    )
+    .await;
+    s.emit(
+        "cache",
+        Uuid::nil(),
+        if status.attached {
+            "attached"
+        } else {
+            "detached"
+        },
+        status.mode.clone(),
+    );
+    tracing::info!(attached = status.attached, mode = ?status.mode, "read cache changed");
+    Ok(json!(status))
 }
 
 // ---- reconciliation ----

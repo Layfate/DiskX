@@ -116,6 +116,14 @@ pub enum Request {
     },
     /// Every Diskora-owned export.
     TargetList {},
+    /// The optional read cache in front of the thin pool's data.
+    CacheStatus {},
+    /// Put the configured cache volume in front of the thin pool's data, in
+    /// writethrough mode: a write is acknowledged only once it is on the
+    /// pool, so the cache never holds the only copy of anything.
+    CacheAttach {},
+    /// Take the cache out of the I/O path and keep its volume.
+    CacheDetach {},
 }
 
 impl Request {
@@ -136,6 +144,9 @@ impl Request {
             Self::TargetRemove { .. } => "target_remove",
             Self::TargetSessions { .. } => "target_sessions",
             Self::TargetList {} => "target_list",
+            Self::CacheStatus {} => "cache_status",
+            Self::CacheAttach {} => "cache_attach",
+            Self::CacheDetach {} => "cache_detach",
         }
     }
 }
@@ -221,6 +232,34 @@ pub struct TargetInfo {
     pub portal: String,
 }
 
+/// dm-cache state and counters, as LVM reports them. Counters are blocks
+/// since the cache was last activated.
+#[derive(Debug, Clone, Default, PartialEq, Eq, Serialize, Deserialize)]
+pub struct CacheStatus {
+    /// A cache volume is named in the helper's configuration.
+    pub configured: bool,
+    pub attached: bool,
+    pub cache_volume: Option<String>,
+    pub mode: Option<String>,
+    pub size_bytes: Option<u64>,
+    pub total_blocks: Option<u64>,
+    pub used_blocks: Option<u64>,
+    pub dirty_blocks: Option<u64>,
+    pub read_hits: Option<u64>,
+    pub read_misses: Option<u64>,
+    pub write_hits: Option<u64>,
+    pub write_misses: Option<u64>,
+}
+
+impl CacheStatus {
+    /// Read hits over all reads, when any reads were counted.
+    pub fn read_hit_ratio(&self) -> Option<f64> {
+        let hits = self.read_hits?;
+        let total = hits + self.read_misses?;
+        (total > 0).then(|| hits as f64 / total as f64)
+    }
+}
+
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 #[serde(tag = "kind", content = "data", rename_all = "snake_case")]
 pub enum Reply {
@@ -234,6 +273,7 @@ pub enum Reply {
     Target(TargetInfo),
     Sessions(Vec<Iqn>),
     Targets(Vec<TargetInfo>),
+    Cache(CacheStatus),
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]

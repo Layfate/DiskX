@@ -278,11 +278,33 @@ enum StorageCommand {
     Reconcile,
     /// Helper volumes the catalog does not account for.
     Orphans,
+    /// BootStorm admission, boot preparation latency, pool and cache.
+    Metrics,
+    /// The optional writethrough read cache in front of the thin pool.
+    Cache {
+        #[command(subcommand)]
+        command: CacheCommand,
+    },
     /// Recover an `unknown` session.
     Recover {
         session: Uuid,
         #[arg(value_enum)]
         action: RecoverArg,
+    },
+}
+
+#[derive(Debug, Subcommand)]
+enum CacheCommand {
+    Status,
+    /// Put the helper's cache_volume in front of the pool's data (writethrough).
+    Attach {
+        #[command(flatten)]
+        job: JobOptions,
+    },
+    /// Take the cache out of the I/O path; its volume is kept.
+    Detach {
+        #[command(flatten)]
+        job: JobOptions,
     },
 }
 
@@ -754,6 +776,56 @@ async fn storage(api: &Api, command: StorageCommand, json: bool) -> Result<ExitC
                 }
             }
         }
+        StorageCommand::Metrics => {
+            let m: Value = api.get("/api/v1/storage/metrics").await?;
+            if json {
+                print_json(&m);
+            } else {
+                let b = &m["bootstorm"];
+                println!(
+                    "booting:   {} of {} (window {}s), {} waiting",
+                    b["booting"],
+                    b["max_booting"],
+                    b["boot_window_seconds"],
+                    b["waiting"].as_array().map_or(0, Vec::len)
+                );
+                println!(
+                    "admitted:  {}, deferred {}, expired waiters {}",
+                    b["admitted_total"], b["deferred_total"], b["expired_waiters_total"]
+                );
+                println!("wait ms:   {}", percentiles(&b["wait_ms"]));
+                println!("prepare:   {}", percentiles(&m["prepare_ms"]));
+                println!("sessions:  {}", m["live_sessions"]);
+                if let Some(p) = m["pool"].as_object() {
+                    println!(
+                        "pool:      {:.1}% data, {:.1}% metadata",
+                        p["data_percent"].as_f64().unwrap_or(0.0),
+                        p["metadata_percent"].as_f64().unwrap_or(0.0)
+                    );
+                }
+                print_cache(&m["cache"]);
+            }
+        }
+        StorageCommand::Cache { command } => match command {
+            CacheCommand::Status => {
+                let c: Value = api.get("/api/v1/storage/cache").await?;
+                if json {
+                    print_json(&c);
+                } else {
+                    print_cache(&c);
+                }
+            }
+            CacheCommand::Attach { job } => {
+                return api
+                    .job("/api/v1/storage/cache/attach", None, &job, json)
+                    .await
+            }
+            CacheCommand::Detach { job } => {
+                return api
+                    .job("/api/v1/storage/cache/detach", None, &job, json)
+                    .await
+            }
+        },
         StorageCommand::Recover { session, action } => {
             let action = match action {
                 RecoverArg::Adopt => "adopt",
@@ -974,6 +1046,42 @@ impl Api {
                 last = now;
             }
         }
+    }
+}
+
+fn percentiles(p: &Value) -> String {
+    let ms = |k: &str| p[k].as_u64().map_or("-".to_owned(), |v| v.to_string());
+    format!(
+        "p50 {} p95 {} p99 {} max {} (n={})",
+        ms("p50"),
+        ms("p95"),
+        ms("p99"),
+        ms("max"),
+        p["count"]
+    )
+}
+
+fn print_cache(c: &Value) {
+    if !c.is_object() {
+        println!("cache:     unknown (helper unavailable)");
+    } else if c["configured"] != true {
+        println!("cache:     not configured");
+    } else if c["attached"] != true {
+        println!(
+            "cache:     {} configured, detached",
+            c["cache_volume"].as_str().unwrap_or("?")
+        );
+    } else {
+        println!(
+            "cache:     {} attached ({}), {}/{} blocks used, read hit ratio {}",
+            c["cache_volume"].as_str().unwrap_or("?"),
+            c["mode"].as_str().unwrap_or("?"),
+            c["used_blocks"],
+            c["total_blocks"],
+            c["read_hit_ratio"]
+                .as_f64()
+                .map_or("-".to_owned(), |r| format!("{:.1}%", r * 100.0))
+        );
     }
 }
 
