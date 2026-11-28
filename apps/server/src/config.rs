@@ -3,9 +3,10 @@
 //! Boot services default to `disabled`. Enabling them is an explicit operator
 //! decision, and dedicated DHCP needs a second, separate opt-in.
 
-use std::net::{Ipv4Addr, SocketAddr};
+use std::net::{Ipv4Addr, SocketAddr, SocketAddrV4};
 use std::path::{Path, PathBuf};
 
+use diskora_storage::IqnPrefix;
 use ipnet::Ipv4Net;
 use serde::Deserialize;
 
@@ -24,6 +25,34 @@ pub struct ServerConfig {
     pub boot: BootConfig,
     #[serde(default)]
     pub profiles: ProfilesConfig,
+    /// System-disk storage through `diskora-helper`. Absent: storage
+    /// endpoints answer `503 storage_disabled` and no system-disk client
+    /// boots.
+    pub storage: Option<StorageConfig>,
+}
+
+#[derive(Debug, Clone, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct StorageConfig {
+    #[serde(default = "default_helper_socket")]
+    pub helper_socket: PathBuf,
+    /// The iSCSI portal clients log in to. Must match the helper's `portal`.
+    pub portal: SocketAddrV4,
+    /// Prefix of the initiator names Diskora gives clients:
+    /// `<prefix>:client-<mac>`.
+    pub initiator_prefix: IqnPrefix,
+    /// New allocations (sessions, imports, snapshots) are refused once the
+    /// thin pool's data or metadata usage reaches these percentages.
+    #[serde(default = "default_max_data_percent")]
+    pub max_data_percent: f64,
+    #[serde(default = "default_max_metadata_percent")]
+    pub max_metadata_percent: f64,
+    /// Snapshots kept per client, not counting ones marked `keep`.
+    #[serde(default = "default_snapshot_retention")]
+    pub snapshot_retention: u32,
+    /// Jobs that run at the same time (each on a different resource).
+    #[serde(default = "default_job_workers")]
+    pub job_workers: usize,
 }
 
 #[derive(Debug, Clone, Deserialize)]
@@ -266,6 +295,16 @@ pub enum ConfigError {
     UnsafeBootPath(&'static str),
     #[error("profiles.linux-diagnostic.cmdline must be a single line of printable ASCII")]
     InvalidCmdline,
+    #[error("storage.portal {0} must name a specific address and a nonzero port")]
+    InvalidPortal(SocketAddrV4),
+    #[error("storage.{0} must be greater than 0 and at most 100")]
+    InvalidThreshold(&'static str),
+    #[error("storage.snapshot_retention must be 1 to 100")]
+    InvalidRetention,
+    #[error("storage.job_workers must be 1 to 16")]
+    InvalidWorkers,
+    #[error("storage.helper_socket must be an absolute path")]
+    RelativeHelperSocket,
 }
 
 impl ServerConfig {
@@ -297,6 +336,9 @@ impl ServerConfig {
             return Err(ConfigError::EmptyCatalogPath);
         }
         self.validate_boot()?;
+        if let Some(storage) = &self.storage {
+            validate_storage(storage)?;
+        }
         if let Some(profile) = &self.profiles.linux_diagnostic {
             validate_profile(profile)?;
         }
@@ -449,6 +491,30 @@ fn validate_lease_range(
     Ok(())
 }
 
+fn validate_storage(storage: &StorageConfig) -> Result<(), ConfigError> {
+    if storage.portal.ip().is_unspecified() || storage.portal.port() == 0 {
+        return Err(ConfigError::InvalidPortal(storage.portal));
+    }
+    for (name, value) in [
+        ("max_data_percent", storage.max_data_percent),
+        ("max_metadata_percent", storage.max_metadata_percent),
+    ] {
+        if !(value > 0.0 && value <= 100.0) {
+            return Err(ConfigError::InvalidThreshold(name));
+        }
+    }
+    if !(1..=100).contains(&storage.snapshot_retention) {
+        return Err(ConfigError::InvalidRetention);
+    }
+    if !(1..=16).contains(&storage.job_workers) {
+        return Err(ConfigError::InvalidWorkers);
+    }
+    if !is_absolute_unixlike(&storage.helper_socket) {
+        return Err(ConfigError::RelativeHelperSocket);
+    }
+    Ok(())
+}
+
 fn validate_profile(profile: &DiagnosticProfileConfig) -> Result<(), ConfigError> {
     for (name, artifact) in [("kernel", &profile.kernel), ("initrd", &profile.initrd)] {
         if artifact.path.as_os_str().is_empty() {
@@ -488,7 +554,7 @@ fn valid_file_name(name: &str) -> bool {
 }
 
 /// The target is a Linux host; accept `/...` even when validating on Windows.
-fn is_absolute_unixlike(path: &Path) -> bool {
+pub(crate) fn is_absolute_unixlike(path: &Path) -> bool {
     path.is_absolute() || path.to_str().is_some_and(|s| s.starts_with('/'))
 }
 
@@ -528,6 +594,26 @@ fn default_bios_bootstrap() -> String {
 
 fn default_efi_bootstrap() -> String {
     "ipxe.efi".to_owned()
+}
+
+fn default_helper_socket() -> PathBuf {
+    PathBuf::from("/run/diskora/helper.sock")
+}
+
+fn default_max_data_percent() -> f64 {
+    85.0
+}
+
+fn default_max_metadata_percent() -> f64 {
+    75.0
+}
+
+fn default_snapshot_retention() -> u32 {
+    7
+}
+
+fn default_job_workers() -> usize {
+    2
 }
 
 fn default_diagnostic_cmdline() -> String {

@@ -240,3 +240,55 @@ async fn server_serves_loopback_liveness_and_shuts_down() {
         .unwrap()
         .unwrap();
 }
+
+#[test]
+fn example_config_validates_with_storage_enabled() {
+    let example = include_str!("../../../config/diskora.example.toml");
+    let config = ServerConfig::from_toml(example).unwrap();
+    config.validate().unwrap();
+    assert!(config.storage.is_none(), "storage is off by default");
+
+    // Uncomment the [storage] block as an operator would.
+    let enabled: String = example
+        .lines()
+        .map(|l| {
+            let uncommented = l.strip_prefix("# ").unwrap_or(l);
+            if uncommented.starts_with("[storage]")
+                || [
+                    "helper_socket",
+                    "portal",
+                    "initiator_prefix",
+                    "max_",
+                    "snapshot_retention",
+                    "job_workers",
+                ]
+                .iter()
+                .any(|k| uncommented.starts_with(k))
+            {
+                uncommented.to_owned()
+            } else {
+                l.to_owned()
+            }
+        })
+        .collect::<Vec<_>>()
+        .join("\n");
+    let config = ServerConfig::from_toml(&enabled).unwrap();
+    config.validate().unwrap();
+    let storage = config.storage.unwrap();
+    assert_eq!(storage.portal.to_string(), "192.168.80.1:3260");
+    assert_eq!(storage.snapshot_retention, 7);
+
+    for (from, to) in [
+        ("192.168.80.1:3260", "0.0.0.0:3260"),
+        ("max_data_percent = 85", "max_data_percent = 0"),
+        ("snapshot_retention = 7", "snapshot_retention = 0"),
+        ("job_workers = 2", "job_workers = 99"),
+        ("\"/run/diskora/helper.sock\"", "\"run/helper.sock\""),
+        ("iqn.2026-11.invalid.diskora\"", "iqn.bad\""),
+    ] {
+        assert!(enabled.contains(from), "{from}");
+        let bad = enabled.replace(from, to);
+        let rejected = ServerConfig::from_toml(&bad).and_then(|c| c.validate());
+        assert!(rejected.is_err(), "{to} was accepted");
+    }
+}

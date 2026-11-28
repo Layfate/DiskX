@@ -12,6 +12,7 @@ use crate::auth::{AdminToken, TokenError};
 use crate::boot::{boot_router, BootService};
 use crate::config::{ConfigError, ServerConfig};
 use crate::db::{ClientStore, StoreError};
+use crate::storage::StorageService;
 
 #[derive(Debug, thiserror::Error)]
 pub enum StartupError {
@@ -34,11 +35,18 @@ pub enum StartupError {
         listener: &'static str,
         source: std::io::Error,
     },
+    #[error("[storage] needs Linux: the storage helper is reached over a Unix socket")]
+    StorageUnsupported,
 }
+
+/// How long shutdown waits for job workers before leaving their jobs to the
+/// next start's reconciliation.
+const WORKER_GRACE: std::time::Duration = std::time::Duration::from_secs(10);
 
 /// A server whose listeners are bound but not yet serving.
 pub struct BoundServer {
     store: ClientStore,
+    storage: Option<Arc<StorageService>>,
     admin: (TcpListener, axum::Router),
     boot: Option<(TcpListener, axum::Router)>,
     admin_addr: SocketAddr,
@@ -46,8 +54,29 @@ pub struct BoundServer {
 }
 
 impl BoundServer {
-    /// Validates `config` before touching the network, then binds.
+    /// Validates `config` before touching the network, then binds. With
+    /// `[storage]` configured, the storage helper is reached at
+    /// `storage.helper_socket`.
     pub async fn bind(config: &ServerConfig) -> Result<Self, StartupError> {
+        config.validate()?;
+        let backend: Option<Arc<dyn diskora_storage::Storage>> = match &config.storage {
+            None => None,
+            #[cfg(unix)]
+            Some(storage) => Some(Arc::new(diskora_storage::HelperClient::new(
+                storage.helper_socket.clone(),
+            ))),
+            #[cfg(not(unix))]
+            Some(_) => return Err(StartupError::StorageUnsupported),
+        };
+        Self::bind_with_storage(config, backend).await
+    }
+
+    /// Like [`Self::bind`], with an explicit storage backend (tests use the
+    /// in-memory one). `backend` is used only when `[storage]` is configured.
+    pub async fn bind_with_storage(
+        config: &ServerConfig,
+        backend: Option<Arc<dyn diskora_storage::Storage>>,
+    ) -> Result<Self, StartupError> {
         config.validate()?;
         let enabled = config.enabled_boot()?;
         let token = AdminToken::load(&config.admin.token_file)?;
@@ -58,9 +87,22 @@ impl BoundServer {
         }
         let store = ClientStore::open(&config.catalog.path).await?;
 
+        let storage = match (&config.storage, backend) {
+            (Some(storage_config), Some(backend)) => {
+                let service = StorageService::new(store.clone(), backend, storage_config.clone());
+                match service.recover_at_startup().await {
+                    Ok(report) => tracing::info!(?report, "storage reconciled"),
+                    Err(err) => tracing::error!(error = %err,
+                        "storage reconciliation failed at startup; sessions are settled at their next boot"),
+                }
+                Some(service)
+            }
+            _ => None,
+        };
+
         let (readiness, boot_service) = match &enabled {
             None => (BootReadiness::Disabled, None),
-            Some(_) => match BootService::from_config(store.clone(), config) {
+            Some(_) => match BootService::from_config(store.clone(), config, storage.clone()) {
                 Ok(service) => (BootReadiness::Ready, Some(Arc::new(service))),
                 Err(err) => {
                     tracing::error!(error = %err, "boot configuration failed; boot listener not started");
@@ -73,6 +115,7 @@ impl BoundServer {
             store: store.clone(),
             token: Arc::new(token),
             boot: Arc::new(readiness),
+            storage: storage.clone(),
         });
         let admin_listener = bind("admin", config.admin.listen).await?;
         let admin_addr = local_addr("admin", &admin_listener)?;
@@ -96,6 +139,7 @@ impl BoundServer {
 
         Ok(Self {
             store,
+            storage,
             admin: (admin_listener, admin_router),
             boot,
             admin_addr,
@@ -129,6 +173,11 @@ impl BoundServer {
                 .with_graceful_shutdown(wait(rx.clone()))
                 .into_future(),
         );
+        let workers = self
+            .storage
+            .as_ref()
+            .map(|s| s.spawn_workers(rx.clone()))
+            .unwrap_or_default();
         let boot = self.boot.map(|(listener, router)| {
             tokio::spawn(
                 axum::serve(
@@ -143,6 +192,18 @@ impl BoundServer {
         shutdown.await;
         tracing::info!("shutting down");
         let _ = tx.send(true);
+        if let Some(storage) = &self.storage {
+            storage.close();
+        }
+        for worker in workers {
+            let abort = worker.abort_handle();
+            if tokio::time::timeout(WORKER_GRACE, worker).await.is_err() {
+                tracing::warn!(
+                    "a job worker did not stop in time; its job is reconciled at the next start"
+                );
+                abort.abort();
+            }
+        }
 
         let admin_result = admin.await.expect("admin task panicked");
         let boot_result = match boot {

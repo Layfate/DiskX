@@ -2,8 +2,14 @@
 //! serves scripts and checksum-pinned artifacts.
 //!
 //! The boot listener carries no admin routes. Clients on the boot segment are
-//! unauthenticated, so everything here is read-only apart from recording that
-//! a well-formed MAC was seen.
+//! unauthenticated. Apart from recording that a well-formed MAC was seen, the
+//! only change a request can cause is preparing the storage session of an
+//! enrolled client that an operator assigned `system-disk`.
+//!
+//! A system-disk script carries that client's iSCSI CHAP secret. The boot
+//! segment is a trust boundary (see docs/lab/storage.md): the secret limits
+//! which initiator may log in to which target; it does not protect the
+//! segment itself.
 
 use std::net::SocketAddr;
 use std::path::PathBuf;
@@ -22,6 +28,11 @@ use sha2::{Digest, Sha256};
 use crate::config::{ArtifactConfig, DiagnosticProfileConfig, ServerConfig};
 use crate::db::{ClientState, ClientStore, Profile, StoreError};
 use crate::mac::MacAddress;
+use crate::storage::{BootPlan, SanbootTarget, StorageService};
+
+/// Seconds iPXE waits before asking again when a previous session of the
+/// client is still logged in.
+const RETRY_SECONDS: u32 = 10;
 
 /// Diagnostic payloads are a kernel and a small initramfs; refuse anything
 /// that would make holding them in memory unreasonable.
@@ -44,7 +55,7 @@ pub enum BootError {
         expected: String,
         actual: String,
     },
-    #[error("boot is enabled but no linux-diagnostic profile is configured")]
+    #[error("boot is enabled but neither a linux-diagnostic profile nor [storage] is configured")]
     ProfileUnavailable,
     #[error(transparent)]
     Store(#[from] StoreError),
@@ -110,6 +121,22 @@ pub struct BootService {
     store: ClientStore,
     base_url: String,
     diagnostic: Option<DiagnosticPayload>,
+    storage: Option<Arc<StorageService>>,
+}
+
+/// A script and the status it is served with.
+pub struct Script {
+    pub status: StatusCode,
+    pub body: String,
+}
+
+impl Script {
+    fn ok(body: String) -> Self {
+        Self {
+            status: StatusCode::OK,
+            body,
+        }
+    }
 }
 
 impl BootService {
@@ -124,47 +151,111 @@ impl BootService {
             store,
             base_url: base_url.into().trim_end_matches('/').to_owned(),
             diagnostic,
+            storage: None,
         }
     }
 
+    /// Enables system-disk boot through `storage`.
+    #[must_use]
+    pub fn with_storage(mut self, storage: Arc<StorageService>) -> Self {
+        self.storage = Some(storage);
+        self
+    }
+
     /// Builds the service from validated configuration, verifying artifacts.
-    pub fn from_config(store: ClientStore, config: &ServerConfig) -> Result<Self, BootError> {
+    /// The diagnostic profile is optional when storage is configured.
+    pub fn from_config(
+        store: ClientStore,
+        config: &ServerConfig,
+        storage: Option<Arc<StorageService>>,
+    ) -> Result<Self, BootError> {
         let boot = config
             .enabled_boot()
             .ok()
             .flatten()
             .ok_or(BootError::ProfileUnavailable)?;
-        let profile = config
-            .profiles
-            .linux_diagnostic
-            .as_ref()
-            .ok_or(BootError::ProfileUnavailable)?;
-        Ok(Self::new(
-            store,
-            boot.base_url(),
-            Some(DiagnosticPayload::load(profile)?),
-        ))
+        let diagnostic = match (&config.profiles.linux_diagnostic, &storage) {
+            (Some(profile), _) => Some(DiagnosticPayload::load(profile)?),
+            (None, Some(_)) => None,
+            (None, None) => return Err(BootError::ProfileUnavailable),
+        };
+        let service = Self::new(store, boot.base_url(), diagnostic);
+        Ok(match storage {
+            Some(storage) => service.with_storage(storage),
+            None => service,
+        })
     }
 
     /// The iPXE script for `mac`. Records first sight of the client. Only an
-    /// enrolled client assigned `linux-diagnostic` gets a payload; everyone
-    /// else gets a script that exits back to firmware.
+    /// enrolled client with an assignment gets a payload; everyone else gets
+    /// a script that exits back to firmware.
     pub async fn script_for(&self, mac: MacAddress) -> Result<String, BootError> {
+        Ok(self.respond(mac).await?.body)
+    }
+
+    /// Like [`Self::script_for`], with the HTTP status to serve it with.
+    pub async fn respond(&self, mac: MacAddress) -> Result<Script, BootError> {
         let client = self.store.discover(mac).await?;
         match (client.state, client.profile) {
             (ClientState::Enrolled, Some(Profile::LinuxDiagnostic)) => {
-                let payload = self
-                    .diagnostic
-                    .as_ref()
-                    .ok_or(BootError::ProfileUnavailable)?;
+                let Some(payload) = self.diagnostic.as_ref() else {
+                    tracing::warn!(client.id = %client.id, %mac,
+                        "linux-diagnostic assigned but no payload is configured; serving exit script");
+                    return Ok(Script::ok(exit_script(mac)));
+                };
                 tracing::info!(client.id = %client.id, %mac, "serving linux-diagnostic script");
-                Ok(self.diagnostic_script(mac, payload))
+                Ok(Script::ok(self.diagnostic_script(mac, payload)))
+            }
+            (ClientState::Enrolled, Some(Profile::SystemDisk)) => {
+                let Some(storage) = &self.storage else {
+                    tracing::warn!(client.id = %client.id, %mac,
+                        "system-disk assigned but storage is not configured; serving exit script");
+                    return Ok(Script::ok(exit_script(mac)));
+                };
+                Ok(match storage.prepare_boot(&client).await {
+                    BootPlan::Sanboot(target) => {
+                        tracing::info!(client.id = %client.id, %mac, session = %target.session_id,
+                            image = %target.image_name, version = target.version_number,
+                            writeback = %target.writeback, target = %target.target_iqn,
+                            "serving system-disk script");
+                        Script::ok(sanboot_script(mac, &target))
+                    }
+                    BootPlan::Retry(why) => {
+                        tracing::info!(client.id = %client.id, %mac, reason = %why,
+                            "previous session still attached; client will retry");
+                        Script::ok(self.retry_script(mac, &why))
+                    }
+                    BootPlan::Refuse(why) => {
+                        tracing::warn!(client.id = %client.id, %mac, reason = %why,
+                            "system-disk boot refused");
+                        Script::ok(message_exit_script(mac, &why))
+                    }
+                    BootPlan::Unavailable(why) => {
+                        tracing::error!(client.id = %client.id, %mac, reason = %why,
+                            "system-disk storage unavailable");
+                        Script {
+                            status: StatusCode::SERVICE_UNAVAILABLE,
+                            body: message_exit_script(mac, "storage is unavailable"),
+                        }
+                    }
+                })
             }
             (state, _) => {
                 tracing::info!(client.id = %client.id, %mac, ?state, "client not assigned; serving exit script");
-                Ok(exit_script(mac))
+                Ok(Script::ok(exit_script(mac)))
             }
         }
+    }
+
+    fn retry_script(&self, mac: MacAddress, why: &str) -> String {
+        format!(
+            "#!ipxe\n\
+             echo Diskora: {mac} waits for its previous session to detach ({why})\n\
+             sleep {RETRY_SECONDS}\n\
+             chain --autofree --replace {base}/boot/v1/clients/{mac}.ipxe || exit\n",
+            why = ipxe_text(why),
+            base = self.base_url,
+        )
     }
 
     /// Entry script for chainloaded iPXE: re-requests by the booting NIC's
@@ -208,6 +299,57 @@ impl BootService {
 
 fn exit_script(mac: MacAddress) -> String {
     format!("#!ipxe\necho Diskora: {mac} has no boot assignment\nexit\n")
+}
+
+fn message_exit_script(mac: MacAddress, why: &str) -> String {
+    format!(
+        "#!ipxe\necho Diskora: {mac} cannot boot its system disk: {}\nexit\n",
+        ipxe_text(why)
+    )
+}
+
+/// Text safe to place after `echo`: printable ASCII without iPXE's expansion
+/// and comment characters.
+fn ipxe_text(s: &str) -> String {
+    s.chars()
+        .take(160)
+        .map(|c| {
+            if c.is_ascii_graphic() && !matches!(c, '$' | '{' | '}' | '#' | '\\') || c == ' ' {
+                c
+            } else {
+                '_'
+            }
+        })
+        .collect()
+}
+
+/// `sanboot` from the client's private volume, with its initiator name and
+/// one-way CHAP. `--keep` leaves the SAN device registered (and the iBFT in
+/// place) for the operating system's own initiator.
+fn sanboot_script(mac: MacAddress, t: &SanbootTarget) -> String {
+    let port = if t.portal.port() == 3260 {
+        String::new()
+    } else {
+        t.portal.port().to_string()
+    };
+    let uri = format!("iscsi:{}::{port}::{}", t.portal.ip(), t.target_iqn);
+    format!(
+        "#!ipxe\n\
+         echo Diskora: booting {image} v{version} ({writeback}) for {mac}\n\
+         set initiator-iqn {initiator}\n\
+         set username {user}\n\
+         set password {secret}\n\
+         sanboot --keep {uri} || goto failed\n\
+         :failed\n\
+         echo Diskora: sanboot of {uri} failed\n\
+         exit\n",
+        image = ipxe_text(&t.image_name),
+        version = t.version_number,
+        writeback = t.writeback,
+        initiator = t.initiator_iqn,
+        user = t.chap.user(),
+        secret = t.chap.secret(),
+    )
 }
 
 pub fn boot_router(service: Arc<BootService>) -> Router {
@@ -259,8 +401,8 @@ async fn client_script(
         tracing::warn!(request = %file.escape_debug(), "rejected malformed MAC on boot listener");
         return script_response(StatusCode::BAD_REQUEST, "#!ipxe\nexit\n".to_owned());
     };
-    match service.script_for(mac).await {
-        Ok(script) => script_response(StatusCode::OK, script),
+    match service.respond(mac).await {
+        Ok(script) => script_response(script.status, script.body),
         Err(err) => {
             tracing::error!(%mac, error = %err, "cannot build boot script");
             script_response(StatusCode::SERVICE_UNAVAILABLE, exit_script(mac))

@@ -1,0 +1,35 @@
+# Diskora storage helper configuration.
+# Validate with: diskora-helper --config /etc/diskora/helper.toml --check
+#
+# This file is the helper's own allowlist and is separate from diskora.toml,
+# so a compromised control plane still cannot name another volume group,
+# pool, portal or directory. Keep it root-owned, mode 0644 or stricter.
+
+# Peers allowed to send requests, besides root: the diskora service user.
+#   id -u diskora
+allowed_uids = [998]
+# Group that owns the socket (mode 0660): the diskora group.
+#   getent group diskora | cut -d: -f3
+socket_gid = 998
+# socket = "/run/diskora/helper.sock"
+
+# The approved thin pool. Only dsk-* thin volumes in it are ever listed or
+# touched. Create it on a disk set aside for Diskora, for example:
+#   vgcreate diskora /dev/sdX
+#   lvcreate --type thin-pool -l 90%FREE -n pool diskora
+volume_group = "diskora"
+thin_pool = "pool"
+# max_volume_bytes = 4398046511104   # 4 TiB
+
+# The one portal targets are bound to: this server's address on the storage
+# segment. Must match storage.portal in diskora.toml.
+portal = "192.168.80.1:3260"
+# Prefix of target names: <iqn_prefix>:dsk-c-<session>.
+iqn_prefix = "iqn.2026-11.invalid.diskora"
+
+# Imports may read files anywhere under these; exports create new files
+# directly inside these. Nothing else on the filesystem is reachable.
+import_dirs = ["/var/lib/diskora/import"]
+export_dirs = ["/var/lib/diskora/export"]
+
+# configfs = "/sys/kernel/config/target"

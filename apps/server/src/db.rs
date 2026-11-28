@@ -1,4 +1,5 @@
-//! SQLite catalog for client metadata.
+//! SQLite catalog: clients and their assignments. Images, storage sessions,
+//! snapshots and jobs live in [`crate::storage::catalog`] on the same pool.
 
 use std::path::Path;
 use std::str::FromStr;
@@ -32,17 +33,22 @@ impl ClientState {
     }
 }
 
-/// Boot profiles a client can be assigned. v0.1.0 has exactly one.
+/// Boot profiles a client can be assigned.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
 pub enum Profile {
     #[serde(rename = "linux-diagnostic")]
     LinuxDiagnostic,
+    /// Boots an operating system from a private iSCSI volume layered on an
+    /// image version.
+    #[serde(rename = "system-disk")]
+    SystemDisk,
 }
 
 impl Profile {
     pub const fn as_str(self) -> &'static str {
         match self {
             Self::LinuxDiagnostic => "linux-diagnostic",
+            Self::SystemDisk => "system-disk",
         }
     }
 
@@ -57,6 +63,7 @@ impl FromStr for Profile {
     fn from_str(s: &str) -> Result<Self, Self::Err> {
         match s {
             "linux-diagnostic" => Ok(Self::LinuxDiagnostic),
+            "system-disk" => Ok(Self::SystemDisk),
             _ => Err(()),
         }
     }
@@ -68,12 +75,100 @@ impl std::fmt::Display for Profile {
     }
 }
 
+/// What happens to a system-disk client's writes.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Serialize, Deserialize)]
+#[serde(rename_all = "lowercase")]
+pub enum Writeback {
+    /// Discarded: every boot starts again from the image version.
+    Disposable,
+    /// Kept across boots until an operator resets the client.
+    Persistent,
+    /// An exclusive writable clone that an operator can promote to a new
+    /// image version.
+    Maintenance,
+}
+
+impl Writeback {
+    pub const fn as_str(self) -> &'static str {
+        match self {
+            Self::Disposable => "disposable",
+            Self::Persistent => "persistent",
+            Self::Maintenance => "maintenance",
+        }
+    }
+
+    pub fn from_db(s: &str) -> Result<Self, StoreError> {
+        s.parse()
+            .map_err(|_| StoreError::Corrupt(format!("unknown writeback {s:?}")))
+    }
+}
+
+impl FromStr for Writeback {
+    type Err = ();
+    fn from_str(s: &str) -> Result<Self, Self::Err> {
+        match s {
+            "disposable" => Ok(Self::Disposable),
+            "persistent" => Ok(Self::Persistent),
+            "maintenance" => Ok(Self::Maintenance),
+            _ => Err(()),
+        }
+    }
+}
+
+impl std::fmt::Display for Writeback {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.write_str(self.as_str())
+    }
+}
+
+/// A boot assignment, as stored.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum Assignment {
+    LinuxDiagnostic,
+    SystemDisk {
+        image_id: Uuid,
+        /// An explicit pin; otherwise new sessions use the image's published
+        /// version.
+        version_id: Option<Uuid>,
+        writeback: Writeback,
+    },
+}
+
+impl Assignment {
+    pub const fn profile(&self) -> Profile {
+        match self {
+            Self::LinuxDiagnostic => Profile::LinuxDiagnostic,
+            Self::SystemDisk { .. } => Profile::SystemDisk,
+        }
+    }
+}
+
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 pub struct Client {
     pub id: Uuid,
     pub mac: MacAddress,
     pub state: ClientState,
     pub profile: Option<Profile>,
+    /// System-disk assignments only.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub image_id: Option<Uuid>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub version_id: Option<Uuid>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub writeback: Option<Writeback>,
+}
+
+impl Client {
+    pub fn assignment(&self) -> Option<Assignment> {
+        match self.profile? {
+            Profile::LinuxDiagnostic => Some(Assignment::LinuxDiagnostic),
+            Profile::SystemDisk => Some(Assignment::SystemDisk {
+                image_id: self.image_id?,
+                version_id: self.version_id,
+                writeback: self.writeback?,
+            }),
+        }
+    }
 }
 
 #[derive(Debug, thiserror::Error)]
@@ -82,6 +177,10 @@ pub enum StoreError {
     NotFound,
     #[error("client must be enrolled before it can be assigned a profile")]
     NotEnrolled,
+    #[error("image not found")]
+    ImageNotFound,
+    #[error("version {0} is not a version of the assigned image")]
+    VersionMismatch(Uuid),
     #[error("catalog contains an invalid record: {0}")]
     Corrupt(String),
     #[error("catalog migration failed: {0}")]
@@ -90,7 +189,7 @@ pub enum StoreError {
     Database(#[from] sqlx::Error),
 }
 
-const CLIENT_COLUMNS: &str = "id, mac, state, profile";
+const CLIENT_COLUMNS: &str = "id, mac, state, profile, image_id, version_id, writeback";
 
 #[derive(Clone)]
 pub struct ClientStore {
@@ -113,6 +212,10 @@ impl ClientStore {
             .await?;
         MIGRATOR.run(&pool).await?;
         Ok(Self { pool })
+    }
+
+    pub fn pool(&self) -> &SqlitePool {
+        &self.pool
     }
 
     pub async fn close(&self) {
@@ -179,15 +282,74 @@ impl ClientStore {
         }
     }
 
+    /// Assigns `linux-diagnostic`. System-disk assignments carry more and go
+    /// through [`Self::set_assignment`].
     pub async fn assign(&self, id: Uuid, profile: Profile) -> Result<Client, StoreError> {
+        match profile {
+            Profile::LinuxDiagnostic => self.set_assignment(id, Assignment::LinuxDiagnostic).await,
+            Profile::SystemDisk => Err(StoreError::Corrupt(
+                "a system-disk assignment needs an image and a writeback mode".into(),
+            )),
+        }
+    }
+
+    /// Replaces a client's assignment. A live storage session stays pinned to
+    /// the version it was created from; a new assignment applies to the next
+    /// session.
+    pub async fn set_assignment(
+        &self,
+        id: Uuid,
+        assignment: Assignment,
+    ) -> Result<Client, StoreError> {
+        let (image, version, writeback) = match assignment {
+            Assignment::LinuxDiagnostic => (None, None, None),
+            Assignment::SystemDisk {
+                image_id,
+                version_id,
+                writeback,
+            } => (
+                Some(image_id.to_string()),
+                version_id.map(|v| v.to_string()),
+                Some(writeback.as_str()),
+            ),
+        };
         let mut tx = self.pool.begin().await?;
+        if let Some(image) = &image {
+            let exists = sqlx::query("SELECT 1 FROM images WHERE id = ?1")
+                .bind(image)
+                .fetch_optional(&mut *tx)
+                .await?
+                .is_some();
+            if !exists {
+                return Err(StoreError::ImageNotFound);
+            }
+            if let (Some(version), Assignment::SystemDisk { version_id, .. }) =
+                (&version, assignment)
+            {
+                let ok = sqlx::query(
+                    "SELECT 1 FROM image_versions \
+                     WHERE id = ?1 AND image_id = ?2 AND state IN ('validated', 'published')",
+                )
+                .bind(version)
+                .bind(image)
+                .fetch_optional(&mut *tx)
+                .await?
+                .is_some();
+                if !ok {
+                    return Err(StoreError::VersionMismatch(version_id.unwrap_or_default()));
+                }
+            }
+        }
         let row = sqlx::query(&format!(
-            "UPDATE clients SET profile = ?2 \
+            "UPDATE clients SET profile = ?2, image_id = ?3, version_id = ?4, writeback = ?5 \
              WHERE id = ?1 AND state = 'enrolled' \
              RETURNING {CLIENT_COLUMNS}"
         ))
         .bind(id.to_string())
-        .bind(profile.as_str())
+        .bind(assignment.profile().as_str())
+        .bind(image)
+        .bind(version)
+        .bind(writeback)
         .fetch_optional(&mut *tx)
         .await?;
         let result = match row {
@@ -222,6 +384,9 @@ fn client_from_row(row: &sqlx::sqlite::SqliteRow) -> Result<Client, StoreError> 
     let mac: String = row.try_get("mac")?;
     let state: String = row.try_get("state")?;
     let profile: Option<String> = row.try_get("profile")?;
+    let image_id: Option<String> = row.try_get("image_id")?;
+    let version_id: Option<String> = row.try_get("version_id")?;
+    let writeback: Option<String> = row.try_get("writeback")?;
     Ok(Client {
         id: id
             .parse()
@@ -231,5 +396,16 @@ fn client_from_row(row: &sqlx::sqlite::SqliteRow) -> Result<Client, StoreError> 
             .map_err(|_| StoreError::Corrupt(format!("invalid mac {mac:?}")))?,
         state: ClientState::from_db(&state)?,
         profile: profile.as_deref().map(Profile::from_db).transpose()?,
+        image_id: opt_uuid(image_id)?,
+        version_id: opt_uuid(version_id)?,
+        writeback: writeback.as_deref().map(Writeback::from_db).transpose()?,
     })
+}
+
+pub(crate) fn opt_uuid(s: Option<String>) -> Result<Option<Uuid>, StoreError> {
+    s.map(|s| {
+        s.parse()
+            .map_err(|_| StoreError::Corrupt(format!("invalid id {s:?}")))
+    })
+    .transpose()
 }

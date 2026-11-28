@@ -68,8 +68,70 @@ Each release records the evidence behind its gate. Untested paths are not claime
   - `tests/iscsi/rehearse.sh` rehearses that storage path in VMs with
     scratch LUNs, and runs in CI.
 
+- **Toward 0.2.0 and 0.3.0: system-disk storage.** Implemented and tested
+  against an in-memory backend only. Nothing here is LVM, LIO, VM or physical
+  evidence. See [docs/lab/storage.md](docs/lab/storage.md).
+  - `diskora-helper`, the only process that runs as root. It takes one typed
+    JSON request per connection on a Unix socket, from root or UIDs in its own
+    `helper.toml` allowlist. It acts only on `dsk-*` thin volumes in one
+    approved pool and `dsk-*` LIO targets on one approved portal. Mutations
+    carry the LVM UUID the catalog recorded and are refused on a mismatch.
+    Imports read only inside `import_dirs`, and exports only create new files
+    directly inside `export_dirs`. Data operations claim their volume, so
+    metadata changes on it answer `busy`. Verified detach blocks new logins,
+    confirms no session remains, and only then removes the export.
+  - `crates/storage`: the protocol, validated names (owned names, IQNs, CHAP
+    credentials with a redacting `Debug`), the socket client, and an
+    in-memory backend that enforces the helper's rules on real bytes.
+  - Catalog (`migrations/0002_storage.sql`): images with a published-version
+    pointer guarded by triggers; versions `draft → validated → published →
+    retired` with source format, OS build, driver profile, size, layout,
+    BLAKE3 and parent; storage sessions; snapshots; durable jobs; and an audit
+    log. Clients gain the `system-disk` profile with an image, an optional
+    version pin and a writeback mode.
+  - Durable jobs: import (RAW, VHD, VHDX, and WIM onto a new GPT disk),
+    publish, retire, export, reset, snapshot, snapshot delete, restore, and
+    maintenance promotion. One running job per image or client. Idempotency
+    keys, cancellation, progress, correlation IDs, and SSE events.
+  - Boot: an enrolled `system-disk` client gets a `sanboot` script for its
+    private thin snapshot, with a per-client initiator name and a per-session
+    CHAP secret. A client whose previous session is still logged in is told
+    to retry, and one that storage cannot serve gets `503`.
+  - Writeback: `disposable` (a new volume each boot), `persistent` (kept until
+    reset) and `maintenance` (an exclusive clone, promoted to a new version).
+    Live sessions stay pinned to their version when another is published.
+  - Admission control: new sessions, imports, snapshots and promotions stop
+    at `max_data_percent` or `max_metadata_percent` of the thin pool.
+  - Reconciliation at startup and on demand. Interrupted jobs fail. Sessions,
+    snapshots and drafts are settled against what the helper lists. Anything
+    not provably Diskora's is left in place as `unknown`, for operator
+    `adopt` or `forget`.
+  - CLI: `images`, `storage`, `jobs`, `audit`, and `clients
+    assign … system-disk|session|reset|snapshot|snapshots|delete-snapshot|restore|promote`.
+  - `boot/systemd/diskora-helper.service`, `config/helper.example.toml`, and
+    a `[storage]` block in `config/diskora.example.toml`.
+
 ### Evidence
 
+- **Storage, in-memory backend only** (Windows 11 dev host, Rust 1.100.0).
+  `apps/server/tests/storage.rs` has 17 tests. They cover a validated base that
+  is read-only; a failed import that keeps the published pointer and removes
+  its draft; idempotent replay and conflict; data and metadata thresholds;
+  persistent writes across reboots with an unchanged base; publication that
+  leaves live sessions pinned; disposable discard only after verified detach;
+  reset refused while logged in; two clients isolated on data; snapshot
+  retention and restore; maintenance promotion; retire refused while
+  referenced; a verified RAW export; reconciliation after a lost helper, a
+  vanished volume, an interrupted job and an orphan draft; and CHAP secrets
+  absent from every API listing and event. A CLI end-to-end test drives the
+  storage flow through the real `diskora` binary.
+  A mutation check broke eight storage rules on purpose: verified detach,
+  draft cleanup, disposable replacement, pool thresholds, `unknown` session
+  handling, retention, version pinning, and retire references. The matching
+  tests failed each time.
+  `cargo clippy -D warnings` is clean for both the Windows and the
+  `x86_64-unknown-linux-gnu` targets. The Linux target was checked without
+  running anything. **The helper has not run against real LVM or LIO.**
 - Unit and integration tests pass on Windows 11 (dev host, Rust 1.100.0)
   and on Ubuntu 24.04 in CI: 12 unit tests, 7 `startup`, 7 `enrollment`,
   7 `boot_policy`, 1 `access_log`, and 2 CLI end-to-end tests. Python
@@ -111,6 +173,20 @@ Each release records the evidence behind its gate. Untested paths are not claime
 - **VM limits:** QEMU's Legacy NIC ROM is itself iPXE, so the
   `undionly.kpxe` TFTP bootstrap is not exercised in VMs. VM results are not
   physical results.
+
+### v0.2.0 and v0.3.0 gates: not passed
+
+Outstanding beyond v0.1.0:
+
+- The helper against real LVM and LIO: a VM rehearsal of system-disk boot
+  through `diskora-server` and `diskora-helper`, extending
+  `tests/iscsi/rehearse.sh`.
+- Physical Linux and Windows system-disk boot on reference profiles: three
+  cold boots each, plus a guest write, flush and reboot check.
+- End-to-end flush/FUA durability, and the v0.3.0 fault tests: link loss,
+  service kill, power loss, import interruption, conflicting reset, and data
+  and metadata exhaustion.
+- VHD/VHDX variants checked offline, and the WIM BCD procedure.
 
 ### v0.1.0 gate: not passed
 

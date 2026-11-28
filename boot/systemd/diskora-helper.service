@@ -1,0 +1,42 @@
+[Unit]
+Description=Diskora storage helper (allowlisted LVM thin-volume and LIO iSCSI operations)
+Documentation=file:///usr/share/doc/diskora/storage.md
+# configfs must be mounted and target_core_mod loaded before LIO is usable.
+After=local-fs.target sys-kernel-config.mount lvm2-monitor.service
+Wants=sys-kernel-config.mount
+Before=diskora-server.service
+
+[Service]
+Type=exec
+# The only Diskora process that runs as root. It accepts typed requests on
+# /run/diskora/helper.sock from the UIDs in helper.toml (allowed_uids) and
+# acts only on dsk-* volumes in the configured thin pool and dsk-* exports on
+# the configured portal.
+User=root
+ExecStartPre=/usr/sbin/modprobe -q target_core_mod
+ExecStartPre=/usr/sbin/modprobe -q iscsi_target_mod
+ExecStart=/usr/bin/diskora-helper --config /etc/diskora/helper.toml
+Restart=on-failure
+RestartSec=2s
+
+# Holds the socket. 0755 so the diskora group can reach the socket, which
+# the helper creates 0660 with socket_gid.
+RuntimeDirectory=diskora
+RuntimeDirectoryMode=0755
+RuntimeDirectoryPreserve=no
+
+# LVM, configfs and block devices need most of the system; confine what can be.
+NoNewPrivileges=yes
+ProtectSystem=full
+ProtectHome=yes
+PrivateTmp=yes
+ProtectControlGroups=yes
+RestrictAddressFamilies=AF_UNIX AF_NETLINK
+RestrictNamespaces=yes
+LockPersonality=yes
+MemoryDenyWriteExecute=yes
+SystemCallArchitectures=native
+ReadOnlyPaths=/etc/diskora
+
+[Install]
+WantedBy=multi-user.target
