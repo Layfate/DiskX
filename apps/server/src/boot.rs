@@ -213,6 +213,7 @@ impl BootService {
                         tracing::info!(client.id = %client.id, %mac, session = %target.session_id,
                             image = %target.image_name, version = target.version_number,
                             writeback = %target.writeback, target = %target.target_iqn,
+                            games = target.games.len(), skipped = ?target.notes,
                             "serving system-disk script");
                         Script::ok(sanboot_script(mac, &target))
                     }
@@ -332,9 +333,25 @@ fn sanboot_script(mac: MacAddress, t: &SanbootTarget) -> String {
         t.portal.port().to_string()
     };
     let uri = format!("iscsi:{}::{port}::{}", t.portal.ip(), t.target_iqn);
+    // Game disks ride on the same target as LUNs 1 and up; the operating
+    // system's initiator sees them through the session it takes over.
+    let mut games = String::new();
+    for g in &t.games {
+        games.push_str(&format!(
+            "echo Diskora: game {} v{} ({}) on LUN {}\n",
+            ipxe_text(&g.image_name),
+            g.version_number,
+            g.writeback,
+            g.lun
+        ));
+    }
+    for note in &t.notes {
+        games.push_str(&format!("echo Diskora: {}\n", ipxe_text(note)));
+    }
     format!(
         "#!ipxe\n\
          echo Diskora: booting {image} v{version} ({writeback}) for {mac}\n\
+         {games}\
          set initiator-iqn {initiator}\n\
          set username {user}\n\
          set password {secret}\n\

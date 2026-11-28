@@ -218,6 +218,17 @@ async fn assign_client(
                     format!("no image {key:?}"),
                 )
             })?;
+            if image.kind != crate::storage::catalog::ImageKind::System {
+                return Err(ApiError::new(
+                    StatusCode::BAD_REQUEST,
+                    "invalid_request",
+                    format!(
+                        "image {} is a game image; assign it with PUT \
+                         /api/v1/clients/{{id}}/games/{{game}}",
+                        image.name
+                    ),
+                ));
+            }
             let version_id = match request.version {
                 None => None,
                 Some(number) => Some(

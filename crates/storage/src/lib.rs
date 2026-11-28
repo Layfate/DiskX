@@ -19,8 +19,9 @@ use std::sync::Arc;
 pub use client::HelperClient;
 pub use names::{ChapCredentials, Iqn, IqnPrefix, NameError, TargetName, VolumeName};
 pub use protocol::{
-    CacheStatus, ErrorCode, ImportResult, PartitionLayout, PoolStatus, Reply, Request,
-    SourceFormat, TargetInfo, VolumeInfo, VolumeRef,
+    check_luns, CacheStatus, ErrorCode, ImportResult, LunInfo, LunMapping, PartitionLayout,
+    PoolStatus, Reply, Request, SourceFormat, SyncResult, TargetInfo, VolumeInfo, VolumeRef,
+    MAX_LUN,
 };
 
 pub type BoxFuture<'a, T> = Pin<Box<dyn Future<Output = T> + Send + 'a>>;
@@ -169,6 +170,16 @@ impl StorageClient {
             options, Reply::Imported(r) => r)
     }
 
+    pub async fn volume_sync(
+        &self,
+        volume: &VolumeRef,
+        path: PathBuf,
+        options: CallOptions,
+    ) -> Result<SyncResult, StorageError> {
+        expect!(self, Request::VolumeSync { volume: volume.clone(), path },
+            options, Reply::Synced(r) => r)
+    }
+
     pub async fn wim_deploy(
         &self,
         volume: &VolumeRef,
@@ -207,12 +218,14 @@ impl StorageClient {
         volume: &VolumeRef,
         initiator: &Iqn,
         chap: &ChapCredentials,
+        luns: &[LunMapping],
     ) -> Result<TargetInfo, StorageError> {
         expect!(self, Request::TargetEnsure {
                 name: name.clone(),
                 volume: volume.clone(),
                 initiator: initiator.clone(),
                 chap: chap.clone(),
+                luns: luns.to_vec(),
             },
             CallOptions::default(), Reply::Target(t) => t)
     }

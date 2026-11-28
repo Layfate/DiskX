@@ -25,6 +25,10 @@ pub const IMAGE_IMPORT: &str = "image.import";
 pub const IMAGE_PUBLISH: &str = "image.publish";
 pub const IMAGE_RETIRE: &str = "image.retire";
 pub const IMAGE_EXPORT: &str = "image.export";
+pub const IMAGE_UPDATE: &str = "image.update";
+pub const IMAGE_ROLLBACK: &str = "image.rollback";
+pub const GAME_RESET: &str = "client.game_reset";
+pub const GAME_PROMOTE: &str = "client.game_promote";
 pub const CLIENT_RESET: &str = "client.reset";
 pub const CLIENT_RESTORE: &str = "client.restore";
 pub const CLIENT_PROMOTE: &str = "client.promote";
@@ -94,6 +98,28 @@ pub struct VersionPayload {
     pub version_id: Uuid,
 }
 
+/// An incremental update: a new version that is a thin snapshot of
+/// `parent_id`, made equal to a RAW source of the same size by writing only
+/// the blocks that differ.
+#[derive(Debug, Clone, Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct UpdatePayload {
+    pub image_id: Uuid,
+    pub parent_id: Uuid,
+    pub path: PathBuf,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub note: Option<String>,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct GamePayload {
+    pub client_id: Uuid,
+    pub image_id: Uuid,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub note: Option<String>,
+}
+
 #[derive(Debug, Clone, Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]
 pub struct ExportPayload {
@@ -149,7 +175,11 @@ pub(super) async fn run(service: &StorageService, job: &Job) -> OpResult<Value> 
     let ctx = Ctx::new(service, job);
     match job.kind.as_str() {
         IMAGE_IMPORT => import(&ctx, payload(job)?).await,
-        IMAGE_PUBLISH => publish(&ctx, payload(job)?).await,
+        IMAGE_PUBLISH => publish(&ctx, payload(job)?, "publish").await,
+        IMAGE_ROLLBACK => publish(&ctx, payload(job)?, "rollback").await,
+        IMAGE_UPDATE => update(&ctx, payload(job)?).await,
+        GAME_RESET => game_reset(&ctx, payload(job)?).await,
+        GAME_PROMOTE => game_promote(&ctx, payload(job)?).await,
         IMAGE_RETIRE => retire(&ctx, payload(job)?).await,
         IMAGE_EXPORT => export(&ctx, payload(job)?).await,
         CLIENT_RESET => reset(&ctx, payload(job)?).await,
@@ -440,7 +470,133 @@ fn verified_ref(version: &Version) -> OpResult<(VolumeRef, u64, String)> {
     Ok((volume, size, blake3))
 }
 
-async fn publish(ctx: &Ctx<'_>, p: VersionPayload) -> OpResult<Value> {
+async fn update(ctx: &Ctx<'_>, p: UpdatePayload) -> OpResult<Value> {
+    let s = ctx.service;
+    let image = s
+        .catalog
+        .image_by_id(p.image_id)
+        .await?
+        .ok_or_else(|| OpError::not_found("image"))?;
+    let parent = image_version(s, image.id, p.parent_id).await?;
+    if !parent.bootable() {
+        return Err(OpError::state(format!(
+            "version {} is {}; updates start from a validated or published version",
+            parent.number, parent.state
+        )));
+    }
+    let (source, size, _) = verified_ref(&parent)?;
+    let source_size = s
+        .storage
+        .source_inspect(p.path.clone(), SourceFormat::Raw)
+        .await?;
+    if source_size != size {
+        return Err(OpError::invalid(format!(
+            "an update keeps the disk's size: the source is {source_size} bytes, version {} \
+             is {size}; import a new version instead",
+            parent.number
+        )));
+    }
+    s.admit(0).await?;
+    ctx.checkpoint()?;
+    let draft = s
+        .catalog
+        .insert_draft(
+            image.id,
+            SourceKind::Raw,
+            parent.os_build.as_deref(),
+            parent.driver_profile.as_deref(),
+            p.note.as_deref(),
+            Some(parent.id),
+        )
+        .await?;
+    let _ = s
+        .jobs
+        .set_result(
+            ctx.job.id,
+            &json!({ "version_id": draft.id, "number": draft.number }),
+        )
+        .await;
+    let resource = format!("version:{}", draft.id);
+    ctx.audit(
+        "version.update",
+        &resource,
+        "requested",
+        Some(&format!("from version {}", parent.number)),
+    )
+    .await;
+    s.emit("version", draft.id, "draft", Some("update".into()));
+    let staged = async {
+        let info = s.storage.volume_snapshot(&source, &draft.volume()?).await?;
+        s.catalog.set_version_volume(draft.id, &info.uuid).await?;
+        let volume = info.reference();
+        ctx.checkpoint()?;
+        let synced = ctx
+            .long_call(|o| s.storage.volume_sync(&volume, p.path.clone(), o))
+            .await?;
+        ctx.checkpoint()?;
+        s.storage.volume_protect(&volume).await?;
+        let digest = ctx
+            .long_call(|o| s.storage.volume_digest(&volume, synced.virtual_size, o))
+            .await?;
+        if digest != synced.blake3 {
+            return Err(OpError::new(
+                "digest_mismatch",
+                format!(
+                    "the update reads back as {digest}, but the source is {}",
+                    synced.blake3
+                ),
+            ));
+        }
+        s.catalog
+            .validate_version(
+                draft.id,
+                synced.virtual_size,
+                synced.layout.as_str(),
+                &synced.blake3,
+                parent.boot_files.as_deref(),
+            )
+            .await?;
+        OpResult::Ok(synced)
+    }
+    .await;
+    let synced = match staged {
+        Ok(synced) => synced,
+        Err(err) => {
+            abandon_draft(ctx, &draft, &err).await;
+            ctx.audit(
+                "version.update",
+                &resource,
+                "failed",
+                Some(&err.to_string()),
+            )
+            .await;
+            return Err(err);
+        }
+    };
+    ctx.audit(
+        "version.update",
+        &resource,
+        "succeeded",
+        Some(&format!("{} bytes written", synced.written_bytes)),
+    )
+    .await;
+    s.emit("version", draft.id, "validated", Some("update".into()));
+    tracing::info!(image = %image.name, version = draft.number, parent = parent.number,
+        written = synced.written_bytes, "incremental update validated");
+    Ok(json!({
+        "image_id": image.id,
+        "version_id": draft.id,
+        "number": draft.number,
+        "parent_version_id": parent.id,
+        "parent_number": parent.number,
+        "virtual_size": synced.virtual_size,
+        "blake3": synced.blake3,
+        "compared_bytes": synced.compared_bytes,
+        "written_bytes": synced.written_bytes,
+    }))
+}
+
+async fn publish(ctx: &Ctx<'_>, p: VersionPayload, action: &str) -> OpResult<Value> {
     let s = ctx.service;
     let image = s
         .catalog
@@ -469,21 +625,37 @@ async fn publish(ctx: &Ctx<'_>, p: VersionPayload) -> OpResult<Value> {
         ));
     }
     ctx.checkpoint()?;
-    if !s.catalog.publish(image.id, version.id).await? {
+    // The pointer as it is now, not as it was when the job was queued.
+    let image = s
+        .catalog
+        .image_by_id(image.id)
+        .await?
+        .ok_or_else(|| OpError::not_found("image"))?;
+    if !s
+        .catalog
+        .publish(
+            image.id,
+            version.id,
+            action,
+            &ctx.job.actor,
+            Some(ctx.job.id),
+        )
+        .await?
+    {
         return Err(OpError::state(format!(
             "version {} stopped being publishable",
             version.number
         )));
     }
     ctx.audit(
-        "image.publish",
+        &format!("image.{action}"),
         &format!("image:{}", image.id),
         "succeeded",
         Some(&format!("version {}", version.number)),
     )
     .await;
     s.emit("image", image.id, "published", Some(version.id.to_string()));
-    tracing::info!(image = %image.name, version = version.number, "image version published");
+    tracing::info!(image = %image.name, version = version.number, action, "image version published");
     Ok(json!({
         "image_id": image.id,
         "version_id": version.id,
@@ -508,15 +680,7 @@ async fn retire(ctx: &Ctx<'_>, p: VersionPayload) -> OpResult<Value> {
                 let refs = s.catalog.version_references(version.id).await?;
                 return Err(OpError::new(
                     "version_in_use",
-                    format!(
-                        "version {} is still referenced: published pointer {}, {} live session(s), \
-                         {} snapshot(s), {} pinned client(s)",
-                        version.number,
-                        refs.published_pointer,
-                        refs.live_sessions,
-                        refs.snapshots,
-                        refs.pinned_clients
-                    ),
+                    refs.describe(version.number),
                 ));
             }
         }
@@ -577,11 +741,20 @@ async fn export(ctx: &Ctx<'_>, p: ExportPayload) -> OpResult<Value> {
 
 // ---- clients ----
 
+/// Discards the client's private volume and then its game disks: the system
+/// session's verified detach takes every LUN of the export with it.
 async fn reset(ctx: &Ctx<'_>, p: ClientPayload) -> OpResult<Value> {
     let s = ctx.service;
     let _guard = s.lock(&client_resource(p.client_id)).await;
     let Some(session) = s.catalog.live_session(p.client_id).await? else {
-        return Ok(json!({ "client_id": p.client_id, "reset": false }));
+        let games = s
+            .discard_client_games(p.client_id, &ctx.job.actor, "reset by an operator")
+            .await?;
+        return Ok(json!({
+            "client_id": p.client_id,
+            "reset": !games.is_empty(),
+            "game_disks": games,
+        }));
     };
     let session = if session.state == SessionState::Ready {
         session
@@ -606,7 +779,103 @@ async fn reset(ctx: &Ctx<'_>, p: ClientPayload) -> OpResult<Value> {
     }
     s.discard(&session, &ctx.job.actor, "reset by an operator")
         .await?;
-    Ok(json!({ "client_id": p.client_id, "session_id": session.id, "reset": true }))
+    let games = s
+        .discard_client_games(p.client_id, &ctx.job.actor, "reset by an operator")
+        .await?;
+    Ok(json!({
+        "client_id": p.client_id,
+        "session_id": session.id,
+        "reset": true,
+        "game_disks": games,
+    }))
+}
+
+/// Discards one game disk after taking it out of the client's export, which
+/// needs the client logged out. The next boot creates a fresh one.
+async fn game_reset(ctx: &Ctx<'_>, p: GamePayload) -> OpResult<Value> {
+    let s = ctx.service;
+    let _guard = s.lock(&client_resource(p.client_id)).await;
+    let Some(disk) = s
+        .catalog
+        .live_game_disks(p.client_id)
+        .await?
+        .into_iter()
+        .find(|d| d.image_id == p.image_id)
+    else {
+        return Ok(json!({ "client_id": p.client_id, "image_id": p.image_id, "reset": false }));
+    };
+    let disk = if disk.state == SessionState::Ready {
+        disk
+    } else {
+        s.reconcile_game_disk(disk).await?
+    };
+    match disk.state {
+        SessionState::Removed => {
+            return Ok(json!({ "client_id": p.client_id, "image_id": p.image_id, "reset": false }))
+        }
+        SessionState::Unknown => {
+            return Err(OpError::new(
+                "session_unknown",
+                format!("game disk {} needs recovery first", disk.id),
+            ))
+        }
+        _ => {}
+    }
+    s.unexport_game(p.client_id, disk.id).await?;
+    s.discard_game_disk(&disk, &ctx.job.actor, "reset by an operator")
+        .await?;
+    Ok(json!({
+        "client_id": p.client_id,
+        "image_id": p.image_id,
+        "game_disk_id": disk.id,
+        "reset": true,
+    }))
+}
+
+/// Turns a detached maintenance game disk into a new validated version of the
+/// game: the updater's output, staged for publication.
+async fn game_promote(ctx: &Ctx<'_>, p: GamePayload) -> OpResult<Value> {
+    let s = ctx.service;
+    let _guard = s.lock(&client_resource(p.client_id)).await;
+    let disk = s
+        .catalog
+        .live_game_disks(p.client_id)
+        .await?
+        .into_iter()
+        .find(|d| d.image_id == p.image_id)
+        .ok_or_else(|| OpError::state("the client has no live disk of this game"))?;
+    if disk.writeback != Writeback::Maintenance {
+        return Err(OpError::state(format!(
+            "game disk {} is {}; only a maintenance game disk can be promoted",
+            disk.id, disk.writeback
+        )));
+    }
+    if disk.state != SessionState::Ready {
+        return Err(OpError::state(format!(
+            "game disk {} is {}",
+            disk.id, disk.state
+        )));
+    }
+    let source = disk
+        .volume_ref()?
+        .ok_or_else(|| OpError::state("game disk volume identity is not recorded"))?;
+    let parent = s
+        .catalog
+        .version(disk.version_id)
+        .await?
+        .ok_or_else(|| OpError::not_found("game version"))?;
+    // Verified detach of this LUN first: nobody may write while the clone is taken.
+    s.unexport_game(p.client_id, disk.id).await?;
+    let draft = promote_volume(ctx, &source, &parent, p.note.as_deref()).await?;
+    s.discard_game_disk(&disk, &ctx.job.actor, "promoted to a new game version")
+        .await?;
+    Ok(json!({
+        "client_id": p.client_id,
+        "game_disk_id": disk.id,
+        "version_id": draft.id,
+        "number": draft.number,
+        "parent_version_id": parent.id,
+    }))
 }
 
 async fn restore(ctx: &Ctx<'_>, p: RestorePayload) -> OpResult<Value> {
@@ -703,6 +972,29 @@ async fn promote(ctx: &Ctx<'_>, p: PromotePayload) -> OpResult<Value> {
         }
         Err(err) => return Err(err.into()),
     }
+    let draft = promote_volume(ctx, &source, &parent, p.note.as_deref()).await?;
+    // The maintenance clone is now the new version's base; the session's own
+    // volume is no longer needed.
+    s.discard(&session, &ctx.job.actor, "promoted to a new image version")
+        .await?;
+    Ok(json!({
+        "client_id": p.client_id,
+        "session_id": session.id,
+        "version_id": draft.id,
+        "number": draft.number,
+        "parent_version_id": parent.id,
+    }))
+}
+
+/// Clones a detached writable volume into a new validated version of
+/// `parent`'s image: snapshot, protect, read back, validate.
+async fn promote_volume(
+    ctx: &Ctx<'_>,
+    source: &VolumeRef,
+    parent: &Version,
+    note: Option<&str>,
+) -> OpResult<Version> {
+    let s = ctx.service;
     s.admit(0).await?;
     let size = parent
         .virtual_size
@@ -714,7 +1006,7 @@ async fn promote(ctx: &Ctx<'_>, p: PromotePayload) -> OpResult<Value> {
             SourceKind::Maintenance,
             parent.os_build.as_deref(),
             parent.driver_profile.as_deref(),
-            p.note.as_deref(),
+            note,
             Some(parent.id),
         )
         .await?;
@@ -726,7 +1018,7 @@ async fn promote(ctx: &Ctx<'_>, p: PromotePayload) -> OpResult<Value> {
         )
         .await;
     let staged = async {
-        let info = s.storage.volume_snapshot(&source, &draft.volume()?).await?;
+        let info = s.storage.volume_snapshot(source, &draft.volume()?).await?;
         s.catalog.set_version_volume(draft.id, &info.uuid).await?;
         let volume = info.reference();
         s.storage.volume_protect(&volume).await?;
@@ -742,26 +1034,20 @@ async fn promote(ctx: &Ctx<'_>, p: PromotePayload) -> OpResult<Value> {
                 &digest,
                 parent.boot_files.as_deref(),
             )
-            .await?;
-        OpResult::Ok(())
+            .await
+            .map_err(OpError::from)
     }
     .await;
-    if let Err(err) = staged {
-        abandon_draft(ctx, &draft, &err).await;
-        return Err(err);
+    match staged {
+        Ok(version) => {
+            s.emit("version", draft.id, "validated", Some("promoted".into()));
+            Ok(version)
+        }
+        Err(err) => {
+            abandon_draft(ctx, &draft, &err).await;
+            Err(err)
+        }
     }
-    // The maintenance clone is now the new version's base; the session's own
-    // volume is no longer needed.
-    s.discard(&session, &ctx.job.actor, "promoted to a new image version")
-        .await?;
-    s.emit("version", draft.id, "validated", Some("promoted".into()));
-    Ok(json!({
-        "client_id": p.client_id,
-        "session_id": session.id,
-        "version_id": draft.id,
-        "number": draft.number,
-        "parent_version_id": parent.id,
-    }))
 }
 
 // ---- snapshots ----

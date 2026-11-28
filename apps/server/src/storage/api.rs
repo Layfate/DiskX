@@ -28,7 +28,8 @@ use serde_json::{json, Value};
 use tokio::sync::broadcast::error::RecvError;
 use uuid::Uuid;
 
-use super::catalog::{Image, Session, Snapshot, Version};
+use super::catalog::{Image, ImageKind, Publication, Session, Snapshot, Version, VersionState};
+use super::games::{AssignError, GameAssignment, GameDisk};
 use super::jobs::{Job, JobSpec, SubmitError, Submitted};
 use super::ops::{self, ImportFormat};
 use super::{client_resource, image_resource, OpError, ReconcileReport, StorageService};
@@ -53,6 +54,8 @@ pub fn routes() -> Router<AdminState> {
         .route("/images/import", post(import_image))
         .route("/images/{image}", get(show_image))
         .route("/images/{image}/publish", post(publish_image))
+        .route("/images/{image}/rollback", post(rollback_image))
+        .route("/images/{image}/update", post(update_image))
         .route(
             "/images/{image}/versions/{number}/retire",
             post(retire_version),
@@ -75,6 +78,14 @@ pub fn routes() -> Router<AdminState> {
         )
         .route("/clients/{id}/restore", post(restore_client))
         .route("/clients/{id}/promote", post(promote_client))
+        .route("/clients/{id}/games", get(client_games))
+        .route(
+            "/clients/{id}/games/{game}",
+            axum::routing::put(assign_game).delete(unassign_game),
+        )
+        .route("/clients/{id}/games/{game}/reset", post(reset_game))
+        .route("/clients/{id}/games/{game}/promote", post(promote_game))
+        .route("/game-disks/{id}/recover", post(recover_game_disk))
         .route("/jobs", get(list_jobs))
         .route("/jobs/{id}", get(show_job))
         .route("/jobs/{id}/cancel", post(cancel_job))
@@ -95,7 +106,8 @@ impl From<OpError> for ApiError {
             | "ownership_mismatch"
             | "ownership_unknown"
             | "backend_exists"
-            | "no_published_version" => StatusCode::CONFLICT,
+            | "no_published_version"
+            | "no_previous_version" => StatusCode::CONFLICT,
             "pool_full" => StatusCode::INSUFFICIENT_STORAGE,
             "helper_unavailable" | "catalog_unavailable" | "storage_disabled" => {
                 StatusCode::SERVICE_UNAVAILABLE
@@ -177,6 +189,18 @@ async fn submit(
     resource: String,
     payload: Value,
 ) -> Result<Response, ApiError> {
+    submit_at(service, headers, kind, resource, payload, None).await
+}
+
+/// Like [`submit`], for a job that must not start before `not_before`.
+async fn submit_at(
+    service: &StorageService,
+    headers: &HeaderMap,
+    kind: &'static str,
+    resource: String,
+    payload: Value,
+    not_before: Option<String>,
+) -> Result<Response, ApiError> {
     let correlation = correlation(headers);
     let key = idempotency_key(headers)?;
     let spec = JobSpec {
@@ -186,6 +210,7 @@ async fn submit(
         actor: ACTOR,
         correlation_id: &correlation,
         idempotency_key: key.as_deref(),
+        not_before,
     };
     let submitted = service.jobs.submit(spec).await.map_err(|err| match err {
         SubmitError::Conflict(key) => ApiError::new(
@@ -206,7 +231,10 @@ async fn submit(
                     "requested",
                     &job.correlation_id,
                     Some(job.id),
-                    None,
+                    job.not_before
+                        .as_ref()
+                        .map(|at| format!("scheduled for {at}"))
+                        .as_deref(),
                 )
                 .await;
             service.emit("job", job.id, "queued", Some(kind.to_owned()));
@@ -423,6 +451,9 @@ pub struct ImageView {
     pub image: Image,
     pub published_version: Option<i64>,
     pub versions: Vec<Version>,
+    /// The most recent moves of the published pointer, newest first.
+    #[serde(default)]
+    pub publications: Vec<Publication>,
 }
 
 #[derive(Debug, Serialize, Deserialize)]
@@ -435,10 +466,12 @@ async fn image_view(service: &StorageService, image: Image) -> Result<ImageView,
     let published_version = image
         .published_version_id
         .and_then(|id| versions.iter().find(|v| v.id == id).map(|v| v.number));
+    let publications = service.catalog.publications(image.id, 20).await?;
     Ok(ImageView {
         image,
         published_version,
         versions,
+        publications,
     })
 }
 
@@ -455,6 +488,9 @@ async fn list_images(State(state): State<AdminState>) -> Result<Json<ImageList>,
 #[serde(deny_unknown_fields)]
 struct CreateImage {
     name: String,
+    /// `system` (the default) or `game`.
+    #[serde(default)]
+    kind: Option<ImageKind>,
 }
 
 fn image_name_ok(name: &str) -> bool {
@@ -475,7 +511,7 @@ async fn create_image(
     request: Result<Json<CreateImage>, JsonRejection>,
 ) -> Result<Response, ApiError> {
     let service = storage(&state)?;
-    let request = body(request, r#"{"name":"<image name>"}"#)?;
+    let request = body(request, r#"{"name":"<image name>","kind":"system|game"}"#)?;
     if !image_name_ok(&request.name) {
         return Err(bad_request(
             "image names are 1-64 of a-z, 0-9, '.', '_', '-', starting with a letter or digit",
@@ -483,7 +519,7 @@ async fn create_image(
     }
     let image = service
         .catalog
-        .create_image(&request.name)
+        .create_image(&request.name, request.kind.unwrap_or(ImageKind::System))
         .await?
         .ok_or_else(|| {
             ApiError::new(
@@ -502,7 +538,7 @@ async fn create_image(
             "succeeded",
             &correlation,
             None,
-            Some(&image.name),
+            Some(&format!("{} ({})", image.name, image.kind)),
         )
         .await;
     service.emit("image", image.id, "created", Some(image.name.clone()));
@@ -584,6 +620,11 @@ async fn import_image(
     short_text("driver_profile", r.driver_profile.as_ref())?;
     short_text("note", r.note.as_ref())?;
     let image = image_by_key(service, &r.image).await?;
+    if image.kind == ImageKind::Game && r.format == ImportFormat::Wim {
+        return Err(bad_request(
+            "a WIM import builds a Windows system disk; game images take raw, vhd or vhdx",
+        ));
+    }
     let payload = ops::ImportPayload {
         image_id: image.id,
         path: r.path,
@@ -608,6 +649,43 @@ async fn import_image(
 #[serde(deny_unknown_fields)]
 struct PublishRequest {
     version: i64,
+    /// Scheduled promotion: do not publish before this time
+    /// (`YYYY-MM-DDTHH:MM[:SS]`, UTC unless it ends in `±HH:MM`).
+    #[serde(default)]
+    at: Option<String>,
+}
+
+/// Longest a promotion may be scheduled ahead.
+const MAX_SCHEDULE_DAYS: i64 = 366;
+
+/// Normalizes a scheduled time; it must be in the future and within
+/// [`MAX_SCHEDULE_DAYS`].
+async fn schedule(service: &StorageService, at: Option<&str>) -> Result<Option<String>, ApiError> {
+    let Some(at) = at else {
+        return Ok(None);
+    };
+    let bad = || {
+        bad_request(format!(
+            "at must be a future time like 2026-12-01T03:00:00Z (or with a ±HH:MM offset), \
+             at most {MAX_SCHEDULE_DAYS} days ahead"
+        ))
+    };
+    if at.len() > 40 || at.chars().any(char::is_control) {
+        return Err(bad());
+    }
+    let (normalized, future) = service.jobs.normalize_time(at).await?.ok_or_else(bad)?;
+    let within = sqlx::query_scalar::<_, i64>(&format!(
+        "SELECT ?1 <= strftime('%Y-%m-%dT%H:%M:%fZ', 'now', '+{MAX_SCHEDULE_DAYS} days')"
+    ))
+    .bind(&normalized)
+    .fetch_one(service.catalog.pool())
+    .await
+    .map_err(crate::db::StoreError::from)?
+        == 1;
+    if !future || !within {
+        return Err(bad());
+    }
+    Ok(Some(normalized))
 }
 
 async fn publish_image(
@@ -617,7 +695,8 @@ async fn publish_image(
     request: Result<Json<PublishRequest>, JsonRejection>,
 ) -> Result<Response, ApiError> {
     let service = storage(&state)?;
-    let r = body(request, r#"{"version":<number>}"#)?;
+    let r = body(request, r#"{"version":<number>,"at":"<optional time>"}"#)?;
+    let not_before = schedule(service, r.at.as_deref()).await?;
     let image = image_by_key(service, &key).await?;
     let version = version_by_number(service, &image, r.version).await?;
     if !version.bootable() {
@@ -634,10 +713,151 @@ async fn publish_image(
         image_id: image.id,
         version_id: version.id,
     };
-    submit(
+    submit_at(
         service,
         &headers,
         ops::IMAGE_PUBLISH,
+        image_resource(image.id),
+        json!(payload),
+        not_before,
+    )
+    .await
+}
+
+#[derive(Debug, Default, Deserialize)]
+#[serde(deny_unknown_fields)]
+struct RollbackRequest {
+    /// A version that was published before; by default the one that was live
+    /// before the current one.
+    #[serde(default)]
+    version: Option<i64>,
+}
+
+async fn rollback_image(
+    State(state): State<AdminState>,
+    Path(key): Path<String>,
+    headers: HeaderMap,
+    request: Option<Json<RollbackRequest>>,
+) -> Result<Response, ApiError> {
+    let service = storage(&state)?;
+    let r = request.map(|Json(r)| r).unwrap_or_default();
+    let image = image_by_key(service, &key).await?;
+    let version = match r.version {
+        Some(number) => {
+            let v = version_by_number(service, &image, number).await?;
+            if v.state != VersionState::Published {
+                return Err(ApiError::new(
+                    StatusCode::CONFLICT,
+                    "invalid_state",
+                    format!(
+                        "version {number} is {}; a rollback returns to a version that was \
+                         published before",
+                        v.state
+                    ),
+                ));
+            }
+            v
+        }
+        None => service
+            .catalog
+            .rollback_target(image.id)
+            .await?
+            .ok_or_else(|| {
+                ApiError::from(OpError::new(
+                    "no_previous_version",
+                    format!("image {} has no earlier published version", image.name),
+                ))
+            })?,
+    };
+    if Some(version.id) == image.published_version_id {
+        return Err(ApiError::new(
+            StatusCode::CONFLICT,
+            "invalid_state",
+            format!("version {} is already published", version.number),
+        ));
+    }
+    let payload = ops::VersionPayload {
+        image_id: image.id,
+        version_id: version.id,
+    };
+    submit(
+        service,
+        &headers,
+        ops::IMAGE_ROLLBACK,
+        image_resource(image.id),
+        json!(payload),
+    )
+    .await
+}
+
+#[derive(Debug, Deserialize)]
+#[serde(deny_unknown_fields)]
+struct UpdateRequest {
+    path: PathBuf,
+    /// The version to start from; by default the published one.
+    #[serde(default)]
+    from_version: Option<i64>,
+    #[serde(default)]
+    note: Option<String>,
+}
+
+/// GameSync staged update: a new version made from a RAW source of the same
+/// size, writing only what differs from the parent.
+async fn update_image(
+    State(state): State<AdminState>,
+    Path(key): Path<String>,
+    headers: HeaderMap,
+    request: Result<Json<UpdateRequest>, JsonRejection>,
+) -> Result<Response, ApiError> {
+    let service = storage(&state)?;
+    let r = body(
+        request,
+        r#"{"path":"/abs/path","from_version":<optional number>}"#,
+    )?;
+    if !crate::config::is_absolute_unixlike(&r.path) {
+        return Err(bad_request("path must be absolute"));
+    }
+    short_text("note", r.note.as_ref())?;
+    let image = image_by_key(service, &key).await?;
+    let parent = match r.from_version {
+        Some(number) => version_by_number(service, &image, number).await?,
+        None => {
+            let id = image.published_version_id.ok_or_else(|| {
+                ApiError::from(OpError::new(
+                    "no_published_version",
+                    format!(
+                        "image {} has no published version; name one with from_version",
+                        image.name
+                    ),
+                ))
+            })?;
+            service
+                .catalog
+                .version(id)
+                .await?
+                .ok_or_else(|| ApiError::from(OpError::not_found("version")))?
+        }
+    };
+    if !parent.bootable() {
+        return Err(ApiError::new(
+            StatusCode::CONFLICT,
+            "invalid_state",
+            format!(
+                "version {} is {}; updates start from a validated or published version",
+                parent.number, parent.state
+            ),
+        ));
+    }
+    let payload = ops::UpdatePayload {
+        image_id: image.id,
+        parent_id: parent.id,
+        path: r.path,
+        note: r.note,
+    };
+    submit(
+        service,
+        &headers,
+        ops::IMAGE_UPDATE,
         image_resource(image.id),
         json!(payload),
     )
@@ -657,15 +877,7 @@ async fn retire_version(
         return Err(ApiError::new(
             StatusCode::CONFLICT,
             "version_in_use",
-            format!(
-                "version {} is still referenced: published pointer {}, {} live session(s), \
-                 {} snapshot(s), {} pinned client(s)",
-                version.number,
-                refs.published_pointer,
-                refs.live_sessions,
-                refs.snapshots,
-                refs.pinned_clients
-            ),
+            refs.describe(version.number),
         ));
     }
     let payload = ops::VersionPayload {
@@ -972,6 +1184,251 @@ async fn promote_client(
         json!(payload),
     )
     .await
+}
+
+// ---- games ----
+
+#[derive(Debug, Serialize, Deserialize)]
+pub struct GameView {
+    #[serde(flatten)]
+    pub assignment: GameAssignment,
+    pub image_name: String,
+    /// The pinned version's number, if pinned.
+    pub version: Option<i64>,
+}
+
+#[derive(Debug, Serialize, Deserialize)]
+pub struct ClientGames {
+    pub games: Vec<GameView>,
+    /// Live game disks, including ones whose assignment was removed (kept
+    /// until a reset when persistent).
+    pub disks: Vec<GameDisk>,
+}
+
+async fn client_games_view(service: &StorageService, id: Uuid) -> Result<ClientGames, ApiError> {
+    let mut games = Vec::new();
+    for assignment in service.catalog.client_games(id).await? {
+        let image = service.catalog.image_by_id(assignment.image_id).await?;
+        let version = match assignment.version_id {
+            Some(v) => service.catalog.version(v).await?.map(|v| v.number),
+            None => None,
+        };
+        games.push(GameView {
+            image_name: image.map_or_else(|| assignment.image_id.to_string(), |i| i.name),
+            version,
+            assignment,
+        });
+    }
+    Ok(ClientGames {
+        games,
+        disks: service.catalog.live_game_disks(id).await?,
+    })
+}
+
+async fn client_games(
+    State(state): State<AdminState>,
+    Path(id): Path<String>,
+) -> Result<Json<ClientGames>, ApiError> {
+    let service = storage(&state)?;
+    let id = parse_id(&id, "client")?;
+    known_client(&state, id).await?;
+    Ok(Json(client_games_view(service, id).await?))
+}
+
+#[derive(Debug, Deserialize)]
+#[serde(deny_unknown_fields)]
+struct GameAssignRequest {
+    lun: u8,
+    writeback: crate::db::Writeback,
+    /// Pin a version number instead of following the published one.
+    #[serde(default)]
+    version: Option<i64>,
+}
+
+async fn assign_game(
+    State(state): State<AdminState>,
+    Path((id, game)): Path<(String, String)>,
+    headers: HeaderMap,
+    request: Result<Json<GameAssignRequest>, JsonRejection>,
+) -> Result<Response, ApiError> {
+    let service = storage(&state)?;
+    let id = parse_id(&id, "client")?;
+    let r = body(
+        request,
+        r#"{"lun":1,"writeback":"disposable|persistent|maintenance","version":<optional>}"#,
+    )?;
+    if r.lun == 0 || r.lun > diskora_storage::MAX_LUN {
+        return Err(bad_request(format!(
+            "lun must be 1 to {} (LUN 0 is the system disk)",
+            diskora_storage::MAX_LUN
+        )));
+    }
+    let image = service.game_image(&game).await?;
+    let version_id = match r.version {
+        None => None,
+        Some(number) => {
+            let v = version_by_number(service, &image, number).await?;
+            if !v.bootable() {
+                return Err(ApiError::new(
+                    StatusCode::CONFLICT,
+                    "version_not_bootable",
+                    format!(
+                        "version {number} is {}; pin a validated or published version",
+                        v.state
+                    ),
+                ));
+            }
+            Some(v.id)
+        }
+    };
+    let assignment = service
+        .catalog
+        .set_client_game(id, image.id, r.lun, version_id, r.writeback)
+        .await
+        .map_err(|err| match err {
+            AssignError::ClientNotFound => ApiError::new(
+                StatusCode::NOT_FOUND,
+                "client_not_found",
+                "client not found",
+            ),
+            AssignError::NotEnrolled => ApiError::new(
+                StatusCode::CONFLICT,
+                "client_not_enrolled",
+                "the client must be enrolled before it can be assigned games",
+            ),
+            AssignError::LunTaken(lun) => ApiError::new(
+                StatusCode::CONFLICT,
+                "lun_taken",
+                format!("another game uses LUN {lun} on this client"),
+            ),
+            AssignError::Store(err) => ApiError::from(err),
+        })?;
+    let correlation = correlation(&headers);
+    let _ = service
+        .catalog
+        .audit(
+            ACTOR,
+            "client.assign_game",
+            &client_resource(id),
+            "succeeded",
+            &correlation,
+            None,
+            Some(&format!(
+                "{} at LUN {} ({})",
+                image.name, assignment.lun, assignment.writeback
+            )),
+        )
+        .await;
+    tracing::info!(client.id = %id, game = %image.name, lun = assignment.lun,
+        writeback = %assignment.writeback, version = ?assignment.version_id, actor = ACTOR,
+        "game assigned");
+    let view = client_games_view(service, id).await?;
+    Ok(with_correlation(Json(view).into_response(), &correlation))
+}
+
+async fn unassign_game(
+    State(state): State<AdminState>,
+    Path((id, game)): Path<(String, String)>,
+    headers: HeaderMap,
+) -> Result<Response, ApiError> {
+    let service = storage(&state)?;
+    let id = parse_id(&id, "client")?;
+    known_client(&state, id).await?;
+    let image = service.game_image(&game).await?;
+    if !service.catalog.delete_client_game(id, image.id).await? {
+        return Err(ApiError::new(
+            StatusCode::NOT_FOUND,
+            "game_not_assigned",
+            format!("game {} is not assigned to this client", image.name),
+        ));
+    }
+    let correlation = correlation(&headers);
+    let _ = service
+        .catalog
+        .audit(
+            ACTOR,
+            "client.unassign_game",
+            &client_resource(id),
+            "succeeded",
+            &correlation,
+            None,
+            Some(&image.name),
+        )
+        .await;
+    let view = client_games_view(service, id).await?;
+    Ok(with_correlation(Json(view).into_response(), &correlation))
+}
+
+async fn reset_game(
+    State(state): State<AdminState>,
+    Path((id, game)): Path<(String, String)>,
+    headers: HeaderMap,
+) -> Result<Response, ApiError> {
+    let service = storage(&state)?;
+    let id = parse_id(&id, "client")?;
+    known_client(&state, id).await?;
+    let image = service.game_image(&game).await?;
+    let payload = ops::GamePayload {
+        client_id: id,
+        image_id: image.id,
+        note: None,
+    };
+    submit(
+        service,
+        &headers,
+        ops::GAME_RESET,
+        client_resource(id),
+        json!(payload),
+    )
+    .await
+}
+
+async fn promote_game(
+    State(state): State<AdminState>,
+    Path((id, game)): Path<(String, String)>,
+    headers: HeaderMap,
+    request: Option<Json<PromoteRequest>>,
+) -> Result<Response, ApiError> {
+    let service = storage(&state)?;
+    let id = parse_id(&id, "client")?;
+    known_client(&state, id).await?;
+    let r = request.map(|Json(r)| r).unwrap_or_default();
+    short_text("note", r.note.as_ref())?;
+    let image = service.game_image(&game).await?;
+    let payload = ops::GamePayload {
+        client_id: id,
+        image_id: image.id,
+        note: r.note,
+    };
+    submit(
+        service,
+        &headers,
+        ops::GAME_PROMOTE,
+        client_resource(id),
+        json!(payload),
+    )
+    .await
+}
+
+async fn recover_game_disk(
+    State(state): State<AdminState>,
+    Path(id): Path<String>,
+    headers: HeaderMap,
+    request: Result<Json<RecoverRequest>, JsonRejection>,
+) -> Result<Response, ApiError> {
+    let service = storage(&state)?;
+    let id = parse_id(&id, "game disk")?;
+    let r = body(request, r#"{"action":"adopt|forget"}"#)?;
+    let correlation = correlation(&headers);
+    let disk = service
+        .recover_game_disk(
+            id,
+            matches!(r.action, RecoverAction::Adopt),
+            ACTOR,
+            &correlation,
+        )
+        .await?;
+    Ok(with_correlation(Json(disk).into_response(), &correlation))
 }
 
 // ---- jobs, events, audit ----

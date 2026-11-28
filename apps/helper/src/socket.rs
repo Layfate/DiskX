@@ -169,9 +169,14 @@ fn summary(request: &Request) -> String {
             volume,
             initiator,
             chap,
+            luns,
         } => format!(
-            "target={name} volume={} initiator={initiator} chap_user={}",
+            "target={name} volume={} luns=[{}] initiator={initiator} chap_user={}",
             volume.name,
+            luns.iter()
+                .map(|l| format!("{}:{}", l.lun, l.volume.name))
+                .collect::<Vec<_>>()
+                .join(","),
             chap.user()
         ),
         other => serde_json::to_string(other).unwrap_or_default(),

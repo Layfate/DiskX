@@ -75,6 +75,9 @@ pub struct Job {
     pub payload: serde_json::Value,
     pub result: Option<serde_json::Value>,
     pub cancel_requested: bool,
+    /// A scheduled job does not start before this UTC time.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub not_before: Option<String>,
     pub created_at: String,
     pub started_at: Option<String>,
     pub finished_at: Option<String>,
@@ -82,7 +85,7 @@ pub struct Job {
 
 const JOB_COLUMNS: &str = "id, kind, state, attempt, progress_done, progress_total, error_code, \
     error_message, actor, correlation_id, idempotency_key, fingerprint, resource, payload, \
-    result, cancel_requested, created_at, started_at, finished_at";
+    result, cancel_requested, not_before, created_at, started_at, finished_at";
 
 fn job_from_row(row: &SqliteRow) -> Result<Job, StoreError> {
     let id: String = row.try_get("id")?;
@@ -111,6 +114,7 @@ fn job_from_row(row: &SqliteRow) -> Result<Job, StoreError> {
         payload: json(&payload)?,
         result: result.as_deref().map(json).transpose()?,
         cancel_requested: cancel != 0,
+        not_before: row.try_get("not_before")?,
         created_at: row.try_get("created_at")?,
         started_at: row.try_get("started_at")?,
         finished_at: row.try_get("finished_at")?,
@@ -127,10 +131,14 @@ pub struct JobSpec<'a> {
     pub actor: &'a str,
     pub correlation_id: &'a str,
     pub idempotency_key: Option<&'a str>,
+    /// Normalized UTC time (`%Y-%m-%dT%H:%M:%fZ`) before which the job does
+    /// not start.
+    pub not_before: Option<String>,
 }
 
 impl JobSpec<'_> {
-    /// SHA-256 of kind, resource and the canonical (sorted-key) payload.
+    /// SHA-256 of kind, resource, the canonical (sorted-key) payload and, for
+    /// a scheduled job, its start time.
     pub fn fingerprint(&self) -> String {
         let mut h = Sha256::new();
         h.update(self.kind.as_bytes());
@@ -138,6 +146,10 @@ impl JobSpec<'_> {
         h.update(self.resource.as_bytes());
         h.update([0]);
         h.update(self.payload.to_string().as_bytes());
+        if let Some(at) = &self.not_before {
+            h.update([0]);
+            h.update(at.as_bytes());
+        }
         h.finalize().iter().map(|b| format!("{b:02x}")).collect()
     }
 }
@@ -224,8 +236,8 @@ impl Jobs {
         }
         let inserted = sqlx::query(&format!(
             "INSERT INTO jobs (id, kind, actor, correlation_id, idempotency_key, fingerprint, \
-                               resource, payload) \
-             VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8) RETURNING {JOB_COLUMNS}"
+                               resource, payload, not_before) \
+             VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9) RETURNING {JOB_COLUMNS}"
         ))
         .bind(Uuid::new_v4().to_string())
         .bind(spec.kind)
@@ -235,6 +247,7 @@ impl Jobs {
         .bind(&fingerprint)
         .bind(&spec.resource)
         .bind(spec.payload.to_string())
+        .bind(spec.not_before.as_deref())
         .fetch_one(&self.pool)
         .await;
         match inserted {
@@ -257,12 +270,14 @@ impl Jobs {
         }
     }
 
-    /// Claims the oldest queued job whose resource has no running job.
+    /// Claims the oldest queued job that is due and whose resource has no
+    /// running job.
     pub async fn claim(&self) -> Result<Option<Job>, StoreError> {
         let row = sqlx::query(&format!(
             "UPDATE jobs SET state = 'running', started_at = {NOW} \
              WHERE id = (SELECT j.id FROM jobs j \
                          WHERE j.state = 'queued' \
+                           AND (j.not_before IS NULL OR j.not_before <= {NOW}) \
                            AND NOT EXISTS (SELECT 1 FROM jobs r \
                                            WHERE r.state = 'running' AND r.resource = j.resource) \
                          ORDER BY j.created_at, j.rowid LIMIT 1) \
@@ -364,6 +379,19 @@ impl Jobs {
         .iter()
         .map(job_from_row)
         .collect()
+    }
+
+    /// Normalizes an operator-supplied time (`YYYY-MM-DDTHH:MM[:SS[.fff]]`
+    /// with `Z` or `±HH:MM`) to UTC, and says whether it is in the future.
+    /// `None` when SQLite cannot read it.
+    pub async fn normalize_time(&self, at: &str) -> Result<Option<(String, bool)>, StoreError> {
+        let row: (Option<String>, Option<i64>) = sqlx::query_as(&format!(
+            "SELECT strftime('%Y-%m-%dT%H:%M:%fZ', ?1), strftime('%Y-%m-%dT%H:%M:%fZ', ?1) > {NOW}"
+        ))
+        .bind(at)
+        .fetch_one(&self.pool)
+        .await?;
+        Ok(row.0.map(|t| (t, row.1 == Some(1))))
     }
 
     pub async fn running_count(&self) -> Result<i64, StoreError> {

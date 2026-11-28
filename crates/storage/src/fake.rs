@@ -11,8 +11,8 @@ use std::sync::Mutex;
 
 use crate::names::{ChapCredentials, Iqn, IqnPrefix, TargetName, VolumeName};
 use crate::protocol::{
-    CacheStatus, ErrorCode, ImportResult, PartitionLayout, PoolStatus, Reply, Request,
-    SourceFormat, TargetInfo, VolumeInfo, VolumeRef,
+    check_luns, CacheStatus, ErrorCode, ImportResult, LunInfo, PartitionLayout, PoolStatus, Reply,
+    Request, SourceFormat, SyncResult, TargetInfo, VolumeInfo, VolumeRef,
 };
 use crate::{blake3_hex, BoxFuture, CallOptions, Storage, StorageError};
 
@@ -27,6 +27,8 @@ struct FakeVolume {
 #[derive(Debug, Clone)]
 struct FakeTarget {
     volume: VolumeName,
+    /// LUNs 1 and up.
+    luns: BTreeMap<u8, VolumeName>,
     initiator: Iqn,
     chap: ChapCredentials,
     logged_in: bool,
@@ -135,13 +137,22 @@ impl FakeStorage {
             .collect()
     }
 
-    /// The target exporting `volume`, if any.
+    /// The target exporting `volume` (at any LUN), if any.
     pub fn target_for(&self, volume: &VolumeName) -> Option<TargetName> {
         self.lock()
             .targets
             .iter()
-            .find(|(_, t)| &t.volume == volume)
+            .find(|(_, t)| t.exports(volume))
             .map(|(n, _)| n.clone())
+    }
+
+    /// The volumes `target` exports at LUNs 1 and up.
+    pub fn luns_of(&self, target: &TargetName) -> BTreeMap<u8, VolumeName> {
+        self.lock()
+            .targets
+            .get(target)
+            .map(|t| t.luns.clone())
+            .unwrap_or_default()
     }
 
     /// CHAP credentials configured for `target`.
@@ -165,7 +176,7 @@ impl FakeStorage {
         bytes: &[u8],
     ) -> Result<(), String> {
         let mut s = self.lock();
-        if !s.targets.values().any(|t| &t.volume == name && t.logged_in) {
+        if !s.targets.values().any(|t| t.exports(name) && t.logged_in) {
             return Err(format!("{name} is not attached"));
         }
         let v = s.volumes.get_mut(name).ok_or("no such volume")?;
@@ -185,6 +196,14 @@ impl FakeStorage {
             name: name.clone(),
             iqn: Iqn::with_suffix(&self.iqn_prefix, name.as_str()).expect("valid"),
             volume: Some(t.volume.clone()),
+            luns: t
+                .luns
+                .iter()
+                .map(|(lun, v)| LunInfo {
+                    lun: *lun,
+                    volume: Some(v.clone()),
+                })
+                .collect(),
             initiators: vec![t.initiator.clone()],
             logged_in: if t.logged_in {
                 vec![t.initiator.clone()]
@@ -299,6 +318,37 @@ impl FakeStorage {
                     layout: PartitionLayout::detect(&bytes),
                 }))
             }
+            Request::VolumeSync { volume, path } => {
+                let bytes = read_source(&path, SourceFormat::Raw)?;
+                if is_exported(&s, &volume.name) {
+                    return Err((ErrorCode::Busy, format!("{} is exported", volume.name)));
+                }
+                let v = owned_mut(&mut s, &volume)?;
+                if v.read_only {
+                    return Err(bad("volume is read-only"));
+                }
+                if bytes.len() != v.data.len() {
+                    return Err(bad("an update source must be exactly the volume's size"));
+                }
+                if options.cancelled() {
+                    return Err((ErrorCode::Cancelled, "cancelled".into()));
+                }
+                let mut written = 0u64;
+                for (old, new) in v.data.chunks_mut(SYNC_BLOCK).zip(bytes.chunks(SYNC_BLOCK)) {
+                    if old != new {
+                        old.copy_from_slice(new);
+                        written += new.len() as u64;
+                    }
+                }
+                options.report(bytes.len() as u64, bytes.len() as u64);
+                Ok(Reply::Synced(SyncResult {
+                    virtual_size: bytes.len() as u64,
+                    blake3: blake3_hex(&bytes),
+                    layout: PartitionLayout::detect(&bytes),
+                    compared_bytes: bytes.len() as u64,
+                    written_bytes: written,
+                }))
+            }
             Request::WimDeploy {
                 volume,
                 path,
@@ -361,31 +411,51 @@ impl FakeStorage {
                 volume,
                 initiator,
                 chap,
+                luns,
             } => {
                 owned(&s, &volume)?;
-                if let Some((other, _)) = s
-                    .targets
-                    .iter()
-                    .find(|(n, t)| t.volume == volume.name && **n != name)
-                {
-                    return Err((
-                        ErrorCode::Busy,
-                        format!("{} is exported by {other}", volume.name),
-                    ));
+                check_luns(&volume.name, &luns).map_err(|e| bad(&e))?;
+                let mut wanted = BTreeMap::new();
+                for m in &luns {
+                    if owned(&s, &m.volume)?.read_only {
+                        return Err(bad("protected volumes are never exported"));
+                    }
+                    wanted.insert(m.lun, m.volume.name.clone());
+                }
+                for exported in std::iter::once(&volume.name).chain(wanted.values()) {
+                    if let Some((other, _)) = s
+                        .targets
+                        .iter()
+                        .find(|(n, t)| t.exports(exported) && **n != name)
+                    {
+                        return Err((
+                            ErrorCode::Busy,
+                            format!("{exported} is exported by {other}"),
+                        ));
+                    }
                 }
                 match s.targets.get_mut(&name) {
                     Some(t) if t.volume != volume.name => {
                         return Err((ErrorCode::Exists, format!("{name} exports another volume")))
                     }
                     Some(t) => {
+                        let removes = t.luns.iter().any(|(lun, v)| wanted.get(lun) != Some(v));
+                        if removes && t.logged_in {
+                            return Err((
+                                ErrorCode::Busy,
+                                format!("{} is logged in to {name}", t.initiator),
+                            ));
+                        }
                         t.initiator = initiator;
                         t.chap = chap;
+                        t.luns = wanted;
                     }
                     None => {
                         s.targets.insert(
                             name.clone(),
                             FakeTarget {
                                 volume: volume.name,
+                                luns: wanted,
                                 initiator,
                                 chap,
                                 logged_in: false,
@@ -483,7 +553,16 @@ fn info(name: &VolumeName, v: &FakeVolume, open: bool) -> VolumeInfo {
 }
 
 fn is_exported(s: &State, name: &VolumeName) -> bool {
-    s.targets.values().any(|t| &t.volume == name)
+    s.targets.values().any(|t| t.exports(name))
+}
+
+/// Comparison granularity of an incremental sync (the helper's as well).
+const SYNC_BLOCK: usize = 64 * 1024;
+
+impl FakeTarget {
+    fn exports(&self, name: &VolumeName) -> bool {
+        &self.volume == name || self.luns.values().any(|v| v == name)
+    }
 }
 
 fn owned<'a>(s: &'a State, r: &VolumeRef) -> Result<&'a FakeVolume, (ErrorCode, String)> {
@@ -565,7 +644,7 @@ mod tests {
         let t = TargetName::parse("dsk-s-1").unwrap();
         let iqn = Iqn::parse("iqn.2026-11.invalid.diskora:client-1").unwrap();
         let chap = ChapCredentials::new("u", "abcdefghijklmn").unwrap();
-        c.target_ensure(&t, &snap.reference(), &iqn, &chap)
+        c.target_ensure(&t, &snap.reference(), &iqn, &chap, &[])
             .await
             .unwrap();
         assert!(c
@@ -581,5 +660,58 @@ mod tests {
         c.target_remove(&t).await.unwrap();
         c.volume_remove(&snap.reference()).await.unwrap();
         assert_eq!(fake.volume_bytes(&base.name).unwrap(), vec![0; 4096]);
+    }
+
+    #[tokio::test]
+    async fn extra_luns_follow_the_helper_rules() {
+        use crate::LunMapping;
+        let fake = Arc::new(FakeStorage::new());
+        let c = StorageClient::new(fake.clone());
+        let sys = c.volume_create(&vol("dsk-c-1"), 4096).await.unwrap();
+        let game = c.volume_create(&vol("dsk-g-1"), 4096).await.unwrap();
+        let other = c.volume_create(&vol("dsk-g-2"), 4096).await.unwrap();
+        let t = TargetName::parse("dsk-c-1").unwrap();
+        let iqn = Iqn::parse("iqn.2026-11.invalid.diskora:client-1").unwrap();
+        let chap = ChapCredentials::new("u", "abcdefghijklmn").unwrap();
+        let at = |lun: u8, v: &VolumeInfo| LunMapping {
+            lun,
+            volume: v.reference(),
+        };
+        let info = c
+            .target_ensure(&t, &sys.reference(), &iqn, &chap, &[at(1, &game)])
+            .await
+            .unwrap();
+        assert_eq!(info.luns.len(), 1);
+        assert!(c
+            .volume_remove(&game.reference())
+            .await
+            .unwrap_err()
+            .is(ErrorCode::Busy));
+
+        // Remapping LUN 1 while logged in is refused and changes nothing.
+        fake.set_logged_in(&t, true);
+        fake.guest_write(&game.name, 0, b"game").unwrap();
+        let err = c
+            .target_ensure(&t, &sys.reference(), &iqn, &chap, &[at(1, &other)])
+            .await
+            .unwrap_err();
+        assert!(err.is(ErrorCode::Busy));
+        assert_eq!(fake.luns_of(&t).get(&1), Some(&game.name));
+        // Adding a LUN is fine.
+        c.target_ensure(
+            &t,
+            &sys.reference(),
+            &iqn,
+            &chap,
+            &[at(1, &game), at(2, &other)],
+        )
+        .await
+        .unwrap();
+        fake.set_logged_in(&t, false);
+        c.target_ensure(&t, &sys.reference(), &iqn, &chap, &[])
+            .await
+            .unwrap();
+        assert!(fake.luns_of(&t).is_empty());
+        c.volume_remove(&game.reference()).await.unwrap();
     }
 }

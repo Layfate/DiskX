@@ -16,13 +16,13 @@ use crate::db::{opt_uuid, StoreError, Writeback};
 
 pub const NOW: &str = "strftime('%Y-%m-%dT%H:%M:%fZ', 'now')";
 
-fn uuid_col(row: &SqliteRow, col: &str) -> Result<Uuid, StoreError> {
+pub(super) fn uuid_col(row: &SqliteRow, col: &str) -> Result<Uuid, StoreError> {
     let s: String = row.try_get(col)?;
     s.parse()
         .map_err(|_| StoreError::Corrupt(format!("invalid {col} {s:?}")))
 }
 
-fn opt_uuid_col(row: &SqliteRow, col: &str) -> Result<Option<Uuid>, StoreError> {
+pub(super) fn opt_uuid_col(row: &SqliteRow, col: &str) -> Result<Option<Uuid>, StoreError> {
     opt_uuid(row.try_get(col)?)
 }
 
@@ -87,6 +87,15 @@ text_enum!(SnapshotState {
 });
 
 text_enum!(
+    /// What an image's versions are: operating-system disks that boot, or
+    /// shared game bases exported next to a system disk.
+    ImageKind {
+        System => "system",
+        Game => "game",
+    }
+);
+
+text_enum!(
     /// How a version's bytes arrived.
     SourceKind {
         Raw => "raw",
@@ -101,17 +110,34 @@ text_enum!(
 pub struct Image {
     pub id: Uuid,
     pub name: String,
+    pub kind: ImageKind,
     pub published_version_id: Option<Uuid>,
     pub created_at: String,
 }
 
+const IMAGE_COLUMNS: &str = "id, name, kind, published_version_id, created_at";
+
 fn image_from_row(row: &SqliteRow) -> Result<Image, StoreError> {
+    let kind: String = row.try_get("kind")?;
     Ok(Image {
         id: uuid_col(row, "id")?,
         name: row.try_get("name")?,
+        kind: ImageKind::from_db(&kind)?,
         published_version_id: opt_uuid_col(row, "published_version_id")?,
         created_at: row.try_get("created_at")?,
     })
+}
+
+/// One move of an image's published pointer.
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+pub struct Publication {
+    pub seq: i64,
+    pub version_id: Uuid,
+    pub previous_id: Option<Uuid>,
+    pub action: String,
+    pub actor: String,
+    pub job_id: Option<Uuid>,
+    pub at: String,
 }
 
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
@@ -343,6 +369,8 @@ pub struct VersionReferences {
     pub live_sessions: i64,
     pub snapshots: i64,
     pub pinned_clients: i64,
+    pub live_game_disks: i64,
+    pub pinned_game_assignments: i64,
 }
 
 impl VersionReferences {
@@ -351,6 +379,23 @@ impl VersionReferences {
             || self.live_sessions > 0
             || self.snapshots > 0
             || self.pinned_clients > 0
+            || self.live_game_disks > 0
+            || self.pinned_game_assignments > 0
+    }
+
+    /// Why a version is still in use, for error messages.
+    pub fn describe(&self, number: i64) -> String {
+        format!(
+            "version {number} is still referenced: published pointer {}, {} live session(s), \
+             {} snapshot(s), {} pinned client(s), {} live game disk(s), {} pinned game \
+             assignment(s)",
+            self.published_pointer,
+            self.live_sessions,
+            self.snapshots,
+            self.pinned_clients,
+            self.live_game_disks,
+            self.pinned_game_assignments
+        )
     }
 }
 
@@ -378,6 +423,10 @@ pub fn snapshot_volume_name(id: Uuid) -> String {
     format!("dsk-p-{}", id.simple())
 }
 
+pub fn game_disk_volume_name(id: Uuid) -> String {
+    format!("dsk-g-{}", id.simple())
+}
+
 /// Catalog queries over the shared pool.
 #[derive(Clone)]
 pub struct Catalog {
@@ -400,13 +449,17 @@ impl Catalog {
     // ---- images and versions ----
 
     /// `None` when the name is taken.
-    pub async fn create_image(&self, name: &str) -> Result<Option<Image>, StoreError> {
-        let result = sqlx::query(
-            "INSERT INTO images (id, name) VALUES (?1, ?2) \
-             RETURNING id, name, published_version_id, created_at",
-        )
+    pub async fn create_image(
+        &self,
+        name: &str,
+        kind: ImageKind,
+    ) -> Result<Option<Image>, StoreError> {
+        let result = sqlx::query(&format!(
+            "INSERT INTO images (id, name, kind) VALUES (?1, ?2, ?3) RETURNING {IMAGE_COLUMNS}"
+        ))
         .bind(Uuid::new_v4().to_string())
         .bind(name)
+        .bind(kind.as_str())
         .fetch_one(&self.pool)
         .await;
         match result {
@@ -417,7 +470,7 @@ impl Catalog {
     }
 
     pub async fn images(&self) -> Result<Vec<Image>, StoreError> {
-        sqlx::query("SELECT id, name, published_version_id, created_at FROM images ORDER BY name")
+        sqlx::query(&format!("SELECT {IMAGE_COLUMNS} FROM images ORDER BY name"))
             .fetch_all(&self.pool)
             .await?
             .iter()
@@ -427,10 +480,9 @@ impl Catalog {
 
     /// Looks an image up by UUID or by name.
     pub async fn image(&self, key: &str) -> Result<Option<Image>, StoreError> {
-        let row = sqlx::query(
-            "SELECT id, name, published_version_id, created_at FROM images \
-             WHERE id = ?1 OR name = ?1",
-        )
+        let row = sqlx::query(&format!(
+            "SELECT {IMAGE_COLUMNS} FROM images WHERE id = ?1 OR name = ?1"
+        ))
         .bind(key)
         .fetch_optional(&self.pool)
         .await?;
@@ -550,9 +602,20 @@ impl Catalog {
             .ok_or(StoreError::NotFound)
     }
 
-    /// Marks `version` published and points its image at it, in one
-    /// transaction. Sessions pinned to other versions are untouched.
-    pub async fn publish(&self, image_id: Uuid, version_id: Uuid) -> Result<bool, StoreError> {
+    /// Marks `version` published and points its image at it, recording the
+    /// move in the publication history, in one transaction. Sessions and game
+    /// disks pinned to other versions are untouched.
+    pub async fn publish(
+        &self,
+        image_id: Uuid,
+        version_id: Uuid,
+        action: &str,
+        actor: &str,
+        job_id: Option<Uuid>,
+    ) -> Result<bool, StoreError> {
+        // The first statement writes, so the transaction holds the write lock
+        // before it reads (a read-first transaction cannot upgrade under WAL
+        // once another writer committed).
         let mut tx = self.pool.begin().await?;
         let changed = sqlx::query(&format!(
             "UPDATE image_versions \
@@ -567,13 +630,81 @@ impl Catalog {
         if changed == 0 {
             return Ok(false);
         }
+        let previous: Option<String> =
+            sqlx::query_scalar("SELECT published_version_id FROM images WHERE id = ?1")
+                .bind(image_id.to_string())
+                .fetch_optional(&mut *tx)
+                .await?
+                .flatten();
         sqlx::query("UPDATE images SET published_version_id = ?2 WHERE id = ?1")
             .bind(image_id.to_string())
             .bind(version_id.to_string())
             .execute(&mut *tx)
             .await?;
+        if previous.as_deref() != Some(version_id.to_string().as_str()) {
+            sqlx::query(
+                "INSERT INTO image_publications \
+                   (image_id, version_id, previous_id, action, actor, job_id) \
+                 VALUES (?1, ?2, ?3, ?4, ?5, ?6)",
+            )
+            .bind(image_id.to_string())
+            .bind(version_id.to_string())
+            .bind(previous)
+            .bind(action)
+            .bind(actor)
+            .bind(job_id.map(|j| j.to_string()))
+            .execute(&mut *tx)
+            .await?;
+        }
         tx.commit().await?;
         Ok(true)
+    }
+
+    /// Newest first.
+    pub async fn publications(
+        &self,
+        image_id: Uuid,
+        limit: i64,
+    ) -> Result<Vec<Publication>, StoreError> {
+        let rows = sqlx::query(
+            "SELECT seq, version_id, previous_id, action, actor, job_id, at \
+             FROM image_publications WHERE image_id = ?1 ORDER BY seq DESC LIMIT ?2",
+        )
+        .bind(image_id.to_string())
+        .bind(limit)
+        .fetch_all(&self.pool)
+        .await?;
+        rows.iter()
+            .map(|row| {
+                Ok(Publication {
+                    seq: row.try_get("seq")?,
+                    version_id: uuid_col(row, "version_id")?,
+                    previous_id: opt_uuid_col(row, "previous_id")?,
+                    action: row.try_get("action")?,
+                    actor: row.try_get("actor")?,
+                    job_id: opt_uuid_col(row, "job_id")?,
+                    at: row.try_get("at")?,
+                })
+            })
+            .collect()
+    }
+
+    /// The version a rollback returns to: the most recently published one,
+    /// other than the current pointer, that is still published.
+    pub async fn rollback_target(&self, image_id: Uuid) -> Result<Option<Version>, StoreError> {
+        let row = sqlx::query(&format!(
+            "SELECT {VERSION_COLUMNS} FROM image_versions v \
+             WHERE v.id = (SELECT p.version_id FROM image_publications p \
+                           JOIN image_versions pv ON pv.id = p.version_id \
+                           WHERE p.image_id = ?1 AND pv.state = 'published' \
+                             AND p.version_id IS NOT \
+                                 (SELECT published_version_id FROM images WHERE id = ?1) \
+                           ORDER BY p.seq DESC LIMIT 1)"
+        ))
+        .bind(image_id.to_string())
+        .fetch_optional(&self.pool)
+        .await?;
+        row.as_ref().map(version_from_row).transpose()
     }
 
     pub async fn version_references(&self, id: Uuid) -> Result<VersionReferences, StoreError> {
@@ -582,7 +713,9 @@ impl Catalog {
                EXISTS (SELECT 1 FROM images WHERE published_version_id = ?1) AS pointer, \
                (SELECT count(*) FROM storage_sessions WHERE version_id = ?1 AND state <> 'removed') AS sessions, \
                (SELECT count(*) FROM snapshots WHERE version_id = ?1 AND state <> 'deleted') AS snapshots, \
-               (SELECT count(*) FROM clients WHERE version_id = ?1) AS pins",
+               (SELECT count(*) FROM clients WHERE version_id = ?1) AS pins, \
+               (SELECT count(*) FROM game_disks WHERE version_id = ?1 AND state <> 'removed') AS games, \
+               (SELECT count(*) FROM client_games WHERE version_id = ?1) AS game_pins",
         )
         .bind(id.to_string())
         .fetch_one(&self.pool)
@@ -592,6 +725,8 @@ impl Catalog {
             live_sessions: row.try_get("sessions")?,
             snapshots: row.try_get("snapshots")?,
             pinned_clients: row.try_get("pins")?,
+            live_game_disks: row.try_get("games")?,
+            pinned_game_assignments: row.try_get("game_pins")?,
         })
     }
 
@@ -606,6 +741,8 @@ impl Catalog {
                AND NOT EXISTS (SELECT 1 FROM storage_sessions WHERE version_id = ?1 AND state <> 'removed') \
                AND NOT EXISTS (SELECT 1 FROM snapshots WHERE version_id = ?1 AND state <> 'deleted') \
                AND NOT EXISTS (SELECT 1 FROM clients WHERE version_id = ?1) \
+               AND NOT EXISTS (SELECT 1 FROM game_disks WHERE version_id = ?1 AND state <> 'removed') \
+               AND NOT EXISTS (SELECT 1 FROM client_games WHERE version_id = ?1) \
              RETURNING {VERSION_COLUMNS}"
         ))
         .bind(id.to_string())

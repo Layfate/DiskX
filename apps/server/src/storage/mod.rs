@@ -11,6 +11,7 @@
 pub mod api;
 pub mod bootstorm;
 pub mod catalog;
+pub mod games;
 pub mod jobs;
 mod ops;
 
@@ -28,6 +29,8 @@ use diskora_storage::{
     ChapCredentials, ErrorCode, Iqn, IqnPrefix, Storage, StorageClient, StorageError, TargetInfo,
     VolumeInfo, VolumeName,
 };
+
+use games::GameLun;
 
 use crate::config::StorageConfig;
 use crate::db::{Assignment, Client, ClientStore, StoreError, Writeback};
@@ -163,6 +166,10 @@ pub struct SanbootTarget {
     pub target_iqn: String,
     pub initiator_iqn: String,
     pub chap: ChapCredentials,
+    /// Game disks exported as LUNs 1 and up.
+    pub games: Vec<GameLun>,
+    /// Games that could not be served this boot, and why.
+    pub notes: Vec<String>,
 }
 
 /// Summary of a reconciliation pass.
@@ -174,6 +181,8 @@ pub struct ReconcileReport {
     pub sessions_unknown: Vec<Uuid>,
     pub snapshots_settled: usize,
     pub drafts_retired: usize,
+    pub game_disks_checked: usize,
+    pub game_disks_unknown: Vec<Uuid>,
     pub interrupted_jobs: Vec<Uuid>,
 }
 
@@ -542,8 +551,14 @@ impl StorageService {
                     .await?
             }
         };
-        let target = self.ensure_export(client, &session).await?;
+        let mut notes = Vec::new();
+        let games = self.prepare_games(client, &session, &mut notes).await?;
+        let target = self.export_with(&session, &games).await?;
+        tracing::debug!(client.id = %client.id, target = %target.iqn, luns = games.len(), "export ready");
         let session = self.catalog.record_boot(session.id).await?;
+        for game in &games {
+            self.catalog.record_game_boot(game.disk.id).await?;
+        }
         let version = self
             .catalog
             .version(session.version_id)
@@ -564,6 +579,16 @@ impl StorageService {
             initiator_iqn: session.initiator_iqn.clone(),
             chap: ChapCredentials::new(session.chap_user.clone(), session.chap_secret.clone())
                 .map_err(|e| OpError::new("catalog_unavailable", e.to_string()))?,
+            games: games
+                .into_iter()
+                .map(|g| GameLun {
+                    lun: g.lun,
+                    image_name: g.image_name,
+                    version_number: g.version_number,
+                    writeback: g.disk.writeback,
+                })
+                .collect(),
+            notes,
         }))
     }
 
@@ -685,29 +710,6 @@ impl StorageService {
         tracing::info!(client.id = %client.id, session = %id, version = version.number, %writeback, "session provisioned");
         self.emit("session", id, "ready", None);
         Ok(session)
-    }
-
-    /// Ensures the export exists (configfs does not survive a reboot; the
-    /// catalog is the record) and records its IQN.
-    async fn ensure_export(&self, client: &Client, session: &Session) -> OpResult<TargetInfo> {
-        let volume = session
-            .volume_ref()?
-            .ok_or_else(|| OpError::state("session volume identity is not recorded"))?;
-        let initiator = Iqn::parse(&session.initiator_iqn)
-            .map_err(|e| OpError::new("catalog_unavailable", e.to_string()))?;
-        let chap = ChapCredentials::new(session.chap_user.clone(), session.chap_secret.clone())
-            .map_err(|e| OpError::new("catalog_unavailable", e.to_string()))?;
-        let target = self
-            .storage
-            .target_ensure(&session.target()?, &volume, &initiator, &chap)
-            .await?;
-        if session.target_iqn.as_deref() != Some(target.iqn.as_str()) {
-            self.catalog
-                .set_session_target(session.id, target.iqn.as_str())
-                .await?;
-        }
-        tracing::debug!(client.id = %client.id, target = %target.iqn, "export ready");
-        Ok(target)
     }
 
     /// Verified detach, then removal of the private volume. A client still
@@ -994,6 +996,21 @@ impl StorageService {
                 report.snapshots_settled += 1;
             }
         }
+        for disk in self.catalog.all_live_game_disks().await? {
+            report.game_disks_checked += 1;
+            let _guard = self.lock(&client_resource(disk.client_id)).await;
+            let Some(disk) = self.catalog.game_disk(disk.id).await? else {
+                continue;
+            };
+            let settled = if disk.state == SessionState::Ready {
+                self.reconcile_game_with(disk, &volumes).await?
+            } else {
+                self.reconcile_game_disk(disk).await?
+            };
+            if settled.state == SessionState::Unknown {
+                report.game_disks_unknown.push(settled.id);
+            }
+        }
         report.drafts_retired = ops::retire_orphan_drafts(self, &volumes).await?;
         Ok(report)
     }
@@ -1083,7 +1100,8 @@ impl StorageService {
         let rows = sqlx::query(
             "SELECT volume_name FROM image_versions WHERE volume_uuid IS NOT NULL OR state <> 'retired' \
              UNION SELECT volume_name FROM storage_sessions WHERE state <> 'removed' \
-             UNION SELECT volume_name FROM snapshots WHERE state <> 'deleted'",
+             UNION SELECT volume_name FROM snapshots WHERE state <> 'deleted' \
+             UNION SELECT volume_name FROM game_disks WHERE state <> 'removed'",
         )
         .fetch_all(self.catalog.pool())
         .await
@@ -1102,7 +1120,8 @@ impl StorageService {
         let row = sqlx::query(
             "SELECT 'version:' || id FROM image_versions WHERE volume_name = ?1 \
              UNION ALL SELECT 'session:' || id FROM storage_sessions WHERE volume_name = ?1 \
-             UNION ALL SELECT 'snapshot:' || id FROM snapshots WHERE volume_name = ?1 LIMIT 1",
+             UNION ALL SELECT 'snapshot:' || id FROM snapshots WHERE volume_name = ?1 \
+             UNION ALL SELECT 'game-disk:' || id FROM game_disks WHERE volume_name = ?1 LIMIT 1",
         )
         .bind(name.as_str())
         .fetch_optional(self.catalog.pool())

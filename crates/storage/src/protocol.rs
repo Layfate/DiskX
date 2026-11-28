@@ -14,6 +14,10 @@ use crate::names::{ChapCredentials, Iqn, TargetName, VolumeName};
 /// Longest request line the helper reads.
 pub const MAX_REQUEST_BYTES: usize = 64 * 1024;
 
+/// Highest LUN a target carries. LUN 0 is the system disk; game disks take
+/// 1 to `MAX_LUN`.
+pub const MAX_LUN: u8 = 7;
+
 /// A volume as the control plane knows it: the name it chose and the LVM
 /// UUID the helper reported at creation. Mutating operations check both, so a
 /// volume that was replaced behind Diskora's back is never touched.
@@ -22,6 +26,33 @@ pub const MAX_REQUEST_BYTES: usize = 64 * 1024;
 pub struct VolumeRef {
     pub name: VolumeName,
     pub uuid: String,
+}
+
+/// An additional LUN of an export: a game disk next to the system disk.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct LunMapping {
+    pub lun: u8,
+    pub volume: VolumeRef,
+}
+
+/// Checks a target's additional LUNs: numbers 1 to [`MAX_LUN`], no number or
+/// volume twice, and none of them the LUN 0 volume.
+pub fn check_luns(lun0: &VolumeName, luns: &[LunMapping]) -> Result<(), String> {
+    let mut numbers = std::collections::BTreeSet::new();
+    let mut volumes = std::collections::BTreeSet::new();
+    for m in luns {
+        if m.lun == 0 || m.lun > MAX_LUN {
+            return Err(format!("LUN {} is outside 1..={MAX_LUN}", m.lun));
+        }
+        if !numbers.insert(m.lun) {
+            return Err(format!("LUN {} is mapped twice", m.lun));
+        }
+        if &m.volume.name == lun0 || !volumes.insert(m.volume.name.clone()) {
+            return Err(format!("{} is mapped twice", m.volume.name));
+        }
+    }
+    Ok(())
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
@@ -77,6 +108,15 @@ pub enum Request {
         path: PathBuf,
         format: SourceFormat,
     },
+    /// Incremental update: make `volume` (a writable snapshot of the previous
+    /// version) equal to a RAW source of exactly the volume's size, writing
+    /// only the blocks that differ, then flush and verify. Thin snapshots
+    /// share every block that is not written, so an update costs the space of
+    /// what changed.
+    VolumeSync {
+        volume: VolumeRef,
+        path: PathBuf,
+    },
     /// Partition the volume (GPT: ESP, MSR, Windows), apply a WIM image and
     /// copy its UEFI boot manager files.
     WimDeploy {
@@ -97,12 +137,17 @@ pub enum Request {
         path: PathBuf,
     },
     /// Export `volume` as LUN 0 of target `name`, with an explicit ACL for
-    /// `initiator` and one-way CHAP. Idempotent for the same arguments.
+    /// `initiator` and one-way CHAP, and exactly `luns` as its other LUNs.
+    /// Idempotent for the same arguments. Adding a LUN is allowed while a
+    /// session is logged in; removing or remapping one answers `busy` then,
+    /// and changes nothing.
     TargetEnsure {
         name: TargetName,
         volume: VolumeRef,
         initiator: Iqn,
         chap: ChapCredentials,
+        #[serde(default, skip_serializing_if = "Vec::is_empty")]
+        luns: Vec<LunMapping>,
     },
     /// Verified detach: block new logins, confirm no session remains, then
     /// remove the export. Answers `busy` and restores the export when a
@@ -137,6 +182,7 @@ impl Request {
             Self::VolumeRemove { .. } => "volume_remove",
             Self::SourceInspect { .. } => "source_inspect",
             Self::VolumeImport { .. } => "volume_import",
+            Self::VolumeSync { .. } => "volume_sync",
             Self::WimDeploy { .. } => "wim_deploy",
             Self::VolumeDigest { .. } => "volume_digest",
             Self::VolumeExport { .. } => "volume_export",
@@ -221,11 +267,34 @@ pub struct ImportResult {
     pub layout: PartitionLayout,
 }
 
+/// What an incremental sync changed.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+pub struct SyncResult {
+    pub virtual_size: u64,
+    pub blake3: String,
+    pub layout: PartitionLayout,
+    /// Bytes compared against the volume.
+    pub compared_bytes: u64,
+    /// Bytes that differed and were written.
+    pub written_bytes: u64,
+}
+
+/// An additional LUN as the backend reports it.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+pub struct LunInfo {
+    pub lun: u8,
+    pub volume: Option<VolumeName>,
+}
+
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 pub struct TargetInfo {
     pub name: TargetName,
     pub iqn: Iqn,
+    /// LUN 0.
     pub volume: Option<VolumeName>,
+    /// LUNs 1 and up, in order.
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub luns: Vec<LunInfo>,
     pub initiators: Vec<Iqn>,
     pub logged_in: Vec<Iqn>,
     pub enabled: bool,
@@ -269,6 +338,7 @@ pub enum Reply {
     Done,
     Source { virtual_size: u64 },
     Imported(ImportResult),
+    Synced(SyncResult),
     Digest { blake3: String },
     Target(TargetInfo),
     Sessions(Vec<Iqn>),
@@ -351,6 +421,69 @@ mod tests {
             r#"{"op":"target_ensure","name":"dsk-t","volume":{"name":"dsk-v","uuid":"u"},"initiator":"iqn.2026-11.x:y","chap":{"user":"u","secret":"bad secret!!"}}"#,
         ] {
             assert!(serde_json::from_str::<Request>(bad).is_err(), "{bad}");
+        }
+    }
+
+    #[test]
+    fn luns_round_trip_and_are_checked() {
+        let v = |n: &str| VolumeRef {
+            name: VolumeName::parse(n).unwrap(),
+            uuid: "u".into(),
+        };
+        let without: Request = serde_json::from_str(
+            r#"{"op":"target_ensure","name":"dsk-t","volume":{"name":"dsk-v","uuid":"u"},"initiator":"iqn.2026-11.x:y","chap":{"user":"u","secret":"abcdefghijkl"}}"#,
+        )
+        .unwrap();
+        assert!(matches!(&without, Request::TargetEnsure { luns, .. } if luns.is_empty()));
+        assert!(!serde_json::to_string(&without).unwrap().contains("luns"));
+
+        let lun0 = VolumeName::parse("dsk-v").unwrap();
+        let ok = [
+            LunMapping {
+                lun: 1,
+                volume: v("dsk-g-1"),
+            },
+            LunMapping {
+                lun: 7,
+                volume: v("dsk-g-2"),
+            },
+        ];
+        assert!(check_luns(&lun0, &ok).is_ok());
+        for bad in [
+            vec![LunMapping {
+                lun: 0,
+                volume: v("dsk-g-1"),
+            }],
+            vec![LunMapping {
+                lun: 8,
+                volume: v("dsk-g-1"),
+            }],
+            vec![
+                LunMapping {
+                    lun: 1,
+                    volume: v("dsk-g-1"),
+                },
+                LunMapping {
+                    lun: 1,
+                    volume: v("dsk-g-2"),
+                },
+            ],
+            vec![
+                LunMapping {
+                    lun: 1,
+                    volume: v("dsk-g-1"),
+                },
+                LunMapping {
+                    lun: 2,
+                    volume: v("dsk-g-1"),
+                },
+            ],
+            vec![LunMapping {
+                lun: 1,
+                volume: v("dsk-v"),
+            }],
+        ] {
+            assert!(check_luns(&lun0, &bad).is_err(), "{bad:?}");
         }
     }
 

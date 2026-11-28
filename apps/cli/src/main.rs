@@ -10,8 +10,8 @@ use diskora_server::api::{ClientList, Readiness};
 use diskora_server::auth::AdminToken;
 use diskora_server::db::{Client, Profile, Writeback};
 use diskora_server::storage::api::{
-    AuditList, ImageList, ImageView, JobList, OrphanList, SessionList, SessionView, SnapshotList,
-    StorageStatus,
+    AuditList, ClientGames, ImageList, ImageView, JobList, OrphanList, SessionList, SessionView,
+    SnapshotList, StorageStatus,
 };
 use diskora_server::storage::catalog::Session;
 use diskora_server::storage::jobs::Job;
@@ -59,10 +59,15 @@ enum Command {
         #[command(subcommand)]
         command: BootCommand,
     },
-    /// System-disk images and their versions.
+    /// System and game images, their versions, updates and promotion.
     Images {
         #[command(subcommand)]
         command: ImagesCommand,
+    },
+    /// Game disks: which games a client gets, at which LUN.
+    Games {
+        #[command(subcommand)]
+        command: GamesCommand,
     },
     /// Thin pool status, reconciliation and recovery.
     Storage {
@@ -212,12 +217,24 @@ impl FormatArg {
     }
 }
 
+#[derive(Debug, Clone, Copy, ValueEnum)]
+enum KindArg {
+    /// An operating-system disk that boots.
+    System,
+    /// A shared game base, exported next to a system disk.
+    Game,
+}
+
 #[derive(Debug, Subcommand)]
 enum ImagesCommand {
     /// List images and their versions.
     List,
     /// Create an empty image.
-    Create { name: String },
+    Create {
+        name: String,
+        #[arg(long, value_enum, default_value = "system")]
+        kind: KindArg,
+    },
     /// Show one image (name or id).
     Show { image: String },
     /// Import a source file (inside the helper's import directories) as a new
@@ -247,6 +264,33 @@ enum ImagesCommand {
     Publish {
         image: String,
         version: i64,
+        /// Scheduled promotion: publish at this time (e.g.
+        /// 2026-12-01T03:00:00Z, or with a +08:00 offset). Returns at once.
+        #[arg(long)]
+        at: Option<String>,
+        #[command(flatten)]
+        job: JobOptions,
+    },
+    /// Point the image back at the version that was live before the current
+    /// one (or at --version, which must have been published before).
+    Rollback {
+        image: String,
+        #[arg(long)]
+        version: Option<i64>,
+        #[command(flatten)]
+        job: JobOptions,
+    },
+    /// Stage an incremental update: a new validated version made from a RAW
+    /// file of the same size, writing only the blocks that differ from the
+    /// published version (or --from).
+    Update {
+        image: String,
+        /// Absolute path on the server, inside the helper's import directories.
+        path: PathBuf,
+        #[arg(long)]
+        from: Option<i64>,
+        #[arg(long)]
+        note: Option<String>,
         #[command(flatten)]
         job: JobOptions,
     },
@@ -265,6 +309,49 @@ enum ImagesCommand {
         path: PathBuf,
         #[command(flatten)]
         job: JobOptions,
+    },
+}
+
+#[derive(Debug, Subcommand)]
+enum GamesCommand {
+    /// A client's game assignments and live game disks.
+    List { client: Uuid },
+    /// Give a client a game at a LUN (1-7; LUN 0 is the system disk).
+    Assign {
+        client: Uuid,
+        game: String,
+        #[arg(long)]
+        lun: u8,
+        #[arg(long, value_enum, default_value = "disposable")]
+        writeback: WritebackArg,
+        /// Pin a version number instead of following the published one.
+        #[arg(long)]
+        version: Option<i64>,
+    },
+    /// Remove a game assignment. A disposable game disk goes at the next
+    /// boot; a persistent one waits for a reset.
+    Unassign { client: Uuid, game: String },
+    /// Discard a client's disk of one game (the client must be logged out).
+    Reset {
+        client: Uuid,
+        game: String,
+        #[command(flatten)]
+        job: JobOptions,
+    },
+    /// Turn a detached maintenance game disk into a new, validated version.
+    Promote {
+        client: Uuid,
+        game: String,
+        #[arg(long)]
+        note: Option<String>,
+        #[command(flatten)]
+        job: JobOptions,
+    },
+    /// Recover an `unknown` game disk.
+    Recover {
+        disk: Uuid,
+        #[arg(value_enum)]
+        action: RecoverArg,
     },
 }
 
@@ -428,6 +515,7 @@ async fn run(cli: Cli) -> Result<ExitCode, String> {
         }
         Command::Clients { command } => clients(&api, command, json).await,
         Command::Images { command } => images(&api, command, json).await,
+        Command::Games { command } => games(&api, command, json).await,
         Command::Storage { command } => storage(&api, command, json).await,
         Command::Jobs { command } => jobs(&api, command, json).await,
         Command::Audit {
@@ -598,6 +686,125 @@ async fn clients(api: &Api, command: ClientsCommand, json: bool) -> Result<ExitC
     Ok(ExitCode::SUCCESS)
 }
 
+fn print_games(view: &ClientGames, json: bool) {
+    if json {
+        print_json(view);
+        return;
+    }
+    if view.games.is_empty() {
+        println!("no games assigned");
+    } else {
+        println!("{:<4}  {:<24}  {:<11}  PIN", "LUN", "GAME", "WRITEBACK");
+        for g in &view.games {
+            println!(
+                "{:<4}  {:<24}  {:<11}  {}",
+                g.assignment.lun,
+                g.image_name,
+                g.assignment.writeback.as_str(),
+                g.version.map_or("-".to_owned(), |v| format!("v{v}"))
+            );
+        }
+    }
+    if !view.disks.is_empty() {
+        println!();
+        println!(
+            "{:<36}  {:<11}  {:<12}  {:<5}  VOLUME",
+            "GAME DISK", "WRITEBACK", "STATE", "BOOTS"
+        );
+        for d in &view.disks {
+            println!(
+                "{:<36}  {:<11}  {:<12}  {:<5}  {}",
+                d.id,
+                d.writeback.as_str(),
+                d.state.as_str(),
+                d.boot_count,
+                d.volume_name
+            );
+        }
+    }
+}
+
+async fn games(api: &Api, command: GamesCommand, json: bool) -> Result<ExitCode, String> {
+    let game_path =
+        |client: Uuid, game: &str| format!("/api/v1/clients/{client}/games/{}", path_escape(game));
+    match command {
+        GamesCommand::List { client } => {
+            let view: ClientGames = api.get(&format!("/api/v1/clients/{client}/games")).await?;
+            print_games(&view, json);
+        }
+        GamesCommand::Assign {
+            client,
+            game,
+            lun,
+            writeback,
+            version,
+        } => {
+            let mut body = json!({ "lun": lun, "writeback": Writeback::from(writeback) });
+            if let Some(v) = version {
+                body["version"] = json!(v);
+            }
+            let view: ClientGames = api
+                .send(api.http.put(api.url(&game_path(client, &game))).json(&body))
+                .await?;
+            print_games(&view, json);
+        }
+        GamesCommand::Unassign { client, game } => {
+            let view: ClientGames = api
+                .send(api.http.delete(api.url(&game_path(client, &game))))
+                .await?;
+            print_games(&view, json);
+        }
+        GamesCommand::Reset { client, game, job } => {
+            return api
+                .job(
+                    &format!("{}/reset", game_path(client, &game)),
+                    None,
+                    &job,
+                    json,
+                )
+                .await
+        }
+        GamesCommand::Promote {
+            client,
+            game,
+            note,
+            job,
+        } => {
+            return api
+                .job(
+                    &format!("{}/promote", game_path(client, &game)),
+                    Some(json!({ "note": note })),
+                    &job,
+                    json,
+                )
+                .await
+        }
+        GamesCommand::Recover { disk, action } => {
+            let action = match action {
+                RecoverArg::Adopt => "adopt",
+                RecoverArg::Forget => "forget",
+            };
+            let disk: Value = api
+                .send(
+                    api.http
+                        .post(api.url(&format!("/api/v1/game-disks/{disk}/recover")))
+                        .json(&json!({ "action": action })),
+                )
+                .await?;
+            if json {
+                print_json(&disk);
+            } else {
+                println!(
+                    "game disk {}: {}",
+                    disk["id"].as_str().unwrap_or("?"),
+                    disk["state"].as_str().unwrap_or("?")
+                );
+            }
+        }
+    }
+    Ok(ExitCode::SUCCESS)
+}
+
 async fn images(api: &Api, command: ImagesCommand, json: bool) -> Result<ExitCode, String> {
     match command {
         ImagesCommand::List => {
@@ -605,12 +812,16 @@ async fn images(api: &Api, command: ImagesCommand, json: bool) -> Result<ExitCod
             if json {
                 print_json(&list);
             } else {
-                println!("{:<36}  {:<24}  {:<9}  VERSIONS", "ID", "NAME", "PUBLISHED");
+                println!(
+                    "{:<36}  {:<24}  {:<6}  {:<9}  VERSIONS",
+                    "ID", "NAME", "KIND", "PUBLISHED"
+                );
                 for i in &list.images {
                     println!(
-                        "{:<36}  {:<24}  {:<9}  {}",
+                        "{:<36}  {:<24}  {:<6}  {:<9}  {}",
                         i.image.id,
                         i.image.name,
+                        i.image.kind.as_str(),
                         i.published_version
                             .map_or("-".to_owned(), |n| n.to_string()),
                         i.versions.len()
@@ -618,12 +829,16 @@ async fn images(api: &Api, command: ImagesCommand, json: bool) -> Result<ExitCod
                 }
             }
         }
-        ImagesCommand::Create { name } => {
+        ImagesCommand::Create { name, kind } => {
+            let kind = match kind {
+                KindArg::System => "system",
+                KindArg::Game => "game",
+            };
             let view: ImageView = api
                 .send(
                     api.http
                         .post(api.url("/api/v1/images"))
-                        .json(&json!({ "name": name })),
+                        .json(&json!({ "name": name, "kind": kind })),
                 )
                 .await?;
             print_image(&view, json);
@@ -668,16 +883,64 @@ async fn images(api: &Api, command: ImagesCommand, json: bool) -> Result<ExitCod
         ImagesCommand::Publish {
             image,
             version,
+            at,
             job,
         } => {
+            let mut body = json!({ "version": version });
+            // A scheduled job finishes later; do not wait for it here.
+            let job = JobOptions {
+                no_wait: job.no_wait || at.is_some(),
+                idempotency_key: job.idempotency_key,
+            };
+            if let Some(at) = at {
+                body["at"] = json!(at);
+            }
             return api
                 .job(
                     &format!("/api/v1/images/{}/publish", path_escape(&image)),
-                    Some(json!({ "version": version })),
+                    Some(body),
                     &job,
                     json,
                 )
-                .await
+                .await;
+        }
+        ImagesCommand::Rollback {
+            image,
+            version,
+            job,
+        } => {
+            let body = version.map(|v| json!({ "version": v }));
+            return api
+                .job(
+                    &format!("/api/v1/images/{}/rollback", path_escape(&image)),
+                    body,
+                    &job,
+                    json,
+                )
+                .await;
+        }
+        ImagesCommand::Update {
+            image,
+            path,
+            from,
+            note,
+            job,
+        } => {
+            let mut body = json!({ "path": path });
+            if let Some(from) = from {
+                body["from_version"] = json!(from);
+            }
+            if let Some(note) = note {
+                body["note"] = json!(note);
+            }
+            return api
+                .job(
+                    &format!("/api/v1/images/{}/update", path_escape(&image)),
+                    Some(body),
+                    &job,
+                    json,
+                )
+                .await;
         }
         ImagesCommand::Retire {
             image,
@@ -1115,6 +1378,9 @@ fn print_job(job: &Job, json: bool) {
     println!("job:      {}", job.id);
     println!("kind:     {}", job.kind);
     println!("state:    {}", job.state.as_str());
+    if let Some(at) = &job.not_before {
+        println!("not before: {at}");
+    }
     if let (Some(code), message) = (&job.error_code, &job.error_message) {
         println!("error:    {code}: {}", message.as_deref().unwrap_or(""));
     }
@@ -1128,7 +1394,12 @@ fn print_image(view: &ImageView, json: bool) {
         print_json(view);
         return;
     }
-    println!("image:     {} ({})", view.image.name, view.image.id);
+    println!(
+        "image:     {} ({}, {})",
+        view.image.name,
+        view.image.kind.as_str(),
+        view.image.id
+    );
     println!(
         "published: {}",
         view.published_version
@@ -1151,6 +1422,18 @@ fn print_image(view: &ImageView, json: bool) {
             v.os_build.as_deref().unwrap_or("-"),
             v.blake3.as_deref().map_or("-", |b| &b[..16])
         );
+    }
+    if !view.publications.is_empty() {
+        println!();
+        println!("{:<24}  {:<8}  {:<8}  ACTOR", "WHEN", "ACTION", "VERSION");
+        for p in &view.publications {
+            let number = view
+                .versions
+                .iter()
+                .find(|v| v.id == p.version_id)
+                .map_or("?".to_owned(), |v| format!("v{}", v.number));
+            println!("{:<24}  {:<8}  {:<8}  {}", p.at, p.action, number, p.actor);
+        }
     }
 }
 

@@ -9,12 +9,14 @@ use std::collections::HashSet;
 use std::path::PathBuf;
 use std::sync::{Mutex, MutexGuard};
 
-use diskora_storage::{ErrorCode, Reply, Request, VolumeInfo, VolumeName, VolumeRef};
+use diskora_storage::{
+    check_luns, ErrorCode, Reply, Request, TargetName, VolumeInfo, VolumeName, VolumeRef,
+};
 
 use crate::config::HelperConfig;
 use crate::data;
 use crate::error::{HelperError, HelperResult, Progress};
-use crate::lio::Lio;
+use crate::lio::{ExtraLun, Lio};
 use crate::lvm::Lvm;
 use crate::paths;
 
@@ -203,6 +205,20 @@ impl Service {
                     progress,
                 )?))
             }
+            Request::VolumeSync { volume, path } => {
+                let (real, file) = paths::open_import(&path, &self.config.import_dirs)?;
+                let _claim = {
+                    let _m = lock(&self.metadata);
+                    self.writable(&volume)?;
+                    self.claim(&volume.name)?
+                };
+                Ok(Reply::Synced(data::sync(
+                    &real,
+                    file,
+                    &self.device(&volume.name),
+                    progress,
+                )?))
+            }
             Request::WimDeploy {
                 volume,
                 path,
@@ -258,29 +274,57 @@ impl Service {
                 volume,
                 initiator,
                 chap,
+                luns,
             } => {
+                check_luns(&volume.name, &luns).map_err(HelperError::invalid)?;
                 let _m = lock(&self.metadata);
-                self.not_claimed(&volume.name)?;
-                let v = self.owned(&volume)?;
-                if v.read_only {
-                    return Err(HelperError::invalid(format!(
-                        "{} is read-only; protected bases are never exported",
-                        volume.name
-                    )));
-                }
-                let dev = self.device(&volume.name);
-                // One export per volume.
-                for other in self.lio.list()? {
-                    if other.name != name && other.volume.as_ref() == Some(&volume.name) {
-                        return Err(HelperError::busy(format!(
-                            "{} is already exported by {}",
-                            volume.name, other.name
+                let exportable = |r: &VolumeRef| -> HelperResult<String> {
+                    self.not_claimed(&r.name)?;
+                    let v = self.owned(r)?;
+                    if v.read_only {
+                        return Err(HelperError::invalid(format!(
+                            "{} is read-only; protected bases are never exported",
+                            r.name
                         )));
                     }
+                    Ok(v.uuid.chars().filter(char::is_ascii_alphanumeric).collect())
+                };
+                let serial = exportable(&volume)?;
+                let mut extra = Vec::with_capacity(luns.len());
+                for m in &luns {
+                    extra.push(ExtraLun {
+                        lun: m.lun,
+                        backstore: TargetName::parse(m.volume.name.as_str())
+                            .map_err(|e| HelperError::invalid(e.to_string()))?,
+                        device: self.device(&m.volume.name),
+                        serial: exportable(&m.volume)?,
+                    });
                 }
-                let serial: String = v.uuid.chars().filter(char::is_ascii_alphanumeric).collect();
+                // One export per volume, at any LUN.
+                for other in self.lio.list()? {
+                    if other.name == name {
+                        continue;
+                    }
+                    let theirs: Vec<&VolumeName> = other
+                        .volume
+                        .iter()
+                        .chain(other.luns.iter().filter_map(|l| l.volume.as_ref()))
+                        .collect();
+                    for mine in
+                        std::iter::once(&volume.name).chain(luns.iter().map(|m| &m.volume.name))
+                    {
+                        if theirs.contains(&mine) {
+                            return Err(HelperError::busy(format!(
+                                "{mine} is already exported by {}",
+                                other.name
+                            )));
+                        }
+                    }
+                }
+                let dev = self.device(&volume.name);
                 Ok(Reply::Target(
-                    self.lio.ensure(&name, &dev, &serial, &initiator, &chap)?,
+                    self.lio
+                        .ensure(&name, &dev, &serial, &initiator, &chap, &extra)?,
                 ))
             }
             Request::TargetRemove { name } => {

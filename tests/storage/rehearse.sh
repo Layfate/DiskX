@@ -35,6 +35,12 @@
 #              boots through it (counters move), the write and snapshot
 #              checks run with it in place, and after detach the data is on
 #              the pool with no dirty blocks
+#   games      a game image's base is LUN 1 of two clients' exports: each
+#              client's write stays on its own game disk; an incremental update
+#              writes only the changed chunk; a client still logged in keeps
+#              its version and is told to retry; the next boot gets the new
+#              version; rollback and a scheduled publication move the pointer;
+#              reset removes the game disks and their backstores
 #   storm      three clients power on together with max_booting = 2: never
 #              more than two admitted at once, all three reach ready
 #   admission  a pool threshold below current usage refuses a new session
@@ -705,6 +711,149 @@ scenario_cache_detach() {
     result cache detached-data-on-pool passed "{\"segtypes\":\"$(pool_data_segtype)\"}"
 }
 
+host_lun() { # lun: the logged-in target's LUN by-path link
+    local link
+    for link in /dev/disk/by-path/*"-iscsi-$H_TIQN-lun-$1"; do
+        [ -b "$link" ] && { echo "$link"; return 0; }
+    done
+    return 1
+}
+
+# 32 MiB of distinct 1 MiB chunks; chunk i of image <seed> is fixed by seed and i.
+make_game() { # path seed [chunk-seed-overrides as i=seed ...]
+    python3 - "$@" <<'EOF'
+import hashlib, sys
+path, seed, overrides = sys.argv[1], sys.argv[2], dict(a.split("=") for a in sys.argv[3:])
+with open(path, "wb") as f:
+    for i in range(32):
+        s = overrides.get(str(i), seed)
+        f.write(hashlib.sha256(f"{s}-{i}".encode()).digest() * (1 << 15))
+EOF
+    chmod 0644 "$1"
+}
+
+chunk_sum() { # device-or-file chunk-index (1 MiB chunks)
+    dd if="$1" bs=1M skip="$2" count=1 status=none | sha256sum | cut -d' ' -f1
+}
+
+game_disk_field() { # client-id expr over d (the first live game disk)
+    dsk --json games list "$1" | jget "$2"
+}
+
+published_number() { # image
+    dsk --json images show "$1" | jget "d['published_version']"
+}
+
+game_published_is() { # number
+    [ "$(published_number game)" = "$1" ]
+}
+
+scenario_games() {
+    log "=== games: a shared game base on LUN 1, private writes, staged update, promotion, rollback"
+    make_game "$W/import/game-v1.img" v1
+    make_game "$W/import/game-v2.img" v1 7=v2
+    dsk images create game --kind game > /dev/null || die "cannot create a game image"
+    dsk images import game "$W/import/game-v1.img" > "$EVIDENCE/games-import.txt" \
+        || die "game import failed: $(cat "$EVIDENCE/games-import.txt")"
+    dsk images publish game 1 > /dev/null || die "game publish failed"
+    local base1 a b mac_a=52:54:00:d5:06:01 mac_b=52:54:00:d5:06:02
+    base1=$(version_field game 1 "v['volume_name']")
+    a=$(enroll_assign "$mac_a" legacy persistent)
+    b=$(enroll_assign "$mac_b" legacy persistent)
+    dsk games assign "$a" game --lun 1 --writeback disposable > /dev/null || die "game assign failed"
+    dsk games assign "$b" game --lun 1 --writeback disposable > /dev/null || die "game assign failed"
+
+    # A: LUN 1 holds the game base; A's write lands on A's game disk only.
+    host_login "$mac_a"
+    wait_for 30 host_lun 1 || die "A sees no LUN 1"
+    local g disk_a session_a
+    g=$(host_lun 1)
+    cmp -n 32M "$g" "$W/import/game-v1.img" || die "A's LUN 1 differs from the game base"
+    write_marker "$g" DISKORA_GAME_WRITE_A
+    blockdev --flushbufs "$g"
+    disk_a=$(game_disk_field "$a" "d['disks'][0]['volume_name']")
+    session_a=$(session_field "$a" "d['session']['volume_name']")
+    ls -l "/sys/kernel/config/target/iscsi/$PREFIX:$session_a/tpgt_1/lun/" > "$EVIDENCE/games-luns.txt"
+    host_logout
+    [ -d "/sys/kernel/config/target/iscsi/$PREFIX:$session_a/tpgt_1/lun/lun_1" ] \
+        || die "the export of A has no lun_1"
+    [ "$(read_marker "/dev/$VG/$disk_a")" = DISKORA_GAME_WRITE_A ] || die "A's write is not on its game disk"
+    cmp -n 32M "/dev/$VG/$base1" "$W/import/game-v1.img" || die "the game base changed after A's write"
+    result games lun1-private-write passed "{\"game_disk\":\"$disk_a\"}"
+
+    # B: the same base, none of A's write. B stays logged in.
+    host_login "$mac_b"
+    wait_for 30 host_lun 1 || die "B sees no LUN 1"
+    g=$(host_lun 1)
+    cmp -n 32M "$g" "$W/import/game-v1.img" || die "B's LUN 1 is not the clean game base"
+    result games clients-isolated passed
+
+    # GameSync: stage an incremental update while B runs.
+    dsk --json images update game "$W/import/game-v2.img" --note "rehearsal patch" \
+        > "$EVIDENCE/games-update.json" || die "update failed: $(cat "$EVIDENCE/games-update.json")"
+    local written base2
+    written=$(jget "d['result']['written_bytes']" < "$EVIDENCE/games-update.json")
+    [ "$written" -eq 1048576 ] || die "the update wrote $written bytes; one 1 MiB chunk changed"
+    base2=$(version_field game 2 "v['volume_name']")
+    cmp -n 32M "/dev/$VG/$base2" "$W/import/game-v2.img" || die "version 2 differs from its source"
+    cmp -n 32M "/dev/$VG/$base1" "$W/import/game-v1.img" || die "the update changed version 1"
+    lvm lvs -o lv_name,origin,lv_attr,data_percent "$VG/$base1" "$VG/$base2" > "$EVIDENCE/games-lvs-update.txt"
+    result games staged-incremental-update passed "{\"written_bytes\":$written}"
+
+    dsk images publish game 2 > /dev/null || die "publish of game v2 failed"
+    [ "$(chunk_sum "$g" 7)" = "$(chunk_sum "$W/import/game-v1.img" 7)" ] \
+        || die "B's game disk changed version while B was logged in"
+    local script
+    script=$(curl -fsS "http://$SRV:$HTTP_PORT/boot/v1/clients/$mac_b.ipxe")
+    echo "$script" > "$EVIDENCE/games-retry.ipxe"
+    grep -q 'sanboot' <<< "$script" && die "B got a new game disk while still logged in"
+    grep -q '^sleep' <<< "$script" || die "B was not told to retry"
+    host_logout
+    result games running-client-keeps-version passed
+
+    # A's next boot: a fresh disposable game disk on version 2.
+    host_login "$mac_a"
+    wait_for 30 host_lun 1 || die "A sees no LUN 1 after the update"
+    g=$(host_lun 1)
+    cmp -n 32M "$g" "$W/import/game-v2.img" || die "A's LUN 1 is not version 2 after a reboot"
+    host_logout
+    lv_exists "$disk_a" && die "A's old disposable game disk was not removed"
+    result games next-boot-gets-new-version passed
+
+    # Rollback, then a scheduled promotion back to version 2.
+    dsk images rollback game > "$EVIDENCE/games-rollback.txt" || die "rollback failed"
+    [ "$(published_number game)" = 1 ] || die "rollback did not return to version 1"
+    host_login "$mac_a"
+    wait_for 30 host_lun 1 || die "A sees no LUN 1 after the rollback"
+    cmp -n 32M "$(host_lun 1)" "$W/import/game-v1.img" || die "A's LUN 1 is not version 1 after rollback"
+    host_logout
+    result games rollback passed
+    local at
+    at=$(date -u -d '+6 seconds' +%Y-%m-%dT%H:%M:%SZ)
+    dsk --json images publish game 2 --at "$at" > "$EVIDENCE/games-scheduled.json" \
+        || die "scheduled publish was refused: $(cat "$EVIDENCE/games-scheduled.json")"
+    [ "$(jget "d['state']" < "$EVIDENCE/games-scheduled.json")" = queued ] || die "the scheduled job is not queued"
+    [ "$(published_number game)" = 1 ] || die "the scheduled publication ran early"
+    wait_for 40 game_published_is 2 || die "the scheduled publication did not run"
+    dsk --json images show game > "$EVIDENCE/games-image.json"
+    result games scheduled-promotion passed "{\"at\":\"$at\"}"
+
+    # A reset removes the game disks with the export; nothing is left in LIO.
+    local disk_b
+    disk_a=$(game_disk_field "$a" "d['disks'][0]['volume_name']")
+    disk_b=$(game_disk_field "$b" "d['disks'][0]['volume_name']")
+    local c bs
+    for c in "$a" "$b"; do
+        dsk clients reset "$c" > /dev/null || die "reset of $c failed"
+    done
+    lv_exists "$disk_a" && die "reset left A's game disk"
+    lv_exists "$disk_b" && die "reset left B's game disk"
+    for bs in /sys/kernel/config/target/core/iblock_7480/dsk-g-*; do
+        [ -e "$bs" ] && die "game disk backstore $bs outlived its export"
+    done
+    result games reset-removes-game-disks passed
+}
+
 scenario_storm() {
     log "=== storm: three clients at once, max_booting = 2"
     stop_bg server
@@ -908,6 +1057,7 @@ main() {
     scenario_cache_attach
     scenario_write_and_snapshot
     scenario_cache_detach
+    scenario_games
     scenario_storm
     scenario_admission
     scenario_faults

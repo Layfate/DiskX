@@ -8,7 +8,7 @@ use std::fs::{File, OpenOptions};
 use std::io::{Read, Seek, SeekFrom, Write};
 use std::path::{Path, PathBuf};
 
-use diskora_storage::{ImportResult, PartitionLayout, SourceFormat};
+use diskora_storage::{ImportResult, PartitionLayout, SourceFormat, SyncResult};
 use serde::Deserialize;
 
 use crate::args;
@@ -239,6 +239,91 @@ pub fn import(
     })
 }
 
+/// Comparison granularity of an incremental sync: the default thin-pool chunk
+/// size, so an unchanged block keeps sharing its chunk with the parent.
+pub const SYNC_BLOCK: usize = 64 * 1024;
+
+/// Streams `length` bytes of `source` onto `dev`, writing only the
+/// `SYNC_BLOCK`s that differ. Returns the source digest, bytes compared and
+/// bytes written.
+fn sync_stream<D: Read + Write + Seek>(
+    source: &mut impl Read,
+    source_path: &Path,
+    dev: &mut D,
+    dev_path: &Path,
+    length: u64,
+    progress: Progress<'_>,
+) -> HelperResult<(String, u64, u64)> {
+    let mut offset = 0u64;
+    let mut written = 0u64;
+    let mut current = vec![0u8; CHUNK];
+    let digest = hash_stream(source, source_path, length, progress, |chunk| {
+        let old = &mut current[..chunk.len()];
+        dev.seek(SeekFrom::Start(offset))
+            .map_err(|e| io(dev_path, &e))?;
+        let n = read_full(dev, old).map_err(|e| io(dev_path, &e))?;
+        if n != chunk.len() {
+            return Err(HelperError::backend(format!(
+                "{} ended at {}",
+                dev_path.display(),
+                offset + n as u64
+            )));
+        }
+        for (i, (new, old)) in chunk
+            .chunks(SYNC_BLOCK)
+            .zip(old.chunks(SYNC_BLOCK))
+            .enumerate()
+        {
+            if new != old {
+                let at = offset + (i * SYNC_BLOCK) as u64;
+                dev.seek(SeekFrom::Start(at))
+                    .map_err(|e| io(dev_path, &e))?;
+                dev.write_all(new).map_err(|e| io(dev_path, &e))?;
+                written += new.len() as u64;
+            }
+        }
+        offset += chunk.len() as u64;
+        Ok(())
+    })?;
+    Ok((digest, offset, written))
+}
+
+/// Makes `dev` equal to the RAW `source` (exactly the device's size), writing
+/// only what differs, then flushes and verifies by reading back.
+pub fn sync(
+    source_path: &Path,
+    mut source: File,
+    dev: &Path,
+    progress: Progress<'_>,
+) -> HelperResult<SyncResult> {
+    let length = source.metadata().map_err(|e| io(source_path, &e))?.len();
+    let mut out = open_device_exclusive(dev)?;
+    let size = device_size(&mut out, dev)?;
+    if length != size {
+        return Err(HelperError::invalid(format!(
+            "an update source must be exactly the volume's size: source is {length} bytes, \
+             volume is {size}"
+        )));
+    }
+    let (written_digest, compared, written) =
+        sync_stream(&mut source, source_path, &mut out, dev, length, progress)?;
+    flush_device(&out, dev)?;
+    drop(out);
+    let verified = digest(dev, length, progress)?;
+    if verified != written_digest {
+        return Err(HelperError::backend(format!(
+            "read-back digest {verified} differs from the source's {written_digest}"
+        )));
+    }
+    Ok(SyncResult {
+        virtual_size: length,
+        blake3: verified,
+        layout: layout_of(dev)?,
+        compared_bytes: compared,
+        written_bytes: written,
+    })
+}
+
 /// Copies the first `length` bytes of `dev` into `dest` and verifies the copy.
 pub fn export(
     dev: &Path,
@@ -421,4 +506,47 @@ pub fn wim_deploy(
         blake3: digest(dev, size, progress)?,
         layout: layout_of(dev)?,
     })
+}
+
+#[cfg(test)]
+mod tests {
+    use std::io::Cursor;
+
+    use super::*;
+
+    #[test]
+    fn sync_writes_only_the_blocks_that_differ() {
+        let len = 3 * CHUNK + SYNC_BLOCK / 2;
+        let old: Vec<u8> = (0..len).map(|i| (i % 251) as u8).collect();
+        let mut new = old.clone();
+        // One byte in the second block, and the whole ragged last block.
+        new[SYNC_BLOCK + 7] ^= 0xff;
+        new[len - 1] ^= 0xff;
+        let mut dev = Cursor::new(old.clone());
+        let (digest, compared, written) = sync_stream(
+            &mut Cursor::new(new.clone()),
+            Path::new("new.img"),
+            &mut dev,
+            Path::new("dev"),
+            len as u64,
+            &|_, _| true,
+        )
+        .unwrap();
+        assert_eq!(dev.into_inner(), new);
+        assert_eq!(digest, blake3::hash(&new).to_hex().to_string());
+        assert_eq!(compared, len as u64);
+        assert_eq!(written, (SYNC_BLOCK + SYNC_BLOCK / 2) as u64);
+
+        let mut same = Cursor::new(new.clone());
+        let (_, _, written) = sync_stream(
+            &mut Cursor::new(new.clone()),
+            Path::new("new.img"),
+            &mut same,
+            Path::new("dev"),
+            len as u64,
+            &|_, _| true,
+        )
+        .unwrap();
+        assert_eq!(written, 0, "an identical source writes nothing");
+    }
 }
