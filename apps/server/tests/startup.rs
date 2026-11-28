@@ -292,3 +292,75 @@ fn example_config_validates_with_storage_enabled() {
         assert!(rejected.is_err(), "{to} was accepted");
     }
 }
+
+const STORAGE: &str = "\n[storage]\nportal = \"192.168.50.10:3260\"\ninitiator_prefix = \"iqn.2026-11.invalid.diskora\"\n";
+
+#[test]
+fn storage_alone_is_something_to_boot() {
+    let without_diag = proxy("")
+        .split("[profiles.linux-diagnostic]")
+        .next()
+        .unwrap()
+        .to_owned();
+    assert!(matches!(
+        check(&without_diag),
+        Err(ConfigError::MissingDiagnosticProfile(_))
+    ));
+    check(&format!("{without_diag}{STORAGE}")).unwrap();
+}
+
+#[tokio::test]
+async fn storage_only_server_binds_its_boot_listener() {
+    let lab = Lab::new();
+    let token = lab.write_token();
+    let toml = format!(
+        "[admin]\nlisten = \"127.0.0.1:0\"\ntoken_file = {token:?}\n\n[catalog]\npath = {catalog:?}\n\n\
+         [boot]\nmode = \"proxy\"\ninterface = \"lo\"\nsubnet = \"127.0.0.0/8\"\nboot_address = \"127.0.0.1\"\n\
+         http_port = {port}\n{STORAGE}",
+        catalog = lab.catalog(),
+        port = std::net::TcpListener::bind("127.0.0.1:0")
+            .unwrap()
+            .local_addr()
+            .unwrap()
+            .port(),
+    );
+    let config = ServerConfig::from_toml(&toml).unwrap();
+    config.validate().unwrap();
+    let fake = std::sync::Arc::new(diskora_storage::fake::FakeStorage::new());
+    let server = BoundServer::bind_with_storage(&config, Some(fake))
+        .await
+        .unwrap();
+    let boot = server.boot_addr().expect("boot listener with storage only");
+    let admin_addr = server.admin_addr();
+    let (tx, rx) = tokio::sync::oneshot::channel::<()>();
+    let task = tokio::spawn(server.serve(async {
+        let _ = rx.await;
+    }));
+
+    let mut stream = tokio::net::TcpStream::connect(boot).await.unwrap();
+    stream
+        .write_all(b"GET /boot/v1/clients/52:54:00:00:00:09.ipxe HTTP/1.1\r\nhost: x\r\nconnection: close\r\n\r\n")
+        .await
+        .unwrap();
+    let mut reply = String::new();
+    stream.read_to_string(&mut reply).await.unwrap();
+    assert!(reply.starts_with("HTTP/1.1 200"), "{reply}");
+    assert!(reply.trim_end().ends_with("exit"), "{reply}");
+
+    let mut stream = tokio::net::TcpStream::connect(admin_addr).await.unwrap();
+    stream
+        .write_all(format!("GET /api/v1/health HTTP/1.1\r\nhost: x\r\nauthorization: Bearer {}\r\nconnection: close\r\n\r\n", common::TOKEN).as_bytes())
+        .await
+        .unwrap();
+    let mut reply = String::new();
+    stream.read_to_string(&mut reply).await.unwrap();
+    assert!(reply.starts_with("HTTP/1.1 200"), "{reply}");
+    assert!(reply.contains(r#""storage":"ok""#), "{reply}");
+
+    tx.send(()).unwrap();
+    tokio::time::timeout(Duration::from_secs(15), task)
+        .await
+        .unwrap()
+        .unwrap()
+        .unwrap();
+}

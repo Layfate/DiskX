@@ -1042,3 +1042,40 @@ async fn readiness_reports_the_helper() {
     assert_eq!(reply.status, StatusCode::SERVICE_UNAVAILABLE);
     assert_eq!(reply.json()["storage"], "unavailable");
 }
+
+#[tokio::test]
+async fn reconcile_finishes_removing_a_failed_imports_volume() {
+    let rig = Rig::new().await;
+    rig.published_image("win11", 1).await;
+    // The import fails, and so does the cleanup that follows it.
+    rig.fake.fail_next("volume_import", ErrorCode::Backend);
+    rig.fake.fail_next("volume_remove", ErrorCode::Backend);
+    let (job, _) = rig.import("win11", 2).await;
+    assert_eq!(job["state"], "failed");
+    let image = rig.service.catalog.image("win11").await.unwrap().unwrap();
+    let v2 = rig
+        .service
+        .catalog
+        .version_by_number(image.id, 2)
+        .await
+        .unwrap()
+        .unwrap();
+    assert_eq!(v2.state, VersionState::Retired);
+    assert!(
+        v2.volume_uuid.is_some(),
+        "the leftover volume is still accounted for"
+    );
+    let name = VolumeName::parse(&v2.volume_name).unwrap();
+    assert!(rig.fake.volume_names().contains(&name));
+
+    rig.api(Method::POST, "/api/v1/storage/reconcile", None)
+        .await;
+    assert!(
+        !rig.fake.volume_names().contains(&name),
+        "reconcile removed it"
+    );
+    let v2 = rig.service.catalog.version(v2.id).await.unwrap().unwrap();
+    assert!(v2.volume_uuid.is_none());
+    assert_eq!(rig.published_number("win11").await, Some(1));
+    assert!(rig.service.orphans().await.unwrap().is_empty());
+}

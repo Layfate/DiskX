@@ -1,0 +1,732 @@
+#!/usr/bin/env bash
+# Diskora system-disk rehearsal: diskora-server and diskora-helper against a
+# real LVM thin pool and LIO, with VM clients booting through the server's
+# own sanboot scripts.
+#
+#   sudo DISKORA_BIN_DIR=target/release tests/storage/rehearse.sh
+#
+# Everything is disposable: the thin pool lives on a loop device backed by a
+# sparse file, the network is a namespace, and cleanup removes all of it.
+#
+# Topology:
+#   root namespace   dsk-sys0 192.168.81.1/24   LIO portal :3260 (helper),
+#                                               boot listener :8080 (server),
+#                                               dnsmasq (DHCP + TFTP)
+#        │ veth
+#   dsk-ssw namespace  br-s ── QEMU taps
+#
+# Scenarios (results.jsonl):
+#   helper     a peer outside allowed_uids is refused; a malformed request too
+#   images     RAW import + publish; bases are read-only, tagged, and equal to
+#              their sources byte for byte
+#   legacy     SeaBIOS client, persistent: sanboot from its private volume,
+#              DISKORA_SAN_READY, still logged in after the handoff
+#   detach     reset refused while logged in (volume and export kept), then
+#              accepted once the session is gone (volume and export removed)
+#   uefi       OVMF client, persistent: same boot check
+#   disposable two boots get two volumes; the first is removed
+#   write      a host-side initiator logs in with the client's identity,
+#              writes and flushes; the write is on the private volume, survives
+#              the next boot, and the base is unchanged
+#   snapshot   snapshot, overwrite, restore: the restored session holds the
+#              snapshot's data
+#   admission  a pool threshold below current usage refuses a new session
+#   kill-helper / kill-server
+#              SIGKILL mid-import: the published pointer is unchanged, the
+#              draft is retired, and reconciliation removes its volume
+#
+# Inputs (environment): DISKORA_BIN_DIR (default target/release), IPXE_DIR,
+# OVMF_CODE, OVMF_VARS, EVIDENCE_DIR.
+
+set -Eeuo pipefail
+
+REPO=$(cd "$(dirname "$0")/../.." && pwd)
+BIN=${DISKORA_BIN_DIR:-$REPO/target/release}
+IPXE_DIR=${IPXE_DIR:-/usr/lib/ipxe}
+OVMF_CODE=${OVMF_CODE:-/usr/share/OVMF/OVMF_CODE_4M.fd}
+OVMF_VARS=${OVMF_VARS:-/usr/share/OVMF/OVMF_VARS_4M.fd}
+EVIDENCE=${EVIDENCE_DIR:-$REPO/tests/storage/evidence/$(date -u +%Y%m%dT%H%M%SZ)}
+
+NS=dsk-ssw
+HOST_IF=dsk-sys0
+SRV=192.168.81.1
+PORTAL=$SRV:3260
+HTTP_PORT=8080
+ADMIN=127.0.0.1:7481
+VG=dskrh
+PREFIX=iqn.2026-11.invalid.diskora
+SVC=dsk-rehearse
+IFACE=dsk-host
+MAC_LEGACY=52:54:00:d5:03:01
+MAC_UEFI=52:54:00:d5:03:02
+MAC_HOST=52:54:00:d5:03:09
+
+declare -A PID=()
+W=""
+LOOP=""
+FAILED=0
+TAPS=0
+SVC_UID=""
+SVC_GID=""
+
+log() {
+    printf '[%s] %s\n' "$(date -u +%H:%M:%S)" "$*" | tee -a "$EVIDENCE/harness.log" >&2
+}
+
+result() { # scenario step status [detail-json]
+    printf '{"scenario":"%s","step":"%s","status":"%s","detail":%s}\n' \
+        "$1" "$2" "$3" "${4:-null}" >> "$EVIDENCE/results.jsonl"
+    log "$1 / $2: $3"
+}
+
+die() {
+    log "FAIL: $*"
+    FAILED=1
+    exit 1
+}
+
+start_bg() { # name logfile cmd...
+    local name=$1 logfile=$2
+    shift 2
+    "$@" >> "$logfile" 2>&1 &
+    PID[$name]=$!
+}
+
+stop_bg() { # name [signal]
+    local name=$1 sig=${2:-TERM} pid=${PID[$1]:-}
+    [ -n "$pid" ] || return 0
+    kill "-$sig" "$pid" 2>/dev/null || true
+    for _ in $(seq 100); do
+        kill -0 "$pid" 2>/dev/null || break
+        sleep 0.1
+    done
+    kill -KILL "$pid" 2>/dev/null || true
+    wait "$pid" 2>/dev/null || true
+    unset "PID[$name]"
+}
+
+wait_for() { # timeout-seconds cmd...
+    local deadline=$((SECONDS + $1))
+    shift
+    while [ "$SECONDS" -lt "$deadline" ]; do
+        if "$@" >/dev/null 2>&1; then return 0; fi
+        sleep 1
+    done
+    return 1
+}
+
+# The operator CLI, as root (it reads the token file; the server runs as $SVC).
+dsk() {
+    "$BIN/diskora" --config "$W/diskora.toml" "$@"
+}
+
+# Evaluates a Python expression over JSON on stdin, bound to `d`.
+jget() {
+    python3 -c "import json, sys; d = json.load(sys.stdin); print($1)"
+}
+
+lio_cleanup() {
+    python3 - "$PREFIX" <<'EOF' 2>/dev/null || true
+import sys
+import rtslib_fb as r
+root = r.RTSRoot()
+for t in list(root.targets):
+    if t.wwn.startswith(sys.argv[1] + ":dsk-"):
+        t.delete()
+for so in list(root.storage_objects):
+    if so.name.startswith("dsk-"):
+        so.delete()
+EOF
+}
+
+cleanup() {
+    local status=$?
+    set +e
+    for name in "${!PID[@]}"; do
+        case "$name" in vm-*) stop_bg "$name" KILL ;; esac
+    done
+    iscsiadm -m node -I "$IFACE" --logout >/dev/null 2>&1
+    iscsiadm -m node -I "$IFACE" -o delete >/dev/null 2>&1
+    iscsiadm -m iface -I "$IFACE" -o delete >/dev/null 2>&1
+    if [ -d "$EVIDENCE" ] && [ -n "$W" ]; then
+        lvm lvs -a -o lv_name,lv_uuid,lv_size,lv_attr,origin,lv_tags,data_percent "$VG" \
+            > "$EVIDENCE/lvs-final.txt" 2>&1
+        find /sys/kernel/config/target/iscsi -maxdepth 1 -name "$PREFIX:*" > "$EVIDENCE/lio-final.txt" 2>&1
+        dmesg 2>/dev/null | grep -iE 'iscsi|target|thin|dm-' | tail -n 300 > "$EVIDENCE/dmesg.txt"
+        cp "$W"/*.toml "$EVIDENCE/" 2>/dev/null
+    fi
+    stop_bg server
+    lio_cleanup
+    stop_bg helper
+    stop_bg dnsmasq
+    if lvm vgs "$VG" >/dev/null 2>&1; then
+        lvm lvremove -y "$VG" >/dev/null 2>&1
+        lvm vgremove -y "$VG" >/dev/null 2>&1
+    fi
+    if [ -n "$LOOP" ]; then
+        lvm pvremove -y "$LOOP" >/dev/null 2>&1
+        losetup -d "$LOOP" 2>/dev/null
+    fi
+    ip link del "$HOST_IF" 2>/dev/null
+    ip netns del "$NS" 2>/dev/null
+    [ -n "$W" ] && rm -rf "$W"
+    if [ "$FAILED" -ne 0 ] || [ "$status" -ne 0 ]; then
+        log "REHEARSAL FAILED"
+        exit 1
+    fi
+    log "REHEARSAL PASSED"
+}
+
+preflight() {
+    [ "$(id -u)" -eq 0 ] || die "run as root (LVM, LIO, namespaces, taps, dnsmasq)"
+    local tool
+    for tool in ip qemu-system-x86_64 dnsmasq python3 lvm losetup iscsiadm curl setpriv \
+        grub-mkstandalone mkfs.vfat mmd mcopy sfdisk blkdiscard blockdev cmp; do
+        command -v "$tool" >/dev/null || die "missing tool: $tool"
+    done
+    local f
+    for f in "$BIN/diskora" "$BIN/diskora-server" "$BIN/diskora-helper" \
+        "$IPXE_DIR/ipxe.efi" "$OVMF_CODE" "$OVMF_VARS"; do
+        [ -f "$f" ] || die "missing file: $f"
+    done
+    local m
+    for m in target_core_mod target_core_iblock iscsi_target_mod dm_thin_pool; do
+        modprobe "$m" || die "cannot load kernel module $m"
+    done
+    mountpoint -q /sys/kernel/config || mount -t configfs none /sys/kernel/config
+    python3 -c 'import rtslib_fb' || die "python3-rtslib-fb is not installed (used for cleanup only)"
+    lvm vgs "$VG" >/dev/null 2>&1 && die "volume group $VG exists; remove it first"
+    systemctl start iscsid.socket iscsid >/dev/null 2>&1 || iscsid >/dev/null 2>&1 || true
+    if [ -w /dev/kvm ]; then
+        ACCEL=kvm CPU=host BOOT_TIMEOUT=${BOOT_TIMEOUT:-180}
+    else
+        ACCEL=tcg CPU=max BOOT_TIMEOUT=${BOOT_TIMEOUT:-900}
+    fi
+}
+
+record_environment() {
+    {
+        echo "date_utc: $(date -u +%FT%TZ)"
+        echo "host: $(uname -srmo)"
+        grep -E '^(PRETTY_NAME|VERSION_ID)=' /etc/os-release 2>/dev/null
+        echo "accel: $ACCEL"
+        echo "lvm: $(lvm version | head -n 3 | tr '\n' ' ')"
+        echo "qemu: $(qemu-system-x86_64 --version | head -n1)"
+        echo "dnsmasq: $(dnsmasq --version | head -n1)"
+        echo "open-iscsi: $(iscsiadm --version)"
+        echo "--- packages"
+        dpkg-query -W lvm2 thin-provisioning-tools open-iscsi qemu-system-x86 ovmf seabios ipxe \
+            ipxe-qemu dnsmasq-base "linux-modules-extra-$(uname -r)" 2>/dev/null || true
+        echo "--- kernel modules"
+        for m in target_core_mod target_core_iblock iscsi_target_mod dm_thin_pool; do
+            echo "$m $(modinfo -F version "$m" 2>/dev/null) $(modinfo -n "$m" 2>/dev/null)"
+        done
+        echo "--- diskora"
+        "$BIN/diskora" --version
+        sha256sum "$BIN/diskora" "$BIN/diskora-server" "$BIN/diskora-helper"
+        echo "--- sources"
+        sha256sum "$W/import/legacy.img" "$W/import/uefi.img"
+    } > "$EVIDENCE/environment.txt" 2>&1
+}
+
+# ---------------------------------------------------------------- setup
+
+build_pool() {
+    log "creating a disposable thin pool on a loop device"
+    truncate -s 6G "$W/pool.img"
+    LOOP=$(losetup --find --show "$W/pool.img")
+    lvm pvcreate -y "$LOOP" > /dev/null
+    lvm vgcreate -y "$VG" "$LOOP" > /dev/null
+    lvm lvcreate -y --type thin-pool -L 4G --poolmetadatasize 64M -n pool "$VG" > /dev/null
+    lvm lvs "$VG" > "$EVIDENCE/lvs-initial.txt"
+    result setup thin-pool passed "{\"loop\":\"$LOOP\",\"size\":\"4G\"}"
+}
+
+build_users() {
+    id -u "$SVC" >/dev/null 2>&1 || useradd --system --no-create-home --shell /usr/sbin/nologin "$SVC"
+    SVC_UID=$(id -u "$SVC")
+    SVC_GID=$(id -g "$SVC")
+}
+
+build_network() {
+    log "building isolated network"
+    ip netns del "$NS" 2>/dev/null || true
+    ip netns add "$NS"
+    ip -n "$NS" link set lo up
+    ip -n "$NS" link add br-s type bridge stp_state 0
+    ip -n "$NS" link set br-s up
+    ip link del "$HOST_IF" 2>/dev/null || true
+    ip link add "$HOST_IF" type veth peer name sw-sys0 netns "$NS"
+    ip -n "$NS" link set sw-sys0 master br-s up
+    sysctl -qw "net.ipv6.conf.$HOST_IF.disable_ipv6=1"
+    ip addr add "$SRV/24" dev "$HOST_IF"
+    ip link set "$HOST_IF" up
+
+    install -d -m 0755 "$W/tftp"
+    install -m 0644 "$IPXE_DIR/ipxe.efi" "$W/tftp/"
+    cat > "$W/dnsmasq.conf" <<EOF
+port=0
+interface=$HOST_IF
+bind-interfaces
+log-dhcp
+dhcp-range=192.168.81.100,192.168.81.150,255.255.255.0,10m
+dhcp-leasefile=$W/dnsmasq.leases
+dhcp-match=set:ipxe,175
+dhcp-userclass=set:ipxe,iPXE
+dhcp-match=set:efi64,option:client-arch,7
+dhcp-match=set:efi64,option:client-arch,9
+dhcp-boot=tag:!ipxe,tag:efi64,ipxe.efi
+dhcp-boot=tag:ipxe,http://$SRV:$HTTP_PORT/boot/v1/entry.ipxe
+enable-tftp
+tftp-root=$W/tftp
+EOF
+    dnsmasq --test --conf-file="$W/dnsmasq.conf" > "$EVIDENCE/dnsmasq-test.txt" 2>&1 \
+        || die "dnsmasq --test rejected the config"
+    start_bg dnsmasq "$EVIDENCE/dnsmasq.log" dnsmasq --keep-in-foreground --conf-file="$W/dnsmasq.conf" \
+        --pid-file="$W/dnsmasq.pid" --log-facility=- --user=nobody --group=nogroup
+    wait_for 10 grep -q "TFTP root is" "$EVIDENCE/dnsmasq.log" || die "dnsmasq did not start"
+}
+
+write_configs() { # max_data_percent
+    cat > "$W/helper.toml" <<EOF
+allowed_uids = [$SVC_UID]
+socket_gid = $SVC_GID
+socket = "$W/run/helper.sock"
+volume_group = "$VG"
+thin_pool = "pool"
+portal = "$PORTAL"
+iqn_prefix = "$PREFIX"
+import_dirs = ["$W/import"]
+export_dirs = ["$W/export"]
+EOF
+    cat > "$W/diskora.toml" <<EOF
+[admin]
+listen = "$ADMIN"
+token_file = "$W/admin.token"
+
+[catalog]
+path = "$W/state/catalog.db"
+
+[boot]
+mode = "proxy"
+interface = "$HOST_IF"
+subnet = "192.168.81.0/24"
+boot_address = "$SRV"
+http_port = $HTTP_PORT
+tftp_root = "$W/tftp"
+
+[storage]
+helper_socket = "$W/run/helper.sock"
+portal = "$PORTAL"
+initiator_prefix = "$PREFIX"
+max_data_percent = $1
+snapshot_retention = 3
+EOF
+}
+
+build_service() {
+    install -d -m 0755 "$W/run" "$W/import" "$W/export"
+    install -d -m 0750 -o "$SVC" -g "$SVC" "$W/state"
+    head -c 32 /dev/urandom | base64 > "$W/admin.token"
+    chown "$SVC:$SVC" "$W/admin.token"
+    chmod 0600 "$W/admin.token"
+    write_configs 85
+    "$BIN/diskora-helper" --config "$W/helper.toml" --check > "$EVIDENCE/helper-check.txt" 2>&1 \
+        || die "diskora-helper --check failed: $(cat "$EVIDENCE/helper-check.txt")"
+    start_helper
+    start_server
+}
+
+start_helper() {
+    # A killed helper leaves its socket behind; wait for the new one.
+    rm -f "$W/run/helper.sock"
+    start_bg helper "$EVIDENCE/helper.log" "$BIN/diskora-helper" --config "$W/helper.toml"
+    wait_for 15 test -S "$W/run/helper.sock" || die "helper socket did not appear"
+}
+
+start_server() {
+    start_bg server "$EVIDENCE/server.log" setpriv --reuid "$SVC_UID" --regid "$SVC_GID" --clear-groups \
+        env DISKORA_LOG=info "$BIN/diskora-server" --config "$W/diskora.toml"
+    wait_for 30 dsk status || die "diskora-server did not become ready: $(tail -n 5 "$EVIDENCE/server.log")"
+}
+
+# ---------------------------------------------------------------- VMs
+
+vm_start() { # name firmware mac console
+    local name=$1 fw=$2 mac=$3 console=$4
+    TAPS=$((TAPS + 1))
+    local tap="dsksys$TAPS"
+    ip -n "$NS" tuntap add dev "$tap" mode tap
+    ip -n "$NS" link set "$tap" master br-s up
+    local args=(-name "$name" -m 512 -smp 1 -accel "$ACCEL" -cpu "$CPU"
+        -display none -monitor none -serial "file:$console"
+        -netdev "tap,id=n0,ifname=$tap,script=no,downscript=no")
+    case "$fw" in
+        uefi)
+            install -m 0644 "$OVMF_VARS" "$W/$name.vars"
+            args+=(-machine q35
+                -drive "if=pflash,format=raw,unit=0,readonly=on,file=$OVMF_CODE"
+                -drive "if=pflash,format=raw,unit=1,file=$W/$name.vars"
+                -device "virtio-net-pci,netdev=n0,mac=$mac,romfile=,bootindex=1")
+            ;;
+        legacy)
+            args+=(-machine pc -device "e1000,netdev=n0,mac=$mac,bootindex=1")
+            ;;
+    esac
+    : > "$console"
+    VM_STARTED_AT=$SECONDS
+    VM_TAP=$tap
+    start_bg "vm-$name" "$EVIDENCE/$name.qemu.log" ip netns exec "$NS" qemu-system-x86_64 "${args[@]}"
+}
+
+vm_stop() { # name
+    stop_bg "vm-$1" KILL
+    ip -n "$NS" link del "$VM_TAP" 2>/dev/null || true
+}
+
+# ---------------------------------------------------------------- catalog helpers
+
+client_id() { # mac
+    dsk --json clients list | jget "next(c['id'] for c in d['clients'] if c['mac'] == '$1')"
+}
+
+discover() { # mac
+    curl -fsS "http://$SRV:$HTTP_PORT/boot/v1/clients/$1.ipxe" > /dev/null
+}
+
+enroll_assign() { # mac image writeback
+    discover "$1"
+    local id
+    id=$(client_id "$1")
+    dsk clients enroll "$id" > /dev/null
+    dsk clients assign "$id" system-disk --image "$2" --writeback "$3" > /dev/null
+    echo "$id"
+}
+
+session_field() { # client-id python-expr over d['session']
+    dsk --json clients session "$1" | jget "$2"
+}
+
+logged_in() { # client-id
+    [ "$(session_field "$1" "len(d.get('logged_in') or [])")" -gt 0 ]
+}
+
+detached() { # client-id
+    [ "$(session_field "$1" "len(d.get('logged_in') or [])")" -eq 0 ]
+}
+
+lv_exists() { # name
+    lvm lvs "$VG/$1" >/dev/null 2>&1
+}
+
+target_exists() { # session volume name
+    [ -d "/sys/kernel/config/target/iscsi/$PREFIX:$1" ]
+}
+
+version_field() { # image number expr-over-v
+    dsk --json images show "$1" | jget "next($3 for v in d['versions'] if v['number'] == $2)"
+}
+
+# ---------------------------------------------------------------- scenarios
+
+scenario_helper() {
+    log "=== helper peer checks"
+    local reply
+    reply=$(setpriv --reuid nobody --regid "$SVC_GID" --clear-groups python3 - "$W/run/helper.sock" <<'EOF'
+import socket, sys
+s = socket.socket(socket.AF_UNIX)
+s.connect(sys.argv[1])
+s.sendall(b'{"op":"pool_status"}\n')
+print(s.recv(4096).decode())
+EOF
+    ) || die "could not reach the helper socket as nobody"
+    echo "$reply" > "$EVIDENCE/helper-forbidden.json"
+    grep -q '"forbidden"' <<< "$reply" || die "helper served a peer outside allowed_uids: $reply"
+    reply=$(setpriv --reuid "$SVC_UID" --regid "$SVC_GID" --clear-groups python3 - "$W/run/helper.sock" <<'EOF'
+import socket, sys
+s = socket.socket(socket.AF_UNIX)
+s.connect(sys.argv[1])
+s.sendall(b'{"op":"volume_remove","volume":{"name":"root","uuid":"x"}}\n')
+print(s.recv(4096).decode())
+EOF
+    )
+    echo "$reply" > "$EVIDENCE/helper-invalid.json"
+    grep -q '"invalid_request"' <<< "$reply" || die "helper accepted a foreign volume name: $reply"
+    result helper peer-checks passed
+}
+
+scenario_images() {
+    log "=== images: import and publish on the real pool"
+    local image
+    for image in legacy uefi; do
+        dsk images create "$image" > /dev/null
+        dsk images import "$image" "$W/import/$image.img" > "$EVIDENCE/import-$image.txt" \
+            || die "import of $image failed: $(cat "$EVIDENCE/import-$image.txt")"
+        dsk images publish "$image" 1 > /dev/null || die "publish of $image failed"
+        local vol attr tags
+        vol=$(version_field "$image" 1 "v['volume_name']")
+        attr=$(lvm lvs --noheadings -o lv_attr "$VG/$vol" | tr -d ' ')
+        tags=$(lvm lvs --noheadings -o lv_tags "$VG/$vol" | tr -d ' ')
+        [ "${attr:1:1}" = r ] || die "$image base $vol is not read-only ($attr)"
+        [ "$tags" = diskora ] || die "$image base $vol is not tagged diskora ($tags)"
+        cmp -n "$(stat -c %s "$W/import/$image.img")" "/dev/$VG/$vol" "$W/import/$image.img" \
+            || die "$image base differs from its source"
+        result images "$image" passed "{\"volume\":\"$vol\",\"attr\":\"$attr\"}"
+    done
+    dsk --json images list > "$EVIDENCE/images.json"
+}
+
+boot_check() { # scenario firmware mac client-id
+    local scenario=$1 fw=$2 mac=$3 id=$4 console="$EVIDENCE/$1.console.log"
+    vm_start "$scenario" "$fw" "$mac" "$console"
+    if ! wait_for "$BOOT_TIMEOUT" grep -q DISKORA_SAN_READY "$console"; then
+        vm_stop "$scenario"
+        die "$scenario: no DISKORA_SAN_READY within ${BOOT_TIMEOUT}s"
+    fi
+    BOOT_SECONDS=$((SECONDS - VM_STARTED_AT))
+    grep -q DISKORA_SAN_HANDOFF "$console" || die "$scenario: ready marker without handoff marker"
+    sleep 5
+    logged_in "$id" || die "$scenario: client not logged in after the handoff"
+}
+
+wait_detached() { # client-id
+    # A killed VM's session ends when LIO's NOP-In times out.
+    wait_for 150 detached "$1" || die "session of $1 did not end"
+}
+
+scenario_legacy_and_detach() {
+    log "=== legacy persistent boot, then verified detach"
+    local id session vol
+    id=$(enroll_assign "$MAC_LEGACY" legacy persistent)
+    boot_check legacy legacy "$MAC_LEGACY" "$id"
+    session=$(session_field "$id" "d['session']['id']")
+    vol=$(session_field "$id" "d['session']['volume_name']")
+    dsk --json clients session "$id" > "$EVIDENCE/legacy.session.json"
+    result legacy sanboot passed "{\"seconds_to_ready\":$BOOT_SECONDS,\"session\":\"$session\"}"
+
+    if dsk clients reset "$id" > "$EVIDENCE/detach-refused.txt" 2>&1; then
+        die "reset succeeded while the client was logged in"
+    fi
+    grep -q session_attached "$EVIDENCE/detach-refused.txt" || die "reset failed for another reason"
+    lv_exists "$vol" || die "refused reset removed the volume"
+    target_exists "$vol" || die "refused reset removed the export"
+    logged_in "$id" || die "refused reset dropped the session"
+    result detach refused-while-attached passed
+
+    vm_stop legacy
+    wait_detached "$id"
+    dsk clients reset "$id" > "$EVIDENCE/detach-accepted.txt" || die "reset failed after detach"
+    lv_exists "$vol" && die "reset left $vol"
+    target_exists "$vol" && die "reset left the export of $vol"
+    result detach accepted-after-detach passed
+    LEGACY_ID=$id
+}
+
+scenario_uefi() {
+    log "=== uefi persistent boot"
+    local id
+    id=$(enroll_assign "$MAC_UEFI" uefi persistent)
+    boot_check uefi uefi "$MAC_UEFI" "$id"
+    result uefi sanboot passed "{\"seconds_to_ready\":$BOOT_SECONDS}"
+    vm_stop uefi
+}
+
+scenario_disposable() {
+    log "=== disposable: a new volume per boot"
+    local id=$LEGACY_ID first_vol second
+    dsk clients assign "$id" system-disk --image legacy --writeback disposable > /dev/null
+    boot_check disposable-1 legacy "$MAC_LEGACY" "$id"
+    first_vol=$(session_field "$id" "d['session']['volume_name']")
+    vm_stop disposable-1
+    wait_detached "$id"
+    boot_check disposable-2 legacy "$MAC_LEGACY" "$id"
+    second=$(session_field "$id" "d['session']['volume_name']")
+    vm_stop disposable-2
+    [ "$first_vol" != "$second" ] || die "disposable client kept its volume across boots"
+    lv_exists "$first_vol" && die "the first disposable volume was not removed"
+    result disposable two-boots passed "{\"first\":\"$first_vol\",\"second\":\"$second\"}"
+}
+
+# Logs in from the host with a client's identity, taken from its boot script.
+host_login() { # mac
+    local script
+    script=$(curl -fsS "http://$SRV:$HTTP_PORT/boot/v1/clients/$1.ipxe")
+    H_INIT=$(sed -n 's/^set initiator-iqn //p' <<< "$script")
+    H_USER=$(sed -n 's/^set username //p' <<< "$script")
+    H_PASS=$(sed -n 's/^set password //p' <<< "$script")
+    H_TIQN=$(sed -n 's/^sanboot --keep iscsi:[^:]*::[0-9]*::\([^ ]*\) .*/\1/p' <<< "$script")
+    [ -n "$H_TIQN" ] || die "no sanboot line in the boot script of $1"
+    iscsiadm -m iface -I "$IFACE" -o new > /dev/null 2>&1 || true
+    iscsiadm -m iface -I "$IFACE" -o update -n iface.initiatorname -v "$H_INIT" > /dev/null
+    iscsiadm -m node -o new -T "$H_TIQN" -p "$PORTAL" -I "$IFACE" > /dev/null
+    local kv k v
+    for kv in "node.session.auth.authmethod=CHAP" "node.session.auth.username=$H_USER" \
+        "node.session.auth.password=$H_PASS"; do
+        k=${kv%%=*} v=${kv#*=}
+        iscsiadm -m node -T "$H_TIQN" -p "$PORTAL" -I "$IFACE" -o update -n "$k" -v "$v" > /dev/null
+    done
+    iscsiadm -m node -T "$H_TIQN" -p "$PORTAL" -I "$IFACE" --login > /dev/null \
+        || die "host initiator could not log in as $H_INIT"
+    wait_for 30 host_device || die "no block device for $H_TIQN"
+    H_DEV=$(host_device)
+}
+
+host_device() { # the logged-in LUN's by-path link
+    local link
+    for link in /dev/disk/by-path/*"-iscsi-$H_TIQN-lun-0"; do
+        [ -b "$link" ] && { echo "$link"; return 0; }
+    done
+    return 1
+}
+
+host_logout() {
+    sync
+    iscsiadm -m node -T "$H_TIQN" -p "$PORTAL" -I "$IFACE" --logout > /dev/null || true
+    iscsiadm -m node -T "$H_TIQN" -p "$PORTAL" -I "$IFACE" -o delete > /dev/null || true
+}
+
+# 4 KiB at 8 MiB: inside the 16 MiB legacy image, away from its boot code.
+write_marker() { # device text
+    python3 -c "import sys; sys.stdout.buffer.write(sys.argv[1].encode().ljust(4096, b'\0'))" "$2" \
+        > "$W/marker.blk"
+    dd if="$W/marker.blk" of="$1" bs=4096 seek=2048 count=1 oflag=direct conv=notrunc,fsync status=none
+}
+
+read_marker() { # device
+    dd if="$1" bs=4096 skip=2048 count=1 iflag=direct status=none | tr -d '\0'
+}
+
+scenario_write_and_snapshot() {
+    log "=== guest write through a real initiator, persistence, snapshot and restore"
+    local id session vol base_vol snap
+    id=$(enroll_assign "$MAC_HOST" legacy persistent)
+    host_login "$MAC_HOST"
+    session=$(session_field "$id" "d['session']['id']")
+    vol=$(session_field "$id" "d['session']['volume_name']")
+    write_marker "$H_DEV" DISKORA_GUEST_WRITE_1
+    blockdev --flushbufs "$H_DEV"
+    host_logout
+    [ "$(read_marker "/dev/$VG/$vol")" = DISKORA_GUEST_WRITE_1 ] || die "the write is not on $vol"
+    base_vol=$(version_field legacy 1 "v['volume_name']")
+    cmp -n "$(stat -c %s "$W/import/legacy.img")" "/dev/$VG/$base_vol" "$W/import/legacy.img" \
+        || die "the base changed after a client write"
+    result write flushed-to-private-volume passed "{\"volume\":\"$vol\"}"
+
+    # Next boot of a persistent client: same session, same data.
+    host_login "$MAC_HOST"
+    [ "$(session_field "$id" "d['session']['id']")" = "$session" ] || die "persistent session replaced"
+    [ "$(read_marker "$H_DEV")" = DISKORA_GUEST_WRITE_1 ] || die "the write did not survive a reboot"
+    result write survives-reboot passed
+
+    dsk --json clients snapshot "$id" --keep --label rehearsal > "$EVIDENCE/snapshot.json" \
+        || die "snapshot failed"
+    snap=$(jget "d['result']['snapshot_id']" < "$EVIDENCE/snapshot.json")
+    write_marker "$H_DEV" DISKORA_GUEST_WRITE_2
+    host_logout
+    dsk clients restore "$id" "$snap" > "$EVIDENCE/restore.txt" || die "restore failed: $(cat "$EVIDENCE/restore.txt")"
+    lv_exists "$vol" && die "restore left the replaced volume"
+    host_login "$MAC_HOST"
+    [ "$(read_marker "$H_DEV")" = DISKORA_GUEST_WRITE_1 ] || die "restore did not bring back the snapshot's data"
+    host_logout
+    cmp -n "$(stat -c %s "$W/import/legacy.img")" "/dev/$VG/$base_vol" "$W/import/legacy.img" \
+        || die "the base changed after snapshot and restore"
+    result snapshot restore passed "{\"snapshot\":\"$snap\"}"
+    HOST_ID=$id
+}
+
+scenario_admission() {
+    log "=== admission: thresholds read from the real pool"
+    local data
+    data=$(dsk --json storage status | jget "d['pool']['data_percent']")
+    stop_bg server
+    write_configs "$(python3 -c "print(max(0.1, $data / 2))")"
+    start_server
+    dsk clients reset "$HOST_ID" > /dev/null || die "reset before the admission check failed"
+    local code
+    code=$(curl -s -o /dev/null -w '%{http_code}' "http://$SRV:$HTTP_PORT/boot/v1/clients/$MAC_HOST.ipxe")
+    [ "$code" = 503 ] || die "a boot past the threshold got $code"
+    [ "$(session_field "$HOST_ID" "d['session'] is None")" = True ] || die "a session was created past the threshold"
+    stop_bg server
+    write_configs 85
+    start_server
+    result admission refused-past-threshold passed "{\"data_percent\":$data}"
+}
+
+# Starts an import of a large source and returns once it is copying.
+import_in_flight() { # image
+    dsk --json images import "$1" "$W/import/big.img" --no-wait > "$W/job.json"
+    JOB=$(jget "d['id']" < "$W/job.json")
+    local deadline=$((SECONDS + 60))
+    while [ "$SECONDS" -lt "$deadline" ]; do
+        local state
+        state=$(dsk --json jobs show "$JOB" | jget "d['state'] + ' ' + str(d['progress_done'])")
+        case "$state" in
+            "running 0") ;;
+            running*) return 0 ;;
+            succeeded*|failed*|cancelled*) die "import finished before the fault could be injected: $state" ;;
+        esac
+        sleep 0.2
+    done
+    die "import never started copying"
+}
+
+check_fault_outcome() { # scenario image
+    local number vol
+    number=$(dsk --json images show "$2" | jget "max(v['number'] for v in d['versions'])")
+    [ "$(version_field "$2" "$number" "v['state']")" = retired ] || die "$1: the draft was not retired"
+    vol=$(version_field "$2" "$number" "v['volume_name']")
+    [ "$(dsk --json images show "$2" | jget "d['published_version']")" = 1 ] || die "$1: published pointer moved"
+    # The helper may still be finishing the cancelled copy; reconcile until the volume is gone.
+    wait_for 60 sh -c "'$BIN/diskora' --config '$W/diskora.toml' storage reconcile >/dev/null; ! lvm lvs '$VG/$vol'" \
+        || die "$1: reconciliation did not remove $vol"
+    [ "$(dsk --json storage orphans | jget "len(d['volumes'])")" -eq 0 ] || die "$1: orphan volumes left"
+    result "$1" pointer-kept-and-cleaned passed "{\"version\":$number,\"job\":\"$JOB\"}"
+}
+
+scenario_faults() {
+    log "=== faults: SIGKILL mid-import"
+    head -c 1024M /dev/urandom > "$W/import/big.img"
+    chmod 0644 "$W/import/big.img"
+
+    import_in_flight legacy
+    stop_bg helper KILL
+    dsk jobs wait "$JOB" > "$EVIDENCE/kill-helper-job.txt" 2>&1 && die "import succeeded without its helper"
+    start_helper
+    check_fault_outcome kill-helper legacy
+
+    import_in_flight legacy
+    stop_bg server KILL
+    start_server
+    [ "$(dsk --json jobs show "$JOB" | jget "d['error_code']")" = interrupted ] || die "kill-server: job not marked interrupted"
+    check_fault_outcome kill-server legacy
+}
+
+main() {
+    [ $# -eq 0 ] || { sed -n '2,6p' "$0" >&2; exit 2; }
+    mkdir -p "$EVIDENCE"
+    : > "$EVIDENCE/results.jsonl"
+    trap cleanup EXIT
+    trap 'log "error: line $LINENO: $BASH_COMMAND"' ERR
+    preflight
+    W=$(mktemp -d /tmp/diskora-storage.XXXXXX)
+    chmod 0755 "$W"
+    "$REPO/tests/iscsi/rehearse.sh" images "$W/import" > /dev/null
+    chmod 0644 "$W/import"/*.img
+    record_environment
+    build_users
+    build_pool
+    build_network
+    build_service
+    scenario_helper
+    scenario_images
+    scenario_legacy_and_detach
+    scenario_uefi
+    scenario_disposable
+    scenario_write_and_snapshot
+    scenario_admission
+    scenario_faults
+    dsk audit --limit 200 > "$EVIDENCE/audit.txt" 2>&1 || true
+    dsk --json jobs list --limit 100 > "$EVIDENCE/jobs.json" 2>&1 || true
+}
+
+main "$@"

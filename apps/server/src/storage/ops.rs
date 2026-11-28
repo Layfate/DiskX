@@ -940,6 +940,38 @@ pub(super) async fn retire_orphan_drafts(
                 retired += 1;
             }
         }
+        // Retired versions whose volume removal did not finish (the helper
+        // went away mid-cleanup). Retired means unreferenced, so a volume
+        // that is provably theirs can go.
+        for version in s
+            .catalog
+            .versions(image.id)
+            .await?
+            .into_iter()
+            .filter(|v| v.state == VersionState::Retired)
+        {
+            let Some(volume) = version.volume_ref()? else {
+                continue;
+            };
+            let present = volumes.iter().find(|v| v.name == volume.name);
+            let gone = match present {
+                None => true,
+                Some(v) if v.uuid == volume.uuid => match s.storage.volume_remove(&volume).await {
+                    Ok(()) => true,
+                    Err(err) if err.is(ErrorCode::NotFound) => true,
+                    Err(err) => {
+                        tracing::warn!(version = %version.id, error = %err,
+                            "retired version's volume kept; retrying at the next reconcile");
+                        false
+                    }
+                },
+                // Same name, different UUID: not ours to remove.
+                Some(_) => false,
+            };
+            if gone {
+                s.catalog.clear_version_volume(version.id).await?;
+            }
+        }
     }
     Ok(retired)
 }

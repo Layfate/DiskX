@@ -32,7 +32,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - run: sudo apt-get update && sudo apt-get install -y busybox-static shellcheck
-      - run: shellcheck boot/diagnostic/build.sh tests/boot/run.sh tests/iscsi/rehearse.sh tests/physical/record.sh
+      - run: shellcheck boot/diagnostic/build.sh tests/boot/run.sh tests/iscsi/rehearse.sh tests/physical/record.sh tests/storage/rehearse.sh
       - run: shellcheck --shell=sh boot/diagnostic/init
       - run: python3 tests/boot/test_pcap_dhcp.py -v
       - run: python3 tests/iscsi/test_lab_tools.py -v
@@ -125,5 +125,49 @@ jobs:
         if: always()
         with:
           name: iscsi-rehearsal-evidence
+          path: evidence/
+          retention-days: 30
+
+  storage-rehearsal:
+    name: system-disk rehearsal (server + helper, LVM thin, LIO)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - name: Enable KVM
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' \
+            | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+          ls -l /dev/kvm || echo "no /dev/kvm: rehearsal falls back to TCG"
+      - name: Install lab packages
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends \
+            lvm2 thin-provisioning-tools open-iscsi python3-rtslib-fb \
+            qemu-system-x86 ovmf ipxe ipxe-qemu seabios dnsmasq-base \
+            grub-efi-amd64-bin grub-common mtools dosfstools
+          sudo modprobe iscsi_target_mod 2>/dev/null \
+            || sudo apt-get install -y --no-install-recommends "linux-modules-extra-$(uname -r)"
+      - uses: Swatinem/rust-cache@v2
+      - run: cargo build --release --locked
+      - name: Run rehearsal
+        run: |
+          sudo env EVIDENCE_DIR="$PWD/evidence/storage" DISKORA_BIN_DIR="$PWD/target/release" \
+            tests/storage/rehearse.sh
+      - name: Show results
+        if: always()
+        run: |
+          sudo chown -R "$(id -u)" evidence || true
+          cat evidence/storage/results.jsonl 2>/dev/null || true
+          tail -n 80 evidence/storage/harness.log 2>/dev/null || true
+          echo "--- server"; tail -n 60 evidence/storage/server.log 2>/dev/null || true
+          echo "--- helper"; tail -n 60 evidence/storage/helper.log 2>/dev/null || true
+          for f in evidence/storage/*.console.log; do echo "--- $f"; tr -d '\r' < "$f" | tail -n 20; done
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: storage-rehearsal-evidence
           path: evidence/
           retention-days: 30

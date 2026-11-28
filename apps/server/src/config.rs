@@ -283,7 +283,9 @@ pub enum ConfigError {
     LeaseRangeIncludesBootAddress(Ipv4Addr),
     #[error("boot.lease_range must exclude boot.gateway {0}")]
     LeaseRangeIncludesGateway(Ipv4Addr),
-    #[error("[profiles.linux-diagnostic] must be configured when boot.mode = \"{0}\"")]
+    #[error(
+        "[profiles.linux-diagnostic] or [storage] must be configured when boot.mode = \"{0}\""
+    )]
     MissingDiagnosticProfile(&'static str),
     #[error("profiles.linux-diagnostic.{0}.sha256 must be 64 lowercase hex digits")]
     InvalidSha256(&'static str),
@@ -439,7 +441,8 @@ impl ServerConfig {
             }
         }
 
-        if self.profiles.linux_diagnostic.is_none() {
+        // Something to boot: the diagnostic payload, system disks, or both.
+        if self.profiles.linux_diagnostic.is_none() && self.storage.is_none() {
             return Err(ConfigError::MissingDiagnosticProfile(mode));
         }
 
