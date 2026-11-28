@@ -276,6 +276,72 @@ diskora audit --correlation-id <id>
   correlation ID. Send `X-Correlation-Id` with a request to follow it through
   its job.
 
+## BootStorm: many clients at once
+
+When a room of clients powers on together, every one reads its boot path in
+the same minute. BootStorm admits them in bounded waves:
+
+```toml
+[storage.bootstorm]
+max_booting = 16          # clients in their boot window at once; 0 = no limit
+boot_window_seconds = 120 # how long after its script a client counts as booting
+max_provisioning = 4      # boots preparing storage (volume, export) at once
+retry_seconds = 10        # deferred clients ask again after this, plus jitter
+```
+
+- A client whose script is served starts a boot window. Once `max_booting`
+  windows are open, other clients get a script that waits
+  `retry_seconds` plus a fixed per-MAC jitter (up to half of it), then asks
+  again.
+- Waiting clients are served first come, first served. A client keeps its
+  place across retries, and a later arrival never takes a free slot ahead of
+  it. A client that stops asking for three retry periods (it was powered off)
+  loses its place.
+- A request inside an open window (iPXE asking again during the same boot)
+  does not take a second slot. A boot that ends without a sanboot (refused,
+  storage unavailable, previous session still attached) frees its slot at
+  once.
+- `diskora storage metrics` shows clients booting and waiting, admitted and
+  deferred totals, and percentiles of the wait and of boot preparation time.
+
+The window is a time budget, not a measurement of the client's progress.
+Size it to the slowest client's time from firmware to the point where the OS
+stops reading its boot path heavily. The defaults are starting points; tune
+them with the storm procedure in [BENCHMARKS.md](../../BENCHMARKS.md).
+
+## Read cache (SmartCache)
+
+An NVMe device can sit in front of the thin pool's data as an LVM dm-cache:
+
+```sh
+sudo vgextend diskora /dev/nvme0n1
+sudo lvcreate -L 100G -n nvme diskora /dev/nvme0n1
+# helper.toml: cache_volume = "nvme"; restart diskora-helper
+diskora storage cache attach
+diskora storage cache status    # mode, blocks used, dirty blocks, read hit ratio
+diskora storage cache detach    # the LV is kept; attach again to reuse it (it is wiped)
+```
+
+- **Writethrough only.** A write is acknowledged once it is on the pool. The
+  cache never holds the only copy of anything, so losing the NVMe device
+  loses no data, and detaching is safe at any time. The helper refuses to
+  adopt a cache in any other mode. `dirty_blocks` should always read 0.
+- **Coherent by construction.** dm-cache sits in the block path of the
+  pool's data, so there is nothing to invalidate. Bases are read-only, and a
+  client's writes go to newly allocated thin blocks, so cached base blocks
+  stay valid for every session pinned to that version.
+- **One cache for everything in the pool**: every image version, private
+  volume and snapshot shares it. dm-cache promotes blocks that are read
+  repeatedly, which is what many clients booting the same version do.
+- The cache LV is created by the operator and named in `helper.toml`. The
+  helper never creates PVs or LVs for it, and the control plane cannot name
+  another device.
+- Attach and detach are online LVM conversions. I/O pauses briefly while the
+  device-mapper table is swapped. Do them outside a boot storm.
+
+Whether the cache improves boot times on real hardware is a v0.4.0
+measurement that has not been made yet ([BENCHMARKS.md](../../BENCHMARKS.md)).
+
 ## Pool limits
 
 New allocations (sessions, imports, snapshots, promotions) are refused with

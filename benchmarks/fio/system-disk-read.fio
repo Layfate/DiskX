@@ -1,0 +1,39 @@
+# Read-only workload for a Diskora system disk, run on the client against
+# its iSCSI disk (or on a host initiator logged in with the client's
+# identity). `readonly` makes fio refuse to issue any write.
+#
+#   DEVICE=/dev/sdX RUNTIME=60 fio --output-format=json system-disk-read.fio
+#
+# Three phases, one after another (stonewall):
+#   randread-4k-qd1   boot-like small reads, one at a time: latency
+#   randread-4k-qd32  many clients' small reads at once: IOPS under load
+#   seqread-1m        large sequential reads: link and pool throughput
+
+[global]
+ioengine=libaio
+direct=1
+readonly
+time_based
+runtime=${RUNTIME}
+ramp_time=5
+group_reporting
+filename=${DEVICE}
+percentile_list=50:95:99:99.9
+
+[randread-4k-qd1]
+rw=randread
+bs=4k
+iodepth=1
+stonewall
+
+[randread-4k-qd32]
+rw=randread
+bs=4k
+iodepth=32
+stonewall
+
+[seqread-1m]
+rw=read
+bs=1m
+iodepth=8
+stonewall

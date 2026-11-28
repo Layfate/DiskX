@@ -10,9 +10,12 @@ dependency, or client cap.
 > ProxyDHCP and dedicated DHCP) but not yet on physical hardware.
 >
 > System-disk storage (images, private client volumes, writeback modes,
-> snapshots, durable jobs, the restricted storage helper) is implemented and
-> tested against an in-memory backend, but has **not yet run against real LVM
-> or LIO**, and no operating system has booted from it. See
+> snapshots, durable jobs, the restricted storage helper), BootStorm boot
+> admission and an optional writethrough NVMe read cache are implemented. They
+> are tested against an in-memory backend, and in CI against a real LVM thin
+> pool and LIO with QEMU clients (`tests/storage/rehearse.sh`). No physical
+> client has booted an operating system from them yet, and no performance
+> result is claimed ([BENCHMARKS.md](BENCHMARKS.md)). See
 > [the implementation plan](Diskora_IMPLEMENTATION_PLAN.md) for the roadmap and
 > [CHANGELOG.md](CHANGELOG.md) for what each gate has actually proven.
 
@@ -126,6 +129,8 @@ request with the same key gets `409 idempotency_conflict`. Responses echo
 | --- | --- |
 | `PUT /api/v1/clients/{id}/assignment` | Also accepts `{"profile":"system-disk","image":"<name>","writeback":"disposable\|persistent\|maintenance"}`, optional `"version": <n>` |
 | `GET /api/v1/storage` | Thin pool usage, thresholds, whether new allocations are admitted |
+| `GET /api/v1/storage/metrics` | BootStorm admission (booting, waiting, totals, wait percentiles), boot preparation latency, pool and cache |
+| `GET /api/v1/storage/cache`, `POST …/cache/attach`, `POST …/cache/detach` | Writethrough read cache status; *job* attach and detach |
 | `GET /api/v1/images`, `POST /api/v1/images`, `GET /api/v1/images/{image}` | List, create (`{"name"}`), show with versions |
 | `POST /api/v1/images/import` | *job* `{"image","path","format":"raw\|vhd\|vhdx\|wim"}` (+ `wim_index`, `size_bytes` for WIM) |
 | `POST /api/v1/images/{image}/publish` | *job* `{"version": <n>}` |
@@ -163,6 +168,8 @@ peer address, path, status, and bytes sent.
 | `tests/boot/` | Namespace/QEMU boot harness and packet-capture analyzer |
 | `tests/iscsi/` | Disposable LIO lab targets, scratch LUN builder, and the iSCSI sanboot rehearsal |
 | `tests/physical/` | Evidence recorder for physical boot runs |
+| `tests/storage/` | System-disk rehearsal: server and helper on a real LVM thin pool and LIO, with QEMU clients |
+| `benchmarks/` | fio workload, run driver and summarizer; method and results in `BENCHMARKS.md` |
 | `docs/lab/` | Network-boot, storage and physical-boot lab guides, record template, and archived boot evidence |
 | `config/` | Example server and helper configuration |
 

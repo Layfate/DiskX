@@ -41,6 +41,10 @@
 #   kill-helper / kill-server
 #              SIGKILL mid-import: the published pointer is unchanged, the
 #              draft is retired, and reconciliation removes its volume
+#   exhaustion two clients write until the thin pool's data is full: the
+#              writer that runs out gets an I/O error, the other client's
+#              data and the base are unchanged, new boots are refused; after
+#              a reset frees space, writes and boots work again
 #
 # Inputs (environment): DISKORA_BIN_DIR (default target/release), IPXE_DIR,
 # OVMF_CODE, OVMF_VARS, EVIDENCE_DIR.
@@ -249,6 +253,9 @@ build_pool() {
     lvm pvcreate -y "$LOOP" > /dev/null
     lvm vgcreate -y "$VG" "$LOOP" > /dev/null
     lvm lvcreate -y --type thin-pool -L 4G --poolmetadatasize 64M -n pool "$VG" "$LOOP" > /dev/null
+    # Fail writes at once when the pool is full instead of queueing them for
+    # no_space_timeout, so the exhaustion scenario is deterministic.
+    lvm lvchange -y --errorwhenfull y "$VG/pool" > /dev/null
     # A second device stands in for NVMe and holds only the cache volume.
     truncate -s 1G "$W/nvme.img"
     LOOP2=$(losetup --find --show "$W/nvme.img")
@@ -808,6 +815,70 @@ scenario_faults() {
     check_fault_outcome kill-server legacy
 }
 
+pool_data_percent() {
+    lvm lvs --noheadings -o data_percent "$VG/pool" | tr -d ' '
+}
+
+scenario_exhaustion() {
+    log "=== exhaustion: fill the thin pool's data under active clients"
+    # A sparse 3 GiB source: its base takes almost no pool space, but each
+    # client's private volume can grow to 3 GiB, and two of them do not fit.
+    truncate -s 3G "$W/import/fill.img"
+    chmod 0644 "$W/import/fill.img"
+    dsk images create fill > /dev/null
+    dsk images import fill "$W/import/fill.img" > "$EVIDENCE/import-fill.txt" \
+        || die "import of the sparse source failed: $(cat "$EVIDENCE/import-fill.txt")"
+    dsk images publish fill 1 > /dev/null
+    local base_vol a b vol_a sum_a
+    base_vol=$(version_field fill 1 "v['volume_name']")
+    a=$(enroll_assign 52:54:00:d5:05:01 fill persistent)
+    b=$(enroll_assign 52:54:00:d5:05:02 fill persistent)
+
+    host_login 52:54:00:d5:05:01
+    vol_a=$(session_field "$a" "d['session']['volume_name']")
+    dd if=/dev/urandom of="$H_DEV" bs=4M count=512 oflag=direct conv=fsync status=none \
+        || die "client A could not write 2 GiB into a pool with room for it"
+    host_logout
+    sum_a=$(head -c 2G "/dev/$VG/$vol_a" | sha256sum | cut -d' ' -f1)
+
+    host_login 52:54:00:d5:05:02
+    local wrote=0
+    if dd if=/dev/urandom of="$H_DEV" bs=4M count=768 oflag=direct conv=fsync status=none \
+        2> "$EVIDENCE/exhaustion-dd.txt"; then
+        wrote=1
+    fi
+    host_logout
+    [ "$wrote" -eq 0 ] || die "client B wrote 3 GiB into a pool that cannot hold it"
+    local full
+    full=$(pool_data_percent)
+    lvm lvs -a -o lv_name,data_percent,metadata_percent,lv_health_status "$VG" > "$EVIDENCE/lvs-full.txt"
+    result exhaustion writer-gets-io-error passed "{\"pool_data_percent\":\"$full\"}"
+
+    [ "$(head -c 2G "/dev/$VG/$vol_a" | sha256sum | cut -d' ' -f1)" = "$sum_a" ] \
+        || die "client A's data changed when the pool filled"
+    cmp -n 64M "/dev/$VG/$base_vol" /dev/zero || die "the base changed when the pool filled"
+    [ "$(dsk --json storage status | jget "d['admitting']")" = False ] || die "a full pool still admits"
+    # A client that would need a new volume is refused; nothing is created.
+    local c code
+    c=$(enroll_assign 52:54:00:d5:05:03 fill persistent)
+    code=$(curl -s -o /dev/null -w '%{http_code}' "http://$SRV:$HTTP_PORT/boot/v1/clients/52:54:00:d5:05:03.ipxe")
+    [ "$code" = 503 ] || die "a new session on a full pool got $code"
+    [ "$(session_field "$c" "d['session'] is None")" = True ] || die "a session was created on a full pool"
+    result exhaustion others-isolated passed
+
+    # Recovery: discard B's writes; the freed space returns the pool to
+    # write mode.
+    dsk clients reset "$b" > "$EVIDENCE/exhaustion-reset.txt" || die "reset of B failed on a full pool"
+    wait_for 30 sh -c "[ \"\$(lvm lvs --noheadings -o lv_health_status '$VG/pool' | tr -d ' ')\" = '' ]" \
+        || die "the pool stayed in out-of-space mode: $(lvm lvs --noheadings -o lv_health_status "$VG/pool")"
+    host_login 52:54:00:d5:05:01
+    write_marker "$H_DEV" DISKORA_AFTER_EXHAUSTION
+    host_logout
+    [ "$(read_marker "/dev/$VG/$vol_a")" = DISKORA_AFTER_EXHAUSTION ] || die "client A cannot write after recovery"
+    [ "$(dsk --json storage status | jget "d['admitting']")" = True ] || die "the pool does not admit after recovery"
+    result exhaustion recovered-after-reset passed "{\"pool_data_percent\":\"$(pool_data_percent)\"}"
+}
+
 main() {
     [ $# -eq 0 ] || { sed -n '2,6p' "$0" >&2; exit 2; }
     mkdir -p "$EVIDENCE"
@@ -840,6 +911,7 @@ main() {
     scenario_storm
     scenario_admission
     scenario_faults
+    scenario_exhaustion
     dsk audit --limit 200 > "$EVIDENCE/audit.txt" 2>&1 || true
     dsk --json jobs list --limit 100 > "$EVIDENCE/jobs.json" 2>&1 || true
 }

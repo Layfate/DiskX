@@ -33,3 +33,12 @@ import_dirs = ["/var/lib/diskora/import"]
 export_dirs = ["/var/lib/diskora/export"]
 
 # configfs = "/sys/kernel/config/target"
+
+# Optional read cache (SmartCache): an LV you created in the same volume group
+# on a fast device, e.g.
+#   vgextend diskora /dev/nvme0n1
+#   lvcreate -L 100G -n nvme diskora /dev/nvme0n1
+# `diskora storage cache attach` puts it in front of the pool's data as a
+# writethrough dm-cache: reads can be served from it, and every write is on
+# the pool before it is acknowledged. Attaching wipes the LV.
+# cache_volume = "nvme"

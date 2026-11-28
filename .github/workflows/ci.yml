@@ -32,11 +32,12 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - run: sudo apt-get update && sudo apt-get install -y busybox-static shellcheck
-      - run: shellcheck boot/diagnostic/build.sh tests/boot/run.sh tests/iscsi/rehearse.sh tests/physical/record.sh tests/storage/rehearse.sh
+      - run: shellcheck boot/diagnostic/build.sh tests/boot/run.sh tests/iscsi/rehearse.sh tests/physical/record.sh tests/storage/rehearse.sh benchmarks/run-fio.sh
       - run: shellcheck --shell=sh boot/diagnostic/init
       - run: python3 tests/boot/test_pcap_dhcp.py -v
       - run: python3 tests/iscsi/test_lab_tools.py -v
       - run: python3 tests/physical/test_artifacts_served.py -v
+      - run: python3 benchmarks/test_summarize.py -v
       - name: Build payload twice and compare digests
         run: |
           echo fake-kernel > /tmp/vmlinuz

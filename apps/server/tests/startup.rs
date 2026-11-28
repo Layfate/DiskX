@@ -253,8 +253,10 @@ fn example_config_validates_with_storage_enabled() {
         .lines()
         .map(|l| {
             let uncommented = l.strip_prefix("# ").unwrap_or(l);
-            if uncommented.starts_with("[storage]")
+            if uncommented.starts_with("[storage")
                 || [
+                    "boot_window_seconds",
+                    "retry_seconds",
                     "helper_socket",
                     "portal",
                     "initiator_prefix",
@@ -277,12 +279,17 @@ fn example_config_validates_with_storage_enabled() {
     let storage = config.storage.unwrap();
     assert_eq!(storage.portal.to_string(), "192.168.80.1:3260");
     assert_eq!(storage.snapshot_retention, 7);
+    assert_eq!(storage.bootstorm.max_booting, 16);
+    assert_eq!(storage.bootstorm.max_provisioning, 4);
 
     for (from, to) in [
         ("192.168.80.1:3260", "0.0.0.0:3260"),
         ("max_data_percent = 85", "max_data_percent = 0"),
         ("snapshot_retention = 7", "snapshot_retention = 0"),
         ("job_workers = 2", "job_workers = 99"),
+        ("boot_window_seconds = 120", "boot_window_seconds = 1"),
+        ("max_provisioning = 4", "max_provisioning = 0"),
+        ("retry_seconds = 10", "retry_seconds = 1"),
         ("\"/run/diskora/helper.sock\"", "\"run/helper.sock\""),
         ("iqn.2026-11.invalid.diskora\"", "iqn.bad\""),
     ] {

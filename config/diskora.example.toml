@@ -45,3 +45,10 @@ mode = "disabled"
 # max_metadata_percent = 75
 # snapshot_retention = 7       # per client, not counting snapshots marked keep
 # job_workers = 2
+#
+# BootStorm: when many clients power on at once, admit them in bounded waves.
+# [storage.bootstorm]
+# max_booting = 16             # clients in their boot window at once; 0 = no limit
+# boot_window_seconds = 120    # how long a client counts as booting
+# max_provisioning = 4         # boots preparing storage at the same time
+# retry_seconds = 10           # deferred clients ask again after this (+ jitter)

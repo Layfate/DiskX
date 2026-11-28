@@ -110,6 +110,33 @@ Each release records the evidence behind its gate. Untested paths are not claime
     assign … system-disk|session|reset|snapshot|snapshots|delete-snapshot|restore|promote`.
   - `boot/systemd/diskora-helper.service`, `config/helper.example.toml`, and
     a `[storage]` block in `config/diskora.example.toml`.
+  - Boot may be enabled with `[storage]` alone; a `linux-diagnostic` profile
+    is no longer required then. Reconciliation also finishes removing the
+    volumes of retired versions whose cleanup could not reach the helper.
+  - `tests/storage/rehearse.sh`: `diskora-server` (unprivileged) and
+    `diskora-helper` (root) on a loop-device LVM thin pool and LIO, with
+    QEMU clients booting through the server's own sanboot scripts. It runs in
+    CI.
+
+- **Toward 0.4.0: BootStorm and SmartCache.** Mechanism only; see
+  [BENCHMARKS.md](BENCHMARKS.md) for what has not been measured.
+  - BootStorm: at most `storage.bootstorm.max_booting` clients are inside
+    their boot window at once. Others get a retry script with per-MAC
+    jitter and are served first come, first served. A client keeps its place
+    across retries and loses it after three silent retry periods. A boot
+    that ends without a sanboot frees its slot. `max_provisioning` bounds
+    concurrent storage preparation.
+  - SmartCache: an operator-created LV named by `cache_volume` in
+    `helper.toml` can be attached in front of the thin pool's data as an LVM
+    dm-cache, in writethrough mode only, and detached again. Its status
+    shows mode, block use, dirty blocks and hit and miss counters.
+  - `GET /api/v1/storage/metrics`: admission state and totals, wait and
+    boot-preparation percentiles, pool and cache. `GET /api/v1/storage/cache`
+    and `cache.attach` / `cache.detach` jobs. CLI: `storage metrics` and
+    `storage cache status|attach|detach`.
+  - `benchmarks/`: a read-only fio workload, a driver that keeps every raw
+    run, and a summarizer that compares medians and reports whether every
+    run improved. `BENCHMARKS.md` records the method.
 
 ### Evidence
 
