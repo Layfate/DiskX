@@ -1,0 +1,32 @@
+date_utc: 2026-11-28T17:44:17Z
+host: Linux 7.0.0-1020-azure x86_64 GNU/Linux
+PRETTY_NAME="Ubuntu 24.04.5 LTS"
+VERSION_ID="24.04"
+accel: kvm
+lvm:   LVM version:     2.03.16(2) (2022-05-18)   Library version: 1.02.185 (2022-05-18)   Driver version:  4.50.0 
+qemu: QEMU emulator version 8.2.2 (Debian 1:8.2.2+ds-0ubuntu1.18)
+dnsmasq: Dnsmasq version 2.91  Copyright (c) 2000-2025 Simon Kelley
+open-iscsi: iscsiadm version 2.1.9
+--- packages
+dnsmasq-base	2.91-0ubuntu0.24.04.2
+ipxe	1.21.1+git-20220113.fbbdc3926-0ubuntu2
+ipxe-qemu	1.21.1+git-20220113.fbbdc3926-0ubuntu2
+lvm2	2.03.16-3ubuntu3.2
+open-iscsi	2.1.9-3ubuntu5.5
+ovmf	2024.02-2ubuntu0.10
+qemu-system-x86	1:8.2.2+ds-0ubuntu1.18
+seabios	1.16.3-2
+thin-provisioning-tools	0.9.0-2ubuntu5.1
+--- kernel modules
+target_core_mod  /lib/modules/7.0.0-1020-azure/kernel/drivers/target/target_core_mod.ko.zst
+target_core_iblock  /lib/modules/7.0.0-1020-azure/kernel/drivers/target/target_core_iblock.ko.zst
+iscsi_target_mod 4.1.x /lib/modules/7.0.0-1020-azure/kernel/drivers/target/iscsi/iscsi_target_mod.ko.zst
+dm_thin_pool  /lib/modules/7.0.0-1020-azure/kernel/drivers/md/dm-thin-pool.ko.zst
+--- diskora
+diskora 0.1.0
+37f6e87073fbb6229592e6f3d56e95f2969418647af853792a7c4393aef4f986  <lab-tmp>/bin/diskora
+3718fbc23973e9647ca8a01e913ee4089f9d5a0c726659340abc9b51714c4914  <lab-tmp>/bin/diskora-server
+f473d121f5f9fcf209922fbdc7562180e63e79ed9bebbc04217adcb785f65523  <lab-tmp>/bin/diskora-helper
+--- sources
+c3a3cc6afdc8b3a51d7bf0516f2dbda6f3a55cd009b5a4f80d0bb67e38979511  <lab-tmp>/import/legacy.img
+a4772d28458f0f466b77e29d69a5fc436f0f9991fe50ee1d9570c4b26196037d  <lab-tmp>/import/uefi.img

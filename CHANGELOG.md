@@ -138,6 +138,54 @@ Each release records the evidence behind its gate. Untested paths are not claime
     run, and a summarizer that compares medians and reports whether every
     run improved. `BENCHMARKS.md` records the method.
 
+- **Toward 0.5.0: GameDisk and GameSync.** See
+  [docs/lab/gamedisk.md](docs/lab/gamedisk.md). No Windows client, launcher or
+  anti-cheat has been tested.
+  - Game images (`images create --kind game`, `migrations/0003_games.sql`):
+    versioned read-only game bases. They cannot be a system-disk assignment,
+    and WIM imports are refused for them.
+  - Game assignments: an enrolled client gets games at LUNs 1 to 7, as
+    `disposable`, `persistent` or `maintenance`, with an optional version
+    pin. On each system-disk boot, every assigned game gets a game disk: a
+    private thin snapshot of the game version, exported as that LUN of the
+    client's own target, next to the system disk at LUN 0.
+  - Running clients keep their versions. The helper refuses to remove or
+    remap a LUN while an initiator is logged in, and changes nothing. A
+    disposable game disk is replaced only at a boot after the session is
+    gone, and the client is told to retry meanwhile. Persistent and
+    maintenance game disks keep their version until a reset. A game that
+    cannot be served is skipped with a note in the boot script, and the
+    system disk still boots.
+  - Helper: `target_ensure` takes extra LUNs. Each LUN has its own
+    backstore, ownership is checked by UUID, and a volume is exported once at
+    any LUN. Teardown removes every LUN's backstore. The new `volume_sync`
+    makes a writable snapshot of the parent equal to a same-size RAW source,
+    writing only the 64 KiB blocks that differ, then flushes and verifies by
+    reading back.
+  - GameSync:
+    - `images update` stages an incremental version.
+    - `games promote` turns a detached maintenance game disk, the authorized
+      updater's output, into a new validated version.
+    - `images publish --at` schedules a promotion as a durable job with
+      `not_before`. It is cancellable, survives restarts, and checks the
+      digest when it runs.
+    - `images rollback` returns to the version that was live before, from a
+      publication history (`image_publications`) that every pointer move now
+      records.
+  - Client reset also discards game disks. Reconciliation, orphans,
+    `version_in_use` and retire cover game disks and game pins. Unknown game
+    disks are recovered with `games recover adopt|forget`.
+  - API: `POST /images/{image}/update`, `POST /images/{image}/rollback`,
+    `"at"` on publish, `"kind"` on image create, `publications` on image
+    views, `GET|PUT|DELETE /clients/{id}/games[/{game}]`,
+    `POST /clients/{id}/games/{game}/reset|promote`, and
+    `POST /game-disks/{id}/recover`. CLI: `games list|assign|unassign|reset|promote|recover`.
+  - Local-OS hybrid mode for incompatible titles was evaluated, not built.
+    The evaluation is in the guide. It needs a game-only export and a
+    credential path, proposed with the v0.6.0 Windows agent.
+  - `docs/lab/templates/game-compat.md` is the per-title launcher and
+    anti-cheat record.
+
 ### Evidence
 
 - **System-disk rehearsal on real LVM and LIO, all passing, VMs only**
@@ -160,6 +208,51 @@ Each release records the evidence behind its gate. Untested paths are not claime
   | SIGKILL helper / server mid-import | The published pointer was kept, the draft retired, and the volume removed by reconciliation. |
   | Data exhaustion (`--errorwhenfull y`) | The writer that ran out got an I/O error. The other client's 2 GiB and the base were unchanged, and new sessions were refused. A reset recovered the pool. |
 
+- **GameDisk and GameSync rehearsal on real LVM and LIO, all passing, VMs
+  only** ([evidence](docs/lab/evidence/gamedisk-rehearsal-2026-11-28/)): CI
+  run 46171929957, with the same environment as the storage rehearsal. A
+  Linux host initiator logged in under each client's identity.
+  - LUN 1 of two clients' exports held the game base.
+  - A flushed write stayed on the writer's game disk, and the other client
+    and the base were unchanged.
+  - An incremental update with one changed 1 MiB chunk wrote 1048576 of
+    33554432 bytes, as a read-only thin snapshot of the parent.
+  - A logged-in client kept version 1 after version 2 was published, and
+    was told to retry.
+  - The next login got version 2.
+  - Rollback and a scheduled publication moved the pointer.
+  - Resets removed the game disks and their LIO backstores.
+
+  No Windows client or game was involved. All 30 steps of the run passed.
+- **GameDisk and GameSync, in-memory backend** (Windows 11 dev host, Rust
+  1.100.0). `apps/server/tests/games.rs` has 8 tests:
+  - Two clients' writes on their own game disks, with an unchanged base.
+  - A running client keeping its game version across a publication, told
+    to retry, and getting the new version after logout.
+  - A persistent game disk kept until `games reset`.
+  - An incremental update that writes exactly one changed 64 KiB block, and
+    refuses a size change or a failed sync without leaving a draft.
+  - A scheduled publication that waits until due and can be cancelled, with
+    bad times refused.
+  - Rollback and its history.
+  - Maintenance game-disk promotion refused while logged in.
+  - The assignment rules.
+  - Reset and reconciliation of game disks.
+
+  The fake's LUN rules, and the helper's block-compare sync, have their own
+  unit tests. A mutation check broke eight rules on purpose. The matching
+  test failed for seven:
+  - disposable replacement
+  - LUN removal while logged in
+  - scheduled waiting
+  - changed-blocks-only sync
+  - game-disk version references
+  - rollback target
+  - client reset of game disks
+
+  The eighth, the fast-path "logged in" check before unmapping a single game,
+  is backed by the helper's own refusal, so the behavior held. `cargo clippy -D
+  warnings` is clean for both targets.
 - **Storage, in-memory backend** (Windows 11 dev host, Rust 1.100.0).
   `apps/server/tests/storage.rs` has 21 tests. They cover a validated base that
   is read-only; a failed import that keeps the published pointer and removes
@@ -224,6 +317,19 @@ Each release records the evidence behind its gate. Untested paths are not claime
 - **VM limits:** QEMU's Legacy NIC ROM is itself iPXE, so the
   `undionly.kpxe` TFTP bootstrap is not exercised in VMs. VM results are not
   physical results.
+
+### v0.5.0 gate: not passed
+
+Outstanding:
+
+- Two physical clients keeping separate game writes, through Windows' own
+  initiator after an iBFT boot, with the game disk seen as an extra LUN.
+- A running physical client keeping its game version across a publication.
+- Launcher and anti-cheat results for named titles
+  ([templates](docs/lab/templates/game-compat.md)). None are tested yet.
+- Hybrid mode, beyond the written evaluation.
+- Everything that keeps v0.2.0 to v0.4.0 open (below). GameDisk rides on the
+  system-disk path.
 
 ### v0.2.0, v0.3.0 and v0.4.0 gates: not passed
 

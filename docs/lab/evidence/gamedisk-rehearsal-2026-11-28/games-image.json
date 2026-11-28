@@ -1,0 +1,94 @@
+{
+  "id": "9ce2bdde-8139-4d80-8a89-3304b8b676e0",
+  "name": "game",
+  "kind": "game",
+  "published_version_id": "eb04e5b2-b68b-4744-9c7e-dd16a7581e48",
+  "created_at": "2026-11-28T17:48:25.177Z",
+  "published_version": 2,
+  "versions": [
+    {
+      "id": "6f323131-0b9d-4c42-987c-790695a84ab0",
+      "image_id": "9ce2bdde-8139-4d80-8a89-3304b8b676e0",
+      "number": 1,
+      "state": "published",
+      "source_format": "raw",
+      "architecture": "x86_64",
+      "os_build": null,
+      "driver_profile": null,
+      "virtual_size": 33554432,
+      "partition_layout": "none",
+      "boot_files": null,
+      "blake3": "fd17da9a7b8dc0beccb5a0e353c3073457abe52c1b6f7cc1056fa53f25b4d194",
+      "parent_version_id": null,
+      "volume_name": "dsk-v-6f3231310b9d4c42987c790695a84ab0",
+      "volume_uuid": "cgSYeq-DQp0-rF0b-Q3x2-uz90-DNui-Iilq4U",
+      "note": null,
+      "created_at": "2026-11-28T17:48:25.200Z",
+      "validated_at": "2026-11-28T17:48:26.173Z",
+      "published_at": "2026-11-28T17:48:26.235Z",
+      "retired_at": null,
+      "retired_reason": null
+    },
+    {
+      "id": "eb04e5b2-b68b-4744-9c7e-dd16a7581e48",
+      "image_id": "9ce2bdde-8139-4d80-8a89-3304b8b676e0",
+      "number": 2,
+      "state": "published",
+      "source_format": "raw",
+      "architecture": "x86_64",
+      "os_build": null,
+      "driver_profile": null,
+      "virtual_size": 33554432,
+      "partition_layout": "none",
+      "boot_files": null,
+      "blake3": "bc060f22090a2efbd623ab3b1bc5295f55b1d4e41826a3c070c5f091d4afd180",
+      "parent_version_id": "6f323131-0b9d-4c42-987c-790695a84ab0",
+      "volume_name": "dsk-v-eb04e5b2b68b47449c7edd16a7581e48",
+      "volume_uuid": "1nOnEk-Dm1E-IWWr-3QjC-XytP-6vmJ-l2Xi2v",
+      "note": "rehearsal patch",
+      "created_at": "2026-11-28T17:48:31.223Z",
+      "validated_at": "2026-11-28T17:48:31.683Z",
+      "published_at": "2026-11-28T17:48:31.815Z",
+      "retired_at": null,
+      "retired_reason": null
+    }
+  ],
+  "publications": [
+    {
+      "seq": 6,
+      "version_id": "eb04e5b2-b68b-4744-9c7e-dd16a7581e48",
+      "previous_id": "6f323131-0b9d-4c42-987c-790695a84ab0",
+      "action": "publish",
+      "actor": "admin-token",
+      "job_id": "15801c2d-850f-4ed1-aeb8-04fc10a225e5",
+      "at": "2026-11-28T17:48:41.385Z"
+    },
+    {
+      "seq": 5,
+      "version_id": "6f323131-0b9d-4c42-987c-790695a84ab0",
+      "previous_id": "eb04e5b2-b68b-4744-9c7e-dd16a7581e48",
+      "action": "rollback",
+      "actor": "admin-token",
+      "job_id": "1d801550-ea3e-4612-877b-0d9d1a1cefd3",
+      "at": "2026-11-28T17:48:33.654Z"
+    },
+    {
+      "seq": 4,
+      "version_id": "eb04e5b2-b68b-4744-9c7e-dd16a7581e48",
+      "previous_id": "6f323131-0b9d-4c42-987c-790695a84ab0",
+      "action": "publish",
+      "actor": "admin-token",
+      "job_id": "c83aa5e0-4701-45b6-a760-5e56b2467ee6",
+      "at": "2026-11-28T17:48:31.815Z"
+    },
+    {
+      "seq": 3,
+      "version_id": "6f323131-0b9d-4c42-987c-790695a84ab0",
+      "previous_id": null,
+      "action": "publish",
+      "actor": "admin-token",
+      "job_id": "08390a86-262d-4872-ba6b-61d02abb5fcf",
+      "at": "2026-11-28T17:48:26.235Z"
+    }
+  ]
+}

@@ -9,13 +9,21 @@ dependency, or client cap.
 > The PXE → iPXE → HTTP boot chain is verified in VMs (UEFI and Legacy, with
 > ProxyDHCP and dedicated DHCP) but not yet on physical hardware.
 >
-> System-disk storage (images, private client volumes, writeback modes,
-> snapshots, durable jobs, the restricted storage helper), BootStorm boot
-> admission and an optional writethrough NVMe read cache are implemented. They
-> are tested against an in-memory backend, and in CI against a real LVM thin
-> pool and LIO with QEMU clients (`tests/storage/rehearse.sh`). No physical
-> client has booted an operating system from them yet, and no performance
-> result is claimed ([BENCHMARKS.md](BENCHMARKS.md)). See
+> These are implemented:
+>
+> - system-disk storage: images, private client volumes, writeback modes,
+>   snapshots, durable jobs, and the restricted storage helper
+> - BootStorm boot admission
+> - an optional writethrough NVMe read cache
+> - GameDisk and GameSync: shared game bases served as extra LUNs with
+>   private writes per client, staged incremental updates, scheduled
+>   promotion, and rollback
+>
+> They are tested against an in-memory backend, and in CI against a real LVM
+> thin pool and LIO with QEMU clients (`tests/storage/rehearse.sh`). No
+> physical client has booted an operating system from them yet. No game title,
+> launcher or anti-cheat has been tested, and no performance result is
+> claimed ([BENCHMARKS.md](BENCHMARKS.md)). See
 > [the implementation plan](Diskora_IMPLEMENTATION_PLAN.md) for the roadmap and
 > [CHANGELOG.md](CHANGELOG.md) for what each gate has actually proven.
 
@@ -102,7 +110,18 @@ diskora images import win11 /var/lib/diskora/import/win11.raw
 diskora images publish win11 1
 diskora clients assign <client-id> system-disk --image win11 --writeback persistent
 diskora clients reset <client-id>          # verified detach, then discard its writes
+
+# GameDisk: a game library as LUN 1 of the client's export, private writes per client
+diskora images create steam --kind game
+diskora images import steam /var/lib/diskora/import/steam.img
+diskora images publish steam 1
+diskora games assign <client-id> steam --lun 1 --writeback disposable
+diskora images update steam /var/lib/diskora/import/steam-patched.img   # stages v2: changed blocks only
+diskora images publish steam 2 --at 2026-12-01T05:00:00+08:00           # scheduled promotion
+diskora images rollback steam
 ```
+
+See [docs/lab/gamedisk.md](docs/lab/gamedisk.md).
 
 ## Admin API (v0.1.0)
 
@@ -131,9 +150,14 @@ request with the same key gets `409 idempotency_conflict`. Responses echo
 | `GET /api/v1/storage` | Thin pool usage, thresholds, whether new allocations are admitted |
 | `GET /api/v1/storage/metrics` | BootStorm admission (booting, waiting, totals, wait percentiles), boot preparation latency, pool and cache |
 | `GET /api/v1/storage/cache`, `POST …/cache/attach`, `POST …/cache/detach` | Writethrough read cache status; *job* attach and detach |
-| `GET /api/v1/images`, `POST /api/v1/images`, `GET /api/v1/images/{image}` | List, create (`{"name"}`), show with versions |
-| `POST /api/v1/images/import` | *job* `{"image","path","format":"raw\|vhd\|vhdx\|wim"}` (+ `wim_index`, `size_bytes` for WIM) |
-| `POST /api/v1/images/{image}/publish` | *job* `{"version": <n>}` |
+| `GET /api/v1/images`, `POST /api/v1/images`, `GET /api/v1/images/{image}` | List, create (`{"name","kind":"system\|game"}`), show with versions and publication history |
+| `POST /api/v1/images/import` | *job* `{"image","path","format":"raw\|vhd\|vhdx\|wim"}` (+ `wim_index`, `size_bytes` for WIM; no WIM for games) |
+| `POST /api/v1/images/{image}/publish` | *job* `{"version": <n>}`, optional `"at"` to schedule it |
+| `POST /api/v1/images/{image}/update` | *job* `{"path"}`, optional `"from_version"`: a new version from a same-size RAW file, changed blocks only |
+| `POST /api/v1/images/{image}/rollback` | *job*, optional `{"version": <n>}`: back to the version that was live before |
+| `GET /api/v1/clients/{id}/games`, `PUT`/`DELETE …/games/{game}` | Game assignments (`{"lun":1-7,"writeback","version"}`) and live game disks |
+| `POST /api/v1/clients/{id}/games/{game}/reset`, `…/promote` | *job*: discard one game disk; turn a detached maintenance game disk into a new version |
+| `POST /api/v1/game-disks/{id}/recover` | Recover an `unknown` game disk (`{"action":"adopt\|forget"}`) |
 | `POST /api/v1/images/{image}/versions/{n}/retire` | *job*; `409 version_in_use` while referenced |
 | `POST /api/v1/images/{image}/versions/{n}/export` | *job* `{"path"}` |
 | `GET /api/v1/clients/{id}/session`, `GET /api/v1/sessions` | Live sessions (never the CHAP secret) |
@@ -170,7 +194,7 @@ peer address, path, status, and bytes sent.
 | `tests/physical/` | Evidence recorder for physical boot runs |
 | `tests/storage/` | System-disk rehearsal: server and helper on a real LVM thin pool and LIO, with QEMU clients |
 | `benchmarks/` | fio workload, run driver and summarizer; method and results in `BENCHMARKS.md` |
-| `docs/lab/` | Network-boot, storage and physical-boot lab guides, record template, and archived boot evidence |
+| `docs/lab/` | Network-boot, storage, GameDisk and physical-boot lab guides, record templates, and archived evidence |
 | `config/` | Example server and helper configuration |
 
 ## License

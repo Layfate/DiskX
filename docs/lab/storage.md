@@ -1,5 +1,8 @@
 # System-disk storage lab guide (toward v0.2.0 to v0.4.0)
 
+Game libraries as extra LUNs (GameDisk, GameSync) build on this setup. See
+[gamedisk.md](gamedisk.md).
+
 This guide sets up Diskora's system-disk storage on a lab server: the
 restricted storage helper, an LVM thin pool on a disk set aside for it, and
 the LIO iSCSI portal clients boot from. It covers the operator workflow

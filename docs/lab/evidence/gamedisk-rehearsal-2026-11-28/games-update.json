@@ -1,0 +1,35 @@
+{
+  "id": "9f65c8ef-92b7-46c1-af7b-103cc92c60b5",
+  "kind": "image.update",
+  "state": "succeeded",
+  "attempt": 1,
+  "progress_done": 33554432,
+  "progress_total": 33554432,
+  "error_code": null,
+  "error_message": null,
+  "actor": "admin-token",
+  "correlation_id": "148373c2-68cd-470f-a2eb-22e516000500",
+  "idempotency_key": null,
+  "resource": "image:9ce2bdde-8139-4d80-8a89-3304b8b676e0",
+  "payload": {
+    "image_id": "9ce2bdde-8139-4d80-8a89-3304b8b676e0",
+    "note": "rehearsal patch",
+    "parent_id": "6f323131-0b9d-4c42-987c-790695a84ab0",
+    "path": "<lab-tmp>/import/game-v2.img"
+  },
+  "result": {
+    "blake3": "bc060f22090a2efbd623ab3b1bc5295f55b1d4e41826a3c070c5f091d4afd180",
+    "compared_bytes": 33554432,
+    "image_id": "9ce2bdde-8139-4d80-8a89-3304b8b676e0",
+    "number": 2,
+    "parent_number": 1,
+    "parent_version_id": "6f323131-0b9d-4c42-987c-790695a84ab0",
+    "version_id": "eb04e5b2-b68b-4744-9c7e-dd16a7581e48",
+    "virtual_size": 33554432,
+    "written_bytes": 1048576
+  },
+  "cancel_requested": false,
+  "created_at": "2026-11-28T17:48:31.201Z",
+  "started_at": "2026-11-28T17:48:31.202Z",
+  "finished_at": "2026-11-28T17:48:31.684Z"
+}

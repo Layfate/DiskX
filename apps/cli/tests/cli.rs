@@ -315,6 +315,75 @@ initiator_prefix = "iqn.2026-11.invalid.diskora"
         stdout(&out)
     );
 
+    // GameDisk: a game image on LUN 1, then GameSync update, schedule, rollback.
+    let game: Vec<u8> = (0..256 * 1024).map(|i| (i / 31) as u8).collect();
+    let game_src = dir.join("steam.img");
+    std::fs::write(&game_src, &game).unwrap();
+    let path = |p: &std::path::Path| p.display().to_string();
+    ok(run(s(&["images", "create", "steam", "--kind", "game"]))
+        .await
+        .unwrap());
+    ok(run(vec![
+        "images".into(),
+        "import".into(),
+        "steam".into(),
+        path(&game_src),
+    ])
+    .await
+    .unwrap());
+    ok(run(s(&["images", "publish", "steam", "1"])).await.unwrap());
+    let out = ok(run(vec![
+        "games".into(),
+        "assign".into(),
+        id.clone(),
+        "steam".into(),
+        "--lun".into(),
+        "1".into(),
+    ])
+    .await
+    .unwrap());
+    assert!(stdout(&out).contains("steam"), "{}", stdout(&out));
+    let script = http_get(boot_addr, &format!("/boot/v1/clients/{MAC}.ipxe")).await;
+    assert!(
+        script.contains("game steam v1 (disposable) on LUN 1"),
+        "{script}"
+    );
+    let out = ok(run(vec!["games".into(), "list".into(), id.clone()])
+        .await
+        .unwrap());
+    assert!(stdout(&out).contains("dsk-g-"), "{}", stdout(&out));
+
+    let mut patched = game.clone();
+    patched[100_000] ^= 1;
+    let patched_src = dir.join("steam-patched.img");
+    std::fs::write(&patched_src, &patched).unwrap();
+    let out = ok(run(vec![
+        "--json".into(),
+        "images".into(),
+        "update".into(),
+        "steam".into(),
+        path(&patched_src),
+    ])
+    .await
+    .unwrap());
+    let job: serde_json::Value = serde_json::from_slice(&out.stdout).unwrap();
+    assert_eq!(job["result"]["written_bytes"], 64 * 1024, "{job}");
+    let at = utc_in(30 * 86_400);
+    let out = ok(run(s(&["images", "publish", "steam", "2", "--at", &at]))
+        .await
+        .unwrap());
+    let expected = format!("not before: {}.000Z", at.trim_end_matches('Z'));
+    assert!(stdout(&out).contains(&expected), "{}", stdout(&out));
+    let out = run(s(&["images", "publish", "steam", "2", "--at", "yesterday"]))
+        .await
+        .unwrap();
+    assert!(!out.status.success());
+    ok(run(s(&["images", "publish", "steam", "2"])).await.unwrap());
+    ok(run(s(&["images", "rollback", "steam"])).await.unwrap());
+    let out = ok(run(s(&["images", "show", "steam"])).await.unwrap());
+    assert!(stdout(&out).contains("published: v1"), "{}", stdout(&out));
+    assert!(stdout(&out).contains("rollback"), "{}", stdout(&out));
+
     let out = ok(run(vec!["clients".into(), "reset".into(), id.clone()])
         .await
         .unwrap());
@@ -336,4 +405,29 @@ initiator_prefix = "iqn.2026-11.invalid.diskora"
         .unwrap()
         .unwrap()
         .unwrap();
+}
+
+/// `YYYY-MM-DDTHH:MM:SSZ`, `secs` from now (civil-from-days, proleptic Gregorian).
+fn utc_in(secs: u64) -> String {
+    let t = std::time::SystemTime::now()
+        .duration_since(std::time::UNIX_EPOCH)
+        .unwrap()
+        .as_secs()
+        + secs;
+    let (days, rem) = (i64::try_from(t / 86_400).unwrap(), t % 86_400);
+    let z = days + 719_468;
+    let era = z.div_euclid(146_097);
+    let doe = z.rem_euclid(146_097);
+    let yoe = (doe - doe / 1460 + doe / 36_524 - doe / 146_096) / 365;
+    let doy = doe - (365 * yoe + yoe / 4 - yoe / 100);
+    let mp = (5 * doy + 2) / 153;
+    let day = doy - (153 * mp + 2) / 5 + 1;
+    let month = if mp < 10 { mp + 3 } else { mp - 9 };
+    let year = yoe + era * 400 + i64::from(month <= 2);
+    format!(
+        "{year:04}-{month:02}-{day:02}T{:02}:{:02}:{:02}Z",
+        rem / 3600,
+        rem % 3600 / 60,
+        rem % 60
+    )
 }
