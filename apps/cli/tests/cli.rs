@@ -206,3 +206,134 @@ async fn operator_flow_discover_enroll_assign_boot() {
         .unwrap()
         .unwrap();
 }
+
+#[tokio::test(flavor = "multi_thread")]
+async fn operator_flow_system_disk() {
+    let f = fixture();
+    let dir = f.config.parent().unwrap().to_path_buf();
+    let mut toml = std::fs::read_to_string(&f.config).unwrap();
+    toml.push_str(
+        r#"
+[storage]
+portal = "127.0.0.1:3260"
+initiator_prefix = "iqn.2026-11.invalid.diskora"
+"#,
+    );
+    std::fs::write(&f.config, toml).unwrap();
+    let mut image = vec![0u8; 32 * 1024];
+    image[510] = 0x55;
+    image[511] = 0xAA;
+    let source = dir.join("win11.img");
+    std::fs::write(&source, &image).unwrap();
+
+    let fake = std::sync::Arc::new(diskora_storage::fake::FakeStorage::new());
+    let config = ServerConfig::load_validated(&f.config).unwrap();
+    let server = BoundServer::bind_with_storage(&config, Some(fake.clone()))
+        .await
+        .unwrap();
+    let boot_addr = server.boot_addr().expect("boot listener");
+    let (stop_tx, stop_rx) = tokio::sync::oneshot::channel::<()>();
+    let task = tokio::spawn(server.serve(async {
+        let _ = stop_rx.await;
+    }));
+
+    let cli = f.config.clone();
+    let run = move |args: Vec<String>| {
+        let cli = cli.clone();
+        tokio::task::spawn_blocking(move || {
+            let args: Vec<&str> = args.iter().map(String::as_str).collect();
+            diskora(&cli, &args)
+        })
+    };
+    let ok = |out: Output| {
+        assert!(out.status.success(), "{out:?}");
+        out
+    };
+    let s = |v: &[&str]| v.iter().map(|a| (*a).to_owned()).collect::<Vec<_>>();
+
+    let out = ok(run(s(&["status"])).await.unwrap());
+    assert!(stdout(&out).contains("storage: ok"), "{}", stdout(&out));
+    ok(run(s(&["images", "create", "win11"])).await.unwrap());
+    let out = ok(run(vec![
+        "images".into(),
+        "import".into(),
+        "win11".into(),
+        source.display().to_string(),
+        "--os-build".into(),
+        "26100.1".into(),
+    ])
+    .await
+    .unwrap());
+    assert!(
+        stdout(&out).contains("state:    succeeded"),
+        "{}",
+        stdout(&out)
+    );
+    ok(run(s(&["images", "publish", "win11", "1"])).await.unwrap());
+    let out = ok(run(s(&["images", "show", "win11"])).await.unwrap());
+    assert!(stdout(&out).contains("published: v1"), "{}", stdout(&out));
+    assert!(stdout(&out).contains("26100.1"));
+
+    // Discover, enroll, assign system-disk, boot.
+    http_get(boot_addr, &format!("/boot/v1/clients/{MAC}.ipxe")).await;
+    let out = run(s(&["--json", "clients", "list"])).await.unwrap();
+    let list: serde_json::Value = serde_json::from_slice(&out.stdout).unwrap();
+    let id = list["clients"][0]["id"].as_str().unwrap().to_owned();
+    ok(run(vec!["clients".into(), "enroll".into(), id.clone()])
+        .await
+        .unwrap());
+    let out = ok(run(vec![
+        "clients".into(),
+        "assign".into(),
+        id.clone(),
+        "system-disk".into(),
+        "--image".into(),
+        "win11".into(),
+        "--writeback".into(),
+        "persistent".into(),
+    ])
+    .await
+    .unwrap());
+    assert!(
+        stdout(&out).contains("system-disk (persistent)"),
+        "{}",
+        stdout(&out)
+    );
+
+    let script = http_get(boot_addr, &format!("/boot/v1/clients/{MAC}.ipxe")).await;
+    assert!(
+        script.contains("sanboot --keep iscsi:127.0.0.1::::iqn.2026-11.invalid.diskora:dsk-c-"),
+        "{script}"
+    );
+    let out = ok(run(vec!["clients".into(), "session".into(), id.clone()])
+        .await
+        .unwrap());
+    assert!(stdout(&out).contains("persistent"), "{}", stdout(&out));
+    assert!(
+        stdout(&out).contains("logged in: nobody"),
+        "{}",
+        stdout(&out)
+    );
+
+    let out = ok(run(vec!["clients".into(), "reset".into(), id.clone()])
+        .await
+        .unwrap());
+    assert!(stdout(&out).contains("\"reset\":true"), "{}", stdout(&out));
+    assert!(fake.targets().is_empty());
+    let out = ok(run(s(&["storage", "orphans"])).await.unwrap());
+    assert!(stdout(&out).contains("no orphan volumes"));
+    let out = ok(run(s(&["jobs", "list"])).await.unwrap());
+    assert!(stdout(&out).contains("client.reset"));
+
+    // A refused job exits nonzero with the stable error code.
+    let out = run(s(&["images", "retire", "win11", "1"])).await.unwrap();
+    assert!(!out.status.success());
+    assert!(String::from_utf8_lossy(&out.stderr).contains("version_in_use"));
+
+    stop_tx.send(()).unwrap();
+    tokio::time::timeout(Duration::from_secs(15), task)
+        .await
+        .unwrap()
+        .unwrap()
+        .unwrap();
+}

@@ -7,8 +7,12 @@ dependency, or client cap.
 > **Status: pre-release (working toward 0.1.0).** This release covers the Rust
 > service, CLI, enrollment, and boot policy for one Linux diagnostic profile.
 > The PXE → iPXE → HTTP boot chain is verified in VMs (UEFI and Legacy, with
-> ProxyDHCP and dedicated DHCP) but not yet on physical hardware. It does not
-> yet boot an operating system from network storage. See
+> ProxyDHCP and dedicated DHCP) but not yet on physical hardware.
+>
+> System-disk storage (images, private client volumes, writeback modes,
+> snapshots, durable jobs, the restricted storage helper) is implemented and
+> tested against an in-memory backend, but has **not yet run against real LVM
+> or LIO**, and no operating system has booted from it. See
 > [the implementation plan](Diskora_IMPLEMENTATION_PLAN.md) for the roadmap and
 > [CHANGELOG.md](CHANGELOG.md) for what each gate has actually proven.
 
@@ -16,16 +20,21 @@ dependency, or client cap.
 
 ```
 firmware PXE ──ProxyDHCP/TFTP (dnsmasq)──▶ iPXE ──HTTP──▶ diskora-server boot listener
-                                                           │  GET /boot/v1/clients/{mac}.ipxe
+                                            │              │  GET /boot/v1/clients/{mac}.ipxe
 operator ──diskora CLI──▶ admin API (127.0.0.1 only) ──────┤
-                                                           ▼
-                                                     SQLite catalog
+                                            │              ▼
+                                            │        SQLite catalog ── jobs, audit
+                                            │              │ Unix socket, peer UID checked
+                                            │              ▼
+                                            │        diskora-helper (root): LVM thin pool + LIO
+                                            └──iSCSI sanboot──▶ client's private thin volume
 ```
 
 - **diskora-server** runs two listeners:
   - **admin** (loopback only): `GET /healthz`, plus the bearer-token API under `/api/v1`.
   - **boot** (on `boot.boot_address`, only when boot is enabled): iPXE scripts and checksum-pinned diagnostic artifacts. It has no admin routes.
-- A client is **discovered** the first time it requests a script. It gets a script that exits back to firmware until an operator **enrolls** it and **assigns** it `linux-diagnostic`.
+- A client is **discovered** the first time it requests a script. It gets a script that exits back to firmware until an operator **enrolls** it and **assigns** it `linux-diagnostic` or `system-disk`.
+- **diskora-helper** is the only process that runs as root. It accepts a closed set of typed requests, from allowed UIDs only, and acts only on `dsk-*` volumes in one approved thin pool and `dsk-*` exports on one approved portal. See [docs/lab/storage.md](docs/lab/storage.md).
 - Boot is **disabled by default**. Proxy mode needs an explicit interface and subnet. Dedicated DHCP also needs `allow_dedicated_dhcp = true` and a lease range.
 
 `diskora boot dnsmasq-config` renders the dnsmasq configuration for the boot
@@ -81,6 +90,17 @@ KERNEL=/boot/vmlinuz-$(uname -r) boot/diagnostic/build.sh out/diagnostic
 
 The payload's `/init` prints `DISKORA_DIAG_READY` to every active console.
 
+To boot system disks, set up the helper and a thin pool
+([docs/lab/storage.md](docs/lab/storage.md)), uncomment `[storage]`, then:
+
+```sh
+diskora images create win11
+diskora images import win11 /var/lib/diskora/import/win11.raw
+diskora images publish win11 1
+diskora clients assign <client-id> system-disk --image win11 --writeback persistent
+diskora clients reset <client-id>          # verified detach, then discard its writes
+```
+
 ## Admin API (v0.1.0)
 
 | Method and path | Auth | Result |
@@ -93,8 +113,37 @@ The payload's `/init` prints `DISKORA_DIAG_READY` to every active console.
 
 Errors look like `{"error":{"code":"…","message":"…"}}`. Codes are stable.
 
+### Storage routes (with `[storage]`)
+
+All need the bearer token and answer `503 storage_disabled` without
+`[storage]`. Routes marked *job* record a durable job and answer `202` with
+it; follow it with `GET /api/v1/jobs/{id}?wait=<seconds>`. A job request may
+carry `Idempotency-Key`: a repeat returns the original job, a different
+request with the same key gets `409 idempotency_conflict`. Responses echo
+`X-Correlation-Id`.
+
+| Method and path | Result |
+| --- | --- |
+| `PUT /api/v1/clients/{id}/assignment` | Also accepts `{"profile":"system-disk","image":"<name>","writeback":"disposable\|persistent\|maintenance"}`, optional `"version": <n>` |
+| `GET /api/v1/storage` | Thin pool usage, thresholds, whether new allocations are admitted |
+| `GET /api/v1/images`, `POST /api/v1/images`, `GET /api/v1/images/{image}` | List, create (`{"name"}`), show with versions |
+| `POST /api/v1/images/import` | *job* `{"image","path","format":"raw\|vhd\|vhdx\|wim"}` (+ `wim_index`, `size_bytes` for WIM) |
+| `POST /api/v1/images/{image}/publish` | *job* `{"version": <n>}` |
+| `POST /api/v1/images/{image}/versions/{n}/retire` | *job*; `409 version_in_use` while referenced |
+| `POST /api/v1/images/{image}/versions/{n}/export` | *job* `{"path"}` |
+| `GET /api/v1/clients/{id}/session`, `GET /api/v1/sessions` | Live sessions (never the CHAP secret) |
+| `POST /api/v1/clients/{id}/reset` | *job*: verified detach, then remove the private volume |
+| `GET`/`POST /api/v1/clients/{id}/snapshots`, `DELETE …/snapshots/{sid}` | List; *job* create (`{"label","keep"}`); *job* delete |
+| `POST /api/v1/clients/{id}/restore` | *job* `{"snapshot"}` |
+| `POST /api/v1/clients/{id}/promote` | *job*: a detached maintenance session becomes a new validated version |
+| `GET /api/v1/jobs`, `GET /api/v1/jobs/{id}`, `POST /api/v1/jobs/{id}/cancel` | Jobs |
+| `GET /api/v1/events` | Server-sent events for job, image, version, session and snapshot changes |
+| `POST /api/v1/storage/reconcile`, `GET /api/v1/storage/orphans`, `POST /api/v1/sessions/{id}/recover` | Reconciliation and recovery (`{"action":"adopt\|forget"}`) |
+| `GET /api/v1/audit` | Audit log, newest first (`?correlation_id=`) |
+
 Boot listener: `GET /boot/v1/entry.ipxe` (chains by `${netX/mac}`),
-`GET /boot/v1/clients/{mac}.ipxe`, and
+`GET /boot/v1/clients/{mac}.ipxe` (a `sanboot` script with the session's
+initiator name and CHAP credentials for `system-disk`), and
 `GET /boot/v1/artifacts/linux-diagnostic/{kernel,initrd}`. A malformed MAC
 returns `400` without a catalog write. Every response sets
 `Cache-Control: no-store`. Each request is logged as `boot request` with the
@@ -104,16 +153,18 @@ peer address, path, status, and bytes sent.
 
 | Path | Contents |
 | --- | --- |
-| `apps/server` | `diskora-server` binary and library (config, catalog, API, boot policy) |
+| `apps/server` | `diskora-server` binary and library (config, catalog, API, boot policy, storage jobs) |
 | `apps/cli` | `diskora` operator CLI |
+| `apps/helper` | `diskora-helper`: the restricted root helper (LVM thin volumes, LIO targets, import/export) |
+| `crates/storage` | Helper protocol, validated names, socket client, and the in-memory test backend |
 | `migrations/` | SQLite schema |
 | `boot/diagnostic/` | Diagnostic initramfs `/init` and reproducible build script |
-| `boot/systemd/` | `diskora-server` and `diskora-dnsmasq` units |
+| `boot/systemd/` | `diskora-server`, `diskora-helper` and `diskora-dnsmasq` units |
 | `tests/boot/` | Namespace/QEMU boot harness and packet-capture analyzer |
 | `tests/iscsi/` | Disposable LIO lab targets, scratch LUN builder, and the iSCSI sanboot rehearsal |
 | `tests/physical/` | Evidence recorder for physical boot runs |
-| `docs/lab/` | Network-boot and physical-boot lab guides, record template, and archived boot evidence |
-| `config/` | Example configuration |
+| `docs/lab/` | Network-boot, storage and physical-boot lab guides, record template, and archived boot evidence |
+| `config/` | Example server and helper configuration |
 
 ## License
 

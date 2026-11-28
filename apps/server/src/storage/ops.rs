@@ -1,0 +1,945 @@
+//! Job bodies. Each one runs on a worker with the job's resource lock held by
+//! the queue (one running job per resource), takes the client lock where it
+//! touches a client's session, records intent before every backend call, and
+//! cleans up (or leaves the object for recovery) when a step fails.
+
+use std::path::PathBuf;
+use std::sync::atomic::Ordering;
+use std::sync::Arc;
+
+use serde::{Deserialize, Serialize};
+use serde_json::{json, Value};
+use tokio::sync::watch;
+use uuid::Uuid;
+
+use diskora_storage::{
+    CallOptions, ErrorCode, ImportResult, SourceFormat, VolumeInfo, VolumeName, VolumeRef,
+};
+
+use super::catalog::{SessionState, SnapshotState, SourceKind, Version, VersionState};
+use super::jobs::Job;
+use super::{client_resource, OpError, OpResult, StorageService};
+use crate::db::Writeback;
+
+pub const IMAGE_IMPORT: &str = "image.import";
+pub const IMAGE_PUBLISH: &str = "image.publish";
+pub const IMAGE_RETIRE: &str = "image.retire";
+pub const IMAGE_EXPORT: &str = "image.export";
+pub const CLIENT_RESET: &str = "client.reset";
+pub const CLIENT_RESTORE: &str = "client.restore";
+pub const CLIENT_PROMOTE: &str = "client.promote";
+pub const SNAPSHOT_CREATE: &str = "snapshot.create";
+pub const SNAPSHOT_DELETE: &str = "snapshot.delete";
+
+/// Source formats an import accepts. `wim` deploys a Windows image onto a new
+/// GPT disk; the others are copied block for block.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "lowercase")]
+pub enum ImportFormat {
+    Raw,
+    Vhd,
+    Vhdx,
+    Wim,
+}
+
+impl ImportFormat {
+    fn block(self) -> Option<SourceFormat> {
+        match self {
+            Self::Raw => Some(SourceFormat::Raw),
+            Self::Vhd => Some(SourceFormat::Vhd),
+            Self::Vhdx => Some(SourceFormat::Vhdx),
+            Self::Wim => None,
+        }
+    }
+
+    fn kind(self) -> SourceKind {
+        match self {
+            Self::Raw => SourceKind::Raw,
+            Self::Vhd => SourceKind::Vhd,
+            Self::Vhdx => SourceKind::Vhdx,
+            Self::Wim => SourceKind::Wim,
+        }
+    }
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct ImportPayload {
+    pub image_id: Uuid,
+    pub path: PathBuf,
+    pub format: ImportFormat,
+    /// WIM only: the image index inside the file (1-based).
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub wim_index: Option<u32>,
+    /// WIM only: the size of the disk to create.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub size_bytes: Option<u64>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub os_build: Option<String>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub driver_profile: Option<String>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub note: Option<String>,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct VersionPayload {
+    pub image_id: Uuid,
+    pub version_id: Uuid,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct ExportPayload {
+    pub image_id: Uuid,
+    pub version_id: Uuid,
+    pub path: PathBuf,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct ClientPayload {
+    pub client_id: Uuid,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct RestorePayload {
+    pub client_id: Uuid,
+    pub snapshot_id: Uuid,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct PromotePayload {
+    pub client_id: Uuid,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub note: Option<String>,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct SnapshotPayload {
+    pub client_id: Uuid,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub label: Option<String>,
+    #[serde(default)]
+    pub keep: bool,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct SnapshotDeletePayload {
+    pub client_id: Uuid,
+    pub snapshot_id: Uuid,
+}
+
+fn payload<T: for<'de> Deserialize<'de>>(job: &Job) -> OpResult<T> {
+    serde_json::from_value(job.payload.clone())
+        .map_err(|e| OpError::invalid(format!("job {} payload: {e}", job.id)))
+}
+
+pub(super) async fn run(service: &StorageService, job: &Job) -> OpResult<Value> {
+    let ctx = Ctx::new(service, job);
+    match job.kind.as_str() {
+        IMAGE_IMPORT => import(&ctx, payload(job)?).await,
+        IMAGE_PUBLISH => publish(&ctx, payload(job)?).await,
+        IMAGE_RETIRE => retire(&ctx, payload(job)?).await,
+        IMAGE_EXPORT => export(&ctx, payload(job)?).await,
+        CLIENT_RESET => reset(&ctx, payload(job)?).await,
+        CLIENT_RESTORE => restore(&ctx, payload(job)?).await,
+        CLIENT_PROMOTE => promote(&ctx, payload(job)?).await,
+        SNAPSHOT_CREATE => snapshot_create(&ctx, payload(job)?).await,
+        SNAPSHOT_DELETE => snapshot_delete(&ctx, payload(job)?).await,
+        other => Err(OpError::invalid(format!("unknown job kind {other:?}"))),
+    }
+}
+
+/// One job's view of the service: its cancel flag and progress reporting.
+struct Ctx<'a> {
+    service: &'a StorageService,
+    job: &'a Job,
+    cancel: Arc<std::sync::atomic::AtomicBool>,
+}
+
+impl<'a> Ctx<'a> {
+    fn new(service: &'a StorageService, job: &'a Job) -> Self {
+        let cancel = service.jobs.cancel_flag(job.id);
+        if job.cancel_requested {
+            cancel.store(true, Ordering::SeqCst);
+        }
+        Self {
+            service,
+            job,
+            cancel,
+        }
+    }
+
+    fn cancelled(&self) -> bool {
+        self.cancel.load(Ordering::SeqCst)
+    }
+
+    /// Fails with `cancelled` if a cancel was requested. Called between steps.
+    fn checkpoint(&self) -> OpResult<()> {
+        if self.cancelled() {
+            Err(OpError::new("cancelled", "cancelled by an operator"))
+        } else {
+            Ok(())
+        }
+    }
+
+    async fn audit(&self, action: &str, resource: &str, outcome: &str, detail: Option<&str>) {
+        let _ = self
+            .service
+            .catalog
+            .audit(
+                &self.job.actor,
+                action,
+                resource,
+                outcome,
+                &self.job.correlation_id,
+                Some(self.job.id),
+                detail,
+            )
+            .await;
+    }
+
+    /// Runs a long helper call with progress written to the job row (at most
+    /// a few times a second) and the job's cancel flag attached.
+    async fn long_call<T, F>(&self, call: impl FnOnce(CallOptions) -> F) -> OpResult<T>
+    where
+        F: std::future::Future<Output = Result<T, diskora_storage::StorageError>>,
+    {
+        let (tx, mut rx) = watch::channel((0u64, 0u64));
+        let options = CallOptions {
+            progress: Some(Arc::new(move |done, total| {
+                let _ = tx.send((done, total));
+            })),
+            cancel: Some(self.cancel.clone()),
+        };
+        let jobs = &self.service.jobs;
+        let id = self.job.id;
+        let result = {
+            let writer = async {
+                while rx.changed().await.is_ok() {
+                    let (done, total) = *rx.borrow_and_update();
+                    let _ = jobs.set_progress(id, done, total).await;
+                    tokio::time::sleep(std::time::Duration::from_millis(250)).await;
+                }
+                // The sender is gone; wait for the call to finish.
+                std::future::pending::<()>().await;
+            };
+            let call = call(options);
+            tokio::pin!(call);
+            tokio::pin!(writer);
+            tokio::select! {
+                r = &mut call => r,
+                () = &mut writer => unreachable!("the writer never finishes"),
+            }
+        };
+        let (done, total) = *rx.borrow();
+        if total > 0 {
+            let _ = jobs.set_progress(id, done, total).await;
+        }
+        result.map_err(OpError::from)
+    }
+}
+
+// ---- images ----
+
+async fn import(ctx: &Ctx<'_>, p: ImportPayload) -> OpResult<Value> {
+    let s = ctx.service;
+    let image = s
+        .catalog
+        .image_by_id(p.image_id)
+        .await?
+        .ok_or_else(|| OpError::not_found("image"))?;
+    let size = match p.format.block() {
+        Some(format) => s.storage.source_inspect(p.path.clone(), format).await?,
+        None => {
+            if p.wim_index.unwrap_or(0) == 0 {
+                return Err(OpError::invalid("a WIM import needs wim_index (1 or more)"));
+            }
+            p.size_bytes
+                .ok_or_else(|| OpError::invalid("a WIM import needs size_bytes"))?
+        }
+    };
+    if size == 0 {
+        return Err(OpError::invalid("the source is empty"));
+    }
+    s.admit(size).await?;
+    ctx.checkpoint()?;
+
+    let draft = s
+        .catalog
+        .insert_draft(
+            image.id,
+            p.format.kind(),
+            p.os_build.as_deref(),
+            p.driver_profile.as_deref(),
+            p.note.as_deref(),
+            None,
+        )
+        .await?;
+    let _ = s
+        .jobs
+        .set_result(
+            ctx.job.id,
+            &json!({ "version_id": draft.id, "number": draft.number }),
+        )
+        .await;
+    let resource = format!("version:{}", draft.id);
+    ctx.audit("version.import", &resource, "requested", None)
+        .await;
+    s.emit("version", draft.id, "draft", None);
+
+    if let Err(err) = stage(ctx, &draft, &p, size).await {
+        abandon_draft(ctx, &draft, &err).await;
+        ctx.audit(
+            "version.import",
+            &resource,
+            "failed",
+            Some(&err.to_string()),
+        )
+        .await;
+        return Err(err);
+    }
+    let version = s
+        .catalog
+        .version(draft.id)
+        .await?
+        .ok_or_else(|| OpError::not_found("version"))?;
+    ctx.audit("version.import", &resource, "succeeded", None)
+        .await;
+    s.emit("version", version.id, "validated", None);
+    tracing::info!(image = %image.name, version = version.number, blake3 = ?version.blake3,
+        "image version validated");
+    Ok(json!({
+        "image_id": image.id,
+        "version_id": version.id,
+        "number": version.number,
+        "virtual_size": version.virtual_size,
+        "partition_layout": version.partition_layout,
+        "blake3": version.blake3,
+    }))
+}
+
+/// Creates the draft's volume, writes the source, protects it, reads the
+/// digest back and marks the version validated.
+async fn stage(ctx: &Ctx<'_>, draft: &Version, p: &ImportPayload, size: u64) -> OpResult<()> {
+    let s = ctx.service;
+    let name = draft.volume()?;
+    let info = s.storage.volume_create(&name, size).await?;
+    s.catalog.set_version_volume(draft.id, &info.uuid).await?;
+    let volume = info.reference();
+    ctx.checkpoint()?;
+
+    let imported: ImportResult = match p.format.block() {
+        Some(format) => {
+            ctx.long_call(|o| s.storage.volume_import(&volume, p.path.clone(), format, o))
+                .await?
+        }
+        None => {
+            let index = p.wim_index.unwrap_or(1);
+            ctx.long_call(|o| s.storage.wim_deploy(&volume, p.path.clone(), index, o))
+                .await?
+        }
+    };
+    ctx.checkpoint()?;
+    s.storage.volume_protect(&volume).await?;
+    // Read the protected base back once more: what is validated is what is on
+    // storage now, not what the import step saw.
+    let digest = ctx
+        .long_call(|o| s.storage.volume_digest(&volume, imported.virtual_size, o))
+        .await?;
+    if digest != imported.blake3 {
+        return Err(OpError::new(
+            "digest_mismatch",
+            format!(
+                "the base reads back as {digest}, but the import wrote {}",
+                imported.blake3
+            ),
+        ));
+    }
+    let boot_files = (p.format == ImportFormat::Wim).then_some("bcd-required");
+    s.catalog
+        .validate_version(
+            draft.id,
+            imported.virtual_size,
+            imported.layout.as_str(),
+            &imported.blake3,
+            boot_files,
+        )
+        .await?;
+    Ok(())
+}
+
+/// A failed or cancelled import: remove the draft's volume if it is provably
+/// ours, then retire the draft. The image's published pointer is never
+/// touched by an import.
+async fn abandon_draft(ctx: &Ctx<'_>, draft: &Version, why: &OpError) {
+    let s = ctx.service;
+    let reason = format!("import failed: {why}");
+    let current = match s.catalog.version(draft.id).await {
+        Ok(Some(v)) => v,
+        _ => return,
+    };
+    let mut volume_left = false;
+    match current.volume_ref() {
+        Ok(Some(volume)) => match s.storage.volume_remove(&volume).await {
+            Ok(()) => {}
+            Err(err) if err.is(ErrorCode::NotFound) => {}
+            Err(err) => {
+                tracing::warn!(version = %draft.id, error = %err,
+                    "cannot remove the failed import's volume; it is left for recovery");
+                volume_left = true;
+            }
+        },
+        Ok(None) => {
+            // The create may have happened without its UUID reaching the
+            // catalog. Anything with the name is listed as an orphan.
+        }
+        Err(_) => volume_left = true,
+    }
+    if let Ok(Some(_)) = s.catalog.retire(draft.id, &reason).await {
+        if !volume_left {
+            let _ = s.catalog.clear_version_volume(draft.id).await;
+        }
+    }
+    s.emit("version", draft.id, "retired", Some(why.code.to_owned()));
+}
+
+async fn image_version(s: &StorageService, image_id: Uuid, version_id: Uuid) -> OpResult<Version> {
+    let version = s
+        .catalog
+        .version(version_id)
+        .await?
+        .filter(|v| v.image_id == image_id)
+        .ok_or_else(|| OpError::not_found("version"))?;
+    Ok(version)
+}
+
+fn verified_ref(version: &Version) -> OpResult<(VolumeRef, u64, String)> {
+    let volume = version
+        .volume_ref()?
+        .ok_or_else(|| OpError::state("the version's volume identity is not recorded"))?;
+    let size = version
+        .virtual_size
+        .ok_or_else(|| OpError::state("the version has no recorded size"))?;
+    let blake3 = version
+        .blake3
+        .clone()
+        .ok_or_else(|| OpError::state("the version has no recorded digest"))?;
+    Ok((volume, size, blake3))
+}
+
+async fn publish(ctx: &Ctx<'_>, p: VersionPayload) -> OpResult<Value> {
+    let s = ctx.service;
+    let image = s
+        .catalog
+        .image_by_id(p.image_id)
+        .await?
+        .ok_or_else(|| OpError::not_found("image"))?;
+    let version = image_version(s, image.id, p.version_id).await?;
+    if !version.bootable() {
+        return Err(OpError::state(format!(
+            "version {} is {}; only a validated version can be published",
+            version.number, version.state
+        )));
+    }
+    let (volume, size, expected) = verified_ref(&version)?;
+    // The pointer moves only after the base is read back and matches.
+    let digest = ctx
+        .long_call(|o| s.storage.volume_digest(&volume, size, o))
+        .await?;
+    if digest != expected {
+        return Err(OpError::new(
+            "digest_mismatch",
+            format!(
+                "version {} reads back as {digest}, recorded {expected}; not published",
+                version.number
+            ),
+        ));
+    }
+    ctx.checkpoint()?;
+    if !s.catalog.publish(image.id, version.id).await? {
+        return Err(OpError::state(format!(
+            "version {} stopped being publishable",
+            version.number
+        )));
+    }
+    ctx.audit(
+        "image.publish",
+        &format!("image:{}", image.id),
+        "succeeded",
+        Some(&format!("version {}", version.number)),
+    )
+    .await;
+    s.emit("image", image.id, "published", Some(version.id.to_string()));
+    tracing::info!(image = %image.name, version = version.number, "image version published");
+    Ok(json!({
+        "image_id": image.id,
+        "version_id": version.id,
+        "number": version.number,
+        "previous_version_id": image.published_version_id,
+    }))
+}
+
+async fn retire(ctx: &Ctx<'_>, p: VersionPayload) -> OpResult<Value> {
+    let s = ctx.service;
+    let version = image_version(s, p.image_id, p.version_id).await?;
+    let version = if version.state == VersionState::Retired {
+        version
+    } else {
+        match s
+            .catalog
+            .retire(version.id, "retired by an operator")
+            .await?
+        {
+            Some(v) => v,
+            None => {
+                let refs = s.catalog.version_references(version.id).await?;
+                return Err(OpError::new(
+                    "version_in_use",
+                    format!(
+                        "version {} is still referenced: published pointer {}, {} live session(s), \
+                         {} snapshot(s), {} pinned client(s)",
+                        version.number,
+                        refs.published_pointer,
+                        refs.live_sessions,
+                        refs.snapshots,
+                        refs.pinned_clients
+                    ),
+                ));
+            }
+        }
+    };
+    if let Some(volume) = version.volume_ref()? {
+        match s.storage.volume_remove(&volume).await {
+            Ok(()) => {}
+            Err(err) if err.is(ErrorCode::NotFound) => {}
+            Err(err) => {
+                return Err(OpError::from(err));
+            }
+        }
+        s.catalog.clear_version_volume(version.id).await?;
+    }
+    ctx.audit(
+        "version.retire",
+        &format!("version:{}", version.id),
+        "succeeded",
+        None,
+    )
+    .await;
+    s.emit("version", version.id, "retired", None);
+    Ok(json!({ "version_id": version.id, "number": version.number }))
+}
+
+async fn export(ctx: &Ctx<'_>, p: ExportPayload) -> OpResult<Value> {
+    let s = ctx.service;
+    let version = image_version(s, p.image_id, p.version_id).await?;
+    if version.state == VersionState::Draft || version.state == VersionState::Retired {
+        return Err(OpError::state(format!(
+            "version {} is {}; only validated or published versions export",
+            version.number, version.state
+        )));
+    }
+    let (volume, size, expected) = verified_ref(&version)?;
+    let digest = ctx
+        .long_call(|o| s.storage.volume_export(&volume, size, p.path.clone(), o))
+        .await?;
+    if digest != expected {
+        return Err(OpError::new(
+            "digest_mismatch",
+            format!(
+                "the export of version {} hashed to {digest}, recorded {expected}; \
+                 discard {}",
+                version.number,
+                p.path.display()
+            ),
+        ));
+    }
+    Ok(json!({
+        "version_id": version.id,
+        "path": p.path,
+        "bytes": size,
+        "blake3": digest,
+        "format": "raw",
+    }))
+}
+
+// ---- clients ----
+
+async fn reset(ctx: &Ctx<'_>, p: ClientPayload) -> OpResult<Value> {
+    let s = ctx.service;
+    let _guard = s.lock(&client_resource(p.client_id)).await;
+    let Some(session) = s.catalog.live_session(p.client_id).await? else {
+        return Ok(json!({ "client_id": p.client_id, "reset": false }));
+    };
+    let session = if session.state == SessionState::Ready {
+        session
+    } else {
+        s.reconcile_session(session).await?
+    };
+    match session.state {
+        SessionState::Removed => {
+            return Ok(json!({ "client_id": p.client_id, "reset": false }));
+        }
+        SessionState::Unknown => {
+            return Err(OpError::new(
+                "session_unknown",
+                format!(
+                    "session {} needs recovery first: {}",
+                    session.id,
+                    session.detail.as_deref().unwrap_or("backend state unknown")
+                ),
+            ))
+        }
+        _ => {}
+    }
+    s.discard(&session, &ctx.job.actor, "reset by an operator")
+        .await?;
+    Ok(json!({ "client_id": p.client_id, "session_id": session.id, "reset": true }))
+}
+
+async fn restore(ctx: &Ctx<'_>, p: RestorePayload) -> OpResult<Value> {
+    let s = ctx.service;
+    let _guard = s.lock(&client_resource(p.client_id)).await;
+    let client = s
+        .clients
+        .get(p.client_id)
+        .await?
+        .ok_or_else(|| OpError::not_found("client"))?;
+    let Some(crate::db::Assignment::SystemDisk { writeback, .. }) = client.assignment() else {
+        return Err(OpError::state("the client is not assigned system-disk"));
+    };
+    let snap = s
+        .catalog
+        .snapshot(p.snapshot_id)
+        .await?
+        .filter(|sn| sn.client_id == client.id)
+        .ok_or_else(|| OpError::not_found("snapshot"))?;
+    if snap.state != SnapshotState::Ready {
+        return Err(OpError::state(format!(
+            "snapshot {} is {}",
+            snap.id, snap.state
+        )));
+    }
+    if let Some(session) = s.catalog.live_session(client.id).await? {
+        if session.state == SessionState::Unknown {
+            return Err(OpError::new(
+                "session_unknown",
+                format!("session {} needs recovery first", session.id),
+            ));
+        }
+        s.discard(&session, &ctx.job.actor, "replaced by a snapshot restore")
+            .await?;
+    }
+    ctx.checkpoint()?;
+    let session = s
+        .provision(
+            &client,
+            snap.version_id,
+            writeback,
+            Some(&snap),
+            Some(&ctx.job.actor),
+        )
+        .await?;
+    Ok(json!({
+        "client_id": client.id,
+        "snapshot_id": snap.id,
+        "session_id": session.id,
+        "version_id": session.version_id,
+    }))
+}
+
+async fn promote(ctx: &Ctx<'_>, p: PromotePayload) -> OpResult<Value> {
+    let s = ctx.service;
+    let _guard = s.lock(&client_resource(p.client_id)).await;
+    let session = s
+        .catalog
+        .live_session(p.client_id)
+        .await?
+        .ok_or_else(|| OpError::state("the client has no live session"))?;
+    if session.writeback != Writeback::Maintenance {
+        return Err(OpError::state(format!(
+            "session {} is {}; only a maintenance session can be promoted",
+            session.id, session.writeback
+        )));
+    }
+    if session.state != SessionState::Ready {
+        return Err(OpError::state(format!(
+            "session {} is {}",
+            session.id, session.state
+        )));
+    }
+    let source = session
+        .volume_ref()?
+        .ok_or_else(|| OpError::state("session volume identity is not recorded"))?;
+    let parent = s
+        .catalog
+        .version(session.version_id)
+        .await?
+        .ok_or_else(|| OpError::not_found("session version"))?;
+    // Verified detach first: no client may write while the clone is taken.
+    match s.storage.target_remove(&session.target()?).await {
+        Ok(()) => {}
+        Err(err) if err.is(ErrorCode::NotFound) => {}
+        Err(err) if err.is(ErrorCode::Busy) => {
+            return Err(OpError::new(
+                "session_attached",
+                format!(
+                    "the client is still logged in to session {}; shut it down first",
+                    session.id
+                ),
+            ))
+        }
+        Err(err) => return Err(err.into()),
+    }
+    s.admit(0).await?;
+    let size = parent
+        .virtual_size
+        .ok_or_else(|| OpError::state("the parent version has no recorded size"))?;
+    let draft = s
+        .catalog
+        .insert_draft(
+            parent.image_id,
+            SourceKind::Maintenance,
+            parent.os_build.as_deref(),
+            parent.driver_profile.as_deref(),
+            p.note.as_deref(),
+            Some(parent.id),
+        )
+        .await?;
+    let _ = s
+        .jobs
+        .set_result(
+            ctx.job.id,
+            &json!({ "version_id": draft.id, "number": draft.number }),
+        )
+        .await;
+    let staged = async {
+        let info = s.storage.volume_snapshot(&source, &draft.volume()?).await?;
+        s.catalog.set_version_volume(draft.id, &info.uuid).await?;
+        let volume = info.reference();
+        s.storage.volume_protect(&volume).await?;
+        let digest = ctx
+            .long_call(|o| s.storage.volume_digest(&volume, size, o))
+            .await?;
+        let layout = parent.partition_layout.as_deref().unwrap_or("none");
+        s.catalog
+            .validate_version(
+                draft.id,
+                size,
+                layout,
+                &digest,
+                parent.boot_files.as_deref(),
+            )
+            .await?;
+        OpResult::Ok(())
+    }
+    .await;
+    if let Err(err) = staged {
+        abandon_draft(ctx, &draft, &err).await;
+        return Err(err);
+    }
+    // The maintenance clone is now the new version's base; the session's own
+    // volume is no longer needed.
+    s.discard(&session, &ctx.job.actor, "promoted to a new image version")
+        .await?;
+    s.emit("version", draft.id, "validated", Some("promoted".into()));
+    Ok(json!({
+        "client_id": p.client_id,
+        "session_id": session.id,
+        "version_id": draft.id,
+        "number": draft.number,
+        "parent_version_id": parent.id,
+    }))
+}
+
+// ---- snapshots ----
+
+async fn snapshot_create(ctx: &Ctx<'_>, p: SnapshotPayload) -> OpResult<Value> {
+    let s = ctx.service;
+    let _guard = s.lock(&client_resource(p.client_id)).await;
+    let session = s
+        .catalog
+        .live_session(p.client_id)
+        .await?
+        .ok_or_else(|| OpError::state("the client has no live session to snapshot"))?;
+    if session.state != SessionState::Ready {
+        return Err(OpError::state(format!(
+            "session {} is {}",
+            session.id, session.state
+        )));
+    }
+    let source = session
+        .volume_ref()?
+        .ok_or_else(|| OpError::state("session volume identity is not recorded"))?;
+    s.admit(0).await?;
+    let id = Uuid::new_v4();
+    let snap = s
+        .catalog
+        .insert_snapshot(id, &session, p.label.as_deref(), p.keep)
+        .await?;
+    let made = async {
+        let info = s.storage.volume_snapshot(&source, &snap.volume()?).await?;
+        s.catalog
+            .set_snapshot(id, SnapshotState::Creating, Some(&info.uuid))
+            .await?;
+        s.storage.volume_protect(&info.reference()).await?;
+        s.catalog
+            .set_snapshot(id, SnapshotState::Ready, None)
+            .await?;
+        OpResult::Ok(())
+    }
+    .await;
+    if let Err(err) = made {
+        let volumes = s.storage.volume_list().await.unwrap_or_default();
+        if let Ok(Some(current)) = s.catalog.snapshot(id).await {
+            let _ = s.reconcile_snapshot(current, &volumes).await;
+        }
+        return Err(err);
+    }
+    s.emit("snapshot", id, "ready", None);
+    let pruned = prune(ctx, p.client_id).await?;
+    Ok(json!({
+        "client_id": p.client_id,
+        "snapshot_id": id,
+        "session_id": session.id,
+        "consistency": "crash-consistent",
+        "pruned": pruned,
+    }))
+}
+
+/// Deletes the oldest unkept snapshots beyond the retention count. The caller
+/// holds the client lock.
+async fn prune(ctx: &Ctx<'_>, client_id: Uuid) -> OpResult<Vec<Uuid>> {
+    let s = ctx.service;
+    let retention = usize::try_from(s.config.snapshot_retention).unwrap_or(usize::MAX);
+    let candidates: Vec<_> = s
+        .catalog
+        .snapshots(client_id)
+        .await?
+        .into_iter()
+        .filter(|sn| !sn.keep && sn.state == SnapshotState::Ready)
+        .collect();
+    let excess = candidates.len().saturating_sub(retention);
+    let mut pruned = Vec::new();
+    for snap in candidates.into_iter().take(excess) {
+        match delete_snapshot(s, &snap).await {
+            Ok(()) => pruned.push(snap.id),
+            Err(err) => {
+                tracing::warn!(snapshot = %snap.id, error = %err, "retention could not delete a snapshot");
+            }
+        }
+    }
+    Ok(pruned)
+}
+
+async fn delete_snapshot(s: &StorageService, snap: &super::catalog::Snapshot) -> OpResult<()> {
+    s.catalog
+        .set_snapshot(snap.id, SnapshotState::Deleting, None)
+        .await?;
+    match snap.volume_ref()? {
+        Some(volume) => match s.storage.volume_remove(&volume).await {
+            Ok(()) => {}
+            Err(err) if err.is(ErrorCode::NotFound) => {}
+            Err(err) => {
+                let volumes = s.storage.volume_list().await.unwrap_or_default();
+                if let Ok(Some(current)) = s.catalog.snapshot(snap.id).await {
+                    let _ = s.reconcile_snapshot(current, &volumes).await;
+                }
+                return Err(err.into());
+            }
+        },
+        None => {
+            let volumes = s.storage.volume_list().await?;
+            let current = s
+                .catalog
+                .snapshot(snap.id)
+                .await?
+                .ok_or_else(|| OpError::not_found("snapshot"))?;
+            s.reconcile_snapshot(current, &volumes).await?;
+            return Ok(());
+        }
+    }
+    s.catalog
+        .set_snapshot(snap.id, SnapshotState::Deleted, None)
+        .await?;
+    s.emit("snapshot", snap.id, "deleted", None);
+    Ok(())
+}
+
+async fn snapshot_delete(ctx: &Ctx<'_>, p: SnapshotDeletePayload) -> OpResult<Value> {
+    let s = ctx.service;
+    let _guard = s.lock(&client_resource(p.client_id)).await;
+    let snap = s
+        .catalog
+        .snapshot(p.snapshot_id)
+        .await?
+        .filter(|sn| sn.client_id == p.client_id)
+        .ok_or_else(|| OpError::not_found("snapshot"))?;
+    if snap.state == SnapshotState::Deleted {
+        return Ok(json!({ "snapshot_id": snap.id, "deleted": false }));
+    }
+    delete_snapshot(s, &snap).await?;
+    Ok(json!({ "snapshot_id": snap.id, "deleted": true }))
+}
+
+// ---- reconciliation ----
+
+/// Retires drafts when no job is running, removing their
+/// volumes when the catalog proves they are Diskora's.
+pub(super) async fn retire_orphan_drafts(
+    s: &StorageService,
+    volumes: &[VolumeInfo],
+) -> OpResult<usize> {
+    let mut retired = 0;
+    // Imports and promotions both build drafts; while any job runs, a draft
+    // may be one of them.
+    if s.jobs.running_count().await? > 0 {
+        return Ok(0);
+    }
+    for image in s.catalog.images().await? {
+        for draft in s
+            .catalog
+            .versions(image.id)
+            .await?
+            .into_iter()
+            .filter(|v| v.state == VersionState::Draft)
+        {
+            let name: VolumeName = draft.volume()?;
+            let present = volumes.iter().find(|v| v.name == name);
+            let removable = match (present, &draft.volume_uuid) {
+                (None, _) => true,
+                (Some(v), Some(uuid)) if &v.uuid == uuid => {
+                    match s.storage.volume_remove(&v.reference()).await {
+                        Ok(()) => true,
+                        Err(err) if err.is(ErrorCode::NotFound) => true,
+                        Err(err) => {
+                            tracing::warn!(version = %draft.id, error = %err, "orphan draft volume kept");
+                            false
+                        }
+                    }
+                }
+                // A volume with the draft's name but no recorded (or a
+                // different) UUID: leave it for an operator.
+                _ => false,
+            };
+            if s.catalog
+                .retire(draft.id, "interrupted import (reconciled)")
+                .await?
+                .is_some()
+            {
+                if removable {
+                    s.catalog.clear_version_volume(draft.id).await?;
+                }
+                s.emit("version", draft.id, "retired", Some("reconciled".into()));
+                retired += 1;
+            }
+        }
+    }
+    Ok(retired)
+}

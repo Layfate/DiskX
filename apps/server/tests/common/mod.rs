@@ -60,6 +60,7 @@ pub fn admin(store: ClientStore) -> Router {
         store,
         token: Arc::new(AdminToken::new(TOKEN).unwrap()),
         boot: Arc::new(BootReadiness::Disabled),
+        storage: None,
     })
 }
 

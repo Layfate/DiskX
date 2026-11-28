@@ -1,8 +1,10 @@
 [Unit]
 Description=Diskora control plane (catalog, admin API, boot listener)
 Documentation=file:///usr/share/doc/diskora/network-boot.md
-After=network-online.target
+After=network-online.target diskora-helper.service
 Wants=network-online.target
+# Only with [storage] configured; ignored when the helper unit is absent.
+Wants=diskora-helper.service
 
 [Service]
 Type=exec

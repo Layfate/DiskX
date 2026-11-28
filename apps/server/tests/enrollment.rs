@@ -212,7 +212,7 @@ async fn readiness_reports_catalog_and_boot() {
     assert_eq!(reply.status, StatusCode::OK);
     assert_eq!(
         reply.json(),
-        json!({ "status": "ready", "catalog": "ok", "boot": "disabled" })
+        json!({ "status": "ready", "catalog": "ok", "boot": "disabled", "storage": "disabled" })
     );
 }
 
@@ -229,6 +229,7 @@ async fn readiness_is_unavailable_when_boot_config_fails() {
         boot: Arc::new(BootReadiness::Unavailable(
             "kernel checksum mismatch".into(),
         )),
+        storage: None,
     });
     let reply = get(&router, "/api/v1/health", Some(TOKEN)).await;
     assert_eq!(reply.status, StatusCode::SERVICE_UNAVAILABLE);

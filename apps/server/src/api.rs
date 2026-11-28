@@ -14,7 +14,8 @@ use serde_json::json;
 use uuid::Uuid;
 
 use crate::auth::AdminToken;
-use crate::db::{Client, ClientStore, Profile, StoreError};
+use crate::db::{Assignment, Client, ClientStore, Profile, StoreError, Writeback};
+use crate::storage::StorageService;
 
 const MAX_ADMIN_BODY: usize = 16 * 1024;
 
@@ -33,6 +34,8 @@ pub struct AdminState {
     pub store: ClientStore,
     pub token: Arc<AdminToken>,
     pub boot: Arc<BootReadiness>,
+    /// Present when `[storage]` is configured.
+    pub storage: Option<Arc<StorageService>>,
 }
 
 pub fn admin_router(state: AdminState) -> Router {
@@ -41,6 +44,7 @@ pub fn admin_router(state: AdminState) -> Router {
         .route("/clients", get(list_clients))
         .route("/clients/{id}/enroll", post(enroll_client))
         .route("/clients/{id}/assignment", put(assign_client))
+        .merge(crate::storage::api::routes())
         .route_layer(middleware::from_fn_with_state(state.clone(), require_token));
 
     Router::new()
@@ -81,8 +85,15 @@ pub struct Readiness {
     pub status: String,
     pub catalog: String,
     pub boot: String,
+    /// `disabled`, `ok`, or `unavailable` (the helper did not answer).
+    #[serde(default = "disabled")]
+    pub storage: String,
     #[serde(skip_serializing_if = "Option::is_none", default)]
     pub detail: Option<String>,
+}
+
+fn disabled() -> String {
+    "disabled".to_owned()
 }
 
 async fn health(State(state): State<AdminState>) -> (StatusCode, Json<Readiness>) {
@@ -98,12 +109,23 @@ async fn health(State(state): State<AdminState>) -> (StatusCode, Json<Readiness>
         BootReadiness::Ready => ("ok", None),
         BootReadiness::Unavailable(reason) => ("unavailable", Some(reason.clone())),
     };
-    let ready = catalog_ok && boot != "unavailable";
+    let (storage, storage_detail) = match &state.storage {
+        None => ("disabled", None),
+        Some(service) => match service.storage.pool_status().await {
+            Ok(_) => ("ok", None),
+            Err(err) => {
+                tracing::error!(error = %err, "storage readiness check failed");
+                ("unavailable", Some(err.to_string()))
+            }
+        },
+    };
+    let ready = catalog_ok && boot != "unavailable" && storage != "unavailable";
     let body = Readiness {
         status: if ready { "ready" } else { "unavailable" }.to_owned(),
         catalog: if catalog_ok { "ok" } else { "unavailable" }.to_owned(),
         boot: boot.to_owned(),
-        detail,
+        storage: storage.to_owned(),
+        detail: detail.or(storage_detail),
     };
     let status = if ready {
         StatusCode::OK
@@ -134,10 +156,19 @@ async fn enroll_client(
     Ok(Json(client))
 }
 
+/// `{"profile":"linux-diagnostic"}`, or
+/// `{"profile":"system-disk","image":"<name or id>","writeback":"persistent"}`
+/// with an optional `"version": <number>` pin.
 #[derive(Debug, Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]
 pub struct AssignmentRequest {
     pub profile: Profile,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub image: Option<String>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub version: Option<i64>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub writeback: Option<Writeback>,
 }
 
 async fn assign_client(
@@ -151,13 +182,84 @@ async fn assign_client(
             StatusCode::BAD_REQUEST,
             "invalid_request",
             format!(
-                "expected {{\"profile\":\"linux-diagnostic\"}}: {}",
+                "expected {{\"profile\":\"linux-diagnostic\"}} or {{\"profile\":\"system-disk\",\
+                 \"image\":\"<name>\",\"writeback\":\"disposable|persistent|maintenance\"}}: {}",
                 rejection.body_text()
             ),
         )
     })?;
-    let client = state.store.assign(id, request.profile).await?;
-    tracing::info!(client.id = %client.id, profile = %request.profile, actor = "admin-token", "client assigned");
+    let assignment = match request.profile {
+        Profile::LinuxDiagnostic => {
+            if request.image.is_some() || request.version.is_some() || request.writeback.is_some() {
+                return Err(ApiError::new(
+                    StatusCode::BAD_REQUEST,
+                    "invalid_request",
+                    "image, version and writeback apply to system-disk only",
+                ));
+            }
+            Assignment::LinuxDiagnostic
+        }
+        Profile::SystemDisk => {
+            let storage = state
+                .storage
+                .as_ref()
+                .ok_or_else(crate::storage::api::storage_disabled)?;
+            let (Some(key), Some(writeback)) = (&request.image, request.writeback) else {
+                return Err(ApiError::new(
+                    StatusCode::BAD_REQUEST,
+                    "invalid_request",
+                    "system-disk needs an image and a writeback mode",
+                ));
+            };
+            let image = storage.catalog.image(key).await?.ok_or_else(|| {
+                ApiError::new(
+                    StatusCode::NOT_FOUND,
+                    "image_not_found",
+                    format!("no image {key:?}"),
+                )
+            })?;
+            let version_id = match request.version {
+                None => None,
+                Some(number) => Some(
+                    storage
+                        .catalog
+                        .version_by_number(image.id, number)
+                        .await?
+                        .ok_or_else(|| {
+                            ApiError::new(
+                                StatusCode::NOT_FOUND,
+                                "version_not_found",
+                                format!("image {} has no version {number}", image.name),
+                            )
+                        })?
+                        .id,
+                ),
+            };
+            Assignment::SystemDisk {
+                image_id: image.id,
+                version_id,
+                writeback,
+            }
+        }
+    };
+    let client = state.store.set_assignment(id, assignment).await?;
+    tracing::info!(client.id = %client.id, profile = %request.profile, image = ?client.image_id,
+        version = ?client.version_id, writeback = ?client.writeback, actor = "admin-token",
+        "client assigned");
+    if let Some(storage) = &state.storage {
+        let _ = storage
+            .catalog
+            .audit(
+                crate::storage::api::ACTOR,
+                "client.assign",
+                &crate::storage::client_resource(client.id),
+                "succeeded",
+                &Uuid::new_v4().to_string(),
+                None,
+                Some(request.profile.as_str()),
+            )
+            .await;
+    }
     Ok(Json(client))
 }
 
@@ -199,6 +301,14 @@ impl From<StoreError> for ApiError {
             StoreError::NotEnrolled => {
                 Self::new(StatusCode::CONFLICT, "client_not_enrolled", err.to_string())
             }
+            StoreError::ImageNotFound => {
+                Self::new(StatusCode::NOT_FOUND, "image_not_found", err.to_string())
+            }
+            StoreError::VersionMismatch(_) => Self::new(
+                StatusCode::CONFLICT,
+                "version_not_bootable",
+                "the pinned version must be a validated or published version of the image",
+            ),
             other => {
                 tracing::error!(error = %other, "catalog operation failed");
                 Self::new(

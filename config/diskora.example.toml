@@ -1,4 +1,4 @@
-# Diskora server configuration (v0.1.0).
+# Diskora server configuration.
 # Validate with: diskora config check --config /etc/diskora/diskora.toml
 
 [admin]
@@ -33,3 +33,15 @@ mode = "disabled"
 # kernel = { path = "/var/lib/diskora/payloads/diagnostic/vmlinuz", sha256 = "<64 hex>" }
 # initrd = { path = "/var/lib/diskora/payloads/diagnostic/initrd", sha256 = "<64 hex>" }
 # cmdline = "console=tty0 console=ttyS0,115200n8"
+
+# System-disk storage through diskora-helper (see docs/lab/storage.md).
+# Absent: storage routes answer 503 storage_disabled and no client can be
+# assigned system-disk. The helper has its own allowlist in helper.toml.
+# [storage]
+# helper_socket = "/run/diskora/helper.sock"
+# portal = "192.168.80.1:3260"                    # must match helper.toml
+# initiator_prefix = "iqn.2026-11.invalid.diskora" # clients: <prefix>:client-<mac>
+# max_data_percent = 85        # new sessions, imports and snapshots stop here
+# max_metadata_percent = 75
+# snapshot_retention = 7       # per client, not counting snapshots marked keep
+# job_workers = 2
