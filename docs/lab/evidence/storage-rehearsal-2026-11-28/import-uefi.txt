@@ -1,0 +1,4 @@
+job:      76c829f1-67d6-427d-a6cc-95f2407f420d
+kind:     image.import
+state:    succeeded
+result:   {"blake3":"e3c9442af021adfe3750b5b45a08837ebb8c437905e88e1142d0db3996aec757","image_id":"ff01e3ec-b508-4895-abb6-75b06419c918","number":1,"partition_layout":"gpt","version_id":"1d96eb65-bfb8-4cfd-af3f-2c7b0f0db419","virtual_size":67108864}

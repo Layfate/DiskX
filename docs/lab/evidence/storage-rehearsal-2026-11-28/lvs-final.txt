@@ -1,0 +1,16 @@
+  LV                                     LV UUID                                LSize   Attr       Origin                                 LV Tags Data% 
+  dsk-c-1accab38471048bebfd62a0dd1189dfd 7VeaDy-yD1F-qI4V-uf2d-5m2I-dX5P-EsT4fX  16.00m Vwi-aotz-- dsk-v-5a34004d93384bcf9b785605d0d39f8e diskora 25.00 
+  dsk-c-205f67935fee4049933b382b387d8ba3 epKiMw-AX6o-EOVU-Uj7P-yan7-lrrX-TJLPkj  64.00m Vwi-aotz-- dsk-v-1d96eb65bfb84cfdaf3f2c7b0f0db419 diskora 18.75 
+  dsk-c-8ef3522e6e5e448984b3d0e15887f728 TKAf5q-owj8-xVlN-xQIy-K5Ja-P1u5-q1gSRf  16.00m Vwi-aotz-- dsk-v-5a34004d93384bcf9b785605d0d39f8e diskora 25.00 
+  dsk-c-d87711af28b84825bf9558215b3e8138 Fr7Goa-di8X-TPoe-7inZ-VH1J-NXt9-ftyMRt  16.00m Vwi-aotz-- dsk-v-5a34004d93384bcf9b785605d0d39f8e diskora 25.00 
+  dsk-c-ecac41405e0240cebf6aca4e29a962e7 odAPMv-tNyr-TI03-2RUG-xa97-aC97-6Ms3dY   3.00g Vwi-aotz-- dsk-v-2f95676f45ae4f5ab189c1e43e13e705 diskora 66.67 
+  dsk-c-f7a054432dca4aedbc9f205a9b5af3b6 VmPThM-IUlp-YQfj-VXVL-UM8d-U1ua-RgPbMb  16.00m Vwi-aotz-- dsk-v-5a34004d93384bcf9b785605d0d39f8e diskora 25.00 
+  dsk-p-8b77753130984464a1586d9705ac36da Ne4lfu-vLUD-HSpY-EBzG-wgS5-kLTb-13b0wc  16.00m Vri-a-tz--                                        diskora 25.39 
+  dsk-v-1d96eb65bfb84cfdaf3f2c7b0f0db419 4Hxcty-oIJ4-9s46-SGWj-ayLO-VQBg-EcAWiv  64.00m Vri-a-tz--                                        diskora 18.75 
+  dsk-v-2f95676f45ae4f5ab189c1e43e13e705 jk6BZL-8ntm-M7zD-3lTA-QC72-R8Uj-bK8gp4   3.00g Vri-a-tz--                                        diskora 0.00  
+  dsk-v-5a34004d93384bcf9b785605d0d39f8e ptpOSS-fcgX-hB51-L714-212P-9YGw-6drBxT  16.00m Vri-a-tz--                                        diskora 25.00 
+  [lvol0_pmspare]                        t8fDOv-2Oeg-Ikyd-0Jmp-zUb3-vbYw-GtGuv5  64.00m ewi-------                                                      
+  nvme                                   O6KJz1-ECEh-XppK-xiYB-oc0M-zvPO-sZ0IFk 256.00m -wi-------                                                      
+  pool                                   BCHXxQ-dClU-MCZj-2f6b-gN23-fjJE-8u4GOT   4.00g twi-aotz--                                                50.39 
+  [pool_tdata]                           DRgl6v-iAy2-7PWb-qdmZ-TttX-9x9z-jJ4Vmf   4.00g Twi-ao----                                                      
+  [pool_tmeta]                           n53YRl-CvsC-MFYO-0UrJ-Iwgb-TIa5-vjhdIa  64.00m ewi-ao----                                                      

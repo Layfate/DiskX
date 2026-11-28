@@ -1,0 +1,680 @@
+2026-11-28T16:54:27.350673Z  INFO diskora_helper::socket: helper listening socket=<lab-tmp>/run/helper.sock allowed_uids=[997]
+2026-11-28T16:54:28.351235Z  INFO diskora_helper::socket: request uid=997 op="volume_list" request={"op":"volume_list"}
+2026-11-28T16:54:28.371782Z  INFO diskora_helper::socket: done uid=997 op="volume_list"
+2026-11-28T16:54:28.372026Z  INFO diskora_helper::socket: request uid=997 op="target_list" request={"op":"target_list"}
+2026-11-28T16:54:28.372086Z  INFO diskora_helper::socket: done uid=997 op="target_list"
+2026-11-28T16:54:29.341749Z  INFO diskora_helper::socket: request uid=997 op="pool_status" request={"op":"pool_status"}
+2026-11-28T16:54:29.357727Z  INFO diskora_helper::socket: done uid=997 op="pool_status"
+2026-11-28T16:54:29.376907Z  WARN diskora_helper::socket: refused request from a peer that is not allowed uid=65534 pid=Some(3829)
+2026-11-28T16:54:29.396522Z  WARN diskora_helper::socket: rejected malformed request uid=997 error="root" is not a Diskora-owned name (dsk- followed by up to 60 of a-z, 0-9, '-')
+2026-11-28T16:54:29.413109Z  INFO diskora_helper::socket: request uid=997 op="source_inspect" request={"op":"source_inspect","path":"<lab-tmp>/import/legacy.img","format":"raw"}
+2026-11-28T16:54:29.413202Z  INFO diskora_helper::socket: done uid=997 op="source_inspect"
+2026-11-28T16:54:29.413324Z  INFO diskora_helper::socket: request uid=997 op="pool_status" request={"op":"pool_status"}
+2026-11-28T16:54:29.430711Z  INFO diskora_helper::socket: done uid=997 op="pool_status"
+2026-11-28T16:54:29.432384Z  INFO diskora_helper::socket: request uid=997 op="volume_create" request={"op":"volume_create","name":"dsk-v-5a34004d93384bcf9b785605d0d39f8e","size_bytes":16777216}
+2026-11-28T16:54:29.708796Z  INFO diskora_helper::socket: done uid=997 op="volume_create"
+2026-11-28T16:54:29.709703Z  INFO diskora_helper::socket: request uid=997 op="volume_import" request={"op":"volume_import","volume":{"name":"dsk-v-5a34004d93384bcf9b785605d0d39f8e","uuid":"ptpOSS-fcgX-hB51-L714-212P-9YGw-6drBxT"},"path":"<lab-tmp>/import/legacy.img","format":"raw"}
+2026-11-28T16:54:29.794812Z  INFO diskora_helper::socket: done uid=997 op="volume_import"
+2026-11-28T16:54:29.797255Z  INFO diskora_helper::socket: request uid=997 op="volume_protect" request={"op":"volume_protect","volume":{"name":"dsk-v-5a34004d93384bcf9b785605d0d39f8e","uuid":"ptpOSS-fcgX-hB51-L714-212P-9YGw-6drBxT"}}
+2026-11-28T16:54:29.913997Z  INFO diskora_helper::socket: done uid=997 op="volume_protect"
+2026-11-28T16:54:29.914266Z  INFO diskora_helper::socket: request uid=997 op="volume_digest" request={"op":"volume_digest","volume":{"name":"dsk-v-5a34004d93384bcf9b785605d0d39f8e","uuid":"ptpOSS-fcgX-hB51-L714-212P-9YGw-6drBxT"},"length":16777216}
+2026-11-28T16:54:29.938994Z  INFO diskora_helper::socket: done uid=997 op="volume_digest"
+2026-11-28T16:54:29.945665Z  INFO diskora_helper::socket: request uid=997 op="volume_digest" request={"op":"volume_digest","volume":{"name":"dsk-v-5a34004d93384bcf9b785605d0d39f8e","uuid":"ptpOSS-fcgX-hB51-L714-212P-9YGw-6drBxT"},"length":16777216}
+2026-11-28T16:54:29.968103Z  INFO diskora_helper::socket: done uid=997 op="volume_digest"
+2026-11-28T16:54:30.042134Z  INFO diskora_helper::socket: request uid=997 op="source_inspect" request={"op":"source_inspect","path":"<lab-tmp>/import/uefi.img","format":"raw"}
+2026-11-28T16:54:30.042219Z  INFO diskora_helper::socket: done uid=997 op="source_inspect"
+2026-11-28T16:54:30.042327Z  INFO diskora_helper::socket: request uid=997 op="pool_status" request={"op":"pool_status"}
+2026-11-28T16:54:30.059682Z  INFO diskora_helper::socket: done uid=997 op="pool_status"
+2026-11-28T16:54:30.061261Z  INFO diskora_helper::socket: request uid=997 op="volume_create" request={"op":"volume_create","name":"dsk-v-1d96eb65bfb84cfdaf3f2c7b0f0db419","size_bytes":67108864}
+2026-11-28T16:54:30.149758Z  INFO diskora_helper::socket: done uid=997 op="volume_create"
+2026-11-28T16:54:30.150613Z  INFO diskora_helper::socket: request uid=997 op="volume_import" request={"op":"volume_import","volume":{"name":"dsk-v-1d96eb65bfb84cfdaf3f2c7b0f0db419","uuid":"4Hxcty-oIJ4-9s46-SGWj-ayLO-VQBg-EcAWiv"},"path":"<lab-tmp>/import/uefi.img","format":"raw"}
+2026-11-28T16:54:30.364543Z  INFO diskora_helper::socket: done uid=997 op="volume_import"
+2026-11-28T16:54:30.365285Z  INFO diskora_helper::socket: request uid=997 op="volume_protect" request={"op":"volume_protect","volume":{"name":"dsk-v-1d96eb65bfb84cfdaf3f2c7b0f0db419","uuid":"4Hxcty-oIJ4-9s46-SGWj-ayLO-VQBg-EcAWiv"}}
+2026-11-28T16:54:30.478647Z  INFO diskora_helper::socket: done uid=997 op="volume_protect"
+2026-11-28T16:54:30.478857Z  INFO diskora_helper::socket: request uid=997 op="volume_digest" request={"op":"volume_digest","volume":{"name":"dsk-v-1d96eb65bfb84cfdaf3f2c7b0f0db419","uuid":"4Hxcty-oIJ4-9s46-SGWj-ayLO-VQBg-EcAWiv"},"length":67108864}
+2026-11-28T16:54:30.525143Z  INFO diskora_helper::socket: done uid=997 op="volume_digest"
+2026-11-28T16:54:30.577387Z  INFO diskora_helper::socket: request uid=997 op="volume_digest" request={"op":"volume_digest","volume":{"name":"dsk-v-1d96eb65bfb84cfdaf3f2c7b0f0db419","uuid":"4Hxcty-oIJ4-9s46-SGWj-ayLO-VQBg-EcAWiv"},"length":67108864}
+2026-11-28T16:54:30.613117Z  INFO diskora_helper::socket: done uid=997 op="volume_digest"
+2026-11-28T16:54:38.483101Z  INFO diskora_helper::socket: request uid=997 op="pool_status" request={"op":"pool_status"}
+2026-11-28T16:54:38.504195Z  INFO diskora_helper::socket: done uid=997 op="pool_status"
+2026-11-28T16:54:38.506394Z  INFO diskora_helper::socket: request uid=997 op="volume_snapshot" request={"op":"volume_snapshot","source":{"name":"dsk-v-5a34004d93384bcf9b785605d0d39f8e","uuid":"ptpOSS-fcgX-hB51-L714-212P-9YGw-6drBxT"},"name":"dsk-c-9d8c25aaf2e34a6a8f4f7d5c5fee9e94"}
+2026-11-28T16:54:38.732872Z  INFO diskora_helper::socket: done uid=997 op="volume_snapshot"
+2026-11-28T16:54:38.735663Z  INFO diskora_helper::socket: request uid=997 op="target_ensure" request=target=dsk-c-9d8c25aaf2e34a6a8f4f7d5c5fee9e94 volume=dsk-c-9d8c25aaf2e34a6a8f4f7d5c5fee9e94 initiator=iqn.2026-11.invalid.diskora:client-525400d50301 chap_user=client-525400d50301
+2026-11-28T16:54:38.760127Z  INFO diskora_helper::socket: done uid=997 op="target_ensure"
+2026-11-28T16:54:44.784902Z  INFO diskora_helper::socket: request uid=997 op="target_sessions" request={"op":"target_sessions","name":"dsk-c-9d8c25aaf2e34a6a8f4f7d5c5fee9e94"}
+2026-11-28T16:54:44.785044Z  INFO diskora_helper::socket: done uid=997 op="target_sessions"
+2026-11-28T16:54:44.804301Z  INFO diskora_helper::socket: request uid=997 op="target_sessions" request={"op":"target_sessions","name":"dsk-c-9d8c25aaf2e34a6a8f4f7d5c5fee9e94"}
+2026-11-28T16:54:44.804441Z  INFO diskora_helper::socket: done uid=997 op="target_sessions"
+2026-11-28T16:54:44.822234Z  INFO diskora_helper::socket: request uid=997 op="target_sessions" request={"op":"target_sessions","name":"dsk-c-9d8c25aaf2e34a6a8f4f7d5c5fee9e94"}
+2026-11-28T16:54:44.822401Z  INFO diskora_helper::socket: done uid=997 op="target_sessions"
+2026-11-28T16:54:44.839926Z  INFO diskora_helper::socket: request uid=997 op="target_sessions" request={"op":"target_sessions","name":"dsk-c-9d8c25aaf2e34a6a8f4f7d5c5fee9e94"}
+2026-11-28T16:54:44.840043Z  INFO diskora_helper::socket: done uid=997 op="target_sessions"
+2026-11-28T16:54:44.846920Z  INFO diskora_helper::socket: request uid=997 op="target_remove" request={"op":"target_remove","name":"dsk-c-9d8c25aaf2e34a6a8f4f7d5c5fee9e94"}
+2026-11-28T16:54:44.847077Z  WARN diskora_helper::socket: failed uid=997 op="target_remove" code="busy" iqn.2026-11.invalid.diskora:client-525400d50301 still logged in to dsk-c-9d8c25aaf2e34a6a8f4f7d5c5fee9e94
+2026-11-28T16:54:44.876893Z  INFO diskora_helper::socket: request uid=997 op="target_sessions" request={"op":"target_sessions","name":"dsk-c-9d8c25aaf2e34a6a8f4f7d5c5fee9e94"}
+2026-11-28T16:54:44.877973Z  INFO diskora_helper::socket: done uid=997 op="target_sessions"
+2026-11-28T16:54:45.006586Z  INFO diskora_helper::socket: request uid=997 op="target_sessions" request={"op":"target_sessions","name":"dsk-c-9d8c25aaf2e34a6a8f4f7d5c5fee9e94"}
+2026-11-28T16:54:45.006769Z  INFO diskora_helper::socket: done uid=997 op="target_sessions"
+2026-11-28T16:54:46.026712Z  INFO diskora_helper::socket: request uid=997 op="target_sessions" request={"op":"target_sessions","name":"dsk-c-9d8c25aaf2e34a6a8f4f7d5c5fee9e94"}
+2026-11-28T16:54:46.026904Z  INFO diskora_helper::socket: done uid=997 op="target_sessions"
+2026-11-28T16:54:47.046412Z  INFO diskora_helper::socket: request uid=997 op="target_sessions" request={"op":"target_sessions","name":"dsk-c-9d8c25aaf2e34a6a8f4f7d5c5fee9e94"}
+2026-11-28T16:54:47.046587Z  INFO diskora_helper::socket: done uid=997 op="target_sessions"
+2026-11-28T16:54:48.066238Z  INFO diskora_helper::socket: request uid=997 op="target_sessions" request={"op":"target_sessions","name":"dsk-c-9d8c25aaf2e34a6a8f4f7d5c5fee9e94"}
+2026-11-28T16:54:48.066418Z  INFO diskora_helper::socket: done uid=997 op="target_sessions"
+2026-11-28T16:54:49.086451Z  INFO diskora_helper::socket: request uid=997 op="target_sessions" request={"op":"target_sessions","name":"dsk-c-9d8c25aaf2e34a6a8f4f7d5c5fee9e94"}
+2026-11-28T16:54:49.086627Z  INFO diskora_helper::socket: done uid=997 op="target_sessions"
+2026-11-28T16:54:50.107921Z  INFO diskora_helper::socket: request uid=997 op="target_sessions" request={"op":"target_sessions","name":"dsk-c-9d8c25aaf2e34a6a8f4f7d5c5fee9e94"}
+2026-11-28T16:54:50.108088Z  INFO diskora_helper::socket: done uid=997 op="target_sessions"
+2026-11-28T16:54:51.127076Z  INFO diskora_helper::socket: request uid=997 op="target_sessions" request={"op":"target_sessions","name":"dsk-c-9d8c25aaf2e34a6a8f4f7d5c5fee9e94"}
+2026-11-28T16:54:51.127222Z  INFO diskora_helper::socket: done uid=997 op="target_sessions"
+2026-11-28T16:54:52.148243Z  INFO diskora_helper::socket: request uid=997 op="target_sessions" request={"op":"target_sessions","name":"dsk-c-9d8c25aaf2e34a6a8f4f7d5c5fee9e94"}
+2026-11-28T16:54:52.148429Z  INFO diskora_helper::socket: done uid=997 op="target_sessions"
+2026-11-28T16:54:53.168568Z  INFO diskora_helper::socket: request uid=997 op="target_sessions" request={"op":"target_sessions","name":"dsk-c-9d8c25aaf2e34a6a8f4f7d5c5fee9e94"}
+2026-11-28T16:54:53.168726Z  INFO diskora_helper::socket: done uid=997 op="target_sessions"
+2026-11-28T16:54:54.188298Z  INFO diskora_helper::socket: request uid=997 op="target_sessions" request={"op":"target_sessions","name":"dsk-c-9d8c25aaf2e34a6a8f4f7d5c5fee9e94"}
+2026-11-28T16:54:54.188473Z  INFO diskora_helper::socket: done uid=997 op="target_sessions"
+2026-11-28T16:54:55.209231Z  INFO diskora_helper::socket: request uid=997 op="target_sessions" request={"op":"target_sessions","name":"dsk-c-9d8c25aaf2e34a6a8f4f7d5c5fee9e94"}
+2026-11-28T16:54:55.209417Z  INFO diskora_helper::socket: done uid=997 op="target_sessions"
+2026-11-28T16:54:56.229650Z  INFO diskora_helper::socket: request uid=997 op="target_sessions" request={"op":"target_sessions","name":"dsk-c-9d8c25aaf2e34a6a8f4f7d5c5fee9e94"}
+2026-11-28T16:54:56.229841Z  INFO diskora_helper::socket: done uid=997 op="target_sessions"
+2026-11-28T16:54:57.251233Z  INFO diskora_helper::socket: request uid=997 op="target_sessions" request={"op":"target_sessions","name":"dsk-c-9d8c25aaf2e34a6a8f4f7d5c5fee9e94"}
+2026-11-28T16:54:57.251430Z  INFO diskora_helper::socket: done uid=997 op="target_sessions"
+2026-11-28T16:54:58.269723Z  INFO diskora_helper::socket: request uid=997 op="target_sessions" request={"op":"target_sessions","name":"dsk-c-9d8c25aaf2e34a6a8f4f7d5c5fee9e94"}
+2026-11-28T16:54:58.269925Z  INFO diskora_helper::socket: done uid=997 op="target_sessions"
+2026-11-28T16:54:59.289236Z  INFO diskora_helper::socket: request uid=997 op="target_sessions" request={"op":"target_sessions","name":"dsk-c-9d8c25aaf2e34a6a8f4f7d5c5fee9e94"}
+2026-11-28T16:54:59.289389Z  INFO diskora_helper::socket: done uid=997 op="target_sessions"
+2026-11-28T16:55:00.309275Z  INFO diskora_helper::socket: request uid=997 op="target_sessions" request={"op":"target_sessions","name":"dsk-c-9d8c25aaf2e34a6a8f4f7d5c5fee9e94"}
+2026-11-28T16:55:00.309455Z  INFO diskora_helper::socket: done uid=997 op="target_sessions"
+2026-11-28T16:55:01.328663Z  INFO diskora_helper::socket: request uid=997 op="target_sessions" request={"op":"target_sessions","name":"dsk-c-9d8c25aaf2e34a6a8f4f7d5c5fee9e94"}
+2026-11-28T16:55:01.328871Z  INFO diskora_helper::socket: done uid=997 op="target_sessions"
+2026-11-28T16:55:02.348535Z  INFO diskora_helper::socket: request uid=997 op="target_sessions" request={"op":"target_sessions","name":"dsk-c-9d8c25aaf2e34a6a8f4f7d5c5fee9e94"}
+2026-11-28T16:55:02.348697Z  INFO diskora_helper::socket: done uid=997 op="target_sessions"
+2026-11-28T16:55:03.368957Z  INFO diskora_helper::socket: request uid=997 op="target_sessions" request={"op":"target_sessions","name":"dsk-c-9d8c25aaf2e34a6a8f4f7d5c5fee9e94"}
+2026-11-28T16:55:03.369131Z  INFO diskora_helper::socket: done uid=997 op="target_sessions"
+2026-11-28T16:55:04.389207Z  INFO diskora_helper::socket: request uid=997 op="target_sessions" request={"op":"target_sessions","name":"dsk-c-9d8c25aaf2e34a6a8f4f7d5c5fee9e94"}
+2026-11-28T16:55:04.389366Z  INFO diskora_helper::socket: done uid=997 op="target_sessions"
+2026-11-28T16:55:05.409205Z  INFO diskora_helper::socket: request uid=997 op="target_sessions" request={"op":"target_sessions","name":"dsk-c-9d8c25aaf2e34a6a8f4f7d5c5fee9e94"}
+2026-11-28T16:55:05.409403Z  INFO diskora_helper::socket: done uid=997 op="target_sessions"
+2026-11-28T16:55:06.429906Z  INFO diskora_helper::socket: request uid=997 op="target_sessions" request={"op":"target_sessions","name":"dsk-c-9d8c25aaf2e34a6a8f4f7d5c5fee9e94"}
+2026-11-28T16:55:06.430051Z  INFO diskora_helper::socket: done uid=997 op="target_sessions"
+2026-11-28T16:55:07.449955Z  INFO diskora_helper::socket: request uid=997 op="target_sessions" request={"op":"target_sessions","name":"dsk-c-9d8c25aaf2e34a6a8f4f7d5c5fee9e94"}
+2026-11-28T16:55:07.450098Z  INFO diskora_helper::socket: done uid=997 op="target_sessions"
+2026-11-28T16:55:08.469868Z  INFO diskora_helper::socket: request uid=997 op="target_sessions" request={"op":"target_sessions","name":"dsk-c-9d8c25aaf2e34a6a8f4f7d5c5fee9e94"}
+2026-11-28T16:55:08.470056Z  INFO diskora_helper::socket: done uid=997 op="target_sessions"
+2026-11-28T16:55:09.490532Z  INFO diskora_helper::socket: request uid=997 op="target_sessions" request={"op":"target_sessions","name":"dsk-c-9d8c25aaf2e34a6a8f4f7d5c5fee9e94"}
+2026-11-28T16:55:09.490721Z  INFO diskora_helper::socket: done uid=997 op="target_sessions"
+2026-11-28T16:55:10.511579Z  INFO diskora_helper::socket: request uid=997 op="target_sessions" request={"op":"target_sessions","name":"dsk-c-9d8c25aaf2e34a6a8f4f7d5c5fee9e94"}
+2026-11-28T16:55:10.511744Z  INFO diskora_helper::socket: done uid=997 op="target_sessions"
+2026-11-28T16:55:11.532395Z  INFO diskora_helper::socket: request uid=997 op="target_sessions" request={"op":"target_sessions","name":"dsk-c-9d8c25aaf2e34a6a8f4f7d5c5fee9e94"}
+2026-11-28T16:55:11.532573Z  INFO diskora_helper::socket: done uid=997 op="target_sessions"
+2026-11-28T16:55:12.553248Z  INFO diskora_helper::socket: request uid=997 op="target_sessions" request={"op":"target_sessions","name":"dsk-c-9d8c25aaf2e34a6a8f4f7d5c5fee9e94"}
+2026-11-28T16:55:12.553406Z  INFO diskora_helper::socket: done uid=997 op="target_sessions"
+2026-11-28T16:55:13.573906Z  INFO diskora_helper::socket: request uid=997 op="target_sessions" request={"op":"target_sessions","name":"dsk-c-9d8c25aaf2e34a6a8f4f7d5c5fee9e94"}
+2026-11-28T16:55:13.574079Z  INFO diskora_helper::socket: done uid=997 op="target_sessions"
+2026-11-28T16:55:14.594154Z  INFO diskora_helper::socket: request uid=997 op="target_sessions" request={"op":"target_sessions","name":"dsk-c-9d8c25aaf2e34a6a8f4f7d5c5fee9e94"}
+2026-11-28T16:55:14.594318Z  INFO diskora_helper::socket: done uid=997 op="target_sessions"
+2026-11-28T16:55:15.615015Z  INFO diskora_helper::socket: request uid=997 op="target_sessions" request={"op":"target_sessions","name":"dsk-c-9d8c25aaf2e34a6a8f4f7d5c5fee9e94"}
+2026-11-28T16:55:15.615206Z  INFO diskora_helper::socket: done uid=997 op="target_sessions"
+2026-11-28T16:55:16.635902Z  INFO diskora_helper::socket: request uid=997 op="target_sessions" request={"op":"target_sessions","name":"dsk-c-9d8c25aaf2e34a6a8f4f7d5c5fee9e94"}
+2026-11-28T16:55:16.636043Z  INFO diskora_helper::socket: done uid=997 op="target_sessions"
+2026-11-28T16:55:17.655729Z  INFO diskora_helper::socket: request uid=997 op="target_sessions" request={"op":"target_sessions","name":"dsk-c-9d8c25aaf2e34a6a8f4f7d5c5fee9e94"}
+2026-11-28T16:55:17.655911Z  INFO diskora_helper::socket: done uid=997 op="target_sessions"
+2026-11-28T16:55:18.675644Z  INFO diskora_helper::socket: request uid=997 op="target_sessions" request={"op":"target_sessions","name":"dsk-c-9d8c25aaf2e34a6a8f4f7d5c5fee9e94"}
+2026-11-28T16:55:18.675818Z  INFO diskora_helper::socket: done uid=997 op="target_sessions"
+2026-11-28T16:55:19.696911Z  INFO diskora_helper::socket: request uid=997 op="target_sessions" request={"op":"target_sessions","name":"dsk-c-9d8c25aaf2e34a6a8f4f7d5c5fee9e94"}
+2026-11-28T16:55:19.697069Z  INFO diskora_helper::socket: done uid=997 op="target_sessions"
+2026-11-28T16:55:20.717937Z  INFO diskora_helper::socket: request uid=997 op="target_sessions" request={"op":"target_sessions","name":"dsk-c-9d8c25aaf2e34a6a8f4f7d5c5fee9e94"}
+2026-11-28T16:55:20.718096Z  INFO diskora_helper::socket: done uid=997 op="target_sessions"
+2026-11-28T16:55:21.737962Z  INFO diskora_helper::socket: request uid=997 op="target_sessions" request={"op":"target_sessions","name":"dsk-c-9d8c25aaf2e34a6a8f4f7d5c5fee9e94"}
+2026-11-28T16:55:21.738117Z  INFO diskora_helper::socket: done uid=997 op="target_sessions"
+2026-11-28T16:55:22.758103Z  INFO diskora_helper::socket: request uid=997 op="target_sessions" request={"op":"target_sessions","name":"dsk-c-9d8c25aaf2e34a6a8f4f7d5c5fee9e94"}
+2026-11-28T16:55:22.758275Z  INFO diskora_helper::socket: done uid=997 op="target_sessions"
+2026-11-28T16:55:23.779923Z  INFO diskora_helper::socket: request uid=997 op="target_sessions" request={"op":"target_sessions","name":"dsk-c-9d8c25aaf2e34a6a8f4f7d5c5fee9e94"}
+2026-11-28T16:55:23.780062Z  INFO diskora_helper::socket: done uid=997 op="target_sessions"
+2026-11-28T16:55:24.799068Z  INFO diskora_helper::socket: request uid=997 op="target_sessions" request={"op":"target_sessions","name":"dsk-c-9d8c25aaf2e34a6a8f4f7d5c5fee9e94"}
+2026-11-28T16:55:24.799233Z  INFO diskora_helper::socket: done uid=997 op="target_sessions"
+2026-11-28T16:55:24.820233Z  INFO diskora_helper::socket: request uid=997 op="target_remove" request={"op":"target_remove","name":"dsk-c-9d8c25aaf2e34a6a8f4f7d5c5fee9e94"}
+2026-11-28T16:55:24.841931Z  INFO diskora_helper::socket: done uid=997 op="target_remove"
+2026-11-28T16:55:24.842139Z  INFO diskora_helper::socket: request uid=997 op="volume_remove" request={"op":"volume_remove","volume":{"name":"dsk-c-9d8c25aaf2e34a6a8f4f7d5c5fee9e94","uuid":"pcuc7f-GTAM-MPpv-hw6n-YJxa-BGq3-ew0GfP"}}
+2026-11-28T16:55:24.907472Z  INFO diskora_helper::socket: done uid=997 op="volume_remove"
+2026-11-28T16:55:40.213904Z  INFO diskora_helper::socket: request uid=997 op="pool_status" request={"op":"pool_status"}
+2026-11-28T16:55:40.235237Z  INFO diskora_helper::socket: done uid=997 op="pool_status"
+2026-11-28T16:55:40.236970Z  INFO diskora_helper::socket: request uid=997 op="volume_snapshot" request={"op":"volume_snapshot","source":{"name":"dsk-v-1d96eb65bfb84cfdaf3f2c7b0f0db419","uuid":"4Hxcty-oIJ4-9s46-SGWj-ayLO-VQBg-EcAWiv"},"name":"dsk-c-205f67935fee4049933b382b387d8ba3"}
+2026-11-28T16:55:40.466429Z  INFO diskora_helper::socket: done uid=997 op="volume_snapshot"
+2026-11-28T16:55:40.469305Z  INFO diskora_helper::socket: request uid=997 op="target_ensure" request=target=dsk-c-205f67935fee4049933b382b387d8ba3 volume=dsk-c-205f67935fee4049933b382b387d8ba3 initiator=iqn.2026-11.invalid.diskora:client-525400d50302 chap_user=client-525400d50302
+2026-11-28T16:55:40.494195Z  INFO diskora_helper::socket: done uid=997 op="target_ensure"
+2026-11-28T16:55:46.054653Z  INFO diskora_helper::socket: request uid=997 op="target_sessions" request={"op":"target_sessions","name":"dsk-c-205f67935fee4049933b382b387d8ba3"}
+2026-11-28T16:55:46.054865Z  INFO diskora_helper::socket: done uid=997 op="target_sessions"
+2026-11-28T16:55:53.945791Z  INFO diskora_helper::socket: request uid=997 op="pool_status" request={"op":"pool_status"}
+2026-11-28T16:55:53.967148Z  INFO diskora_helper::socket: done uid=997 op="pool_status"
+2026-11-28T16:55:53.969156Z  INFO diskora_helper::socket: request uid=997 op="volume_snapshot" request={"op":"volume_snapshot","source":{"name":"dsk-v-5a34004d93384bcf9b785605d0d39f8e","uuid":"ptpOSS-fcgX-hB51-L714-212P-9YGw-6drBxT"},"name":"dsk-c-6242641ee70641f0a3a316da2db38c45"}
+2026-11-28T16:55:54.178254Z  INFO diskora_helper::socket: done uid=997 op="volume_snapshot"
+2026-11-28T16:55:54.180661Z  INFO diskora_helper::socket: request uid=997 op="target_ensure" request=target=dsk-c-6242641ee70641f0a3a316da2db38c45 volume=dsk-c-6242641ee70641f0a3a316da2db38c45 initiator=iqn.2026-11.invalid.diskora:client-525400d50301 chap_user=client-525400d50301
+2026-11-28T16:55:54.205148Z  INFO diskora_helper::socket: done uid=997 op="target_ensure"
+2026-11-28T16:56:00.250319Z  INFO diskora_helper::socket: request uid=997 op="target_sessions" request={"op":"target_sessions","name":"dsk-c-6242641ee70641f0a3a316da2db38c45"}
+2026-11-28T16:56:00.250496Z  INFO diskora_helper::socket: done uid=997 op="target_sessions"
+2026-11-28T16:56:00.268148Z  INFO diskora_helper::socket: request uid=997 op="target_sessions" request={"op":"target_sessions","name":"dsk-c-6242641ee70641f0a3a316da2db38c45"}
+2026-11-28T16:56:00.268255Z  INFO diskora_helper::socket: done uid=997 op="target_sessions"
+2026-11-28T16:56:00.395924Z  INFO diskora_helper::socket: request uid=997 op="target_sessions" request={"op":"target_sessions","name":"dsk-c-6242641ee70641f0a3a316da2db38c45"}
+2026-11-28T16:56:00.396057Z  INFO diskora_helper::socket: done uid=997 op="target_sessions"
+2026-11-28T16:56:01.418979Z  INFO diskora_helper::socket: request uid=997 op="target_sessions" request={"op":"target_sessions","name":"dsk-c-6242641ee70641f0a3a316da2db38c45"}
+2026-11-28T16:56:01.419129Z  INFO diskora_helper::socket: done uid=997 op="target_sessions"
+2026-11-28T16:56:02.437439Z  INFO diskora_helper::socket: request uid=997 op="target_sessions" request={"op":"target_sessions","name":"dsk-c-6242641ee70641f0a3a316da2db38c45"}
+2026-11-28T16:56:02.437595Z  INFO diskora_helper::socket: done uid=997 op="target_sessions"
+2026-11-28T16:56:03.457440Z  INFO diskora_helper::socket: request uid=997 op="target_sessions" request={"op":"target_sessions","name":"dsk-c-6242641ee70641f0a3a316da2db38c45"}
+2026-11-28T16:56:03.457594Z  INFO diskora_helper::socket: done uid=997 op="target_sessions"
+2026-11-28T16:56:04.477429Z  INFO diskora_helper::socket: request uid=997 op="target_sessions" request={"op":"target_sessions","name":"dsk-c-6242641ee70641f0a3a316da2db38c45"}
+2026-11-28T16:56:04.477609Z  INFO diskora_helper::socket: done uid=997 op="target_sessions"
+2026-11-28T16:56:05.496210Z  INFO diskora_helper::socket: request uid=997 op="target_sessions" request={"op":"target_sessions","name":"dsk-c-6242641ee70641f0a3a316da2db38c45"}
+2026-11-28T16:56:05.496368Z  INFO diskora_helper::socket: done uid=997 op="target_sessions"
+2026-11-28T16:56:06.516517Z  INFO diskora_helper::socket: request uid=997 op="target_sessions" request={"op":"target_sessions","name":"dsk-c-6242641ee70641f0a3a316da2db38c45"}
+2026-11-28T16:56:06.516702Z  INFO diskora_helper::socket: done uid=997 op="target_sessions"
+2026-11-28T16:56:07.536506Z  INFO diskora_helper::socket: request uid=997 op="target_sessions" request={"op":"target_sessions","name":"dsk-c-6242641ee70641f0a3a316da2db38c45"}
+2026-11-28T16:56:07.536700Z  INFO diskora_helper::socket: done uid=997 op="target_sessions"
+2026-11-28T16:56:08.557482Z  INFO diskora_helper::socket: request uid=997 op="target_sessions" request={"op":"target_sessions","name":"dsk-c-6242641ee70641f0a3a316da2db38c45"}
+2026-11-28T16:56:08.557663Z  INFO diskora_helper::socket: done uid=997 op="target_sessions"
+2026-11-28T16:56:09.576698Z  INFO diskora_helper::socket: request uid=997 op="target_sessions" request={"op":"target_sessions","name":"dsk-c-6242641ee70641f0a3a316da2db38c45"}
+2026-11-28T16:56:09.576896Z  INFO diskora_helper::socket: done uid=997 op="target_sessions"
+2026-11-28T16:56:10.597373Z  INFO diskora_helper::socket: request uid=997 op="target_sessions" request={"op":"target_sessions","name":"dsk-c-6242641ee70641f0a3a316da2db38c45"}
+2026-11-28T16:56:10.597528Z  INFO diskora_helper::socket: done uid=997 op="target_sessions"
+2026-11-28T16:56:11.617227Z  INFO diskora_helper::socket: request uid=997 op="target_sessions" request={"op":"target_sessions","name":"dsk-c-6242641ee70641f0a3a316da2db38c45"}
+2026-11-28T16:56:11.617407Z  INFO diskora_helper::socket: done uid=997 op="target_sessions"
+2026-11-28T16:56:12.637106Z  INFO diskora_helper::socket: request uid=997 op="target_sessions" request={"op":"target_sessions","name":"dsk-c-6242641ee70641f0a3a316da2db38c45"}
+2026-11-28T16:56:12.637307Z  INFO diskora_helper::socket: done uid=997 op="target_sessions"
+2026-11-28T16:56:13.657007Z  INFO diskora_helper::socket: request uid=997 op="target_sessions" request={"op":"target_sessions","name":"dsk-c-6242641ee70641f0a3a316da2db38c45"}
+2026-11-28T16:56:13.657186Z  INFO diskora_helper::socket: done uid=997 op="target_sessions"
+2026-11-28T16:56:14.676523Z  INFO diskora_helper::socket: request uid=997 op="target_sessions" request={"op":"target_sessions","name":"dsk-c-6242641ee70641f0a3a316da2db38c45"}
+2026-11-28T16:56:14.676698Z  INFO diskora_helper::socket: done uid=997 op="target_sessions"
+2026-11-28T16:56:15.695560Z  INFO diskora_helper::socket: request uid=997 op="target_sessions" request={"op":"target_sessions","name":"dsk-c-6242641ee70641f0a3a316da2db38c45"}
+2026-11-28T16:56:15.695713Z  INFO diskora_helper::socket: done uid=997 op="target_sessions"
+2026-11-28T16:56:16.714611Z  INFO diskora_helper::socket: request uid=997 op="target_sessions" request={"op":"target_sessions","name":"dsk-c-6242641ee70641f0a3a316da2db38c45"}
+2026-11-28T16:56:16.714795Z  INFO diskora_helper::socket: done uid=997 op="target_sessions"
+2026-11-28T16:56:17.734131Z  INFO diskora_helper::socket: request uid=997 op="target_sessions" request={"op":"target_sessions","name":"dsk-c-6242641ee70641f0a3a316da2db38c45"}
+2026-11-28T16:56:17.734315Z  INFO diskora_helper::socket: done uid=997 op="target_sessions"
+2026-11-28T16:56:18.754004Z  INFO diskora_helper::socket: request uid=997 op="target_sessions" request={"op":"target_sessions","name":"dsk-c-6242641ee70641f0a3a316da2db38c45"}
+2026-11-28T16:56:18.754163Z  INFO diskora_helper::socket: done uid=997 op="target_sessions"
+2026-11-28T16:56:19.773352Z  INFO diskora_helper::socket: request uid=997 op="target_sessions" request={"op":"target_sessions","name":"dsk-c-6242641ee70641f0a3a316da2db38c45"}
+2026-11-28T16:56:19.773494Z  INFO diskora_helper::socket: done uid=997 op="target_sessions"
+2026-11-28T16:56:20.793374Z  INFO diskora_helper::socket: request uid=997 op="target_sessions" request={"op":"target_sessions","name":"dsk-c-6242641ee70641f0a3a316da2db38c45"}
+2026-11-28T16:56:20.793608Z  INFO diskora_helper::socket: done uid=997 op="target_sessions"
+2026-11-28T16:56:21.813084Z  INFO diskora_helper::socket: request uid=997 op="target_sessions" request={"op":"target_sessions","name":"dsk-c-6242641ee70641f0a3a316da2db38c45"}
+2026-11-28T16:56:21.813225Z  INFO diskora_helper::socket: done uid=997 op="target_sessions"
+2026-11-28T16:56:22.832639Z  INFO diskora_helper::socket: request uid=997 op="target_sessions" request={"op":"target_sessions","name":"dsk-c-6242641ee70641f0a3a316da2db38c45"}
+2026-11-28T16:56:22.832835Z  INFO diskora_helper::socket: done uid=997 op="target_sessions"
+2026-11-28T16:56:23.852547Z  INFO diskora_helper::socket: request uid=997 op="target_sessions" request={"op":"target_sessions","name":"dsk-c-6242641ee70641f0a3a316da2db38c45"}
+2026-11-28T16:56:23.852713Z  INFO diskora_helper::socket: done uid=997 op="target_sessions"
+2026-11-28T16:56:24.872504Z  INFO diskora_helper::socket: request uid=997 op="target_sessions" request={"op":"target_sessions","name":"dsk-c-6242641ee70641f0a3a316da2db38c45"}
+2026-11-28T16:56:24.872774Z  INFO diskora_helper::socket: done uid=997 op="target_sessions"
+2026-11-28T16:56:25.892670Z  INFO diskora_helper::socket: request uid=997 op="target_sessions" request={"op":"target_sessions","name":"dsk-c-6242641ee70641f0a3a316da2db38c45"}
+2026-11-28T16:56:25.892840Z  INFO diskora_helper::socket: done uid=997 op="target_sessions"
+2026-11-28T16:56:26.915946Z  INFO diskora_helper::socket: request uid=997 op="target_sessions" request={"op":"target_sessions","name":"dsk-c-6242641ee70641f0a3a316da2db38c45"}
+2026-11-28T16:56:26.916118Z  INFO diskora_helper::socket: done uid=997 op="target_sessions"
+2026-11-28T16:56:27.934108Z  INFO diskora_helper::socket: request uid=997 op="target_sessions" request={"op":"target_sessions","name":"dsk-c-6242641ee70641f0a3a316da2db38c45"}
+2026-11-28T16:56:27.934236Z  INFO diskora_helper::socket: done uid=997 op="target_sessions"
+2026-11-28T16:56:28.954213Z  INFO diskora_helper::socket: request uid=997 op="target_sessions" request={"op":"target_sessions","name":"dsk-c-6242641ee70641f0a3a316da2db38c45"}
+2026-11-28T16:56:28.954365Z  INFO diskora_helper::socket: done uid=997 op="target_sessions"
+2026-11-28T16:56:29.973970Z  INFO diskora_helper::socket: request uid=997 op="target_sessions" request={"op":"target_sessions","name":"dsk-c-6242641ee70641f0a3a316da2db38c45"}
+2026-11-28T16:56:29.974131Z  INFO diskora_helper::socket: done uid=997 op="target_sessions"
+2026-11-28T16:56:30.994424Z  INFO diskora_helper::socket: request uid=997 op="target_sessions" request={"op":"target_sessions","name":"dsk-c-6242641ee70641f0a3a316da2db38c45"}
+2026-11-28T16:56:30.994620Z  INFO diskora_helper::socket: done uid=997 op="target_sessions"
+2026-11-28T16:56:32.013877Z  INFO diskora_helper::socket: request uid=997 op="target_sessions" request={"op":"target_sessions","name":"dsk-c-6242641ee70641f0a3a316da2db38c45"}
+2026-11-28T16:56:32.014046Z  INFO diskora_helper::socket: done uid=997 op="target_sessions"
+2026-11-28T16:56:33.034894Z  INFO diskora_helper::socket: request uid=997 op="target_sessions" request={"op":"target_sessions","name":"dsk-c-6242641ee70641f0a3a316da2db38c45"}
+2026-11-28T16:56:33.035078Z  INFO diskora_helper::socket: done uid=997 op="target_sessions"
+2026-11-28T16:56:34.054302Z  INFO diskora_helper::socket: request uid=997 op="target_sessions" request={"op":"target_sessions","name":"dsk-c-6242641ee70641f0a3a316da2db38c45"}
+2026-11-28T16:56:34.054440Z  INFO diskora_helper::socket: done uid=997 op="target_sessions"
+2026-11-28T16:56:35.073971Z  INFO diskora_helper::socket: request uid=997 op="target_sessions" request={"op":"target_sessions","name":"dsk-c-6242641ee70641f0a3a316da2db38c45"}
+2026-11-28T16:56:35.074111Z  INFO diskora_helper::socket: done uid=997 op="target_sessions"
+2026-11-28T16:56:36.094473Z  INFO diskora_helper::socket: request uid=997 op="target_sessions" request={"op":"target_sessions","name":"dsk-c-6242641ee70641f0a3a316da2db38c45"}
+2026-11-28T16:56:36.094616Z  INFO diskora_helper::socket: done uid=997 op="target_sessions"
+2026-11-28T16:56:37.114985Z  INFO diskora_helper::socket: request uid=997 op="target_sessions" request={"op":"target_sessions","name":"dsk-c-6242641ee70641f0a3a316da2db38c45"}
+2026-11-28T16:56:37.115156Z  INFO diskora_helper::socket: done uid=997 op="target_sessions"
+2026-11-28T16:56:38.134283Z  INFO diskora_helper::socket: request uid=997 op="target_sessions" request={"op":"target_sessions","name":"dsk-c-6242641ee70641f0a3a316da2db38c45"}
+2026-11-28T16:56:38.134445Z  INFO diskora_helper::socket: done uid=997 op="target_sessions"
+2026-11-28T16:56:39.154250Z  INFO diskora_helper::socket: request uid=997 op="target_sessions" request={"op":"target_sessions","name":"dsk-c-6242641ee70641f0a3a316da2db38c45"}
+2026-11-28T16:56:39.154393Z  INFO diskora_helper::socket: done uid=997 op="target_sessions"
+2026-11-28T16:56:40.174174Z  INFO diskora_helper::socket: request uid=997 op="target_sessions" request={"op":"target_sessions","name":"dsk-c-6242641ee70641f0a3a316da2db38c45"}
+2026-11-28T16:56:40.174351Z  INFO diskora_helper::socket: done uid=997 op="target_sessions"
+2026-11-28T16:56:47.930231Z  INFO diskora_helper::socket: request uid=997 op="target_remove" request={"op":"target_remove","name":"dsk-c-6242641ee70641f0a3a316da2db38c45"}
+2026-11-28T16:56:47.946474Z  INFO diskora_helper::socket: done uid=997 op="target_remove"
+2026-11-28T16:56:47.946801Z  INFO diskora_helper::socket: request uid=997 op="volume_remove" request={"op":"volume_remove","volume":{"name":"dsk-c-6242641ee70641f0a3a316da2db38c45","uuid":"XoqAL6-bbXA-G2aD-56Jy-3RNh-qEZr-h52CPS"}}
+2026-11-28T16:56:48.026036Z  INFO diskora_helper::socket: done uid=997 op="volume_remove"
+2026-11-28T16:56:48.028874Z  INFO diskora_helper::socket: request uid=997 op="pool_status" request={"op":"pool_status"}
+2026-11-28T16:56:48.057094Z  INFO diskora_helper::socket: done uid=997 op="pool_status"
+2026-11-28T16:56:48.060684Z  INFO diskora_helper::socket: request uid=997 op="volume_snapshot" request={"op":"volume_snapshot","source":{"name":"dsk-v-5a34004d93384bcf9b785605d0d39f8e","uuid":"ptpOSS-fcgX-hB51-L714-212P-9YGw-6drBxT"},"name":"dsk-c-74e91f6c8ed44c198598eb29b81baa4a"}
+2026-11-28T16:56:48.284255Z  INFO diskora_helper::socket: done uid=997 op="volume_snapshot"
+2026-11-28T16:56:48.286661Z  INFO diskora_helper::socket: request uid=997 op="target_ensure" request=target=dsk-c-74e91f6c8ed44c198598eb29b81baa4a volume=dsk-c-74e91f6c8ed44c198598eb29b81baa4a initiator=iqn.2026-11.invalid.diskora:client-525400d50301 chap_user=client-525400d50301
+2026-11-28T16:56:48.312146Z  INFO diskora_helper::socket: done uid=997 op="target_ensure"
+2026-11-28T16:56:54.242129Z  INFO diskora_helper::socket: request uid=997 op="target_sessions" request={"op":"target_sessions","name":"dsk-c-74e91f6c8ed44c198598eb29b81baa4a"}
+2026-11-28T16:56:54.242295Z  INFO diskora_helper::socket: done uid=997 op="target_sessions"
+2026-11-28T16:56:54.259785Z  INFO diskora_helper::socket: request uid=997 op="target_sessions" request={"op":"target_sessions","name":"dsk-c-74e91f6c8ed44c198598eb29b81baa4a"}
+2026-11-28T16:56:54.259961Z  INFO diskora_helper::socket: done uid=997 op="target_sessions"
+2026-11-28T16:56:54.410815Z  INFO diskora_helper::socket: request uid=997 op="cache_status" request={"op":"cache_status"}
+2026-11-28T16:56:54.432868Z  INFO diskora_helper::socket: done uid=997 op="cache_status"
+2026-11-28T16:56:54.439757Z  INFO diskora_helper::socket: request uid=997 op="cache_status" request={"op":"cache_status"}
+2026-11-28T16:56:54.456739Z  INFO diskora_helper::socket: done uid=997 op="cache_status"
+2026-11-28T16:56:54.459456Z  INFO diskora_helper::socket: request uid=997 op="cache_attach" request={"op":"cache_attach"}
+2026-11-28T16:56:54.730899Z  INFO diskora_helper::lvm: pool data converted target=dskrh/pool op=lvconvert --yes --type cache --cachevol dskrh/nvme --cachemode writethrough
+2026-11-28T16:56:54.749746Z  INFO diskora_helper::socket: done uid=997 op="cache_attach"
+2026-11-28T16:56:54.774636Z  INFO diskora_helper::socket: request uid=997 op="cache_status" request={"op":"cache_status"}
+2026-11-28T16:56:54.796976Z  INFO diskora_helper::socket: done uid=997 op="cache_status"
+2026-11-28T16:56:54.829183Z  INFO diskora_helper::socket: request uid=997 op="cache_status" request={"op":"cache_status"}
+2026-11-28T16:56:54.850836Z  INFO diskora_helper::socket: done uid=997 op="cache_status"
+2026-11-28T16:57:02.599316Z  INFO diskora_helper::socket: request uid=997 op="target_remove" request={"op":"target_remove","name":"dsk-c-74e91f6c8ed44c198598eb29b81baa4a"}
+2026-11-28T16:57:02.599584Z  WARN diskora_helper::socket: failed uid=997 op="target_remove" code="busy" iqn.2026-11.invalid.diskora:client-525400d50301 still logged in to dsk-c-74e91f6c8ed44c198598eb29b81baa4a
+2026-11-28T16:57:09.919260Z  INFO diskora_helper::socket: request uid=997 op="target_remove" request={"op":"target_remove","name":"dsk-c-74e91f6c8ed44c198598eb29b81baa4a"}
+2026-11-28T16:57:09.919491Z  WARN diskora_helper::socket: failed uid=997 op="target_remove" code="busy" iqn.2026-11.invalid.diskora:client-525400d50301 still logged in to dsk-c-74e91f6c8ed44c198598eb29b81baa4a
+2026-11-28T16:57:17.280179Z  INFO diskora_helper::socket: request uid=997 op="target_remove" request={"op":"target_remove","name":"dsk-c-74e91f6c8ed44c198598eb29b81baa4a"}
+2026-11-28T16:57:17.280455Z  WARN diskora_helper::socket: failed uid=997 op="target_remove" code="busy" iqn.2026-11.invalid.diskora:client-525400d50301 still logged in to dsk-c-74e91f6c8ed44c198598eb29b81baa4a
+2026-11-28T16:57:24.637355Z  INFO diskora_helper::socket: request uid=997 op="target_remove" request={"op":"target_remove","name":"dsk-c-74e91f6c8ed44c198598eb29b81baa4a"}
+2026-11-28T16:57:24.637640Z  WARN diskora_helper::socket: failed uid=997 op="target_remove" code="busy" iqn.2026-11.invalid.diskora:client-525400d50301 still logged in to dsk-c-74e91f6c8ed44c198598eb29b81baa4a
+2026-11-28T16:57:31.998361Z  INFO diskora_helper::socket: request uid=997 op="target_remove" request={"op":"target_remove","name":"dsk-c-74e91f6c8ed44c198598eb29b81baa4a"}
+2026-11-28T16:57:31.998666Z  WARN diskora_helper::socket: failed uid=997 op="target_remove" code="busy" iqn.2026-11.invalid.diskora:client-525400d50301 still logged in to dsk-c-74e91f6c8ed44c198598eb29b81baa4a
+2026-11-28T16:57:39.358496Z  INFO diskora_helper::socket: request uid=997 op="target_remove" request={"op":"target_remove","name":"dsk-c-74e91f6c8ed44c198598eb29b81baa4a"}
+2026-11-28T16:57:39.373978Z  INFO diskora_helper::socket: done uid=997 op="target_remove"
+2026-11-28T16:57:39.374288Z  INFO diskora_helper::socket: request uid=997 op="volume_remove" request={"op":"volume_remove","volume":{"name":"dsk-c-74e91f6c8ed44c198598eb29b81baa4a","uuid":"uoAVk9-3xRN-JBcO-Hnpe-WolK-TOVZ-6nzqCj"}}
+2026-11-28T16:57:39.581932Z  INFO diskora_helper::socket: done uid=997 op="volume_remove"
+2026-11-28T16:57:39.588331Z  INFO diskora_helper::socket: request uid=997 op="pool_status" request={"op":"pool_status"}
+2026-11-28T16:57:39.612051Z  INFO diskora_helper::socket: done uid=997 op="pool_status"
+2026-11-28T16:57:39.613912Z  INFO diskora_helper::socket: request uid=997 op="volume_snapshot" request={"op":"volume_snapshot","source":{"name":"dsk-v-5a34004d93384bcf9b785605d0d39f8e","uuid":"ptpOSS-fcgX-hB51-L714-212P-9YGw-6drBxT"},"name":"dsk-c-8ef3522e6e5e448984b3d0e15887f728"}
+2026-11-28T16:57:39.962238Z  INFO diskora_helper::socket: done uid=997 op="volume_snapshot"
+2026-11-28T16:57:39.966222Z  INFO diskora_helper::socket: request uid=997 op="target_ensure" request=target=dsk-c-8ef3522e6e5e448984b3d0e15887f728 volume=dsk-c-8ef3522e6e5e448984b3d0e15887f728 initiator=iqn.2026-11.invalid.diskora:client-525400d50301 chap_user=client-525400d50301
+2026-11-28T16:57:39.991194Z  INFO diskora_helper::socket: done uid=997 op="target_ensure"
+2026-11-28T16:57:46.014894Z  INFO diskora_helper::socket: request uid=997 op="target_sessions" request={"op":"target_sessions","name":"dsk-c-8ef3522e6e5e448984b3d0e15887f728"}
+2026-11-28T16:57:46.015051Z  INFO diskora_helper::socket: done uid=997 op="target_sessions"
+2026-11-28T16:57:46.145515Z  INFO diskora_helper::socket: request uid=997 op="target_sessions" request={"op":"target_sessions","name":"dsk-c-8ef3522e6e5e448984b3d0e15887f728"}
+2026-11-28T16:57:46.145651Z  INFO diskora_helper::socket: done uid=997 op="target_sessions"
+2026-11-28T16:57:47.165591Z  INFO diskora_helper::socket: request uid=997 op="target_sessions" request={"op":"target_sessions","name":"dsk-c-8ef3522e6e5e448984b3d0e15887f728"}
+2026-11-28T16:57:47.165799Z  INFO diskora_helper::socket: done uid=997 op="target_sessions"
+2026-11-28T16:57:48.185246Z  INFO diskora_helper::socket: request uid=997 op="target_sessions" request={"op":"target_sessions","name":"dsk-c-8ef3522e6e5e448984b3d0e15887f728"}
+2026-11-28T16:57:48.185398Z  INFO diskora_helper::socket: done uid=997 op="target_sessions"
+2026-11-28T16:57:49.205100Z  INFO diskora_helper::socket: request uid=997 op="target_sessions" request={"op":"target_sessions","name":"dsk-c-8ef3522e6e5e448984b3d0e15887f728"}
+2026-11-28T16:57:49.205292Z  INFO diskora_helper::socket: done uid=997 op="target_sessions"
+2026-11-28T16:57:50.225391Z  INFO diskora_helper::socket: request uid=997 op="target_sessions" request={"op":"target_sessions","name":"dsk-c-8ef3522e6e5e448984b3d0e15887f728"}
+2026-11-28T16:57:50.225587Z  INFO diskora_helper::socket: done uid=997 op="target_sessions"
+2026-11-28T16:57:51.246079Z  INFO diskora_helper::socket: request uid=997 op="target_sessions" request={"op":"target_sessions","name":"dsk-c-8ef3522e6e5e448984b3d0e15887f728"}
+2026-11-28T16:57:51.246260Z  INFO diskora_helper::socket: done uid=997 op="target_sessions"
+2026-11-28T16:57:52.265372Z  INFO diskora_helper::socket: request uid=997 op="target_sessions" request={"op":"target_sessions","name":"dsk-c-8ef3522e6e5e448984b3d0e15887f728"}
+2026-11-28T16:57:52.265524Z  INFO diskora_helper::socket: done uid=997 op="target_sessions"
+2026-11-28T16:57:53.284892Z  INFO diskora_helper::socket: request uid=997 op="target_sessions" request={"op":"target_sessions","name":"dsk-c-8ef3522e6e5e448984b3d0e15887f728"}
+2026-11-28T16:57:53.285073Z  INFO diskora_helper::socket: done uid=997 op="target_sessions"
+2026-11-28T16:57:54.306533Z  INFO diskora_helper::socket: request uid=997 op="target_sessions" request={"op":"target_sessions","name":"dsk-c-8ef3522e6e5e448984b3d0e15887f728"}
+2026-11-28T16:57:54.306717Z  INFO diskora_helper::socket: done uid=997 op="target_sessions"
+2026-11-28T16:57:55.325802Z  INFO diskora_helper::socket: request uid=997 op="target_sessions" request={"op":"target_sessions","name":"dsk-c-8ef3522e6e5e448984b3d0e15887f728"}
+2026-11-28T16:57:55.325986Z  INFO diskora_helper::socket: done uid=997 op="target_sessions"
+2026-11-28T16:57:56.346504Z  INFO diskora_helper::socket: request uid=997 op="target_sessions" request={"op":"target_sessions","name":"dsk-c-8ef3522e6e5e448984b3d0e15887f728"}
+2026-11-28T16:57:56.346674Z  INFO diskora_helper::socket: done uid=997 op="target_sessions"
+2026-11-28T16:57:57.367986Z  INFO diskora_helper::socket: request uid=997 op="target_sessions" request={"op":"target_sessions","name":"dsk-c-8ef3522e6e5e448984b3d0e15887f728"}
+2026-11-28T16:57:57.368135Z  INFO diskora_helper::socket: done uid=997 op="target_sessions"
+2026-11-28T16:57:58.387933Z  INFO diskora_helper::socket: request uid=997 op="target_sessions" request={"op":"target_sessions","name":"dsk-c-8ef3522e6e5e448984b3d0e15887f728"}
+2026-11-28T16:57:58.388135Z  INFO diskora_helper::socket: done uid=997 op="target_sessions"
+2026-11-28T16:57:59.411535Z  INFO diskora_helper::socket: request uid=997 op="target_sessions" request={"op":"target_sessions","name":"dsk-c-8ef3522e6e5e448984b3d0e15887f728"}
+2026-11-28T16:57:59.411711Z  INFO diskora_helper::socket: done uid=997 op="target_sessions"
+2026-11-28T16:58:00.432187Z  INFO diskora_helper::socket: request uid=997 op="target_sessions" request={"op":"target_sessions","name":"dsk-c-8ef3522e6e5e448984b3d0e15887f728"}
+2026-11-28T16:58:00.432355Z  INFO diskora_helper::socket: done uid=997 op="target_sessions"
+2026-11-28T16:58:01.451246Z  INFO diskora_helper::socket: request uid=997 op="target_sessions" request={"op":"target_sessions","name":"dsk-c-8ef3522e6e5e448984b3d0e15887f728"}
+2026-11-28T16:58:01.451399Z  INFO diskora_helper::socket: done uid=997 op="target_sessions"
+2026-11-28T16:58:02.470358Z  INFO diskora_helper::socket: request uid=997 op="target_sessions" request={"op":"target_sessions","name":"dsk-c-8ef3522e6e5e448984b3d0e15887f728"}
+2026-11-28T16:58:02.470526Z  INFO diskora_helper::socket: done uid=997 op="target_sessions"
+2026-11-28T16:58:03.489563Z  INFO diskora_helper::socket: request uid=997 op="target_sessions" request={"op":"target_sessions","name":"dsk-c-8ef3522e6e5e448984b3d0e15887f728"}
+2026-11-28T16:58:03.489732Z  INFO diskora_helper::socket: done uid=997 op="target_sessions"
+2026-11-28T16:58:04.509299Z  INFO diskora_helper::socket: request uid=997 op="target_sessions" request={"op":"target_sessions","name":"dsk-c-8ef3522e6e5e448984b3d0e15887f728"}
+2026-11-28T16:58:04.509435Z  INFO diskora_helper::socket: done uid=997 op="target_sessions"
+2026-11-28T16:58:05.529055Z  INFO diskora_helper::socket: request uid=997 op="target_sessions" request={"op":"target_sessions","name":"dsk-c-8ef3522e6e5e448984b3d0e15887f728"}
+2026-11-28T16:58:05.529227Z  INFO diskora_helper::socket: done uid=997 op="target_sessions"
+2026-11-28T16:58:06.548526Z  INFO diskora_helper::socket: request uid=997 op="target_sessions" request={"op":"target_sessions","name":"dsk-c-8ef3522e6e5e448984b3d0e15887f728"}
+2026-11-28T16:58:06.548682Z  INFO diskora_helper::socket: done uid=997 op="target_sessions"
+2026-11-28T16:58:07.567593Z  INFO diskora_helper::socket: request uid=997 op="target_sessions" request={"op":"target_sessions","name":"dsk-c-8ef3522e6e5e448984b3d0e15887f728"}
+2026-11-28T16:58:07.567753Z  INFO diskora_helper::socket: done uid=997 op="target_sessions"
+2026-11-28T16:58:08.587414Z  INFO diskora_helper::socket: request uid=997 op="target_sessions" request={"op":"target_sessions","name":"dsk-c-8ef3522e6e5e448984b3d0e15887f728"}
+2026-11-28T16:58:08.587591Z  INFO diskora_helper::socket: done uid=997 op="target_sessions"
+2026-11-28T16:58:09.606671Z  INFO diskora_helper::socket: request uid=997 op="target_sessions" request={"op":"target_sessions","name":"dsk-c-8ef3522e6e5e448984b3d0e15887f728"}
+2026-11-28T16:58:09.606845Z  INFO diskora_helper::socket: done uid=997 op="target_sessions"
+2026-11-28T16:58:10.626253Z  INFO diskora_helper::socket: request uid=997 op="target_sessions" request={"op":"target_sessions","name":"dsk-c-8ef3522e6e5e448984b3d0e15887f728"}
+2026-11-28T16:58:10.626415Z  INFO diskora_helper::socket: done uid=997 op="target_sessions"
+2026-11-28T16:58:11.645252Z  INFO diskora_helper::socket: request uid=997 op="target_sessions" request={"op":"target_sessions","name":"dsk-c-8ef3522e6e5e448984b3d0e15887f728"}
+2026-11-28T16:58:11.645450Z  INFO diskora_helper::socket: done uid=997 op="target_sessions"
+2026-11-28T16:58:12.665095Z  INFO diskora_helper::socket: request uid=997 op="target_sessions" request={"op":"target_sessions","name":"dsk-c-8ef3522e6e5e448984b3d0e15887f728"}
+2026-11-28T16:58:12.665278Z  INFO diskora_helper::socket: done uid=997 op="target_sessions"
+2026-11-28T16:58:13.684903Z  INFO diskora_helper::socket: request uid=997 op="target_sessions" request={"op":"target_sessions","name":"dsk-c-8ef3522e6e5e448984b3d0e15887f728"}
+2026-11-28T16:58:13.686935Z  INFO diskora_helper::socket: done uid=997 op="target_sessions"
+2026-11-28T16:58:14.703947Z  INFO diskora_helper::socket: request uid=997 op="target_sessions" request={"op":"target_sessions","name":"dsk-c-8ef3522e6e5e448984b3d0e15887f728"}
+2026-11-28T16:58:14.704114Z  INFO diskora_helper::socket: done uid=997 op="target_sessions"
+2026-11-28T16:58:15.722699Z  INFO diskora_helper::socket: request uid=997 op="target_sessions" request={"op":"target_sessions","name":"dsk-c-8ef3522e6e5e448984b3d0e15887f728"}
+2026-11-28T16:58:15.722894Z  INFO diskora_helper::socket: done uid=997 op="target_sessions"
+2026-11-28T16:58:16.741947Z  INFO diskora_helper::socket: request uid=997 op="target_sessions" request={"op":"target_sessions","name":"dsk-c-8ef3522e6e5e448984b3d0e15887f728"}
+2026-11-28T16:58:16.742232Z  INFO diskora_helper::socket: done uid=997 op="target_sessions"
+2026-11-28T16:58:17.761689Z  INFO diskora_helper::socket: request uid=997 op="target_sessions" request={"op":"target_sessions","name":"dsk-c-8ef3522e6e5e448984b3d0e15887f728"}
+2026-11-28T16:58:17.761862Z  INFO diskora_helper::socket: done uid=997 op="target_sessions"
+2026-11-28T16:58:18.780247Z  INFO diskora_helper::socket: request uid=997 op="target_sessions" request={"op":"target_sessions","name":"dsk-c-8ef3522e6e5e448984b3d0e15887f728"}
+2026-11-28T16:58:18.780394Z  INFO diskora_helper::socket: done uid=997 op="target_sessions"
+2026-11-28T16:58:19.799113Z  INFO diskora_helper::socket: request uid=997 op="target_sessions" request={"op":"target_sessions","name":"dsk-c-8ef3522e6e5e448984b3d0e15887f728"}
+2026-11-28T16:58:19.799270Z  INFO diskora_helper::socket: done uid=997 op="target_sessions"
+2026-11-28T16:58:20.818069Z  INFO diskora_helper::socket: request uid=997 op="target_sessions" request={"op":"target_sessions","name":"dsk-c-8ef3522e6e5e448984b3d0e15887f728"}
+2026-11-28T16:58:20.818203Z  INFO diskora_helper::socket: done uid=997 op="target_sessions"
+2026-11-28T16:58:21.837653Z  INFO diskora_helper::socket: request uid=997 op="target_sessions" request={"op":"target_sessions","name":"dsk-c-8ef3522e6e5e448984b3d0e15887f728"}
+2026-11-28T16:58:21.837790Z  INFO diskora_helper::socket: done uid=997 op="target_sessions"
+2026-11-28T16:58:22.857224Z  INFO diskora_helper::socket: request uid=997 op="target_sessions" request={"op":"target_sessions","name":"dsk-c-8ef3522e6e5e448984b3d0e15887f728"}
+2026-11-28T16:58:22.857375Z  INFO diskora_helper::socket: done uid=997 op="target_sessions"
+2026-11-28T16:58:23.877294Z  INFO diskora_helper::socket: request uid=997 op="target_sessions" request={"op":"target_sessions","name":"dsk-c-8ef3522e6e5e448984b3d0e15887f728"}
+2026-11-28T16:58:23.877464Z  INFO diskora_helper::socket: done uid=997 op="target_sessions"
+2026-11-28T16:58:24.897880Z  INFO diskora_helper::socket: request uid=997 op="target_sessions" request={"op":"target_sessions","name":"dsk-c-8ef3522e6e5e448984b3d0e15887f728"}
+2026-11-28T16:58:24.898034Z  INFO diskora_helper::socket: done uid=997 op="target_sessions"
+2026-11-28T16:58:25.916934Z  INFO diskora_helper::socket: request uid=997 op="target_sessions" request={"op":"target_sessions","name":"dsk-c-8ef3522e6e5e448984b3d0e15887f728"}
+2026-11-28T16:58:25.917086Z  INFO diskora_helper::socket: done uid=997 op="target_sessions"
+2026-11-28T16:58:25.932632Z  INFO diskora_helper::socket: request uid=997 op="cache_status" request={"op":"cache_status"}
+2026-11-28T16:58:25.952729Z  INFO diskora_helper::socket: done uid=997 op="cache_status"
+2026-11-28T16:58:25.958876Z  INFO diskora_helper::socket: request uid=997 op="cache_status" request={"op":"cache_status"}
+2026-11-28T16:58:25.975677Z  INFO diskora_helper::socket: done uid=997 op="cache_status"
+2026-11-28T16:58:26.015422Z  INFO diskora_helper::socket: request uid=997 op="pool_status" request={"op":"pool_status"}
+2026-11-28T16:58:26.031599Z  INFO diskora_helper::socket: done uid=997 op="pool_status"
+2026-11-28T16:58:26.032873Z  INFO diskora_helper::socket: request uid=997 op="volume_snapshot" request={"op":"volume_snapshot","source":{"name":"dsk-v-5a34004d93384bcf9b785605d0d39f8e","uuid":"ptpOSS-fcgX-hB51-L714-212P-9YGw-6drBxT"},"name":"dsk-c-5fed072692ee45b591389fa39753de35"}
+2026-11-28T16:58:26.265594Z  INFO diskora_helper::socket: done uid=997 op="volume_snapshot"
+2026-11-28T16:58:26.267535Z  INFO diskora_helper::socket: request uid=997 op="target_ensure" request=target=dsk-c-5fed072692ee45b591389fa39753de35 volume=dsk-c-5fed072692ee45b591389fa39753de35 initiator=iqn.2026-11.invalid.diskora:client-525400d50309 chap_user=client-525400d50309
+2026-11-28T16:58:26.288031Z  INFO diskora_helper::socket: done uid=997 op="target_ensure"
+2026-11-28T16:58:27.365020Z  INFO diskora_helper::socket: request uid=997 op="target_sessions" request={"op":"target_sessions","name":"dsk-c-5fed072692ee45b591389fa39753de35"}
+2026-11-28T16:58:27.365269Z  INFO diskora_helper::socket: done uid=997 op="target_sessions"
+2026-11-28T16:58:27.386966Z  INFO diskora_helper::socket: request uid=997 op="target_sessions" request={"op":"target_sessions","name":"dsk-c-5fed072692ee45b591389fa39753de35"}
+2026-11-28T16:58:27.387165Z  INFO diskora_helper::socket: done uid=997 op="target_sessions"
+2026-11-28T16:58:27.518481Z  INFO diskora_helper::socket: request uid=997 op="target_ensure" request=target=dsk-c-5fed072692ee45b591389fa39753de35 volume=dsk-c-5fed072692ee45b591389fa39753de35 initiator=iqn.2026-11.invalid.diskora:client-525400d50309 chap_user=client-525400d50309
+2026-11-28T16:58:27.536105Z  INFO diskora_helper::socket: done uid=997 op="target_ensure"
+2026-11-28T16:58:28.581188Z  INFO diskora_helper::socket: request uid=997 op="target_sessions" request={"op":"target_sessions","name":"dsk-c-5fed072692ee45b591389fa39753de35"}
+2026-11-28T16:58:28.581329Z  INFO diskora_helper::socket: done uid=997 op="target_sessions"
+2026-11-28T16:58:28.604283Z  INFO diskora_helper::socket: request uid=997 op="pool_status" request={"op":"pool_status"}
+2026-11-28T16:58:28.625801Z  INFO diskora_helper::socket: done uid=997 op="pool_status"
+2026-11-28T16:58:28.626802Z  INFO diskora_helper::socket: request uid=997 op="volume_snapshot" request={"op":"volume_snapshot","source":{"name":"dsk-c-5fed072692ee45b591389fa39753de35","uuid":"CJrysA-JmcF-Nfs1-fATe-kugh-08n3-5h2Ne9"},"name":"dsk-p-8b77753130984464a1586d9705ac36da"}
+2026-11-28T16:58:28.893698Z  INFO diskora_helper::socket: done uid=997 op="volume_snapshot"
+2026-11-28T16:58:28.894659Z  INFO diskora_helper::socket: request uid=997 op="volume_protect" request={"op":"volume_protect","volume":{"name":"dsk-p-8b77753130984464a1586d9705ac36da","uuid":"Ne4lfu-vLUD-HSpY-EBzG-wgS5-kLTb-13b0wc"}}
+2026-11-28T16:58:29.139936Z  INFO diskora_helper::socket: done uid=997 op="volume_protect"
+2026-11-28T16:58:29.233964Z  INFO diskora_helper::socket: request uid=997 op="target_remove" request={"op":"target_remove","name":"dsk-c-5fed072692ee45b591389fa39753de35"}
+2026-11-28T16:58:29.257434Z  INFO diskora_helper::socket: done uid=997 op="target_remove"
+2026-11-28T16:58:29.257682Z  INFO diskora_helper::socket: request uid=997 op="volume_remove" request={"op":"volume_remove","volume":{"name":"dsk-c-5fed072692ee45b591389fa39753de35","uuid":"CJrysA-JmcF-Nfs1-fATe-kugh-08n3-5h2Ne9"}}
+2026-11-28T16:58:29.403906Z  INFO diskora_helper::socket: done uid=997 op="volume_remove"
+2026-11-28T16:58:29.405608Z  INFO diskora_helper::socket: request uid=997 op="pool_status" request={"op":"pool_status"}
+2026-11-28T16:58:29.424667Z  INFO diskora_helper::socket: done uid=997 op="pool_status"
+2026-11-28T16:58:29.425880Z  INFO diskora_helper::socket: request uid=997 op="volume_snapshot" request={"op":"volume_snapshot","source":{"name":"dsk-p-8b77753130984464a1586d9705ac36da","uuid":"Ne4lfu-vLUD-HSpY-EBzG-wgS5-kLTb-13b0wc"},"name":"dsk-c-1a5ed725bb0a455295df4b27ba973fc4"}
+2026-11-28T16:58:29.649571Z  INFO diskora_helper::socket: done uid=997 op="volume_snapshot"
+2026-11-28T16:58:29.674278Z  INFO diskora_helper::socket: request uid=997 op="target_ensure" request=target=dsk-c-1a5ed725bb0a455295df4b27ba973fc4 volume=dsk-c-1a5ed725bb0a455295df4b27ba973fc4 initiator=iqn.2026-11.invalid.diskora:client-525400d50309 chap_user=client-525400d50309
+2026-11-28T16:58:29.695031Z  INFO diskora_helper::socket: done uid=997 op="target_ensure"
+2026-11-28T16:58:30.793550Z  INFO diskora_helper::socket: request uid=997 op="cache_status" request={"op":"cache_status"}
+2026-11-28T16:58:30.815814Z  INFO diskora_helper::socket: done uid=997 op="cache_status"
+2026-11-28T16:58:30.826961Z  INFO diskora_helper::socket: request uid=997 op="cache_detach" request={"op":"cache_detach"}
+2026-11-28T16:58:31.094895Z  INFO diskora_helper::lvm: pool data converted target=dskrh/pool op=lvconvert --yes --splitcache
+2026-11-28T16:58:31.115684Z  INFO diskora_helper::socket: done uid=997 op="cache_detach"
+2026-11-28T16:58:31.120517Z  INFO diskora_helper::socket: request uid=997 op="cache_status" request={"op":"cache_status"}
+2026-11-28T16:58:31.142936Z  INFO diskora_helper::socket: done uid=997 op="cache_status"
+2026-11-28T16:58:31.167111Z  INFO diskora_helper::socket: request uid=997 op="target_sessions" request={"op":"target_sessions","name":"dsk-c-1a5ed725bb0a455295df4b27ba973fc4"}
+2026-11-28T16:58:31.167256Z  INFO diskora_helper::socket: done uid=997 op="target_sessions"
+2026-11-28T16:58:31.319244Z  INFO diskora_helper::socket: request uid=997 op="volume_list" request={"op":"volume_list"}
+2026-11-28T16:58:31.334604Z  INFO diskora_helper::socket: done uid=997 op="volume_list"
+2026-11-28T16:58:31.334775Z  INFO diskora_helper::socket: request uid=997 op="target_list" request={"op":"target_list"}
+2026-11-28T16:58:31.335043Z  INFO diskora_helper::socket: done uid=997 op="target_list"
+2026-11-28T16:58:32.320014Z  INFO diskora_helper::socket: request uid=997 op="pool_status" request={"op":"pool_status"}
+2026-11-28T16:58:32.335720Z  INFO diskora_helper::socket: done uid=997 op="pool_status"
+2026-11-28T16:58:32.461885Z  INFO diskora_helper::socket: request uid=997 op="pool_status" request={"op":"pool_status"}
+2026-11-28T16:58:32.492957Z  INFO diskora_helper::socket: done uid=997 op="pool_status"
+2026-11-28T16:58:32.493206Z  INFO diskora_helper::socket: request uid=997 op="cache_status" request={"op":"cache_status"}
+2026-11-28T16:58:32.521682Z  INFO diskora_helper::socket: done uid=997 op="cache_status"
+2026-11-28T16:58:33.542339Z  INFO diskora_helper::socket: request uid=997 op="pool_status" request={"op":"pool_status"}
+2026-11-28T16:58:33.562728Z  INFO diskora_helper::socket: done uid=997 op="pool_status"
+2026-11-28T16:58:33.562956Z  INFO diskora_helper::socket: request uid=997 op="cache_status" request={"op":"cache_status"}
+2026-11-28T16:58:33.578644Z  INFO diskora_helper::socket: done uid=997 op="cache_status"
+2026-11-28T16:58:34.594042Z  INFO diskora_helper::socket: request uid=997 op="pool_status" request={"op":"pool_status"}
+2026-11-28T16:58:34.616638Z  INFO diskora_helper::socket: done uid=997 op="pool_status"
+2026-11-28T16:58:34.616810Z  INFO diskora_helper::socket: request uid=997 op="cache_status" request={"op":"cache_status"}
+2026-11-28T16:58:34.632601Z  INFO diskora_helper::socket: done uid=997 op="cache_status"
+2026-11-28T16:58:35.645889Z  INFO diskora_helper::socket: request uid=997 op="pool_status" request={"op":"pool_status"}
+2026-11-28T16:58:35.666603Z  INFO diskora_helper::socket: done uid=997 op="pool_status"
+2026-11-28T16:58:35.666758Z  INFO diskora_helper::socket: request uid=997 op="cache_status" request={"op":"cache_status"}
+2026-11-28T16:58:35.681535Z  INFO diskora_helper::socket: done uid=997 op="cache_status"
+2026-11-28T16:58:36.705890Z  INFO diskora_helper::socket: request uid=997 op="pool_status" request={"op":"pool_status"}
+2026-11-28T16:58:36.753032Z  INFO diskora_helper::socket: done uid=997 op="pool_status"
+2026-11-28T16:58:36.753364Z  INFO diskora_helper::socket: request uid=997 op="cache_status" request={"op":"cache_status"}
+2026-11-28T16:58:36.787975Z  INFO diskora_helper::socket: done uid=997 op="cache_status"
+2026-11-28T16:58:37.831955Z  INFO diskora_helper::socket: request uid=997 op="pool_status" request={"op":"pool_status"}
+2026-11-28T16:58:37.890017Z  INFO diskora_helper::socket: done uid=997 op="pool_status"
+2026-11-28T16:58:37.890252Z  INFO diskora_helper::socket: request uid=997 op="cache_status" request={"op":"cache_status"}
+2026-11-28T16:58:37.922917Z  INFO diskora_helper::socket: done uid=997 op="cache_status"
+2026-11-28T16:58:38.962151Z  INFO diskora_helper::socket: request uid=997 op="pool_status" request={"op":"pool_status"}
+2026-11-28T16:58:38.991937Z  INFO diskora_helper::socket: done uid=997 op="pool_status"
+2026-11-28T16:58:38.992150Z  INFO diskora_helper::socket: request uid=997 op="cache_status" request={"op":"cache_status"}
+2026-11-28T16:58:39.022924Z  INFO diskora_helper::socket: done uid=997 op="cache_status"
+2026-11-28T16:58:40.062893Z  INFO diskora_helper::socket: request uid=997 op="pool_status" request={"op":"pool_status"}
+2026-11-28T16:58:40.100962Z  INFO diskora_helper::socket: done uid=997 op="pool_status"
+2026-11-28T16:58:40.101300Z  INFO diskora_helper::socket: request uid=997 op="cache_status" request={"op":"cache_status"}
+2026-11-28T16:58:40.135961Z  INFO diskora_helper::socket: done uid=997 op="cache_status"
+2026-11-28T16:58:41.177936Z  INFO diskora_helper::socket: request uid=997 op="pool_status" request={"op":"pool_status"}
+2026-11-28T16:58:41.209271Z  INFO diskora_helper::socket: done uid=997 op="pool_status"
+2026-11-28T16:58:41.209616Z  INFO diskora_helper::socket: request uid=997 op="cache_status" request={"op":"cache_status"}
+2026-11-28T16:58:41.245854Z  INFO diskora_helper::socket: done uid=997 op="cache_status"
+2026-11-28T16:58:42.279205Z  INFO diskora_helper::socket: request uid=997 op="pool_status" request={"op":"pool_status"}
+2026-11-28T16:58:42.336982Z  INFO diskora_helper::socket: done uid=997 op="pool_status"
+2026-11-28T16:58:42.339906Z  INFO diskora_helper::socket: request uid=997 op="cache_status" request={"op":"cache_status"}
+2026-11-28T16:58:42.388213Z  INFO diskora_helper::socket: done uid=997 op="cache_status"
+2026-11-28T16:58:43.436873Z  INFO diskora_helper::socket: request uid=997 op="pool_status" request={"op":"pool_status"}
+2026-11-28T16:58:43.469023Z  INFO diskora_helper::socket: done uid=997 op="pool_status"
+2026-11-28T16:58:43.469236Z  INFO diskora_helper::socket: request uid=997 op="cache_status" request={"op":"cache_status"}
+2026-11-28T16:58:43.497902Z  INFO diskora_helper::socket: done uid=997 op="cache_status"
+2026-11-28T16:58:44.538879Z  INFO diskora_helper::socket: request uid=997 op="pool_status" request={"op":"pool_status"}
+2026-11-28T16:58:44.581933Z  INFO diskora_helper::socket: done uid=997 op="pool_status"
+2026-11-28T16:58:44.582931Z  INFO diskora_helper::socket: request uid=997 op="cache_status" request={"op":"cache_status"}
+2026-11-28T16:58:44.616849Z  INFO diskora_helper::socket: done uid=997 op="cache_status"
+2026-11-28T16:58:45.665954Z  INFO diskora_helper::socket: request uid=997 op="pool_status" request={"op":"pool_status"}
+2026-11-28T16:58:45.702344Z  INFO diskora_helper::socket: done uid=997 op="pool_status"
+2026-11-28T16:58:45.702686Z  INFO diskora_helper::socket: request uid=997 op="cache_status" request={"op":"cache_status"}
+2026-11-28T16:58:45.737981Z  INFO diskora_helper::socket: done uid=997 op="cache_status"
+2026-11-28T16:58:46.254397Z  INFO diskora_helper::socket: request uid=997 op="pool_status" request={"op":"pool_status"}
+2026-11-28T16:58:46.254450Z  INFO diskora_helper::socket: request uid=997 op="pool_status" request={"op":"pool_status"}
+2026-11-28T16:58:46.287399Z  INFO diskora_helper::socket: done uid=997 op="pool_status"
+2026-11-28T16:58:46.297904Z  INFO diskora_helper::socket: request uid=997 op="volume_snapshot" request={"op":"volume_snapshot","source":{"name":"dsk-v-5a34004d93384bcf9b785605d0d39f8e","uuid":"ptpOSS-fcgX-hB51-L714-212P-9YGw-6drBxT"},"name":"dsk-c-1accab38471048bebfd62a0dd1189dfd"}
+2026-11-28T16:58:46.300853Z  INFO diskora_helper::socket: done uid=997 op="pool_status"
+2026-11-28T16:58:46.306857Z  INFO diskora_helper::socket: request uid=997 op="volume_snapshot" request={"op":"volume_snapshot","source":{"name":"dsk-v-5a34004d93384bcf9b785605d0d39f8e","uuid":"ptpOSS-fcgX-hB51-L714-212P-9YGw-6drBxT"},"name":"dsk-c-d87711af28b84825bf9558215b3e8138"}
+2026-11-28T16:58:46.601435Z  INFO diskora_helper::socket: done uid=997 op="volume_snapshot"
+2026-11-28T16:58:46.603707Z  INFO diskora_helper::socket: request uid=997 op="target_ensure" request=target=dsk-c-1accab38471048bebfd62a0dd1189dfd volume=dsk-c-1accab38471048bebfd62a0dd1189dfd initiator=iqn.2026-11.invalid.diskora:client-525400d50402 chap_user=client-525400d50402
+2026-11-28T16:58:46.796135Z  INFO diskora_helper::socket: request uid=997 op="pool_status" request={"op":"pool_status"}
+2026-11-28T16:58:46.846010Z  INFO diskora_helper::socket: done uid=997 op="pool_status"
+2026-11-28T16:58:46.846922Z  INFO diskora_helper::socket: request uid=997 op="cache_status" request={"op":"cache_status"}
+2026-11-28T16:58:46.908970Z  INFO diskora_helper::socket: done uid=997 op="cache_status"
+2026-11-28T16:58:46.931029Z  INFO diskora_helper::socket: done uid=997 op="volume_snapshot"
+2026-11-28T16:58:46.933663Z  INFO diskora_helper::socket: request uid=997 op="target_ensure" request=target=dsk-c-d87711af28b84825bf9558215b3e8138 volume=dsk-c-d87711af28b84825bf9558215b3e8138 initiator=iqn.2026-11.invalid.diskora:client-525400d50403 chap_user=client-525400d50403
+2026-11-28T16:58:46.974291Z  INFO diskora_helper::socket: done uid=997 op="target_ensure"
+2026-11-28T16:58:47.017150Z  INFO diskora_helper::socket: done uid=997 op="target_ensure"
+2026-11-28T16:58:47.944614Z  INFO diskora_helper::socket: request uid=997 op="pool_status" request={"op":"pool_status"}
+2026-11-28T16:58:47.965886Z  INFO diskora_helper::socket: done uid=997 op="pool_status"
+2026-11-28T16:58:47.966105Z  INFO diskora_helper::socket: request uid=997 op="cache_status" request={"op":"cache_status"}
+2026-11-28T16:58:47.983817Z  INFO diskora_helper::socket: done uid=997 op="cache_status"
+2026-11-28T16:58:48.997499Z  INFO diskora_helper::socket: request uid=997 op="pool_status" request={"op":"pool_status"}
+2026-11-28T16:58:49.016790Z  INFO diskora_helper::socket: done uid=997 op="pool_status"
+2026-11-28T16:58:49.017044Z  INFO diskora_helper::socket: request uid=997 op="cache_status" request={"op":"cache_status"}
+2026-11-28T16:58:49.034764Z  INFO diskora_helper::socket: done uid=997 op="cache_status"
+2026-11-28T16:58:50.049046Z  INFO diskora_helper::socket: request uid=997 op="pool_status" request={"op":"pool_status"}
+2026-11-28T16:58:50.069774Z  INFO diskora_helper::socket: done uid=997 op="pool_status"
+2026-11-28T16:58:50.070009Z  INFO diskora_helper::socket: request uid=997 op="cache_status" request={"op":"cache_status"}
+2026-11-28T16:58:50.085719Z  INFO diskora_helper::socket: done uid=997 op="cache_status"
+2026-11-28T16:58:51.099898Z  INFO diskora_helper::socket: request uid=997 op="pool_status" request={"op":"pool_status"}
+2026-11-28T16:58:51.124869Z  INFO diskora_helper::socket: done uid=997 op="pool_status"
+2026-11-28T16:58:51.125121Z  INFO diskora_helper::socket: request uid=997 op="cache_status" request={"op":"cache_status"}
+2026-11-28T16:58:51.144859Z  INFO diskora_helper::socket: done uid=997 op="cache_status"
+2026-11-28T16:58:52.159144Z  INFO diskora_helper::socket: request uid=997 op="pool_status" request={"op":"pool_status"}
+2026-11-28T16:58:52.183907Z  INFO diskora_helper::socket: done uid=997 op="pool_status"
+2026-11-28T16:58:52.184188Z  INFO diskora_helper::socket: request uid=997 op="cache_status" request={"op":"cache_status"}
+2026-11-28T16:58:52.201800Z  INFO diskora_helper::socket: done uid=997 op="cache_status"
+2026-11-28T16:58:53.217082Z  INFO diskora_helper::socket: request uid=997 op="pool_status" request={"op":"pool_status"}
+2026-11-28T16:58:53.237810Z  INFO diskora_helper::socket: done uid=997 op="pool_status"
+2026-11-28T16:58:53.238041Z  INFO diskora_helper::socket: request uid=997 op="cache_status" request={"op":"cache_status"}
+2026-11-28T16:58:53.253777Z  INFO diskora_helper::socket: done uid=997 op="cache_status"
+2026-11-28T16:58:54.267933Z  INFO diskora_helper::socket: request uid=997 op="pool_status" request={"op":"pool_status"}
+2026-11-28T16:58:54.289871Z  INFO diskora_helper::socket: done uid=997 op="pool_status"
+2026-11-28T16:58:54.290132Z  INFO diskora_helper::socket: request uid=997 op="cache_status" request={"op":"cache_status"}
+2026-11-28T16:58:54.307712Z  INFO diskora_helper::socket: done uid=997 op="cache_status"
+2026-11-28T16:58:55.321593Z  INFO diskora_helper::socket: request uid=997 op="pool_status" request={"op":"pool_status"}
+2026-11-28T16:58:55.342747Z  INFO diskora_helper::socket: done uid=997 op="pool_status"
+2026-11-28T16:58:55.342981Z  INFO diskora_helper::socket: request uid=997 op="cache_status" request={"op":"cache_status"}
+2026-11-28T16:58:55.359737Z  INFO diskora_helper::socket: done uid=997 op="cache_status"
+2026-11-28T16:58:56.373878Z  INFO diskora_helper::socket: request uid=997 op="pool_status" request={"op":"pool_status"}
+2026-11-28T16:58:56.395818Z  INFO diskora_helper::socket: done uid=997 op="pool_status"
+2026-11-28T16:58:56.396049Z  INFO diskora_helper::socket: request uid=997 op="cache_status" request={"op":"cache_status"}
+2026-11-28T16:58:56.411780Z  INFO diskora_helper::socket: done uid=997 op="cache_status"
+2026-11-28T16:58:57.426094Z  INFO diskora_helper::socket: request uid=997 op="pool_status" request={"op":"pool_status"}
+2026-11-28T16:58:57.447831Z  INFO diskora_helper::socket: done uid=997 op="pool_status"
+2026-11-28T16:58:57.448072Z  INFO diskora_helper::socket: request uid=997 op="cache_status" request={"op":"cache_status"}
+2026-11-28T16:58:57.464740Z  INFO diskora_helper::socket: done uid=997 op="cache_status"
+2026-11-28T16:58:58.478693Z  INFO diskora_helper::socket: request uid=997 op="pool_status" request={"op":"pool_status"}
+2026-11-28T16:58:58.498783Z  INFO diskora_helper::socket: done uid=997 op="pool_status"
+2026-11-28T16:58:58.499025Z  INFO diskora_helper::socket: request uid=997 op="cache_status" request={"op":"cache_status"}
+2026-11-28T16:58:58.515722Z  INFO diskora_helper::socket: done uid=997 op="cache_status"
+2026-11-28T16:58:59.529667Z  INFO diskora_helper::socket: request uid=997 op="pool_status" request={"op":"pool_status"}
+2026-11-28T16:58:59.550738Z  INFO diskora_helper::socket: done uid=997 op="pool_status"
+2026-11-28T16:58:59.550950Z  INFO diskora_helper::socket: request uid=997 op="cache_status" request={"op":"cache_status"}
+2026-11-28T16:58:59.568098Z  INFO diskora_helper::socket: done uid=997 op="cache_status"
+2026-11-28T16:59:00.582860Z  INFO diskora_helper::socket: request uid=997 op="pool_status" request={"op":"pool_status"}
+2026-11-28T16:59:00.602753Z  INFO diskora_helper::socket: done uid=997 op="pool_status"
+2026-11-28T16:59:00.602991Z  INFO diskora_helper::socket: request uid=997 op="cache_status" request={"op":"cache_status"}
+2026-11-28T16:59:00.618574Z  INFO diskora_helper::socket: done uid=997 op="cache_status"
+2026-11-28T16:59:01.636462Z  INFO diskora_helper::socket: request uid=997 op="pool_status" request={"op":"pool_status"}
+2026-11-28T16:59:01.665555Z  INFO diskora_helper::socket: done uid=997 op="pool_status"
+2026-11-28T16:59:01.665947Z  INFO diskora_helper::socket: request uid=997 op="cache_status" request={"op":"cache_status"}
+2026-11-28T16:59:01.684634Z  INFO diskora_helper::socket: done uid=997 op="cache_status"
+2026-11-28T16:59:02.698875Z  INFO diskora_helper::socket: request uid=997 op="pool_status" request={"op":"pool_status"}
+2026-11-28T16:59:02.719591Z  INFO diskora_helper::socket: done uid=997 op="pool_status"
+2026-11-28T16:59:02.719740Z  INFO diskora_helper::socket: request uid=997 op="cache_status" request={"op":"cache_status"}
+2026-11-28T16:59:02.737509Z  INFO diskora_helper::socket: done uid=997 op="cache_status"
+2026-11-28T16:59:03.749933Z  INFO diskora_helper::socket: request uid=997 op="pool_status" request={"op":"pool_status"}
+2026-11-28T16:59:03.770866Z  INFO diskora_helper::socket: done uid=997 op="pool_status"
+2026-11-28T16:59:03.771098Z  INFO diskora_helper::socket: request uid=997 op="cache_status" request={"op":"cache_status"}
+2026-11-28T16:59:03.788707Z  INFO diskora_helper::socket: done uid=997 op="cache_status"
+2026-11-28T16:59:04.802327Z  INFO diskora_helper::socket: request uid=997 op="pool_status" request={"op":"pool_status"}
+2026-11-28T16:59:04.823918Z  INFO diskora_helper::socket: done uid=997 op="pool_status"
+2026-11-28T16:59:04.824139Z  INFO diskora_helper::socket: request uid=997 op="cache_status" request={"op":"cache_status"}
+2026-11-28T16:59:04.841753Z  INFO diskora_helper::socket: done uid=997 op="cache_status"
+2026-11-28T16:59:05.855239Z  INFO diskora_helper::socket: request uid=997 op="pool_status" request={"op":"pool_status"}
+2026-11-28T16:59:05.879877Z  INFO diskora_helper::socket: done uid=997 op="pool_status"
+2026-11-28T16:59:05.880129Z  INFO diskora_helper::socket: request uid=997 op="cache_status" request={"op":"cache_status"}
+2026-11-28T16:59:05.896744Z  INFO diskora_helper::socket: done uid=997 op="cache_status"
+2026-11-28T16:59:06.911441Z  INFO diskora_helper::socket: request uid=997 op="pool_status" request={"op":"pool_status"}
+2026-11-28T16:59:06.931661Z  INFO diskora_helper::socket: done uid=997 op="pool_status"
+2026-11-28T16:59:06.931875Z  INFO diskora_helper::socket: request uid=997 op="cache_status" request={"op":"cache_status"}
+2026-11-28T16:59:06.947635Z  INFO diskora_helper::socket: done uid=997 op="cache_status"
+2026-11-28T16:59:07.259075Z  INFO diskora_helper::socket: request uid=997 op="pool_status" request={"op":"pool_status"}
+2026-11-28T16:59:07.278982Z  INFO diskora_helper::socket: done uid=997 op="pool_status"
+2026-11-28T16:59:07.280538Z  INFO diskora_helper::socket: request uid=997 op="volume_snapshot" request={"op":"volume_snapshot","source":{"name":"dsk-v-5a34004d93384bcf9b785605d0d39f8e","uuid":"ptpOSS-fcgX-hB51-L714-212P-9YGw-6drBxT"},"name":"dsk-c-f7a054432dca4aedbc9f205a9b5af3b6"}
+2026-11-28T16:59:07.467811Z  INFO diskora_helper::socket: done uid=997 op="volume_snapshot"
+2026-11-28T16:59:07.472200Z  INFO diskora_helper::socket: request uid=997 op="target_ensure" request=target=dsk-c-f7a054432dca4aedbc9f205a9b5af3b6 volume=dsk-c-f7a054432dca4aedbc9f205a9b5af3b6 initiator=iqn.2026-11.invalid.diskora:client-525400d50401 chap_user=client-525400d50401
+2026-11-28T16:59:07.493843Z  INFO diskora_helper::socket: done uid=997 op="target_ensure"
+2026-11-28T16:59:07.960845Z  INFO diskora_helper::socket: request uid=997 op="pool_status" request={"op":"pool_status"}
+2026-11-28T16:59:07.981586Z  INFO diskora_helper::socket: done uid=997 op="pool_status"
+2026-11-28T16:59:07.981720Z  INFO diskora_helper::socket: request uid=997 op="cache_status" request={"op":"cache_status"}
+2026-11-28T16:59:07.996525Z  INFO diskora_helper::socket: done uid=997 op="cache_status"
+2026-11-28T16:59:08.005750Z  INFO diskora_helper::socket: request uid=997 op="pool_status" request={"op":"pool_status"}
+2026-11-28T16:59:08.020506Z  INFO diskora_helper::socket: done uid=997 op="pool_status"
+2026-11-28T16:59:08.020642Z  INFO diskora_helper::socket: request uid=997 op="cache_status" request={"op":"cache_status"}
+2026-11-28T16:59:08.035498Z  INFO diskora_helper::socket: done uid=997 op="cache_status"
+2026-11-28T16:59:08.497213Z  INFO diskora_helper::socket: request uid=997 op="volume_list" request={"op":"volume_list"}
+2026-11-28T16:59:08.515752Z  INFO diskora_helper::socket: done uid=997 op="volume_list"
+2026-11-28T16:59:08.515965Z  INFO diskora_helper::socket: request uid=997 op="target_list" request={"op":"target_list"}
+2026-11-28T16:59:08.516489Z  INFO diskora_helper::socket: done uid=997 op="target_list"
+2026-11-28T16:59:09.497840Z  INFO diskora_helper::socket: request uid=997 op="pool_status" request={"op":"pool_status"}
+2026-11-28T16:59:09.513592Z  INFO diskora_helper::socket: done uid=997 op="pool_status"
+2026-11-28T16:59:09.519144Z  INFO diskora_helper::socket: request uid=997 op="pool_status" request={"op":"pool_status"}
+2026-11-28T16:59:09.540728Z  INFO diskora_helper::socket: done uid=997 op="pool_status"
+2026-11-28T16:59:09.569455Z  INFO diskora_helper::socket: request uid=997 op="volume_list" request={"op":"volume_list"}
+2026-11-28T16:59:09.586719Z  INFO diskora_helper::socket: done uid=997 op="volume_list"
+2026-11-28T16:59:09.586952Z  INFO diskora_helper::socket: request uid=997 op="target_list" request={"op":"target_list"}
+2026-11-28T16:59:09.587399Z  INFO diskora_helper::socket: done uid=997 op="target_list"
+2026-11-28T16:59:10.570051Z  INFO diskora_helper::socket: request uid=997 op="pool_status" request={"op":"pool_status"}
+2026-11-28T16:59:10.585600Z  INFO diskora_helper::socket: done uid=997 op="pool_status"
+2026-11-28T16:59:10.597030Z  INFO diskora_helper::socket: request uid=997 op="target_remove" request={"op":"target_remove","name":"dsk-c-1a5ed725bb0a455295df4b27ba973fc4"}
+2026-11-28T16:59:10.614895Z  INFO diskora_helper::socket: done uid=997 op="target_remove"
+2026-11-28T16:59:10.615013Z  INFO diskora_helper::socket: request uid=997 op="volume_remove" request={"op":"volume_remove","volume":{"name":"dsk-c-1a5ed725bb0a455295df4b27ba973fc4","uuid":"1ZmV1j-rMYD-efvh-DRN9-LXvc-zI7P-WIcVzP"}}
+2026-11-28T16:59:10.674548Z  INFO diskora_helper::socket: done uid=997 op="volume_remove"
+2026-11-28T16:59:10.691449Z  INFO diskora_helper::socket: request uid=997 op="pool_status" request={"op":"pool_status"}
+2026-11-28T16:59:10.707582Z  INFO diskora_helper::socket: done uid=997 op="pool_status"
+2026-11-28T16:59:10.837901Z  INFO diskora_helper::socket: request uid=997 op="volume_list" request={"op":"volume_list"}
+2026-11-28T16:59:10.854555Z  INFO diskora_helper::socket: done uid=997 op="volume_list"
+2026-11-28T16:59:10.854703Z  INFO diskora_helper::socket: request uid=997 op="target_list" request={"op":"target_list"}
+2026-11-28T16:59:10.855077Z  INFO diskora_helper::socket: done uid=997 op="target_list"
+2026-11-28T16:59:11.838644Z  INFO diskora_helper::socket: request uid=997 op="pool_status" request={"op":"pool_status"}
+2026-11-28T16:59:11.860716Z  INFO diskora_helper::socket: done uid=997 op="pool_status"
+2026-11-28T16:59:15.304565Z  INFO diskora_helper::socket: request uid=997 op="source_inspect" request={"op":"source_inspect","path":"<lab-tmp>/import/big.img","format":"raw"}
+2026-11-28T16:59:15.304675Z  INFO diskora_helper::socket: done uid=997 op="source_inspect"
+2026-11-28T16:59:15.304799Z  INFO diskora_helper::socket: request uid=997 op="pool_status" request={"op":"pool_status"}
+2026-11-28T16:59:15.320837Z  INFO diskora_helper::socket: done uid=997 op="pool_status"
+2026-11-28T16:59:16.156916Z  INFO diskora_helper::socket: request uid=997 op="volume_create" request={"op":"volume_create","name":"dsk-v-10918dc7948f4f01b068f1e773b5dfb3","size_bytes":1073741824}
+2026-11-28T16:59:16.986835Z  INFO diskora_helper::socket: done uid=997 op="volume_create"
+2026-11-28T16:59:17.026374Z  INFO diskora_helper::socket: request uid=997 op="volume_import" request={"op":"volume_import","volume":{"name":"dsk-v-10918dc7948f4f01b068f1e773b5dfb3","uuid":"iDZDGP-i6n8-ApI6-0jLh-bOay-CPcb-MT3IFG"},"path":"<lab-tmp>/import/big.img","format":"raw"}
+2026-11-28T16:59:31.615987Z  INFO diskora_helper::socket: helper listening socket=<lab-tmp>/run/helper.sock allowed_uids=[997]
+2026-11-28T16:59:32.315319Z  INFO diskora_helper::socket: request uid=997 op="volume_list" request={"op":"volume_list"}
+2026-11-28T16:59:32.332551Z  INFO diskora_helper::socket: done uid=997 op="volume_list"
+2026-11-28T16:59:32.332688Z  INFO diskora_helper::socket: request uid=997 op="target_list" request={"op":"target_list"}
+2026-11-28T16:59:32.333079Z  INFO diskora_helper::socket: done uid=997 op="target_list"
+2026-11-28T16:59:32.334070Z  INFO diskora_helper::socket: request uid=997 op="volume_remove" request={"op":"volume_remove","volume":{"name":"dsk-v-10918dc7948f4f01b068f1e773b5dfb3","uuid":"iDZDGP-i6n8-ApI6-0jLh-bOay-CPcb-MT3IFG"}}
+2026-11-28T16:59:32.389614Z  INFO diskora_helper::socket: done uid=997 op="volume_remove"
+2026-11-28T16:59:32.413311Z  INFO diskora_helper::socket: request uid=997 op="volume_list" request={"op":"volume_list"}
+2026-11-28T16:59:32.434581Z  INFO diskora_helper::socket: done uid=997 op="volume_list"
+2026-11-28T16:59:32.445484Z  INFO diskora_helper::socket: request uid=997 op="source_inspect" request={"op":"source_inspect","path":"<lab-tmp>/import/big.img","format":"raw"}
+2026-11-28T16:59:32.445565Z  INFO diskora_helper::socket: done uid=997 op="source_inspect"
+2026-11-28T16:59:32.445661Z  INFO diskora_helper::socket: request uid=997 op="pool_status" request={"op":"pool_status"}
+2026-11-28T16:59:32.462909Z  INFO diskora_helper::socket: done uid=997 op="pool_status"
+2026-11-28T16:59:32.467224Z  INFO diskora_helper::socket: request uid=997 op="volume_create" request={"op":"volume_create","name":"dsk-v-7fa80c3294564d4885c1c9199bdcc197","size_bytes":1073741824}
+2026-11-28T16:59:32.560700Z  INFO diskora_helper::socket: done uid=997 op="volume_create"
+2026-11-28T16:59:32.561548Z  INFO diskora_helper::socket: request uid=997 op="volume_import" request={"op":"volume_import","volume":{"name":"dsk-v-7fa80c3294564d4885c1c9199bdcc197","uuid":"7vrben-tkyD-O8Gc-0jRK-JzWy-7Ab8-1ZlRUk"},"path":"<lab-tmp>/import/big.img","format":"raw"}
+2026-11-28T16:59:32.785060Z  INFO diskora_helper::socket: request uid=997 op="volume_list" request={"op":"volume_list"}
+2026-11-28T16:59:32.803892Z  INFO diskora_helper::socket: done uid=997 op="volume_list"
+2026-11-28T16:59:32.806856Z  INFO diskora_helper::socket: request uid=997 op="target_list" request={"op":"target_list"}
+2026-11-28T16:59:32.807335Z  INFO diskora_helper::socket: done uid=997 op="target_list"
+2026-11-28T16:59:32.808886Z  INFO diskora_helper::socket: request uid=997 op="volume_remove" request={"op":"volume_remove","volume":{"name":"dsk-v-7fa80c3294564d4885c1c9199bdcc197","uuid":"7vrben-tkyD-O8Gc-0jRK-JzWy-7Ab8-1ZlRUk"}}
+2026-11-28T16:59:32.808923Z  WARN diskora_helper::socket: failed uid=997 op="volume_remove" code="busy" dsk-v-7fa80c3294564d4885c1c9199bdcc197 is in use by another operation
+2026-11-28T16:59:32.812877Z  INFO diskora_helper::socket: request uid=997 op="volume_remove" request={"op":"volume_remove","volume":{"name":"dsk-v-7fa80c3294564d4885c1c9199bdcc197","uuid":"7vrben-tkyD-O8Gc-0jRK-JzWy-7Ab8-1ZlRUk"}}
+2026-11-28T16:59:32.812916Z  WARN diskora_helper::socket: failed uid=997 op="volume_remove" code="busy" dsk-v-7fa80c3294564d4885c1c9199bdcc197 is in use by another operation
+2026-11-28T16:59:33.532175Z  WARN diskora_helper::socket: failed uid=997 op="volume_import" code="cancelled" the client went away
+2026-11-28T16:59:33.532244Z  WARN diskora_helper::socket: connection ended with an error error=Broken pipe (os error 32)
+2026-11-28T16:59:33.745302Z  INFO diskora_helper::socket: request uid=997 op="pool_status" request={"op":"pool_status"}
+2026-11-28T16:59:33.762555Z  INFO diskora_helper::socket: done uid=997 op="pool_status"
+2026-11-28T16:59:33.850302Z  INFO diskora_helper::socket: request uid=997 op="volume_list" request={"op":"volume_list"}
+2026-11-28T16:59:33.867587Z  INFO diskora_helper::socket: done uid=997 op="volume_list"
+2026-11-28T16:59:33.867767Z  INFO diskora_helper::socket: request uid=997 op="target_list" request={"op":"target_list"}
+2026-11-28T16:59:33.868163Z  INFO diskora_helper::socket: done uid=997 op="target_list"
+2026-11-28T16:59:33.869357Z  INFO diskora_helper::socket: request uid=997 op="volume_remove" request={"op":"volume_remove","volume":{"name":"dsk-v-7fa80c3294564d4885c1c9199bdcc197","uuid":"7vrben-tkyD-O8Gc-0jRK-JzWy-7Ab8-1ZlRUk"}}
+2026-11-28T16:59:38.963961Z  INFO diskora_helper::socket: done uid=997 op="volume_remove"
+2026-11-28T16:59:38.992882Z  INFO diskora_helper::socket: request uid=997 op="volume_list" request={"op":"volume_list"}
+2026-11-28T16:59:39.012769Z  INFO diskora_helper::socket: done uid=997 op="volume_list"
+2026-11-28T16:59:39.031983Z  INFO diskora_helper::socket: request uid=997 op="source_inspect" request={"op":"source_inspect","path":"<lab-tmp>/import/fill.img","format":"raw"}
+2026-11-28T16:59:39.032067Z  INFO diskora_helper::socket: done uid=997 op="source_inspect"
+2026-11-28T16:59:39.032172Z  INFO diskora_helper::socket: request uid=997 op="pool_status" request={"op":"pool_status"}
+2026-11-28T16:59:39.048788Z  INFO diskora_helper::socket: done uid=997 op="pool_status"
+2026-11-28T16:59:39.053871Z  INFO diskora_helper::socket: request uid=997 op="volume_create" request={"op":"volume_create","name":"dsk-v-2f95676f45ae4f5ab189c1e43e13e705","size_bytes":3221225472}
+2026-11-28T16:59:39.146752Z  INFO diskora_helper::socket: done uid=997 op="volume_create"
+2026-11-28T16:59:39.147596Z  INFO diskora_helper::socket: request uid=997 op="volume_import" request={"op":"volume_import","volume":{"name":"dsk-v-2f95676f45ae4f5ab189c1e43e13e705","uuid":"jk6BZL-8ntm-M7zD-3lTA-QC72-R8Uj-bK8gp4"},"path":"<lab-tmp>/import/fill.img","format":"raw"}
+2026-11-28T16:59:41.510246Z  INFO diskora_helper::socket: done uid=997 op="volume_import"
+2026-11-28T16:59:41.511188Z  INFO diskora_helper::socket: request uid=997 op="volume_protect" request={"op":"volume_protect","volume":{"name":"dsk-v-2f95676f45ae4f5ab189c1e43e13e705","uuid":"jk6BZL-8ntm-M7zD-3lTA-QC72-R8Uj-bK8gp4"}}
+2026-11-28T16:59:41.668404Z  INFO diskora_helper::socket: done uid=997 op="volume_protect"
+2026-11-28T16:59:41.668651Z  INFO diskora_helper::socket: request uid=997 op="volume_digest" request={"op":"volume_digest","volume":{"name":"dsk-v-2f95676f45ae4f5ab189c1e43e13e705","uuid":"jk6BZL-8ntm-M7zD-3lTA-QC72-R8Uj-bK8gp4"},"length":3221225472}
+2026-11-28T16:59:42.334901Z  INFO diskora_helper::socket: done uid=997 op="volume_digest"
+2026-11-28T16:59:42.343432Z  INFO diskora_helper::socket: request uid=997 op="volume_digest" request={"op":"volume_digest","volume":{"name":"dsk-v-2f95676f45ae4f5ab189c1e43e13e705","uuid":"jk6BZL-8ntm-M7zD-3lTA-QC72-R8Uj-bK8gp4"},"length":3221225472}
+2026-11-28T16:59:43.012473Z  INFO diskora_helper::socket: done uid=997 op="volume_digest"
+2026-11-28T16:59:43.107325Z  INFO diskora_helper::socket: request uid=997 op="pool_status" request={"op":"pool_status"}
+2026-11-28T16:59:43.124588Z  INFO diskora_helper::socket: done uid=997 op="pool_status"
+2026-11-28T16:59:43.125994Z  INFO diskora_helper::socket: request uid=997 op="volume_snapshot" request={"op":"volume_snapshot","source":{"name":"dsk-v-2f95676f45ae4f5ab189c1e43e13e705","uuid":"jk6BZL-8ntm-M7zD-3lTA-QC72-R8Uj-bK8gp4"},"name":"dsk-c-ecac41405e0240cebf6aca4e29a962e7"}
+2026-11-28T16:59:43.274539Z  INFO diskora_helper::socket: done uid=997 op="volume_snapshot"
+2026-11-28T16:59:43.276470Z  INFO diskora_helper::socket: request uid=997 op="target_ensure" request=target=dsk-c-ecac41405e0240cebf6aca4e29a962e7 volume=dsk-c-ecac41405e0240cebf6aca4e29a962e7 initiator=iqn.2026-11.invalid.diskora:client-525400d50501 chap_user=client-525400d50501
+2026-11-28T16:59:43.296015Z  INFO diskora_helper::socket: done uid=997 op="target_ensure"
+2026-11-28T16:59:44.335605Z  INFO diskora_helper::socket: request uid=997 op="target_sessions" request={"op":"target_sessions","name":"dsk-c-ecac41405e0240cebf6aca4e29a962e7"}
+2026-11-28T16:59:44.335755Z  INFO diskora_helper::socket: done uid=997 op="target_sessions"
+2026-11-28T17:00:14.373241Z  INFO diskora_helper::socket: request uid=997 op="pool_status" request={"op":"pool_status"}
+2026-11-28T17:00:14.390996Z  INFO diskora_helper::socket: done uid=997 op="pool_status"
+2026-11-28T17:00:14.392688Z  INFO diskora_helper::socket: request uid=997 op="volume_snapshot" request={"op":"volume_snapshot","source":{"name":"dsk-v-2f95676f45ae4f5ab189c1e43e13e705","uuid":"jk6BZL-8ntm-M7zD-3lTA-QC72-R8Uj-bK8gp4"},"name":"dsk-c-b797d2e80f0441c9889ab228c48a8ec5"}
+2026-11-28T17:00:14.544682Z  INFO diskora_helper::socket: done uid=997 op="volume_snapshot"
+2026-11-28T17:00:14.546513Z  INFO diskora_helper::socket: request uid=997 op="target_ensure" request=target=dsk-c-b797d2e80f0441c9889ab228c48a8ec5 volume=dsk-c-b797d2e80f0441c9889ab228c48a8ec5 initiator=iqn.2026-11.invalid.diskora:client-525400d50502 chap_user=client-525400d50502
+2026-11-28T17:00:14.567030Z  INFO diskora_helper::socket: done uid=997 op="target_ensure"
+2026-11-28T17:00:50.346878Z  INFO diskora_helper::socket: request uid=997 op="pool_status" request={"op":"pool_status"}
+2026-11-28T17:00:50.368833Z  INFO diskora_helper::socket: done uid=997 op="pool_status"
+2026-11-28T17:00:50.420915Z  INFO diskora_helper::socket: request uid=997 op="pool_status" request={"op":"pool_status"}
+2026-11-28T17:00:50.437798Z  INFO diskora_helper::socket: done uid=997 op="pool_status"
+2026-11-28T17:00:50.465572Z  INFO diskora_helper::socket: request uid=997 op="target_remove" request={"op":"target_remove","name":"dsk-c-b797d2e80f0441c9889ab228c48a8ec5"}
+2026-11-28T17:00:50.482910Z  INFO diskora_helper::socket: done uid=997 op="target_remove"
+2026-11-28T17:00:50.483047Z  INFO diskora_helper::socket: request uid=997 op="volume_remove" request={"op":"volume_remove","volume":{"name":"dsk-c-b797d2e80f0441c9889ab228c48a8ec5","uuid":"jVDnST-mUtL-pmdo-qb2j-QBam-RYMy-MfrkDe"}}
+2026-11-28T17:00:50.542661Z  INFO diskora_helper::socket: done uid=997 op="volume_remove"
+2026-11-28T17:00:50.575582Z  INFO diskora_helper::socket: request uid=997 op="target_ensure" request=target=dsk-c-ecac41405e0240cebf6aca4e29a962e7 volume=dsk-c-ecac41405e0240cebf6aca4e29a962e7 initiator=iqn.2026-11.invalid.diskora:client-525400d50501 chap_user=client-525400d50501
+2026-11-28T17:00:50.597363Z  INFO diskora_helper::socket: done uid=997 op="target_ensure"
+2026-11-28T17:00:51.713553Z  INFO diskora_helper::socket: request uid=997 op="pool_status" request={"op":"pool_status"}
+2026-11-28T17:00:51.734879Z  INFO diskora_helper::socket: done uid=997 op="pool_status"

@@ -1,0 +1,10 @@
+allowed_uids = [997]
+socket_gid = 986
+socket = "<lab-tmp>/run/helper.sock"
+volume_group = "dskrh"
+thin_pool = "pool"
+portal = "192.168.81.1:3260"
+iqn_prefix = "iqn.2026-11.invalid.diskora"
+import_dirs = ["<lab-tmp>/import"]
+export_dirs = ["<lab-tmp>/export"]
+cache_volume = "nvme"

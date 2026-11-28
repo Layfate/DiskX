@@ -1,0 +1,43 @@
+[16:54:25] creating a disposable thin pool on a loop device
+[16:54:26] setup / thin-pool: passed
+[16:54:26] building isolated network
+[16:54:29] === helper peer checks
+[16:54:29] helper / peer-checks: passed
+[16:54:29] === images: import and publish on the real pool
+[16:54:30] images / legacy: passed
+[16:54:30] images / uefi: passed
+[16:54:30] === legacy persistent boot, then verified detach
+[16:54:44] legacy / sanboot: passed
+[16:54:44] detach / refused-while-attached: passed
+[16:55:24] detach / accepted-after-detach: passed
+[16:55:24] === uefi persistent boot
+[16:55:46] uefi / sanboot: passed
+[16:55:46] === disposable: a new volume per boot
+[16:56:54] disposable / two-boots: passed
+[16:56:54] === cache: writethrough dm-cache in front of the pool's data
+[16:56:54] cache / attached: passed
+[16:58:25] cache / boot-through-cache: passed
+[16:58:25] === guest write through a real initiator, persistence, snapshot and restore
+[16:58:27] write / flushed-to-private-volume: passed
+[16:58:28] write / survives-reboot: passed
+[16:58:30] snapshot / restore: passed
+[16:58:30] === cache: detach keeps every acknowledged write on the pool
+[16:58:31] cache / detached-data-on-pool: passed
+[16:58:31] === storm: three clients at once, max_booting = 2
+[16:59:08] storm / bounded-and-all-ready: passed
+[16:59:09] === admission: thresholds read from the real pool
+[16:59:11] admission / refused-past-threshold: passed
+[16:59:11] === faults: SIGKILL mid-import
+[16:59:32] kill-helper / pointer-kept-and-cleaned: passed
+[16:59:39] kill-server / pointer-kept-and-cleaned: passed
+[16:59:39] === exhaustion: fill the thin pool's data under active clients
+[17:00:40] exhaustion / writer-gets-io-error: passed
+[17:00:50] exhaustion / others-isolated: passed
+[17:00:51] exhaustion / recovered-after-reset: passed
+[17:00:51] error: line 161: "$BIN/diskora" --config "$W/diskora.toml" "$@"
+[17:00:51] error: line 162: "$BIN/diskora" --config "$W/diskora.toml" "$@"
+[17:01:22] error: line 176: "$BIN/diskora" --config "$W/diskora.toml" "$@"
+[17:01:27] error: line 177: "$BIN/diskora" --config "$W/diskora.toml" "$@"
+[17:01:27] error: line 182: "$BIN/diskora" --config "$W/diskora.toml" "$@"
+[17:01:27] error: line 182: "$BIN/diskora" --config "$W/diskora.toml" "$@"
+[17:01:27] REHEARSAL PASSED

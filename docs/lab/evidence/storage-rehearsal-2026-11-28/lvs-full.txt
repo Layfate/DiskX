@@ -1,0 +1,17 @@
+  LV                                     Data%  Meta%  Health         
+  dsk-c-1accab38471048bebfd62a0dd1189dfd 25.00                        
+  dsk-c-205f67935fee4049933b382b387d8ba3 18.75                        
+  dsk-c-8ef3522e6e5e448984b3d0e15887f728 25.00                        
+  dsk-c-b797d2e80f0441c9889ab228c48a8ec5 66.14                        
+  dsk-c-d87711af28b84825bf9558215b3e8138 25.00                        
+  dsk-c-ecac41405e0240cebf6aca4e29a962e7 66.67                        
+  dsk-c-f7a054432dca4aedbc9f205a9b5af3b6 25.00                        
+  dsk-p-8b77753130984464a1586d9705ac36da 25.39                        
+  dsk-v-1d96eb65bfb84cfdaf3f2c7b0f0db419 18.75                        
+  dsk-v-2f95676f45ae4f5ab189c1e43e13e705 0.00                         
+  dsk-v-5a34004d93384bcf9b785605d0d39f8e 25.00                        
+  [lvol0_pmspare]                                                     
+  nvme                                                                
+  pool                                   100.00 11.74  out_of_data    
+  [pool_tdata]                                                        
+  [pool_tmeta]                                                        

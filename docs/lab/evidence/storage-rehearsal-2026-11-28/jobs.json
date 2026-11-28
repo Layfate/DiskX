@@ -1,0 +1,459 @@
+{
+  "jobs": [
+    {
+      "id": "d7c94caa-4cea-4aa7-a87e-f193552f974a",
+      "kind": "client.reset",
+      "state": "succeeded",
+      "attempt": 1,
+      "progress_done": 0,
+      "progress_total": 0,
+      "error_code": null,
+      "error_message": null,
+      "actor": "admin-token",
+      "correlation_id": "65564e07-7715-4d95-908b-28852826e2c4",
+      "idempotency_key": null,
+      "resource": "client:c88f71af-0161-4ce2-bd2a-f627da09d7ad",
+      "payload": {
+        "client_id": "c88f71af-0161-4ce2-bd2a-f627da09d7ad"
+      },
+      "result": {
+        "client_id": "c88f71af-0161-4ce2-bd2a-f627da09d7ad",
+        "reset": true,
+        "session_id": "b797d2e8-0f04-41c9-889a-b228c48a8ec5"
+      },
+      "cancel_requested": false,
+      "created_at": "2026-11-28T17:00:50.463Z",
+      "started_at": "2026-11-28T17:00:50.463Z",
+      "finished_at": "2026-11-28T17:00:50.544Z"
+    },
+    {
+      "id": "16bcef65-14f3-4671-af33-af6e7438ed59",
+      "kind": "image.publish",
+      "state": "succeeded",
+      "attempt": 1,
+      "progress_done": 3221225472,
+      "progress_total": 3221225472,
+      "error_code": null,
+      "error_message": null,
+      "actor": "admin-token",
+      "correlation_id": "a4532f42-e93a-4956-849b-e5f7cbae085e",
+      "idempotency_key": null,
+      "resource": "image:4f820ebe-a32f-49a8-91bc-41d35086a3b2",
+      "payload": {
+        "image_id": "4f820ebe-a32f-49a8-91bc-41d35086a3b2",
+        "version_id": "2f95676f-45ae-4f5a-b189-c1e43e13e705"
+      },
+      "result": {
+        "image_id": "4f820ebe-a32f-49a8-91bc-41d35086a3b2",
+        "number": 1,
+        "previous_version_id": null,
+        "version_id": "2f95676f-45ae-4f5a-b189-c1e43e13e705"
+      },
+      "cancel_requested": false,
+      "created_at": "2026-11-28T16:59:42.342Z",
+      "started_at": "2026-11-28T16:59:42.342Z",
+      "finished_at": "2026-11-28T16:59:43.014Z"
+    },
+    {
+      "id": "787b4d8b-d616-4484-b642-6fe492199b55",
+      "kind": "image.import",
+      "state": "succeeded",
+      "attempt": 1,
+      "progress_done": 3221225472,
+      "progress_total": 3221225472,
+      "error_code": null,
+      "error_message": null,
+      "actor": "admin-token",
+      "correlation_id": "0a14d30e-25cf-4e3a-8d93-41b0316f59a6",
+      "idempotency_key": null,
+      "resource": "image:4f820ebe-a32f-49a8-91bc-41d35086a3b2",
+      "payload": {
+        "format": "raw",
+        "image_id": "4f820ebe-a32f-49a8-91bc-41d35086a3b2",
+        "path": "<lab-tmp>/import/fill.img"
+      },
+      "result": {
+        "blake3": "cbd1657052518c204c9a7de4d6203a4f3138f3b14a29500cc0ab95ccce50566f",
+        "image_id": "4f820ebe-a32f-49a8-91bc-41d35086a3b2",
+        "number": 1,
+        "partition_layout": "none",
+        "version_id": "2f95676f-45ae-4f5a-b189-c1e43e13e705",
+        "virtual_size": 3221225472
+      },
+      "cancel_requested": false,
+      "created_at": "2026-11-28T16:59:39.029Z",
+      "started_at": "2026-11-28T16:59:39.031Z",
+      "finished_at": "2026-11-28T16:59:42.337Z"
+    },
+    {
+      "id": "26a35dee-1251-44a9-b365-107b59f113ce",
+      "kind": "image.import",
+      "state": "failed",
+      "attempt": 1,
+      "progress_done": 4194304,
+      "progress_total": 1073741824,
+      "error_code": "interrupted",
+      "error_message": "diskora-server stopped while this job was running; its resources were reconciled at the next start",
+      "actor": "admin-token",
+      "correlation_id": "c63af767-9919-4a0c-8fe3-c9a8566027e6",
+      "idempotency_key": null,
+      "resource": "image:1bd01aed-93ad-4259-b57a-5749cd289847",
+      "payload": {
+        "format": "raw",
+        "image_id": "1bd01aed-93ad-4259-b57a-5749cd289847",
+        "path": "<lab-tmp>/import/big.img"
+      },
+      "result": {
+        "number": 3,
+        "version_id": "7fa80c32-9456-4d48-85c1-c9199bdcc197"
+      },
+      "cancel_requested": false,
+      "created_at": "2026-11-28T16:59:32.443Z",
+      "started_at": "2026-11-28T16:59:32.444Z",
+      "finished_at": "2026-11-28T16:59:32.756Z"
+    },
+    {
+      "id": "afe8fd22-8e57-4a79-a93c-7aabdcda3af6",
+      "kind": "image.import",
+      "state": "failed",
+      "attempt": 1,
+      "progress_done": 541065216,
+      "progress_total": 1073741824,
+      "error_code": "helper_unavailable",
+      "error_message": "storage helper unavailable: volume_import: helper closed the connection",
+      "actor": "admin-token",
+      "correlation_id": "564eb1d6-2243-43e8-93e7-288d2e76ca30",
+      "idempotency_key": null,
+      "resource": "image:1bd01aed-93ad-4259-b57a-5749cd289847",
+      "payload": {
+        "format": "raw",
+        "image_id": "1bd01aed-93ad-4259-b57a-5749cd289847",
+        "path": "<lab-tmp>/import/big.img"
+      },
+      "result": {
+        "number": 2,
+        "version_id": "10918dc7-948f-4f01-b068-f1e773b5dfb3"
+      },
+      "cancel_requested": false,
+      "created_at": "2026-11-28T16:59:14.515Z",
+      "started_at": "2026-11-28T16:59:15.034Z",
+      "finished_at": "2026-11-28T16:59:26.494Z"
+    },
+    {
+      "id": "bdfcda33-7e08-4ae4-abbb-88b83b5b98ff",
+      "kind": "client.reset",
+      "state": "succeeded",
+      "attempt": 1,
+      "progress_done": 0,
+      "progress_total": 0,
+      "error_code": null,
+      "error_message": null,
+      "actor": "admin-token",
+      "correlation_id": "57e3d10f-a4e6-4202-997f-ebbaaa375646",
+      "idempotency_key": null,
+      "resource": "client:3e4341ae-b816-4aa0-a501-810866ed6715",
+      "payload": {
+        "client_id": "3e4341ae-b816-4aa0-a501-810866ed6715"
+      },
+      "result": {
+        "client_id": "3e4341ae-b816-4aa0-a501-810866ed6715",
+        "reset": true,
+        "session_id": "1a5ed725-bb0a-4552-95df-4b27ba973fc4"
+      },
+      "cancel_requested": false,
+      "created_at": "2026-11-28T16:59:10.588Z",
+      "started_at": "2026-11-28T16:59:10.589Z",
+      "finished_at": "2026-11-28T16:59:10.680Z"
+    },
+    {
+      "id": "9a35542c-b6d0-4a99-a780-b4b321f0cc80",
+      "kind": "cache.detach",
+      "state": "succeeded",
+      "attempt": 1,
+      "progress_done": 0,
+      "progress_total": 0,
+      "error_code": null,
+      "error_message": null,
+      "actor": "admin-token",
+      "correlation_id": "631d3b30-a4c1-4713-bdcf-3d98dedc32db",
+      "idempotency_key": null,
+      "resource": "pool",
+      "payload": {},
+      "result": {
+        "attached": false,
+        "cache_volume": "nvme",
+        "configured": true,
+        "dirty_blocks": null,
+        "mode": null,
+        "read_hits": null,
+        "read_misses": null,
+        "size_bytes": 268435456,
+        "total_blocks": null,
+        "used_blocks": null,
+        "write_hits": null,
+        "write_misses": null
+      },
+      "cancel_requested": false,
+      "created_at": "2026-11-28T16:58:30.822Z",
+      "started_at": "2026-11-28T16:58:30.826Z",
+      "finished_at": "2026-11-28T16:58:31.116Z"
+    },
+    {
+      "id": "d7c66a2b-2eaa-4564-9faa-ef0a8fe4c18b",
+      "kind": "client.restore",
+      "state": "succeeded",
+      "attempt": 1,
+      "progress_done": 0,
+      "progress_total": 0,
+      "error_code": null,
+      "error_message": null,
+      "actor": "admin-token",
+      "correlation_id": "5579738e-bf4c-4102-9930-4f6c8b12c0ab",
+      "idempotency_key": null,
+      "resource": "client:3e4341ae-b816-4aa0-a501-810866ed6715",
+      "payload": {
+        "client_id": "3e4341ae-b816-4aa0-a501-810866ed6715",
+        "snapshot_id": "8b777531-3098-4464-a158-6d9705ac36da"
+      },
+      "result": {
+        "client_id": "3e4341ae-b816-4aa0-a501-810866ed6715",
+        "session_id": "1a5ed725-bb0a-4552-95df-4b27ba973fc4",
+        "snapshot_id": "8b777531-3098-4464-a158-6d9705ac36da",
+        "version_id": "5a34004d-9338-4bcf-9b78-5605d0d39f8e"
+      },
+      "cancel_requested": false,
+      "created_at": "2026-11-28T16:58:29.231Z",
+      "started_at": "2026-11-28T16:58:29.232Z",
+      "finished_at": "2026-11-28T16:58:29.651Z"
+    },
+    {
+      "id": "f43206cf-75e5-47b1-923d-5f294eee81a5",
+      "kind": "snapshot.create",
+      "state": "succeeded",
+      "attempt": 1,
+      "progress_done": 0,
+      "progress_total": 0,
+      "error_code": null,
+      "error_message": null,
+      "actor": "admin-token",
+      "correlation_id": "14de2964-2303-4436-9812-8a39e2887d13",
+      "idempotency_key": null,
+      "resource": "client:3e4341ae-b816-4aa0-a501-810866ed6715",
+      "payload": {
+        "client_id": "3e4341ae-b816-4aa0-a501-810866ed6715",
+        "keep": true,
+        "label": "rehearsal"
+      },
+      "result": {
+        "client_id": "3e4341ae-b816-4aa0-a501-810866ed6715",
+        "consistency": "crash-consistent",
+        "pruned": [],
+        "session_id": "5fed0726-92ee-45b5-9138-9fa39753de35",
+        "snapshot_id": "8b777531-3098-4464-a158-6d9705ac36da"
+      },
+      "cancel_requested": false,
+      "created_at": "2026-11-28T16:58:28.602Z",
+      "started_at": "2026-11-28T16:58:28.603Z",
+      "finished_at": "2026-11-28T16:58:29.141Z"
+    },
+    {
+      "id": "d88edf17-10cd-474f-9d63-ac15c778452e",
+      "kind": "cache.attach",
+      "state": "succeeded",
+      "attempt": 1,
+      "progress_done": 0,
+      "progress_total": 0,
+      "error_code": null,
+      "error_message": null,
+      "actor": "admin-token",
+      "correlation_id": "d938baac-02e6-4ecc-a3da-b1941fc95185",
+      "idempotency_key": null,
+      "resource": "pool",
+      "payload": {},
+      "result": {
+        "attached": true,
+        "cache_volume": "nvme",
+        "configured": true,
+        "dirty_blocks": 0,
+        "mode": "writethrough",
+        "read_hits": 0,
+        "read_misses": 0,
+        "size_bytes": 268435456,
+        "total_blocks": 3968,
+        "used_blocks": 0,
+        "write_hits": 0,
+        "write_misses": 0
+      },
+      "cancel_requested": false,
+      "created_at": "2026-11-28T16:56:54.456Z",
+      "started_at": "2026-11-28T16:56:54.458Z",
+      "finished_at": "2026-11-28T16:56:54.750Z"
+    },
+    {
+      "id": "24e96df4-aa5a-48a6-889d-024eeefa42c4",
+      "kind": "client.reset",
+      "state": "succeeded",
+      "attempt": 1,
+      "progress_done": 0,
+      "progress_total": 0,
+      "error_code": null,
+      "error_message": null,
+      "actor": "admin-token",
+      "correlation_id": "d73ba9d8-99ad-41c1-b37a-3c293c663b3e",
+      "idempotency_key": null,
+      "resource": "client:8b206f18-a5a2-4de1-8991-9a97f8393a0e",
+      "payload": {
+        "client_id": "8b206f18-a5a2-4de1-8991-9a97f8393a0e"
+      },
+      "result": {
+        "client_id": "8b206f18-a5a2-4de1-8991-9a97f8393a0e",
+        "reset": true,
+        "session_id": "9d8c25aa-f2e3-4a6a-8f4f-7d5c5fee9e94"
+      },
+      "cancel_requested": false,
+      "created_at": "2026-11-28T16:55:24.816Z",
+      "started_at": "2026-11-28T16:55:24.817Z",
+      "finished_at": "2026-11-28T16:55:24.909Z"
+    },
+    {
+      "id": "3c155542-68d6-4a8a-8074-7732118eb971",
+      "kind": "client.reset",
+      "state": "failed",
+      "attempt": 1,
+      "progress_done": 0,
+      "progress_total": 0,
+      "error_code": "session_attached",
+      "error_message": "the client is still logged in to session 9d8c25aa-f2e3-4a6a-8f4f-7d5c5fee9e94: storage helper refused target_remove: busy: iqn.2026-11.invalid.diskora:client-525400d50301 still logged in to dsk-c-9d8c25aaf2e34a6a8f4f7d5c5fee9e94",
+      "actor": "admin-token",
+      "correlation_id": "8f10c41f-7986-4f7a-9932-c559190486f3",
+      "idempotency_key": null,
+      "resource": "client:8b206f18-a5a2-4de1-8991-9a97f8393a0e",
+      "payload": {
+        "client_id": "8b206f18-a5a2-4de1-8991-9a97f8393a0e"
+      },
+      "result": null,
+      "cancel_requested": false,
+      "created_at": "2026-11-28T16:54:44.844Z",
+      "started_at": "2026-11-28T16:54:44.845Z",
+      "finished_at": "2026-11-28T16:54:44.848Z"
+    },
+    {
+      "id": "7f098c04-b25e-41fe-b320-dc1581e732b2",
+      "kind": "image.publish",
+      "state": "succeeded",
+      "attempt": 1,
+      "progress_done": 67108864,
+      "progress_total": 67108864,
+      "error_code": null,
+      "error_message": null,
+      "actor": "admin-token",
+      "correlation_id": "020a3cb0-0690-4b6c-97c0-620d44f2f244",
+      "idempotency_key": null,
+      "resource": "image:ff01e3ec-b508-4895-abb6-75b06419c918",
+      "payload": {
+        "image_id": "ff01e3ec-b508-4895-abb6-75b06419c918",
+        "version_id": "1d96eb65-bfb8-4cfd-af3f-2c7b0f0db419"
+      },
+      "result": {
+        "image_id": "ff01e3ec-b508-4895-abb6-75b06419c918",
+        "number": 1,
+        "previous_version_id": null,
+        "version_id": "1d96eb65-bfb8-4cfd-af3f-2c7b0f0db419"
+      },
+      "cancel_requested": false,
+      "created_at": "2026-11-28T16:54:30.575Z",
+      "started_at": "2026-11-28T16:54:30.576Z",
+      "finished_at": "2026-11-28T16:54:30.615Z"
+    },
+    {
+      "id": "76c829f1-67d6-427d-a6cc-95f2407f420d",
+      "kind": "image.import",
+      "state": "succeeded",
+      "attempt": 1,
+      "progress_done": 67108864,
+      "progress_total": 67108864,
+      "error_code": null,
+      "error_message": null,
+      "actor": "admin-token",
+      "correlation_id": "8100a5f0-d550-4c3b-8e37-61aae7342f64",
+      "idempotency_key": null,
+      "resource": "image:ff01e3ec-b508-4895-abb6-75b06419c918",
+      "payload": {
+        "format": "raw",
+        "image_id": "ff01e3ec-b508-4895-abb6-75b06419c918",
+        "path": "<lab-tmp>/import/uefi.img"
+      },
+      "result": {
+        "blake3": "e3c9442af021adfe3750b5b45a08837ebb8c437905e88e1142d0db3996aec757",
+        "image_id": "ff01e3ec-b508-4895-abb6-75b06419c918",
+        "number": 1,
+        "partition_layout": "gpt",
+        "version_id": "1d96eb65-bfb8-4cfd-af3f-2c7b0f0db419",
+        "virtual_size": 67108864
+      },
+      "cancel_requested": false,
+      "created_at": "2026-11-28T16:54:30.040Z",
+      "started_at": "2026-11-28T16:54:30.041Z",
+      "finished_at": "2026-11-28T16:54:30.567Z"
+    },
+    {
+      "id": "27cf53ab-4d4f-4277-afb1-b7ded37118ff",
+      "kind": "image.publish",
+      "state": "succeeded",
+      "attempt": 1,
+      "progress_done": 16777216,
+      "progress_total": 16777216,
+      "error_code": null,
+      "error_message": null,
+      "actor": "admin-token",
+      "correlation_id": "468dc80a-0d95-4e8b-8bd8-1a95bbc5ca53",
+      "idempotency_key": null,
+      "resource": "image:1bd01aed-93ad-4259-b57a-5749cd289847",
+      "payload": {
+        "image_id": "1bd01aed-93ad-4259-b57a-5749cd289847",
+        "version_id": "5a34004d-9338-4bcf-9b78-5605d0d39f8e"
+      },
+      "result": {
+        "image_id": "1bd01aed-93ad-4259-b57a-5749cd289847",
+        "number": 1,
+        "previous_version_id": null,
+        "version_id": "5a34004d-9338-4bcf-9b78-5605d0d39f8e"
+      },
+      "cancel_requested": false,
+      "created_at": "2026-11-28T16:54:29.944Z",
+      "started_at": "2026-11-28T16:54:29.945Z",
+      "finished_at": "2026-11-28T16:54:29.969Z"
+    },
+    {
+      "id": "44330747-31f3-4547-9160-c39555962704",
+      "kind": "image.import",
+      "state": "succeeded",
+      "attempt": 1,
+      "progress_done": 16777216,
+      "progress_total": 16777216,
+      "error_code": null,
+      "error_message": null,
+      "actor": "admin-token",
+      "correlation_id": "16e853ee-7756-46d9-b9f6-b12ec23e89e3",
+      "idempotency_key": null,
+      "resource": "image:1bd01aed-93ad-4259-b57a-5749cd289847",
+      "payload": {
+        "format": "raw",
+        "image_id": "1bd01aed-93ad-4259-b57a-5749cd289847",
+        "path": "<lab-tmp>/import/legacy.img"
+      },
+      "result": {
+        "blake3": "96784f683ac89c2bcfc73700588ce6312ba23e0699a1bf0e837eaf8b8e9038ad",
+        "image_id": "1bd01aed-93ad-4259-b57a-5749cd289847",
+        "number": 1,
+        "partition_layout": "mbr",
+        "version_id": "5a34004d-9338-4bcf-9b78-5605d0d39f8e",
+        "virtual_size": 16777216
+      },
+      "cancel_requested": false,
+      "created_at": "2026-11-28T16:54:29.411Z",
+      "started_at": "2026-11-28T16:54:29.412Z",
+      "finished_at": "2026-11-28T16:54:29.940Z"
+    }
+  ]
+}

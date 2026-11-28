@@ -1,0 +1,30 @@
+{
+  "id": "f43206cf-75e5-47b1-923d-5f294eee81a5",
+  "kind": "snapshot.create",
+  "state": "succeeded",
+  "attempt": 1,
+  "progress_done": 0,
+  "progress_total": 0,
+  "error_code": null,
+  "error_message": null,
+  "actor": "admin-token",
+  "correlation_id": "14de2964-2303-4436-9812-8a39e2887d13",
+  "idempotency_key": null,
+  "resource": "client:3e4341ae-b816-4aa0-a501-810866ed6715",
+  "payload": {
+    "client_id": "3e4341ae-b816-4aa0-a501-810866ed6715",
+    "keep": true,
+    "label": "rehearsal"
+  },
+  "result": {
+    "client_id": "3e4341ae-b816-4aa0-a501-810866ed6715",
+    "consistency": "crash-consistent",
+    "pruned": [],
+    "session_id": "5fed0726-92ee-45b5-9138-9fa39753de35",
+    "snapshot_id": "8b777531-3098-4464-a158-6d9705ac36da"
+  },
+  "cancel_requested": false,
+  "created_at": "2026-11-28T16:58:28.602Z",
+  "started_at": "2026-11-28T16:58:28.603Z",
+  "finished_at": "2026-11-28T16:58:29.141Z"
+}

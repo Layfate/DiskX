@@ -1,0 +1,25 @@
+{
+  "session": {
+    "id": "9d8c25aa-f2e3-4a6a-8f4f-7d5c5fee9e94",
+    "client_id": "8b206f18-a5a2-4de1-8991-9a97f8393a0e",
+    "version_id": "5a34004d-9338-4bcf-9b78-5605d0d39f8e",
+    "writeback": "persistent",
+    "state": "ready",
+    "volume_name": "dsk-c-9d8c25aaf2e34a6a8f4f7d5c5fee9e94",
+    "volume_uuid": "pcuc7f-GTAM-MPpv-hw6n-YJxa-BGq3-ew0GfP",
+    "target_name": "dsk-c-9d8c25aaf2e34a6a8f4f7d5c5fee9e94",
+    "target_iqn": "iqn.2026-11.invalid.diskora:dsk-c-9d8c25aaf2e34a6a8f4f7d5c5fee9e94",
+    "initiator_iqn": "iqn.2026-11.invalid.diskora:client-525400d50301",
+    "chap_user": "client-525400d50301",
+    "restored_from": null,
+    "boot_count": 1,
+    "detail": null,
+    "created_at": "2026-11-28T16:54:38.504Z",
+    "updated_at": "2026-11-28T16:54:38.761Z",
+    "last_boot_at": "2026-11-28T16:54:38.761Z",
+    "removed_at": null
+  },
+  "logged_in": [
+    "iqn.2026-11.invalid.diskora:client-525400d50301"
+  ]
+}

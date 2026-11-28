@@ -39,7 +39,7 @@ while [ $# -gt 0 ]; do
         *) usage ;;
     esac
 done
-[ -n "$DEVICE" ] && [ -n "$LABEL" ] || usage
+if [ -z "$DEVICE" ] || [ -z "$LABEL" ]; then usage; fi
 [ -b "$DEVICE" ] || { echo "not a block device: $DEVICE" >&2; exit 1; }
 case "$LABEL" in *[!A-Za-z0-9._-]*) echo "label: letters, digits, . _ - only" >&2; exit 1 ;; esac
 [ "$RUNS" -ge 1 ] 2>/dev/null || usage

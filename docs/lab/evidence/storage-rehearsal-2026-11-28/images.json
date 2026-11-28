@@ -1,0 +1,68 @@
+{
+  "images": [
+    {
+      "id": "1bd01aed-93ad-4259-b57a-5749cd289847",
+      "name": "legacy",
+      "published_version_id": "5a34004d-9338-4bcf-9b78-5605d0d39f8e",
+      "created_at": "2026-11-28T16:54:29.407Z",
+      "published_version": 1,
+      "versions": [
+        {
+          "id": "5a34004d-9338-4bcf-9b78-5605d0d39f8e",
+          "image_id": "1bd01aed-93ad-4259-b57a-5749cd289847",
+          "number": 1,
+          "state": "published",
+          "source_format": "raw",
+          "architecture": "x86_64",
+          "os_build": null,
+          "driver_profile": null,
+          "virtual_size": 16777216,
+          "partition_layout": "mbr",
+          "boot_files": null,
+          "blake3": "96784f683ac89c2bcfc73700588ce6312ba23e0699a1bf0e837eaf8b8e9038ad",
+          "parent_version_id": null,
+          "volume_name": "dsk-v-5a34004d93384bcf9b785605d0d39f8e",
+          "volume_uuid": "ptpOSS-fcgX-hB51-L714-212P-9YGw-6drBxT",
+          "note": null,
+          "created_at": "2026-11-28T16:54:29.431Z",
+          "validated_at": "2026-11-28T16:54:29.939Z",
+          "published_at": "2026-11-28T16:54:29.968Z",
+          "retired_at": null,
+          "retired_reason": null
+        }
+      ]
+    },
+    {
+      "id": "ff01e3ec-b508-4895-abb6-75b06419c918",
+      "name": "uefi",
+      "published_version_id": "1d96eb65-bfb8-4cfd-af3f-2c7b0f0db419",
+      "created_at": "2026-11-28T16:54:30.037Z",
+      "published_version": 1,
+      "versions": [
+        {
+          "id": "1d96eb65-bfb8-4cfd-af3f-2c7b0f0db419",
+          "image_id": "ff01e3ec-b508-4895-abb6-75b06419c918",
+          "number": 1,
+          "state": "published",
+          "source_format": "raw",
+          "architecture": "x86_64",
+          "os_build": null,
+          "driver_profile": null,
+          "virtual_size": 67108864,
+          "partition_layout": "gpt",
+          "boot_files": null,
+          "blake3": "e3c9442af021adfe3750b5b45a08837ebb8c437905e88e1142d0db3996aec757",
+          "parent_version_id": null,
+          "volume_name": "dsk-v-1d96eb65bfb84cfdaf3f2c7b0f0db419",
+          "volume_uuid": "4Hxcty-oIJ4-9s46-SGWj-ayLO-VQBg-EcAWiv",
+          "note": null,
+          "created_at": "2026-11-28T16:54:30.059Z",
+          "validated_at": "2026-11-28T16:54:30.564Z",
+          "published_at": "2026-11-28T16:54:30.614Z",
+          "retired_at": null,
+          "retired_reason": null
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,6 @@
+/sys/kernel/config/target/iscsi/iqn.2026-11.invalid.diskora:dsk-c-205f67935fee4049933b382b387d8ba3
+/sys/kernel/config/target/iscsi/iqn.2026-11.invalid.diskora:dsk-c-8ef3522e6e5e448984b3d0e15887f728
+/sys/kernel/config/target/iscsi/iqn.2026-11.invalid.diskora:dsk-c-1accab38471048bebfd62a0dd1189dfd
+/sys/kernel/config/target/iscsi/iqn.2026-11.invalid.diskora:dsk-c-d87711af28b84825bf9558215b3e8138
+/sys/kernel/config/target/iscsi/iqn.2026-11.invalid.diskora:dsk-c-f7a054432dca4aedbc9f205a9b5af3b6
+/sys/kernel/config/target/iscsi/iqn.2026-11.invalid.diskora:dsk-c-ecac41405e0240cebf6aca4e29a962e7

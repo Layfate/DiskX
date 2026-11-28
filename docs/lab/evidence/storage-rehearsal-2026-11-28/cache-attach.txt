@@ -1,0 +1,5 @@
+job d88edf17-10cd-474f-9d63-ac15c778452e (cache.attach) queued
+job:      d88edf17-10cd-474f-9d63-ac15c778452e
+kind:     cache.attach
+state:    succeeded
+result:   {"attached":true,"cache_volume":"nvme","configured":true,"dirty_blocks":0,"mode":"writethrough","read_hits":0,"read_misses":0,"size_bytes":268435456,"total_blocks":3968,"used_blocks":0,"write_hits":0,"write_misses":0}

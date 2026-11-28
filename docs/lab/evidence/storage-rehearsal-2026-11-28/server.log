@@ -1,0 +1,181 @@
+2026-11-28T16:54:28.372547Z  INFO diskora_server::server: storage reconciled report=ReconcileReport { sessions_checked: 0, sessions_ready: 0, sessions_removed: 0, sessions_unknown: [], snapshots_settled: 0, drafts_retired: 0, interrupted_jobs: [] }
+2026-11-28T16:54:28.372879Z  INFO diskora_server::server: boot listener enabled mode="proxy" interface=dsk-sys0
+2026-11-28T16:54:28.372899Z  INFO diskora_server::server: admin listener ready addr=127.0.0.1:7481
+2026-11-28T16:54:29.412769Z  INFO diskora_server::storage: job started job.id=44330747-31f3-4547-9160-c39555962704 kind=image.import resource=image:1bd01aed-93ad-4259-b57a-5749cd289847
+2026-11-28T16:54:29.940686Z  INFO diskora_server::storage::ops: image version validated image=legacy version=1 blake3=Some("96784f683ac89c2bcfc73700588ce6312ba23e0699a1bf0e837eaf8b8e9038ad")
+2026-11-28T16:54:29.941280Z  INFO diskora_server::storage: job finished job.id=44330747-31f3-4547-9160-c39555962704 kind=image.import state="succeeded" error=None
+2026-11-28T16:54:29.945366Z  INFO diskora_server::storage: job started job.id=27cf53ab-4d4f-4277-afb1-b7ded37118ff kind=image.publish resource=image:1bd01aed-93ad-4259-b57a-5749cd289847
+2026-11-28T16:54:29.969776Z  INFO diskora_server::storage::ops: image version published image=legacy version=1
+2026-11-28T16:54:29.970317Z  INFO diskora_server::storage: job finished job.id=27cf53ab-4d4f-4277-afb1-b7ded37118ff kind=image.publish state="succeeded" error=None
+2026-11-28T16:54:30.041911Z  INFO diskora_server::storage: job started job.id=76c829f1-67d6-427d-a6cc-95f2407f420d kind=image.import resource=image:ff01e3ec-b508-4895-abb6-75b06419c918
+2026-11-28T16:54:30.567483Z  INFO diskora_server::storage::ops: image version validated image=uefi version=1 blake3=Some("e3c9442af021adfe3750b5b45a08837ebb8c437905e88e1142d0db3996aec757")
+2026-11-28T16:54:30.568648Z  INFO diskora_server::storage: job finished job.id=76c829f1-67d6-427d-a6cc-95f2407f420d kind=image.import state="succeeded" error=None
+2026-11-28T16:54:30.577042Z  INFO diskora_server::storage: job started job.id=7f098c04-b25e-41fe-b320-dc1581e732b2 kind=image.publish resource=image:ff01e3ec-b508-4895-abb6-75b06419c918
+2026-11-28T16:54:30.615246Z  INFO diskora_server::storage::ops: image version published image=uefi version=1
+2026-11-28T16:54:30.616010Z  INFO diskora_server::storage: job finished job.id=7f098c04-b25e-41fe-b320-dc1581e732b2 kind=image.publish state="succeeded" error=None
+2026-11-28T16:54:30.711779Z  INFO diskora_server::boot: client not assigned; serving exit script client.id=8b206f18-a5a2-4de1-8991-9a97f8393a0e mac=52:54:00:d5:03:01 state=Discovered
+2026-11-28T16:54:30.711806Z  INFO diskora_server::boot: boot request peer=192.168.81.1:47334 path=/boot/v1/clients/52:54:00:d5:03:01.ipxe status=200 bytes=67
+2026-11-28T16:54:30.735144Z  INFO diskora_server::api: client enrolled client.id=8b206f18-a5a2-4de1-8991-9a97f8393a0e client.mac=52:54:00:d5:03:01 actor="admin-token"
+2026-11-28T16:54:30.738000Z  INFO diskora_server::api: client assigned client.id=8b206f18-a5a2-4de1-8991-9a97f8393a0e profile=system-disk image=Some(1bd01aed-93ad-4259-b57a-5749cd289847) version=None writeback=Some(Persistent) actor="admin-token"
+2026-11-28T16:54:38.454893Z  INFO diskora_server::boot: boot request peer=192.168.81.121:19333 path=/boot/v1/entry.ipxe status=200 bytes=90
+2026-11-28T16:54:38.735398Z  INFO diskora_server::storage: session provisioned client.id=8b206f18-a5a2-4de1-8991-9a97f8393a0e session=9d8c25aa-f2e3-4a6a-8f4f-7d5c5fee9e94 version=1 writeback=persistent
+2026-11-28T16:54:38.761837Z  INFO diskora_server::boot: serving system-disk script client.id=8b206f18-a5a2-4de1-8991-9a97f8393a0e mac=52:54:00:d5:03:01 session=9d8c25aa-f2e3-4a6a-8f4f-7d5c5fee9e94 image=legacy version=1 writeback=persistent target=iqn.2026-11.invalid.diskora:dsk-c-9d8c25aaf2e34a6a8f4f7d5c5fee9e94
+2026-11-28T16:54:38.761875Z  INFO diskora_server::boot: boot request peer=192.168.81.121:19333 path=/boot/v1/clients/52:54:00:d5:03:01.ipxe status=200 bytes=456
+2026-11-28T16:54:44.845797Z  INFO diskora_server::storage: job started job.id=3c155542-68d6-4a8a-8074-7732118eb971 kind=client.reset resource=client:8b206f18-a5a2-4de1-8991-9a97f8393a0e
+2026-11-28T16:54:44.848478Z  INFO diskora_server::storage: job finished job.id=3c155542-68d6-4a8a-8074-7732118eb971 kind=client.reset state="failed" error=Some("session_attached")
+2026-11-28T16:55:24.817907Z  INFO diskora_server::storage: job started job.id=24e96df4-aa5a-48a6-889d-024eeefa42c4 kind=client.reset resource=client:8b206f18-a5a2-4de1-8991-9a97f8393a0e
+2026-11-28T16:55:24.908776Z  INFO diskora_server::storage: session discarded session=9d8c25aa-f2e3-4a6a-8f4f-7d5c5fee9e94 client.id=8b206f18-a5a2-4de1-8991-9a97f8393a0e why="reset by an operator"
+2026-11-28T16:55:24.909415Z  INFO diskora_server::storage: job finished job.id=24e96df4-aa5a-48a6-889d-024eeefa42c4 kind=client.reset state="succeeded" error=None
+2026-11-28T16:55:24.943456Z  INFO diskora_server::boot: client not assigned; serving exit script client.id=06412ea0-c68f-4234-8621-5fd4e3ffc08a mac=52:54:00:d5:03:02 state=Discovered
+2026-11-28T16:55:24.943481Z  INFO diskora_server::boot: boot request peer=192.168.81.1:55978 path=/boot/v1/clients/52:54:00:d5:03:02.ipxe status=200 bytes=67
+2026-11-28T16:55:24.966523Z  INFO diskora_server::api: client enrolled client.id=06412ea0-c68f-4234-8621-5fd4e3ffc08a client.mac=52:54:00:d5:03:02 actor="admin-token"
+2026-11-28T16:55:24.969402Z  INFO diskora_server::api: client assigned client.id=06412ea0-c68f-4234-8621-5fd4e3ffc08a profile=system-disk image=Some(ff01e3ec-b508-4895-abb6-75b06419c918) version=None writeback=Some(Persistent) actor="admin-token"
+2026-11-28T16:55:40.204891Z  INFO diskora_server::boot: boot request peer=192.168.81.122:4975 path=/boot/v1/entry.ipxe status=200 bytes=90
+2026-11-28T16:55:40.469069Z  INFO diskora_server::storage: session provisioned client.id=06412ea0-c68f-4234-8621-5fd4e3ffc08a session=205f6793-5fee-4049-933b-382b387d8ba3 version=1 writeback=persistent
+2026-11-28T16:55:40.496034Z  INFO diskora_server::boot: serving system-disk script client.id=06412ea0-c68f-4234-8621-5fd4e3ffc08a mac=52:54:00:d5:03:02 session=205f6793-5fee-4049-933b-382b387d8ba3 image=uefi version=1 writeback=persistent target=iqn.2026-11.invalid.diskora:dsk-c-205f67935fee4049933b382b387d8ba3
+2026-11-28T16:55:40.496078Z  INFO diskora_server::boot: boot request peer=192.168.81.122:4975 path=/boot/v1/clients/52:54:00:d5:03:02.ipxe status=200 bytes=454
+2026-11-28T16:55:46.204440Z  INFO diskora_server::api: client assigned client.id=8b206f18-a5a2-4de1-8991-9a97f8393a0e profile=system-disk image=Some(1bd01aed-93ad-4259-b57a-5749cd289847) version=None writeback=Some(Disposable) actor="admin-token"
+2026-11-28T16:55:53.917862Z  INFO diskora_server::boot: boot request peer=192.168.81.121:19509 path=/boot/v1/entry.ipxe status=200 bytes=90
+2026-11-28T16:55:54.180435Z  INFO diskora_server::storage: session provisioned client.id=8b206f18-a5a2-4de1-8991-9a97f8393a0e session=6242641e-e706-41f0-a3a3-16da2db38c45 version=1 writeback=disposable
+2026-11-28T16:55:54.206979Z  INFO diskora_server::boot: serving system-disk script client.id=8b206f18-a5a2-4de1-8991-9a97f8393a0e mac=52:54:00:d5:03:01 session=6242641e-e706-41f0-a3a3-16da2db38c45 image=legacy version=1 writeback=disposable target=iqn.2026-11.invalid.diskora:dsk-c-6242641ee70641f0a3a316da2db38c45
+2026-11-28T16:55:54.207054Z  INFO diskora_server::boot: boot request peer=192.168.81.121:19509 path=/boot/v1/clients/52:54:00:d5:03:01.ipxe status=200 bytes=456
+2026-11-28T16:56:47.902844Z  INFO diskora_server::boot: boot request peer=192.168.81.121:47160 path=/boot/v1/entry.ipxe status=200 bytes=90
+2026-11-28T16:56:48.028517Z  INFO diskora_server::storage: session discarded session=6242641e-e706-41f0-a3a3-16da2db38c45 client.id=8b206f18-a5a2-4de1-8991-9a97f8393a0e why="disposable session replaced at boot"
+2026-11-28T16:56:48.286440Z  INFO diskora_server::storage: session provisioned client.id=8b206f18-a5a2-4de1-8991-9a97f8393a0e session=74e91f6c-8ed4-4c19-8598-eb29b81baa4a version=1 writeback=disposable
+2026-11-28T16:56:48.316109Z  INFO diskora_server::boot: serving system-disk script client.id=8b206f18-a5a2-4de1-8991-9a97f8393a0e mac=52:54:00:d5:03:01 session=74e91f6c-8ed4-4c19-8598-eb29b81baa4a image=legacy version=1 writeback=disposable target=iqn.2026-11.invalid.diskora:dsk-c-74e91f6c8ed44c198598eb29b81baa4a
+2026-11-28T16:56:48.316156Z  INFO diskora_server::boot: boot request peer=192.168.81.121:47160 path=/boot/v1/clients/52:54:00:d5:03:01.ipxe status=200 bytes=456
+2026-11-28T16:56:54.459307Z  INFO diskora_server::storage: job started job.id=d88edf17-10cd-474f-9d63-ac15c778452e kind=cache.attach resource=pool
+2026-11-28T16:56:54.750534Z  INFO diskora_server::storage::ops: read cache changed attached=true mode=Some("writethrough")
+2026-11-28T16:56:54.751060Z  INFO diskora_server::storage: job finished job.id=d88edf17-10cd-474f-9d63-ac15c778452e kind=cache.attach state="succeeded" error=None
+2026-11-28T16:57:02.571642Z  INFO diskora_server::boot: boot request peer=192.168.81.121:27378 path=/boot/v1/entry.ipxe status=200 bytes=90
+2026-11-28T16:57:02.605915Z  INFO diskora_server::boot: system-disk boot deferred; client will retry client.id=8b206f18-a5a2-4de1-8991-9a97f8393a0e mac=52:54:00:d5:03:01 reason=the client is still logged in to session 74e91f6c-8ed4-4c19-8598-eb29b81baa4a: storage helper refused target_remove: busy: iqn.2026-11.invalid.diskora:client-525400d50301 still logged in to dsk-c-74e91f6c8ed44c198598eb29b81baa4a after_seconds=7
+2026-11-28T16:57:02.605949Z  INFO diskora_server::boot: boot request peer=192.168.81.121:27378 path=/boot/v1/clients/52:54:00:d5:03:01.ipxe status=200 bytes=317
+2026-11-28T16:57:09.920595Z  INFO diskora_server::boot: system-disk boot deferred; client will retry client.id=8b206f18-a5a2-4de1-8991-9a97f8393a0e mac=52:54:00:d5:03:01 reason=the client is still logged in to session 74e91f6c-8ed4-4c19-8598-eb29b81baa4a: storage helper refused target_remove: busy: iqn.2026-11.invalid.diskora:client-525400d50301 still logged in to dsk-c-74e91f6c8ed44c198598eb29b81baa4a after_seconds=7
+2026-11-28T16:57:09.920629Z  INFO diskora_server::boot: boot request peer=192.168.81.121:27378 path=/boot/v1/clients/52:54:00:d5:03:01.ipxe status=200 bytes=317
+2026-11-28T16:57:17.281592Z  INFO diskora_server::boot: system-disk boot deferred; client will retry client.id=8b206f18-a5a2-4de1-8991-9a97f8393a0e mac=52:54:00:d5:03:01 reason=the client is still logged in to session 74e91f6c-8ed4-4c19-8598-eb29b81baa4a: storage helper refused target_remove: busy: iqn.2026-11.invalid.diskora:client-525400d50301 still logged in to dsk-c-74e91f6c8ed44c198598eb29b81baa4a after_seconds=7
+2026-11-28T16:57:17.281627Z  INFO diskora_server::boot: boot request peer=192.168.81.121:27378 path=/boot/v1/clients/52:54:00:d5:03:01.ipxe status=200 bytes=317
+2026-11-28T16:57:24.638734Z  INFO diskora_server::boot: system-disk boot deferred; client will retry client.id=8b206f18-a5a2-4de1-8991-9a97f8393a0e mac=52:54:00:d5:03:01 reason=the client is still logged in to session 74e91f6c-8ed4-4c19-8598-eb29b81baa4a: storage helper refused target_remove: busy: iqn.2026-11.invalid.diskora:client-525400d50301 still logged in to dsk-c-74e91f6c8ed44c198598eb29b81baa4a after_seconds=7
+2026-11-28T16:57:24.638769Z  INFO diskora_server::boot: boot request peer=192.168.81.121:27378 path=/boot/v1/clients/52:54:00:d5:03:01.ipxe status=200 bytes=317
+2026-11-28T16:57:31.999725Z  INFO diskora_server::boot: system-disk boot deferred; client will retry client.id=8b206f18-a5a2-4de1-8991-9a97f8393a0e mac=52:54:00:d5:03:01 reason=the client is still logged in to session 74e91f6c-8ed4-4c19-8598-eb29b81baa4a: storage helper refused target_remove: busy: iqn.2026-11.invalid.diskora:client-525400d50301 still logged in to dsk-c-74e91f6c8ed44c198598eb29b81baa4a after_seconds=7
+2026-11-28T16:57:31.999774Z  INFO diskora_server::boot: boot request peer=192.168.81.121:27378 path=/boot/v1/clients/52:54:00:d5:03:01.ipxe status=200 bytes=317
+2026-11-28T16:57:39.587892Z  INFO diskora_server::storage: session discarded session=74e91f6c-8ed4-4c19-8598-eb29b81baa4a client.id=8b206f18-a5a2-4de1-8991-9a97f8393a0e why="disposable session replaced at boot"
+2026-11-28T16:57:39.965983Z  INFO diskora_server::storage: session provisioned client.id=8b206f18-a5a2-4de1-8991-9a97f8393a0e session=8ef3522e-6e5e-4489-84b3-d0e15887f728 version=1 writeback=disposable
+2026-11-28T16:57:39.993207Z  INFO diskora_server::boot: serving system-disk script client.id=8b206f18-a5a2-4de1-8991-9a97f8393a0e mac=52:54:00:d5:03:01 session=8ef3522e-6e5e-4489-84b3-d0e15887f728 image=legacy version=1 writeback=disposable target=iqn.2026-11.invalid.diskora:dsk-c-8ef3522e6e5e448984b3d0e15887f728
+2026-11-28T16:57:39.993249Z  INFO diskora_server::boot: boot request peer=192.168.81.121:27378 path=/boot/v1/clients/52:54:00:d5:03:01.ipxe status=200 bytes=456
+2026-11-28T16:58:25.986607Z  INFO diskora_server::boot: client not assigned; serving exit script client.id=3e4341ae-b816-4aa0-a501-810866ed6715 mac=52:54:00:d5:03:09 state=Discovered
+2026-11-28T16:58:25.986628Z  INFO diskora_server::boot: boot request peer=192.168.81.1:44834 path=/boot/v1/clients/52:54:00:d5:03:09.ipxe status=200 bytes=67
+2026-11-28T16:58:26.006580Z  INFO diskora_server::api: client enrolled client.id=3e4341ae-b816-4aa0-a501-810866ed6715 client.mac=52:54:00:d5:03:09 actor="admin-token"
+2026-11-28T16:58:26.009018Z  INFO diskora_server::api: client assigned client.id=3e4341ae-b816-4aa0-a501-810866ed6715 profile=system-disk image=Some(1bd01aed-93ad-4259-b57a-5749cd289847) version=None writeback=Some(Persistent) actor="admin-token"
+2026-11-28T16:58:26.267379Z  INFO diskora_server::storage: session provisioned client.id=3e4341ae-b816-4aa0-a501-810866ed6715 session=5fed0726-92ee-45b5-9138-9fa39753de35 version=1 writeback=persistent
+2026-11-28T16:58:26.290430Z  INFO diskora_server::boot: serving system-disk script client.id=3e4341ae-b816-4aa0-a501-810866ed6715 mac=52:54:00:d5:03:09 session=5fed0726-92ee-45b5-9138-9fa39753de35 image=legacy version=1 writeback=persistent target=iqn.2026-11.invalid.diskora:dsk-c-5fed072692ee45b591389fa39753de35
+2026-11-28T16:58:26.290460Z  INFO diskora_server::boot: boot request peer=192.168.81.1:40240 path=/boot/v1/clients/52:54:00:d5:03:09.ipxe status=200 bytes=456
+2026-11-28T16:58:27.536966Z  INFO diskora_server::boot: serving system-disk script client.id=3e4341ae-b816-4aa0-a501-810866ed6715 mac=52:54:00:d5:03:09 session=5fed0726-92ee-45b5-9138-9fa39753de35 image=legacy version=1 writeback=persistent target=iqn.2026-11.invalid.diskora:dsk-c-5fed072692ee45b591389fa39753de35
+2026-11-28T16:58:27.536996Z  INFO diskora_server::boot: boot request peer=192.168.81.1:40250 path=/boot/v1/clients/52:54:00:d5:03:09.ipxe status=200 bytes=456
+2026-11-28T16:58:28.604029Z  INFO diskora_server::storage: job started job.id=f43206cf-75e5-47b1-923d-5f294eee81a5 kind=snapshot.create resource=client:3e4341ae-b816-4aa0-a501-810866ed6715
+2026-11-28T16:58:29.142046Z  INFO diskora_server::storage: job finished job.id=f43206cf-75e5-47b1-923d-5f294eee81a5 kind=snapshot.create state="succeeded" error=None
+2026-11-28T16:58:29.232701Z  INFO diskora_server::storage: job started job.id=d7c66a2b-2eaa-4564-9faa-ef0a8fe4c18b kind=client.restore resource=client:3e4341ae-b816-4aa0-a501-810866ed6715
+2026-11-28T16:58:29.405280Z  INFO diskora_server::storage: session discarded session=5fed0726-92ee-45b5-9138-9fa39753de35 client.id=3e4341ae-b816-4aa0-a501-810866ed6715 why="replaced by a snapshot restore"
+2026-11-28T16:58:29.651022Z  INFO diskora_server::storage: session provisioned client.id=3e4341ae-b816-4aa0-a501-810866ed6715 session=1a5ed725-bb0a-4552-95df-4b27ba973fc4 version=1 writeback=persistent
+2026-11-28T16:58:29.651484Z  INFO diskora_server::storage: job finished job.id=d7c66a2b-2eaa-4564-9faa-ef0a8fe4c18b kind=client.restore state="succeeded" error=None
+2026-11-28T16:58:29.696243Z  INFO diskora_server::boot: serving system-disk script client.id=3e4341ae-b816-4aa0-a501-810866ed6715 mac=52:54:00:d5:03:09 session=1a5ed725-bb0a-4552-95df-4b27ba973fc4 image=legacy version=1 writeback=persistent target=iqn.2026-11.invalid.diskora:dsk-c-1a5ed725bb0a455295df4b27ba973fc4
+2026-11-28T16:58:29.696271Z  INFO diskora_server::boot: boot request peer=192.168.81.1:40256 path=/boot/v1/clients/52:54:00:d5:03:09.ipxe status=200 bytes=456
+2026-11-28T16:58:30.826791Z  INFO diskora_server::storage: job started job.id=9a35542c-b6d0-4a99-a780-b4b321f0cc80 kind=cache.detach resource=pool
+2026-11-28T16:58:31.116483Z  INFO diskora_server::storage::ops: read cache changed attached=false mode=None
+2026-11-28T16:58:31.117040Z  INFO diskora_server::storage: job finished job.id=9a35542c-b6d0-4a99-a780-b4b321f0cc80 kind=cache.detach state="succeeded" error=None
+2026-11-28T16:58:31.207617Z  INFO diskora_server::server: shutting down
+2026-11-28T16:58:31.335988Z  INFO diskora_server::server: storage reconciled report=ReconcileReport { sessions_checked: 3, sessions_ready: 3, sessions_removed: 0, sessions_unknown: [], snapshots_settled: 0, drafts_retired: 0, interrupted_jobs: [] }
+2026-11-28T16:58:31.336282Z  INFO diskora_server::server: boot listener enabled mode="proxy" interface=dsk-sys0
+2026-11-28T16:58:31.336300Z  INFO diskora_server::server: admin listener ready addr=127.0.0.1:7481
+2026-11-28T16:58:32.342659Z  INFO diskora_server::boot: client not assigned; serving exit script client.id=1df33fe5-801c-4523-a66c-c955c53cb8cf mac=52:54:00:d5:04:01 state=Discovered
+2026-11-28T16:58:32.342681Z  INFO diskora_server::boot: boot request peer=192.168.81.1:40272 path=/boot/v1/clients/52:54:00:d5:04:01.ipxe status=200 bytes=67
+2026-11-28T16:58:32.363490Z  INFO diskora_server::api: client enrolled client.id=1df33fe5-801c-4523-a66c-c955c53cb8cf client.mac=52:54:00:d5:04:01 actor="admin-token"
+2026-11-28T16:58:32.366211Z  INFO diskora_server::api: client assigned client.id=1df33fe5-801c-4523-a66c-c955c53cb8cf profile=system-disk image=Some(1bd01aed-93ad-4259-b57a-5749cd289847) version=None writeback=Some(Persistent) actor="admin-token"
+2026-11-28T16:58:32.376209Z  INFO diskora_server::boot: client not assigned; serving exit script client.id=8b1869a4-3a38-4a11-b02b-7fe086676f95 mac=52:54:00:d5:04:02 state=Discovered
+2026-11-28T16:58:32.376225Z  INFO diskora_server::boot: boot request peer=192.168.81.1:40284 path=/boot/v1/clients/52:54:00:d5:04:02.ipxe status=200 bytes=67
+2026-11-28T16:58:32.400373Z  INFO diskora_server::api: client enrolled client.id=8b1869a4-3a38-4a11-b02b-7fe086676f95 client.mac=52:54:00:d5:04:02 actor="admin-token"
+2026-11-28T16:58:32.402884Z  INFO diskora_server::api: client assigned client.id=8b1869a4-3a38-4a11-b02b-7fe086676f95 profile=system-disk image=Some(1bd01aed-93ad-4259-b57a-5749cd289847) version=None writeback=Some(Persistent) actor="admin-token"
+2026-11-28T16:58:32.409169Z  INFO diskora_server::boot: client not assigned; serving exit script client.id=8523c2a2-c952-4de0-b709-0ced353e5cbb mac=52:54:00:d5:04:03 state=Discovered
+2026-11-28T16:58:32.409186Z  INFO diskora_server::boot: boot request peer=192.168.81.1:40288 path=/boot/v1/clients/52:54:00:d5:04:03.ipxe status=200 bytes=67
+2026-11-28T16:58:32.430055Z  INFO diskora_server::api: client enrolled client.id=8523c2a2-c952-4de0-b709-0ced353e5cbb client.mac=52:54:00:d5:04:03 actor="admin-token"
+2026-11-28T16:58:32.432429Z  INFO diskora_server::api: client assigned client.id=8523c2a2-c952-4de0-b709-0ced353e5cbb profile=system-disk image=Some(1bd01aed-93ad-4259-b57a-5749cd289847) version=None writeback=Some(Persistent) actor="admin-token"
+2026-11-28T16:58:46.185256Z  INFO diskora_server::boot: boot request peer=192.168.81.135:24935 path=/boot/v1/entry.ipxe status=200 bytes=90
+2026-11-28T16:58:46.216008Z  INFO diskora_server::boot: boot request peer=192.168.81.134:25403 path=/boot/v1/entry.ipxe status=200 bytes=90
+2026-11-28T16:58:46.216334Z  INFO diskora_server::boot: boot request peer=192.168.81.136:16491 path=/boot/v1/entry.ipxe status=200 bytes=90
+2026-11-28T16:58:46.293710Z  INFO diskora_server::boot: system-disk boot deferred; client will retry client.id=1df33fe5-801c-4523-a66c-c955c53cb8cf mac=52:54:00:d5:04:01 reason=boot storm: 2 booting, this client is 1 of 1 waiting after_seconds=5
+2026-11-28T16:58:46.293744Z  INFO diskora_server::boot: boot request peer=192.168.81.134:25403 path=/boot/v1/clients/52:54:00:d5:04:01.ipxe status=200 bytes=209
+2026-11-28T16:58:46.603496Z  INFO diskora_server::storage: session provisioned client.id=8b1869a4-3a38-4a11-b02b-7fe086676f95 session=1accab38-4710-48be-bfd6-2a0dd1189dfd version=1 writeback=persistent
+2026-11-28T16:58:46.933128Z  INFO diskora_server::storage: session provisioned client.id=8523c2a2-c952-4de0-b709-0ced353e5cbb session=d87711af-28b8-4825-bf95-58215b3e8138 version=1 writeback=persistent
+2026-11-28T16:58:46.982158Z  INFO diskora_server::boot: serving system-disk script client.id=8b1869a4-3a38-4a11-b02b-7fe086676f95 mac=52:54:00:d5:04:02 session=1accab38-4710-48be-bfd6-2a0dd1189dfd image=legacy version=1 writeback=persistent target=iqn.2026-11.invalid.diskora:dsk-c-1accab38471048bebfd62a0dd1189dfd
+2026-11-28T16:58:46.982201Z  INFO diskora_server::boot: boot request peer=192.168.81.135:24935 path=/boot/v1/clients/52:54:00:d5:04:02.ipxe status=200 bytes=456
+2026-11-28T16:58:47.020509Z  INFO diskora_server::boot: serving system-disk script client.id=8523c2a2-c952-4de0-b709-0ced353e5cbb mac=52:54:00:d5:04:03 session=d87711af-28b8-4825-bf95-58215b3e8138 image=legacy version=1 writeback=persistent target=iqn.2026-11.invalid.diskora:dsk-c-d87711af28b84825bf9558215b3e8138
+2026-11-28T16:58:47.020551Z  INFO diskora_server::boot: boot request peer=192.168.81.136:16491 path=/boot/v1/clients/52:54:00:d5:04:03.ipxe status=200 bytes=456
+2026-11-28T16:58:51.604095Z  INFO diskora_server::boot: system-disk boot deferred; client will retry client.id=1df33fe5-801c-4523-a66c-c955c53cb8cf mac=52:54:00:d5:04:01 reason=boot storm: 2 booting, this client is 1 of 1 waiting after_seconds=5
+2026-11-28T16:58:51.604128Z  INFO diskora_server::boot: boot request peer=192.168.81.134:25403 path=/boot/v1/clients/52:54:00:d5:04:01.ipxe status=200 bytes=209
+2026-11-28T16:58:56.823139Z  INFO diskora_server::boot: system-disk boot deferred; client will retry client.id=1df33fe5-801c-4523-a66c-c955c53cb8cf mac=52:54:00:d5:04:01 reason=boot storm: 2 booting, this client is 1 of 1 waiting after_seconds=5
+2026-11-28T16:58:56.823177Z  INFO diskora_server::boot: boot request peer=192.168.81.134:25403 path=/boot/v1/clients/52:54:00:d5:04:01.ipxe status=200 bytes=209
+2026-11-28T16:59:02.040196Z  INFO diskora_server::boot: system-disk boot deferred; client will retry client.id=1df33fe5-801c-4523-a66c-c955c53cb8cf mac=52:54:00:d5:04:01 reason=boot storm: 2 booting, this client is 1 of 1 waiting after_seconds=5
+2026-11-28T16:59:02.040229Z  INFO diskora_server::boot: boot request peer=192.168.81.134:25403 path=/boot/v1/clients/52:54:00:d5:04:01.ipxe status=200 bytes=209
+2026-11-28T16:59:07.472065Z  INFO diskora_server::storage: session provisioned client.id=1df33fe5-801c-4523-a66c-c955c53cb8cf session=f7a05443-2dca-4aed-bc9f-205a9b5af3b6 version=1 writeback=persistent
+2026-11-28T16:59:07.496998Z  INFO diskora_server::boot: serving system-disk script client.id=1df33fe5-801c-4523-a66c-c955c53cb8cf mac=52:54:00:d5:04:01 session=f7a05443-2dca-4aed-bc9f-205a9b5af3b6 image=legacy version=1 writeback=persistent target=iqn.2026-11.invalid.diskora:dsk-c-f7a054432dca4aedbc9f205a9b5af3b6
+2026-11-28T16:59:07.497028Z  INFO diskora_server::boot: boot request peer=192.168.81.134:25403 path=/boot/v1/clients/52:54:00:d5:04:01.ipxe status=200 bytes=456
+2026-11-28T16:59:08.386387Z  INFO diskora_server::server: shutting down
+2026-11-28T16:59:08.517843Z  INFO diskora_server::server: storage reconciled report=ReconcileReport { sessions_checked: 6, sessions_ready: 6, sessions_removed: 0, sessions_unknown: [], snapshots_settled: 0, drafts_retired: 0, interrupted_jobs: [] }
+2026-11-28T16:59:08.518243Z  INFO diskora_server::server: boot listener enabled mode="proxy" interface=dsk-sys0
+2026-11-28T16:59:08.518263Z  INFO diskora_server::server: admin listener ready addr=127.0.0.1:7481
+2026-11-28T16:59:09.545224Z  INFO diskora_server::server: shutting down
+2026-11-28T16:59:09.589175Z  INFO diskora_server::server: storage reconciled report=ReconcileReport { sessions_checked: 6, sessions_ready: 6, sessions_removed: 0, sessions_unknown: [], snapshots_settled: 0, drafts_retired: 0, interrupted_jobs: [] }
+2026-11-28T16:59:09.589491Z  INFO diskora_server::server: boot listener enabled mode="proxy" interface=dsk-sys0
+2026-11-28T16:59:09.589508Z  INFO diskora_server::server: admin listener ready addr=127.0.0.1:7481
+2026-11-28T16:59:10.589793Z  INFO diskora_server::storage: job started job.id=bdfcda33-7e08-4ae4-abbb-88b83b5b98ff kind=client.reset resource=client:3e4341ae-b816-4aa0-a501-810866ed6715
+2026-11-28T16:59:10.680464Z  INFO diskora_server::storage: session discarded session=1a5ed725-bb0a-4552-95df-4b27ba973fc4 client.id=3e4341ae-b816-4aa0-a501-810866ed6715 why="reset by an operator"
+2026-11-28T16:59:10.682176Z  INFO diskora_server::storage: job finished job.id=bdfcda33-7e08-4ae4-abbb-88b83b5b98ff kind=client.reset state="succeeded" error=None
+2026-11-28T16:59:10.707649Z ERROR diskora_server::boot: system-disk storage unavailable client.id=3e4341ae-b816-4aa0-a501-810866ed6715 mac=52:54:00:d5:03:09 reason=pool_full: thin pool dskrh/pool is at 0.4% data and 10.1% metadata; new allocations stop at 0.195% data or 75% metadata
+2026-11-28T16:59:10.707666Z  INFO diskora_server::boot: boot request peer=192.168.81.1:36816 path=/boot/v1/clients/52:54:00:d5:03:09.ipxe status=503 bytes=96
+2026-11-28T16:59:10.726854Z  INFO diskora_server::server: shutting down
+2026-11-28T16:59:10.856168Z  INFO diskora_server::server: storage reconciled report=ReconcileReport { sessions_checked: 5, sessions_ready: 5, sessions_removed: 0, sessions_unknown: [], snapshots_settled: 0, drafts_retired: 0, interrupted_jobs: [] }
+2026-11-28T16:59:10.856434Z  INFO diskora_server::server: boot listener enabled mode="proxy" interface=dsk-sys0
+2026-11-28T16:59:10.856450Z  INFO diskora_server::server: admin listener ready addr=127.0.0.1:7481
+2026-11-28T16:59:15.304120Z  INFO diskora_server::storage: job started job.id=afe8fd22-8e57-4a79-a93c-7aabdcda3af6 kind=image.import resource=image:1bd01aed-93ad-4259-b57a-5749cd289847
+2026-11-28T16:59:16.186727Z  WARN sqlx::query: slow statement: execution time exceeded alert threshold summary="UPDATE jobs SET state …" db.statement="\n\nUPDATE jobs SET state = 'running', started_at = strftime('%Y-%m-%dT%H:%M:%fZ', 'now') WHERE id = (SELECT j.id FROM jobs j WHERE j.state = 'queued' AND NOT EXISTS (SELECT 1 FROM jobs r WHERE r.state = 'running' AND r.resource = j.resource) ORDER BY j.created_at, j.rowid LIMIT 1) AND state = 'queued' RETURNING id, kind, state, attempt, progress_done, progress_total, error_code, error_message, actor, correlation_id, idempotency_key, fingerprint, resource, payload, result, cancel_requested, created_at, started_at, finished_at\n" rows_affected=0 rows_returned=0 elapsed=1.329835258s elapsed_secs=1.3298352580000001 slow_threshold=1s
+2026-11-28T16:59:25.804704Z  WARN diskora_server::storage::ops: cannot remove the failed import's volume; it is left for recovery version=10918dc7-948f-4f01-b068-f1e773b5dfb3 error=storage helper unavailable: <lab-tmp>/run/helper.sock: Connection refused (os error 111)
+2026-11-28T16:59:27.234381Z  INFO diskora_server::storage: job finished job.id=afe8fd22-8e57-4a79-a93c-7aabdcda3af6 kind=image.import state="failed" error=Some("helper_unavailable")
+2026-11-28T16:59:27.528768Z  WARN sqlx::query: slow statement: execution time exceeded alert threshold summary="UPDATE jobs SET state …" db.statement="\n\nUPDATE jobs SET state = 'running', started_at = strftime('%Y-%m-%dT%H:%M:%fZ', 'now') WHERE id = (SELECT j.id FROM jobs j WHERE j.state = 'queued' AND NOT EXISTS (SELECT 1 FROM jobs r WHERE r.state = 'running' AND r.resource = j.resource) ORDER BY j.created_at, j.rowid LIMIT 1) AND state = 'queued' RETURNING id, kind, state, attempt, progress_done, progress_total, error_code, error_message, actor, correlation_id, idempotency_key, fingerprint, resource, payload, result, cancel_requested, created_at, started_at, finished_at\n" rows_affected=0 rows_returned=0 elapsed=1.32985238s elapsed_secs=1.32985238 slow_threshold=1s
+2026-11-28T16:59:32.445272Z  INFO diskora_server::storage: job started job.id=26a35dee-1251-44a9-b365-107b59f113ce kind=image.import resource=image:1bd01aed-93ad-4259-b57a-5749cd289847
+2026-11-28T16:59:32.784904Z  WARN diskora_server::storage: job interrupted by a restart job.id=26a35dee-1251-44a9-b365-107b59f113ce kind=image.import
+2026-11-28T16:59:32.808996Z  WARN diskora_server::storage::ops: orphan draft volume kept version=7fa80c32-9456-4d48-85c1-c9199bdcc197 error=storage helper refused volume_remove: busy: dsk-v-7fa80c3294564d4885c1c9199bdcc197 is in use by another operation
+2026-11-28T16:59:32.812968Z  WARN diskora_server::storage::ops: retired version's volume kept; retrying at the next reconcile version=7fa80c32-9456-4d48-85c1-c9199bdcc197 error=storage helper refused volume_remove: busy: dsk-v-7fa80c3294564d4885c1c9199bdcc197 is in use by another operation
+2026-11-28T16:59:32.813112Z  INFO diskora_server::server: storage reconciled report=ReconcileReport { sessions_checked: 5, sessions_ready: 5, sessions_removed: 0, sessions_unknown: [], snapshots_settled: 0, drafts_retired: 1, interrupted_jobs: [26a35dee-1251-44a9-b365-107b59f113ce] }
+2026-11-28T16:59:32.813445Z  INFO diskora_server::server: boot listener enabled mode="proxy" interface=dsk-sys0
+2026-11-28T16:59:32.813465Z  INFO diskora_server::server: admin listener ready addr=127.0.0.1:7481
+2026-11-28T16:59:39.031749Z  INFO diskora_server::storage: job started job.id=787b4d8b-d616-4484-b642-6fe492199b55 kind=image.import resource=image:4f820ebe-a32f-49a8-91bc-41d35086a3b2
+2026-11-28T16:59:42.337667Z  INFO diskora_server::storage::ops: image version validated image=fill version=1 blake3=Some("cbd1657052518c204c9a7de4d6203a4f3138f3b14a29500cc0ab95ccce50566f")
+2026-11-28T16:59:42.338265Z  INFO diskora_server::storage: job finished job.id=787b4d8b-d616-4484-b642-6fe492199b55 kind=image.import state="succeeded" error=None
+2026-11-28T16:59:42.343134Z  INFO diskora_server::storage: job started job.id=16bcef65-14f3-4671-af33-af6e7438ed59 kind=image.publish resource=image:4f820ebe-a32f-49a8-91bc-41d35086a3b2
+2026-11-28T16:59:43.014336Z  INFO diskora_server::storage::ops: image version published image=fill version=1
+2026-11-28T16:59:43.014945Z  INFO diskora_server::storage: job finished job.id=16bcef65-14f3-4671-af33-af6e7438ed59 kind=image.publish state="succeeded" error=None
+2026-11-28T16:59:43.049365Z  INFO diskora_server::boot: client not assigned; serving exit script client.id=0b89046d-6836-42ee-b543-e3f625fa6c81 mac=52:54:00:d5:05:01 state=Discovered
+2026-11-28T16:59:43.049385Z  INFO diskora_server::boot: boot request peer=192.168.81.1:57902 path=/boot/v1/clients/52:54:00:d5:05:01.ipxe status=200 bytes=67
+2026-11-28T16:59:43.070416Z  INFO diskora_server::api: client enrolled client.id=0b89046d-6836-42ee-b543-e3f625fa6c81 client.mac=52:54:00:d5:05:01 actor="admin-token"
+2026-11-28T16:59:43.072837Z  INFO diskora_server::api: client assigned client.id=0b89046d-6836-42ee-b543-e3f625fa6c81 profile=system-disk image=Some(4f820ebe-a32f-49a8-91bc-41d35086a3b2) version=None writeback=Some(Persistent) actor="admin-token"
+2026-11-28T16:59:43.079393Z  INFO diskora_server::boot: client not assigned; serving exit script client.id=c88f71af-0161-4ce2-bd2a-f627da09d7ad mac=52:54:00:d5:05:02 state=Discovered
+2026-11-28T16:59:43.079410Z  INFO diskora_server::boot: boot request peer=192.168.81.1:57912 path=/boot/v1/clients/52:54:00:d5:05:02.ipxe status=200 bytes=67
+2026-11-28T16:59:43.098905Z  INFO diskora_server::api: client enrolled client.id=c88f71af-0161-4ce2-bd2a-f627da09d7ad client.mac=52:54:00:d5:05:02 actor="admin-token"
+2026-11-28T16:59:43.101154Z  INFO diskora_server::api: client assigned client.id=c88f71af-0161-4ce2-bd2a-f627da09d7ad profile=system-disk image=Some(4f820ebe-a32f-49a8-91bc-41d35086a3b2) version=None writeback=Some(Persistent) actor="admin-token"
+2026-11-28T16:59:43.276331Z  INFO diskora_server::storage: session provisioned client.id=0b89046d-6836-42ee-b543-e3f625fa6c81 session=ecac4140-5e02-40ce-bf6a-ca4e29a962e7 version=1 writeback=persistent
+2026-11-28T16:59:43.297155Z  INFO diskora_server::boot: serving system-disk script client.id=0b89046d-6836-42ee-b543-e3f625fa6c81 mac=52:54:00:d5:05:01 session=ecac4140-5e02-40ce-bf6a-ca4e29a962e7 image=fill version=1 writeback=persistent target=iqn.2026-11.invalid.diskora:dsk-c-ecac41405e0240cebf6aca4e29a962e7
+2026-11-28T16:59:43.297188Z  INFO diskora_server::boot: boot request peer=192.168.81.1:57926 path=/boot/v1/clients/52:54:00:d5:05:01.ipxe status=200 bytes=454
+2026-11-28T17:00:14.546358Z  INFO diskora_server::storage: session provisioned client.id=c88f71af-0161-4ce2-bd2a-f627da09d7ad session=b797d2e8-0f04-41c9-889a-b228c48a8ec5 version=1 writeback=persistent
+2026-11-28T17:00:14.568412Z  INFO diskora_server::boot: serving system-disk script client.id=c88f71af-0161-4ce2-bd2a-f627da09d7ad mac=52:54:00:d5:05:02 session=b797d2e8-0f04-41c9-889a-b228c48a8ec5 image=fill version=1 writeback=persistent target=iqn.2026-11.invalid.diskora:dsk-c-b797d2e80f0441c9889ab228c48a8ec5
+2026-11-28T17:00:14.568442Z  INFO diskora_server::boot: boot request peer=192.168.81.1:55852 path=/boot/v1/clients/52:54:00:d5:05:02.ipxe status=200 bytes=454
+2026-11-28T17:00:50.381389Z  INFO diskora_server::boot: client not assigned; serving exit script client.id=09116d23-cf73-47f3-91bd-dfda01f97142 mac=52:54:00:d5:05:03 state=Discovered
+2026-11-28T17:00:50.381555Z  INFO diskora_server::boot: boot request peer=192.168.81.1:51260 path=/boot/v1/clients/52:54:00:d5:05:03.ipxe status=200 bytes=67
+2026-11-28T17:00:50.402355Z  INFO diskora_server::api: client enrolled client.id=09116d23-cf73-47f3-91bd-dfda01f97142 client.mac=52:54:00:d5:05:03 actor="admin-token"
+2026-11-28T17:00:50.411153Z  INFO diskora_server::api: client assigned client.id=09116d23-cf73-47f3-91bd-dfda01f97142 profile=system-disk image=Some(4f820ebe-a32f-49a8-91bc-41d35086a3b2) version=None writeback=Some(Persistent) actor="admin-token"
+2026-11-28T17:00:50.437945Z ERROR diskora_server::boot: system-disk storage unavailable client.id=09116d23-cf73-47f3-91bd-dfda01f97142 mac=52:54:00:d5:05:03 reason=pool_full: thin pool dskrh/pool is at 100.0% data and 11.7% metadata; new allocations stop at 85% data or 75% metadata
+2026-11-28T17:00:50.437974Z  INFO diskora_server::boot: boot request peer=192.168.81.1:51266 path=/boot/v1/clients/52:54:00:d5:05:03.ipxe status=503 bytes=96
+2026-11-28T17:00:50.464307Z  INFO diskora_server::storage: job started job.id=d7c94caa-4cea-4aa7-a87e-f193552f974a kind=client.reset resource=client:c88f71af-0161-4ce2-bd2a-f627da09d7ad
+2026-11-28T17:00:50.544051Z  INFO diskora_server::storage: session discarded session=b797d2e8-0f04-41c9-889a-b228c48a8ec5 client.id=c88f71af-0161-4ce2-bd2a-f627da09d7ad why="reset by an operator"
+2026-11-28T17:00:50.544515Z  INFO diskora_server::storage: job finished job.id=d7c94caa-4cea-4aa7-a87e-f193552f974a kind=client.reset state="succeeded" error=None
+2026-11-28T17:00:50.598335Z  INFO diskora_server::boot: serving system-disk script client.id=0b89046d-6836-42ee-b543-e3f625fa6c81 mac=52:54:00:d5:05:01 session=ecac4140-5e02-40ce-bf6a-ca4e29a962e7 image=fill version=1 writeback=persistent target=iqn.2026-11.invalid.diskora:dsk-c-ecac41405e0240cebf6aca4e29a962e7
+2026-11-28T17:00:50.598369Z  INFO diskora_server::boot: boot request peer=192.168.81.1:51278 path=/boot/v1/clients/52:54:00:d5:05:01.ipxe status=200 bytes=454
+2026-11-28T17:00:51.803395Z  INFO diskora_server::server: shutting down

@@ -1,0 +1,4 @@
+job:      d7c94caa-4cea-4aa7-a87e-f193552f974a
+kind:     client.reset
+state:    succeeded
+result:   {"client_id":"c88f71af-0161-4ce2-bd2a-f627da09d7ad","reset":true,"session_id":"b797d2e8-0f04-41c9-889a-b228c48a8ec5"}

@@ -1,0 +1,4 @@
+job:      44330747-31f3-4547-9160-c39555962704
+kind:     image.import
+state:    succeeded
+result:   {"blake3":"96784f683ac89c2bcfc73700588ce6312ba23e0699a1bf0e837eaf8b8e9038ad","image_id":"1bd01aed-93ad-4259-b57a-5749cd289847","number":1,"partition_layout":"mbr","version_id":"5a34004d-9338-4bcf-9b78-5605d0d39f8e","virtual_size":16777216}

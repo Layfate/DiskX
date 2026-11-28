@@ -1,0 +1,6 @@
+  LV              VG    Attr       LSize   Pool Origin Data%  Meta%  Move Log Cpy%Sync Convert
+  [lvol0_pmspare] dskrh ewi-------  64.00m                                                    
+  nvme            dskrh -wi-a----- 256.00m                                                    
+  pool            dskrh twi-a-tz--   4.00g             0.00   10.08                           
+  [pool_tdata]    dskrh Twi-ao----   4.00g                                                    
+  [pool_tmeta]    dskrh ewi-ao----  64.00m                                                    

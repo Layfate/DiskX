@@ -1,0 +1,22 @@
+{"scenario":"setup","step":"thin-pool","status":"passed","detail":{"loop":"/dev/loop0","size":"4G","cache_device":"/dev/loop1"}}
+{"scenario":"helper","step":"peer-checks","status":"passed","detail":null}
+{"scenario":"images","step":"legacy","status":"passed","detail":{"volume":"dsk-v-5a34004d93384bcf9b785605d0d39f8e","attr":"Vri-a-tz--"}}
+{"scenario":"images","step":"uefi","status":"passed","detail":{"volume":"dsk-v-1d96eb65bfb84cfdaf3f2c7b0f0db419","attr":"Vri-a-tz--"}}
+{"scenario":"legacy","step":"sanboot","status":"passed","detail":{"seconds_to_ready":9,"session":"9d8c25aa-f2e3-4a6a-8f4f-7d5c5fee9e94"}}
+{"scenario":"detach","step":"refused-while-attached","status":"passed","detail":null}
+{"scenario":"detach","step":"accepted-after-detach","status":"passed","detail":null}
+{"scenario":"uefi","step":"sanboot","status":"passed","detail":{"seconds_to_ready":17}}
+{"scenario":"disposable","step":"two-boots","status":"passed","detail":{"first":"dsk-c-6242641ee70641f0a3a316da2db38c45","second":"dsk-c-74e91f6c8ed44c198598eb29b81baa4a"}}
+{"scenario":"cache","step":"attached","status":"passed","detail":{"segtypes":"cache thin-pool "}}
+{"scenario":"cache","step":"boot-through-cache","status":"passed","detail":{"reads_before":0,"reads_after":80,"seconds_to_ready":47}}
+{"scenario":"write","step":"flushed-to-private-volume","status":"passed","detail":{"volume":"dsk-c-5fed072692ee45b591389fa39753de35"}}
+{"scenario":"write","step":"survives-reboot","status":"passed","detail":null}
+{"scenario":"snapshot","step":"restore","status":"passed","detail":{"snapshot":"8b777531-3098-4464-a158-6d9705ac36da"}}
+{"scenario":"cache","step":"detached-data-on-pool","status":"passed","detail":{"segtypes":"linear thin-pool "}}
+{"scenario":"storm","step":"bounded-and-all-ready","status":"passed","detail":{"peak_booting":2,"deferred":4,"seconds_to_ready":[36,15,15]}}
+{"scenario":"admission","step":"refused-past-threshold","status":"passed","detail":{"data_percent":0.39}}
+{"scenario":"kill-helper","step":"pointer-kept-and-cleaned","status":"passed","detail":{"version":2,"job":"afe8fd22-8e57-4a79-a93c-7aabdcda3af6"}}
+{"scenario":"kill-server","step":"pointer-kept-and-cleaned","status":"passed","detail":{"version":3,"job":"26a35dee-1251-44a9-b365-107b59f113ce"}}
+{"scenario":"exhaustion","step":"writer-gets-io-error","status":"passed","detail":{"pool_data_percent":"100.00"}}
+{"scenario":"exhaustion","step":"others-isolated","status":"passed","detail":null}
+{"scenario":"exhaustion","step":"recovered-after-reset","status":"passed","detail":{"pool_data_percent":"50.39"}}

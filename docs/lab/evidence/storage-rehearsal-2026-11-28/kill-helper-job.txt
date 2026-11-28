@@ -1,0 +1,5 @@
+job:      afe8fd22-8e57-4a79-a93c-7aabdcda3af6
+kind:     image.import
+state:    failed
+error:    helper_unavailable: storage helper unavailable: volume_import: helper closed the connection
+result:   {"number":2,"version_id":"10918dc7-948f-4f01-b068-f1e773b5dfb3"}

@@ -1,0 +1,5 @@
+job 9a35542c-b6d0-4a99-a780-b4b321f0cc80 (cache.detach) queued
+job:      9a35542c-b6d0-4a99-a780-b4b321f0cc80
+kind:     cache.detach
+state:    succeeded
+result:   {"attached":false,"cache_volume":"nvme","configured":true,"dirty_blocks":null,"mode":null,"read_hits":null,"read_misses":null,"size_bytes":268435456,"total_blocks":null,"used_blocks":null,"write_hits":null,"write_misses":null}

@@ -1,0 +1,25 @@
+[    1.014796] device-mapper: ioctl: 4.50.0-ioctl (2025-04-28) initialised: dm-devel@lists.linux.dev
+[    1.104170] Demotion targets for Node 0: null
+[    1.482013] systemd[1]: Queued start job for default target graphical.target.
+[    1.525631] systemd[1]: Reached target integritysetup.target - Local Integrity Protected Volumes.
+[    1.531033] systemd[1]: Reached target slices.target - Slice Units.
+[    1.532251] systemd[1]: Reached target snapd.mounts-pre.target - Mounting snaps.
+[    1.536016] systemd[1]: Reached target snapd.mounts.target - Mounted snaps.
+[    1.537307] systemd[1]: Reached target swap.target - Swaps.
+[    1.539550] systemd[1]: Reached target time-set.target - System Time Set.
+[    1.540873] systemd[1]: Reached target veritysetup.target - Local Verity Protected Volumes.
+[    1.543846] systemd[1]: Listening on dm-event.socket - Device-mapper event daemon FIFOs.
+[   44.280788] db_root: cannot open: /etc/target
+[   99.152515] Loading iSCSI transport class v2.0-870.
+[  343.467027] iscsi: registered transport (tcp)
+[  343.480248] scsi host1: iSCSI Initiator over TCP/IP
+[  344.698037] scsi host1: iSCSI Initiator over TCP/IP
+[  346.856171] scsi host1: iSCSI Initiator over TCP/IP
+[  420.453465] scsi host1: iSCSI Initiator over TCP/IP
+[  435.220605] Unable to recover from DataOut timeout while in ERL=0, closing iSCSI connection for I_T Nexus iqn.2026-11.invalid.diskora:client-525400d50501,i,0x00023d000004,iqn.2026-11.invalid.diskora:dsk-c-ecac41405e0240cebf6aca4e29a962e7,t,0x01
+[  451.725083] scsi host1: iSCSI Initiator over TCP/IP
+[  461.396366] Unable to recover from DataOut timeout while in ERL=0, closing iSCSI connection for I_T Nexus iqn.2026-11.invalid.diskora:client-525400d50502,i,0x00023d000005,iqn.2026-11.invalid.diskora:dsk-c-b797d2e80f0441c9889ab228c48a8ec5,t,0x01
+[  476.261506] device-mapper: thin: 252:2: reached low water mark for data device: sending event.
+[  477.776948] device-mapper: thin: 252:2: switching pool to out-of-data-space (error IO) mode
+[  487.656573] device-mapper: thin: 252:2: switching pool to write mode
+[  487.755429] scsi host1: iSCSI Initiator over TCP/IP

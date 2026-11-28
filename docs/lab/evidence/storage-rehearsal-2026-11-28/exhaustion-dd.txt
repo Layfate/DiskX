@@ -1,0 +1,1 @@
+dd: error writing '/dev/disk/by-path/ip-192.168.81.1:3260-iscsi-iqn.2026-11.invalid.diskora:dsk-c-b797d2e80f0441c9889ab228c48a8ec5-lun-0': Input/output error

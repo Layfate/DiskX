@@ -1,0 +1,108 @@
+2026-11-28T17:00:50.544Z  admin-token     client.reset          succeeded  client:c88f71af-0161-4ce2-bd2a-f627da09d7ad  
+2026-11-28T17:00:50.543Z  admin-token     session.discard       succeeded  session:b797d2e8-0f04-41c9-889a-b228c48a8ec5  
+2026-11-28T17:00:50.467Z  admin-token     client.reset          requested  client:c88f71af-0161-4ce2-bd2a-f627da09d7ad  
+2026-11-28T17:00:50.464Z  admin-token     session.discard       requested  session:b797d2e8-0f04-41c9-889a-b228c48a8ec5  reset by an operator
+2026-11-28T17:00:50.411Z  admin-token     client.assign         succeeded  client:09116d23-cf73-47f3-91bd-dfda01f97142  system-disk
+2026-11-28T17:00:14.546Z  boot-listener   session.provision     succeeded  session:b797d2e8-0f04-41c9-889a-b228c48a8ec5  
+2026-11-28T17:00:14.392Z  boot-listener   session.provision     requested  session:b797d2e8-0f04-41c9-889a-b228c48a8ec5  
+2026-11-28T16:59:43.275Z  boot-listener   session.provision     succeeded  session:ecac4140-5e02-40ce-bf6a-ca4e29a962e7  
+2026-11-28T16:59:43.125Z  boot-listener   session.provision     requested  session:ecac4140-5e02-40ce-bf6a-ca4e29a962e7  
+2026-11-28T16:59:43.101Z  admin-token     client.assign         succeeded  client:c88f71af-0161-4ce2-bd2a-f627da09d7ad  system-disk
+2026-11-28T16:59:43.072Z  admin-token     client.assign         succeeded  client:0b89046d-6836-42ee-b543-e3f625fa6c81  system-disk
+2026-11-28T16:59:43.015Z  admin-token     image.publish         succeeded  image:4f820ebe-a32f-49a8-91bc-41d35086a3b2  
+2026-11-28T16:59:43.013Z  admin-token     image.publish         succeeded  image:4f820ebe-a32f-49a8-91bc-41d35086a3b2  version 1
+2026-11-28T16:59:42.345Z  admin-token     image.publish         requested  image:4f820ebe-a32f-49a8-91bc-41d35086a3b2  
+2026-11-28T16:59:42.338Z  admin-token     image.import          succeeded  image:4f820ebe-a32f-49a8-91bc-41d35086a3b2  
+2026-11-28T16:59:42.337Z  admin-token     version.import        succeeded  version:2f95676f-45ae-4f5a-b189-c1e43e13e705  
+2026-11-28T16:59:39.053Z  admin-token     version.import        requested  version:2f95676f-45ae-4f5a-b189-c1e43e13e705  
+2026-11-28T16:59:39.030Z  admin-token     image.import          requested  image:4f820ebe-a32f-49a8-91bc-41d35086a3b2  
+2026-11-28T16:59:39.027Z  admin-token     image.create          succeeded  image:4f820ebe-a32f-49a8-91bc-41d35086a3b2  fill
+2026-11-28T16:59:38.966Z  admin-token     storage.reconcile     succeeded  storage  {"drafts_retired":0,"interrupted_jobs":[],"sessions_checked":5,"sessions_ready":5,"sessions_removed":0,"sessions_unknown":[],"snapshots_settled":0}
+2026-11-28T16:59:32.466Z  admin-token     version.import        requested  version:7fa80c32-9456-4d48-85c1-c9199bdcc197  
+2026-11-28T16:59:32.446Z  admin-token     image.import          requested  image:1bd01aed-93ad-4259-b57a-5749cd289847  
+2026-11-28T16:59:32.390Z  admin-token     storage.reconcile     succeeded  storage  {"drafts_retired":0,"interrupted_jobs":[],"sessions_checked":5,"sessions_ready":5,"sessions_removed":0,"sessions_unknown":[],"snapshots_settled":0}
+2026-11-28T16:59:27.234Z  admin-token     image.import          failed     image:1bd01aed-93ad-4259-b57a-5749cd289847  helper_unavailable: storage helper unavailable: volume_import: helper closed the connection
+2026-11-28T16:59:26.305Z  admin-token     version.import        failed     version:10918dc7-948f-4f01-b068-f1e773b5dfb3  helper_unavailable: storage helper unavailable: volume_import: helper closed the connection
+2026-11-28T16:59:15.977Z  admin-token     version.import        requested  version:10918dc7-948f-4f01-b068-f1e773b5dfb3  
+2026-11-28T16:59:14.855Z  admin-token     image.import          requested  image:1bd01aed-93ad-4259-b57a-5749cd289847  
+2026-11-28T16:59:10.682Z  admin-token     client.reset          succeeded  client:3e4341ae-b816-4aa0-a501-810866ed6715  
+2026-11-28T16:59:10.680Z  admin-token     session.discard       succeeded  session:1a5ed725-bb0a-4552-95df-4b27ba973fc4  
+2026-11-28T16:59:10.591Z  admin-token     session.discard       requested  session:1a5ed725-bb0a-4552-95df-4b27ba973fc4  reset by an operator
+2026-11-28T16:59:10.590Z  admin-token     client.reset          requested  client:3e4341ae-b816-4aa0-a501-810866ed6715  
+2026-11-28T16:59:07.471Z  boot-listener   session.provision     succeeded  session:f7a05443-2dca-4aed-bc9f-205a9b5af3b6  
+2026-11-28T16:59:07.279Z  boot-listener   session.provision     requested  session:f7a05443-2dca-4aed-bc9f-205a9b5af3b6  
+2026-11-28T16:58:46.932Z  boot-listener   session.provision     succeeded  session:d87711af-28b8-4825-bf95-58215b3e8138  
+2026-11-28T16:58:46.603Z  boot-listener   session.provision     succeeded  session:1accab38-4710-48be-bfd6-2a0dd1189dfd  
+2026-11-28T16:58:46.302Z  boot-listener   session.provision     requested  session:d87711af-28b8-4825-bf95-58215b3e8138  
+2026-11-28T16:58:46.294Z  boot-listener   session.provision     requested  session:1accab38-4710-48be-bfd6-2a0dd1189dfd  
+2026-11-28T16:58:32.432Z  admin-token     client.assign         succeeded  client:8523c2a2-c952-4de0-b709-0ced353e5cbb  system-disk
+2026-11-28T16:58:32.402Z  admin-token     client.assign         succeeded  client:8b1869a4-3a38-4a11-b02b-7fe086676f95  system-disk
+2026-11-28T16:58:32.366Z  admin-token     client.assign         succeeded  client:1df33fe5-801c-4523-a66c-c955c53cb8cf  system-disk
+2026-11-28T16:58:31.117Z  admin-token     cache.detach          succeeded  pool  
+2026-11-28T16:58:31.115Z  admin-token     cache.detach          succeeded  pool  nvme
+2026-11-28T16:58:30.827Z  admin-token     cache.detach          requested  pool  
+2026-11-28T16:58:29.652Z  admin-token     client.restore        succeeded  client:3e4341ae-b816-4aa0-a501-810866ed6715  
+2026-11-28T16:58:29.650Z  admin-token     session.provision     succeeded  session:1a5ed725-bb0a-4552-95df-4b27ba973fc4  
+2026-11-28T16:58:29.425Z  admin-token     session.provision     requested  session:1a5ed725-bb0a-4552-95df-4b27ba973fc4  
+2026-11-28T16:58:29.404Z  admin-token     session.discard       succeeded  session:5fed0726-92ee-45b5-9138-9fa39753de35  
+2026-11-28T16:58:29.235Z  admin-token     client.restore        requested  client:3e4341ae-b816-4aa0-a501-810866ed6715  
+2026-11-28T16:58:29.233Z  admin-token     session.discard       requested  session:5fed0726-92ee-45b5-9138-9fa39753de35  replaced by a snapshot restore
+2026-11-28T16:58:29.142Z  admin-token     snapshot.create       succeeded  client:3e4341ae-b816-4aa0-a501-810866ed6715  
+2026-11-28T16:58:28.604Z  admin-token     snapshot.create       requested  client:3e4341ae-b816-4aa0-a501-810866ed6715  
+2026-11-28T16:58:26.266Z  boot-listener   session.provision     succeeded  session:5fed0726-92ee-45b5-9138-9fa39753de35  
+2026-11-28T16:58:26.032Z  boot-listener   session.provision     requested  session:5fed0726-92ee-45b5-9138-9fa39753de35  
+2026-11-28T16:58:26.009Z  admin-token     client.assign         succeeded  client:3e4341ae-b816-4aa0-a501-810866ed6715  system-disk
+2026-11-28T16:57:39.965Z  boot-listener   session.provision     succeeded  session:8ef3522e-6e5e-4489-84b3-d0e15887f728  
+2026-11-28T16:57:39.613Z  boot-listener   session.provision     requested  session:8ef3522e-6e5e-4489-84b3-d0e15887f728  
+2026-11-28T16:57:39.584Z  boot-listener   session.discard       succeeded  session:74e91f6c-8ed4-4c19-8598-eb29b81baa4a  
+2026-11-28T16:57:39.357Z  boot-listener   session.discard       requested  session:74e91f6c-8ed4-4c19-8598-eb29b81baa4a  disposable session replaced at boot
+2026-11-28T16:57:31.999Z  boot-listener   session.discard       failed     session:74e91f6c-8ed4-4c19-8598-eb29b81baa4a  session_attached: the client is still logged in to session 74e91f6c-8ed4-4c19-8598-eb29b81baa4a: storage helper refused target_remove: busy: iqn.2026-11.invalid.diskora:client-525400d50301 still logged in to dsk-c-74e91f6c8ed44c198598eb29b81baa4a
+2026-11-28T16:57:31.997Z  boot-listener   session.discard       requested  session:74e91f6c-8ed4-4c19-8598-eb29b81baa4a  disposable session replaced at boot
+2026-11-28T16:57:24.638Z  boot-listener   session.discard       failed     session:74e91f6c-8ed4-4c19-8598-eb29b81baa4a  session_attached: the client is still logged in to session 74e91f6c-8ed4-4c19-8598-eb29b81baa4a: storage helper refused target_remove: busy: iqn.2026-11.invalid.diskora:client-525400d50301 still logged in to dsk-c-74e91f6c8ed44c198598eb29b81baa4a
+2026-11-28T16:57:24.636Z  boot-listener   session.discard       requested  session:74e91f6c-8ed4-4c19-8598-eb29b81baa4a  disposable session replaced at boot
+2026-11-28T16:57:17.281Z  boot-listener   session.discard       failed     session:74e91f6c-8ed4-4c19-8598-eb29b81baa4a  session_attached: the client is still logged in to session 74e91f6c-8ed4-4c19-8598-eb29b81baa4a: storage helper refused target_remove: busy: iqn.2026-11.invalid.diskora:client-525400d50301 still logged in to dsk-c-74e91f6c8ed44c198598eb29b81baa4a
+2026-11-28T16:57:17.277Z  boot-listener   session.discard       requested  session:74e91f6c-8ed4-4c19-8598-eb29b81baa4a  disposable session replaced at boot
+2026-11-28T16:57:09.920Z  boot-listener   session.discard       failed     session:74e91f6c-8ed4-4c19-8598-eb29b81baa4a  session_attached: the client is still logged in to session 74e91f6c-8ed4-4c19-8598-eb29b81baa4a: storage helper refused target_remove: busy: iqn.2026-11.invalid.diskora:client-525400d50301 still logged in to dsk-c-74e91f6c8ed44c198598eb29b81baa4a
+2026-11-28T16:57:09.916Z  boot-listener   session.discard       requested  session:74e91f6c-8ed4-4c19-8598-eb29b81baa4a  disposable session replaced at boot
+2026-11-28T16:57:02.600Z  boot-listener   session.discard       failed     session:74e91f6c-8ed4-4c19-8598-eb29b81baa4a  session_attached: the client is still logged in to session 74e91f6c-8ed4-4c19-8598-eb29b81baa4a: storage helper refused target_remove: busy: iqn.2026-11.invalid.diskora:client-525400d50301 still logged in to dsk-c-74e91f6c8ed44c198598eb29b81baa4a
+2026-11-28T16:57:02.597Z  boot-listener   session.discard       requested  session:74e91f6c-8ed4-4c19-8598-eb29b81baa4a  disposable session replaced at boot
+2026-11-28T16:56:54.751Z  admin-token     cache.attach          succeeded  pool  
+2026-11-28T16:56:54.749Z  admin-token     cache.attach          succeeded  pool  nvme
+2026-11-28T16:56:54.457Z  admin-token     cache.attach          requested  pool  
+2026-11-28T16:56:48.286Z  boot-listener   session.provision     succeeded  session:74e91f6c-8ed4-4c19-8598-eb29b81baa4a  
+2026-11-28T16:56:48.059Z  boot-listener   session.provision     requested  session:74e91f6c-8ed4-4c19-8598-eb29b81baa4a  
+2026-11-28T16:56:48.028Z  boot-listener   session.discard       succeeded  session:6242641e-e706-41f0-a3a3-16da2db38c45  
+2026-11-28T16:56:47.928Z  boot-listener   session.discard       requested  session:6242641e-e706-41f0-a3a3-16da2db38c45  disposable session replaced at boot
+2026-11-28T16:55:54.180Z  boot-listener   session.provision     succeeded  session:6242641e-e706-41f0-a3a3-16da2db38c45  
+2026-11-28T16:55:53.968Z  boot-listener   session.provision     requested  session:6242641e-e706-41f0-a3a3-16da2db38c45  
+2026-11-28T16:55:46.204Z  admin-token     client.assign         succeeded  client:8b206f18-a5a2-4de1-8991-9a97f8393a0e  system-disk
+2026-11-28T16:55:40.468Z  boot-listener   session.provision     succeeded  session:205f6793-5fee-4049-933b-382b387d8ba3  
+2026-11-28T16:55:40.236Z  boot-listener   session.provision     requested  session:205f6793-5fee-4049-933b-382b387d8ba3  
+2026-11-28T16:55:24.969Z  admin-token     client.assign         succeeded  client:06412ea0-c68f-4234-8621-5fd4e3ffc08a  system-disk
+2026-11-28T16:55:24.909Z  admin-token     client.reset          succeeded  client:8b206f18-a5a2-4de1-8991-9a97f8393a0e  
+2026-11-28T16:55:24.908Z  admin-token     session.discard       succeeded  session:9d8c25aa-f2e3-4a6a-8f4f-7d5c5fee9e94  
+2026-11-28T16:55:24.818Z  admin-token     client.reset          requested  client:8b206f18-a5a2-4de1-8991-9a97f8393a0e  
+2026-11-28T16:55:24.818Z  admin-token     session.discard       requested  session:9d8c25aa-f2e3-4a6a-8f4f-7d5c5fee9e94  reset by an operator
+2026-11-28T16:54:44.849Z  admin-token     client.reset          failed     client:8b206f18-a5a2-4de1-8991-9a97f8393a0e  session_attached: the client is still logged in to session 9d8c25aa-f2e3-4a6a-8f4f-7d5c5fee9e94: storage helper refused target_remove: busy: iqn.2026-11.invalid.diskora:client-525400d50301 still logged in to dsk-c-9d8c25aaf2e34a6a8f4f7d5c5fee9e94
+2026-11-28T16:54:44.848Z  admin-token     client.reset          requested  client:8b206f18-a5a2-4de1-8991-9a97f8393a0e  
+2026-11-28T16:54:44.847Z  admin-token     session.discard       failed     session:9d8c25aa-f2e3-4a6a-8f4f-7d5c5fee9e94  session_attached: the client is still logged in to session 9d8c25aa-f2e3-4a6a-8f4f-7d5c5fee9e94: storage helper refused target_remove: busy: iqn.2026-11.invalid.diskora:client-525400d50301 still logged in to dsk-c-9d8c25aaf2e34a6a8f4f7d5c5fee9e94
+2026-11-28T16:54:44.845Z  admin-token     session.discard       requested  session:9d8c25aa-f2e3-4a6a-8f4f-7d5c5fee9e94  reset by an operator
+2026-11-28T16:54:38.734Z  boot-listener   session.provision     succeeded  session:9d8c25aa-f2e3-4a6a-8f4f-7d5c5fee9e94  
+2026-11-28T16:54:38.505Z  boot-listener   session.provision     requested  session:9d8c25aa-f2e3-4a6a-8f4f-7d5c5fee9e94  
+2026-11-28T16:54:30.738Z  admin-token     client.assign         succeeded  client:8b206f18-a5a2-4de1-8991-9a97f8393a0e  system-disk
+2026-11-28T16:54:30.616Z  admin-token     image.publish         succeeded  image:ff01e3ec-b508-4895-abb6-75b06419c918  
+2026-11-28T16:54:30.614Z  admin-token     image.publish         succeeded  image:ff01e3ec-b508-4895-abb6-75b06419c918  version 1
+2026-11-28T16:54:30.577Z  admin-token     image.publish         requested  image:ff01e3ec-b508-4895-abb6-75b06419c918  
+2026-11-28T16:54:30.568Z  admin-token     image.import          succeeded  image:ff01e3ec-b508-4895-abb6-75b06419c918  
+2026-11-28T16:54:30.566Z  admin-token     version.import        succeeded  version:1d96eb65-bfb8-4cfd-af3f-2c7b0f0db419  
+2026-11-28T16:54:30.060Z  admin-token     version.import        requested  version:1d96eb65-bfb8-4cfd-af3f-2c7b0f0db419  
+2026-11-28T16:54:30.042Z  admin-token     image.import          requested  image:ff01e3ec-b508-4895-abb6-75b06419c918  
+2026-11-28T16:54:30.038Z  admin-token     image.create          succeeded  image:ff01e3ec-b508-4895-abb6-75b06419c918  uefi
+2026-11-28T16:54:29.970Z  admin-token     image.publish         succeeded  image:1bd01aed-93ad-4259-b57a-5749cd289847  
+2026-11-28T16:54:29.969Z  admin-token     image.publish         succeeded  image:1bd01aed-93ad-4259-b57a-5749cd289847  version 1
+2026-11-28T16:54:29.946Z  admin-token     image.publish         requested  image:1bd01aed-93ad-4259-b57a-5749cd289847  
+2026-11-28T16:54:29.941Z  admin-token     image.import          succeeded  image:1bd01aed-93ad-4259-b57a-5749cd289847  
+2026-11-28T16:54:29.940Z  admin-token     version.import        succeeded  version:5a34004d-9338-4bcf-9b78-5605d0d39f8e  
+2026-11-28T16:54:29.431Z  admin-token     version.import        requested  version:5a34004d-9338-4bcf-9b78-5605d0d39f8e  
+2026-11-28T16:54:29.413Z  admin-token     image.import          requested  image:1bd01aed-93ad-4259-b57a-5749cd289847  
+2026-11-28T16:54:29.408Z  admin-token     image.create          succeeded  image:1bd01aed-93ad-4259-b57a-5749cd289847  legacy

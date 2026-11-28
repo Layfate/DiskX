@@ -97,6 +97,12 @@ boot at once. Their timings are in each run's `results.jsonl` artifact. A
 loop device on the runner's disk is not an NVMe tier, so these numbers say
 nothing about speed-ups.
 
+In the archived run ([evidence](docs/lab/evidence/storage-rehearsal-2026-11-28/)),
+one Legacy boot through a freshly attached cache counted 71 read hits and
+9 misses, and took 47 s against 9 s for the same scratch boot uncached. The
+three-client storm with `max_booting = 2` finished in 15, 15 and 36 s, the
+36 s client being the deferred one. Neither number is a performance result.
+
 ### Hardware
 
 None yet.

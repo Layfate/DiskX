@@ -140,8 +140,28 @@ Each release records the evidence behind its gate. Untested paths are not claime
 
 ### Evidence
 
-- **Storage, in-memory backend only** (Windows 11 dev host, Rust 1.100.0).
-  `apps/server/tests/storage.rs` has 17 tests. They cover a validated base that
+- **System-disk rehearsal on real LVM and LIO, all passing, VMs only**
+  ([evidence](docs/lab/evidence/storage-rehearsal-2026-11-28/)): CI run
+  46167517306 on GitHub Ubuntu 24.04 with KVM, using kernel 7.0.0-1020-azure,
+  LVM 2.03.16, QEMU 8.2.2 and open-iscsi 2.1.9. `diskora-server` ran
+  unprivileged and `diskora-helper` as root, on a loop-device thin pool.
+  The clients booted scratch disks, not an operating system.
+
+  | Scenario | Result |
+  | --- | --- |
+  | Helper peer checks | A UID outside `allowed_uids` got `forbidden`; a foreign volume name got `invalid_request`. |
+  | Images | Bases are read-only, tagged, and byte-equal to their sources. |
+  | Legacy and UEFI sanboot | Ready in 9 s and 17 s, still logged in after the handoff. |
+  | Verified detach | A reset while logged in failed with `session_attached` and kept everything. After the session ended, the reset removed the volume and the export. |
+  | Disposable | A new volume each boot; the old one was removed. |
+  | Guest write and snapshot | A flushed write through a real initiator is on the private volume and survives the next login. The base is unchanged. Restore brings back the snapshot's data. |
+  | Read cache | Attached writethrough on `[pool_tdata]`. 71 hits and 9 misses over one boot, 0 dirty blocks; data on the pool after detach. |
+  | BootStorm | Three clients at once with `max_booting = 2`: at most 2 admitted, 4 deferrals, all 3 ready. |
+  | SIGKILL helper / server mid-import | The published pointer was kept, the draft retired, and the volume removed by reconciliation. |
+  | Data exhaustion (`--errorwhenfull y`) | The writer that ran out got an I/O error. The other client's 2 GiB and the base were unchanged, and new sessions were refused. A reset recovered the pool. |
+
+- **Storage, in-memory backend** (Windows 11 dev host, Rust 1.100.0).
+  `apps/server/tests/storage.rs` has 21 tests. They cover a validated base that
   is read-only; a failed import that keeps the published pointer and removes
   its draft; idempotent replay and conflict; data and metadata thresholds;
   persistent writes across reboots with an unchanged base; publication that
@@ -150,15 +170,19 @@ Each release records the evidence behind its gate. Untested paths are not claime
   retention and restore; maintenance promotion; retire refused while
   referenced; a verified RAW export; reconciliation after a lost helper, a
   vanished volume, an interrupted job and an orphan draft; and CHAP secrets
-  absent from every API listing and event. A CLI end-to-end test drives the
-  storage flow through the real `diskora` binary.
+  absent from every API listing and event. They also cover finishing the
+  cleanup of a failed import's volume, BootStorm waves that are bounded and
+  first come first served, a refused boot freeing its slot, and the read
+  cache's attach, counters and detach. The BootStorm scheduler has its own
+  unit tests on a paused clock. A CLI end-to-end test drives the storage
+  flow through the real `diskora` binary.
   A mutation check broke eight storage rules on purpose: verified detach,
   draft cleanup, disposable replacement, pool thresholds, `unknown` session
   handling, retention, version pinning, and retire references. The matching
   tests failed each time.
   `cargo clippy -D warnings` is clean for both the Windows and the
-  `x86_64-unknown-linux-gnu` targets. The Linux target was checked without
-  running anything. **The helper has not run against real LVM or LIO.**
+  `x86_64-unknown-linux-gnu` targets, and the whole suite runs on Ubuntu in
+  CI.
 - Unit and integration tests pass on Windows 11 (dev host, Rust 1.100.0)
   and on Ubuntu 24.04 in CI: 12 unit tests, 7 `startup`, 7 `enrollment`,
   7 `boot_policy`, 1 `access_log`, and 2 CLI end-to-end tests. Python
@@ -201,19 +225,20 @@ Each release records the evidence behind its gate. Untested paths are not claime
   `undionly.kpxe` TFTP bootstrap is not exercised in VMs. VM results are not
   physical results.
 
-### v0.2.0 and v0.3.0 gates: not passed
+### v0.2.0, v0.3.0 and v0.4.0 gates: not passed
 
 Outstanding beyond v0.1.0:
 
-- The helper against real LVM and LIO: a VM rehearsal of system-disk boot
-  through `diskora-server` and `diskora-helper`, extending
-  `tests/iscsi/rehearse.sh`.
 - Physical Linux and Windows system-disk boot on reference profiles: three
   cold boots each, plus a guest write, flush and reboot check.
-- End-to-end flush/FUA durability, and the v0.3.0 fault tests: link loss,
-  service kill, power loss, import interruption, conflicting reset, and data
-  and metadata exhaustion.
+- Flush/FUA durability across a power loss, and the remaining v0.3.0 fault
+  tests: link loss, power loss, metadata exhaustion, and data exhaustion in
+  the default queueing mode. Service kill mid-job, import interruption,
+  conflicting reset and data exhaustion have passed in VMs only.
 - VHD/VHDX variants checked offline, and the WIM BCD procedure.
+- v0.4.0: repeatable improvements on named workloads and hardware, with the
+  cache-disabled and cold-cache baselines (BENCHMARKS.md). Nothing has been
+  measured yet.
 
 ### v0.1.0 gate: not passed
 

@@ -1,4 +1,4 @@
-# System-disk storage lab guide (toward v0.2.0 and v0.3.0)
+# System-disk storage lab guide (toward v0.2.0 to v0.4.0)
 
 This guide sets up Diskora's system-disk storage on a lab server: the
 restricted storage helper, an LVM thin pool on a disk set aside for it, and
@@ -7,11 +7,15 @@ the LIO iSCSI portal clients boot from. It covers the operator workflow
 
 > **Status.** The control plane, the helper protocol and every rule below are
 > tested against an in-memory backend that enforces the helper's rules on
-> real bytes (`apps/server/tests/storage.rs`). The helper's LVM and LIO code
-> type-checks and is linted for Linux, and its parsers, path confinement and
-> configuration are unit-tested. **It has not yet run against real LVM or LIO,
-> in a VM or on hardware.** No physical system-disk boot is claimed. Use
-> disposable disks only.
+> real bytes (`apps/server/tests/storage.rs`). They are also tested in VMs,
+> on every push, by `tests/storage/rehearse.sh`: `diskora-server` and
+> `diskora-helper` on a real LVM thin pool (loop devices) and LIO, with QEMU
+> Legacy and UEFI clients booting through the server's own sanboot scripts.
+> That covers RAW import, boots, verified detach, the writeback modes, guest
+> writes through a real initiator, snapshots, the read cache, BootStorm, pool
+> thresholds, data exhaustion, and SIGKILL mid-import. The VM clients boot
+> scratch disks, not an operating system. **No physical system-disk boot, and
+> no Windows boot, is claimed.** Use disposable disks only.
 
 ## How it fits together
 
@@ -404,15 +408,24 @@ diskora`).
 
 ## Not yet verified
 
-These keep the v0.2.0 and v0.3.0 milestones open:
+Done in VMs (`tests/storage/rehearse.sh`, archived in
+[evidence/storage-rehearsal-2026-11-28](evidence/storage-rehearsal-2026-11-28/)):
+the helper against real LVM and LIO; Legacy and UEFI sanboot from private
+volumes; verified detach; the writeback modes; a flushed guest write that
+survives the next login with an unchanged base; snapshot and restore; the
+writethrough read cache; BootStorm admission; SIGKILL of the helper and of
+the server mid-import; a conflicting reset; and data exhaustion under active
+clients.
 
-- The helper against real LVM and LIO, first in VMs (a system-disk version of
-  `tests/iscsi/rehearse.sh`), then on hardware.
+These keep the v0.2.0 to v0.4.0 milestones open:
+
+- The same on hardware, with real disks and an NVMe cache device.
 - Physical Linux and Windows system-disk boot: three cold boots per profile
   and a guest write, flush and reboot check
   ([physical-boot.md](physical-boot.md)).
-- End-to-end flush/FUA durability through LIO and the thin pool.
-- v0.3.0 fault tests: link loss, service kill and restart mid-job, power
-  loss, duplicate requests, import interruption, conflicting reset, and data
-  and metadata exhaustion under active clients.
+- End-to-end flush/FUA durability across a power loss.
+- The remaining v0.3.0 fault tests: link loss, power loss, metadata
+  exhaustion, and data exhaustion with the default queueing mode
+  (`--errorwhenfull n`).
 - VHD/VHDX variants checked offline, and the WIM procedure above.
+- v0.4.0 measurements on named hardware ([BENCHMARKS.md](../../BENCHMARKS.md)).

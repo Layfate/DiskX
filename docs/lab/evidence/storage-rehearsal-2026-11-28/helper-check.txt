@@ -1,0 +1,1 @@
+<lab-tmp>/helper.toml: valid; volume group, thin pool and configfs reachable
