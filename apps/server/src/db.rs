@@ -337,7 +337,7 @@ impl ClientStore {
                 Some(writeback.as_str()),
             ),
         };
-        let mut tx = self.pool.begin().await?;
+        let mut tx = self.pool.begin_with("BEGIN IMMEDIATE").await?;
         if let Some(image) = &image {
             let exists = sqlx::query("SELECT 1 FROM images WHERE id = ?1")
                 .bind(image)

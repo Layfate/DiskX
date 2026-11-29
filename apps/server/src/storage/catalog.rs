@@ -618,7 +618,7 @@ impl Catalog {
         // The first statement writes, so the transaction holds the write lock
         // before it reads (a read-first transaction cannot upgrade under WAL
         // once another writer committed).
-        let mut tx = self.pool.begin().await?;
+        let mut tx = self.pool.begin_with("BEGIN IMMEDIATE").await?;
         let changed = sqlx::query(sqlx::AssertSqlSafe(format!(
             "UPDATE image_versions \
                SET state = 'published', published_at = coalesce(published_at, {NOW}) \

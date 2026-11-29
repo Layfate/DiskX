@@ -1108,8 +1108,8 @@ scenario_degraded() {
 
 scenario_backup_restore() {
     log "=== backup, then restore onto an emptied pool and catalog"
-    dsk --json backups create > "$EVIDENCE/backup-job.json" 2>&1 \
-        || die "backup failed: $(tail -n 5 "$EVIDENCE/backup-job.json")"
+    dsk --json backups create > "$EVIDENCE/backup-job.json" 2> "$EVIDENCE/backup-job.log" \
+        || die "backup failed: $(tail -n 5 "$EVIDENCE/backup-job.log" "$EVIDENCE/backup-job.json")"
     local manifest versions
     manifest=$(jget "d['result']['manifest']" < "$EVIDENCE/backup-job.json")
     [ -f "$manifest" ] || die "backup manifest $manifest is missing"
@@ -1155,7 +1155,7 @@ scenario_backup_restore() {
     job=$(jget "d['restore_job']" < "$EVIDENCE/restore.json")
     start_helper
     start_server
-    dsk --json jobs wait "$job" > "$EVIDENCE/restore-job.json" 2>&1 || true
+    dsk --json jobs wait "$job" > "$EVIDENCE/restore-job.json" 2> "$EVIDENCE/restore-job.log" || true
     [ "$(jget "d['state']" < "$EVIDENCE/restore-job.json")" = succeeded ] \
         || die "restore job did not succeed: $(cat "$EVIDENCE/restore-job.json")"
 

@@ -365,7 +365,7 @@ impl FleetService {
     ) -> Result<HeartbeatReply, FleetError> {
         report.check()?;
         self.expire().await?;
-        let mut tx = self.pool.begin().await?;
+        let mut tx = self.pool.begin_with("BEGIN IMMEDIATE").await?;
         let was_online: Option<i64> = sqlx::query_scalar(
             "SELECT (julianday('now') - julianday(last_seen_at)) * 86400 < ?2 \
              FROM client_runtime WHERE client_id = ?1",
