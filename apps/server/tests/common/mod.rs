@@ -1,7 +1,6 @@
 #![allow(dead_code)]
 
 use std::path::{Path, PathBuf};
-use std::sync::Arc;
 
 use axum::body::Body;
 use axum::http::{Method, Request, StatusCode};
@@ -56,12 +55,12 @@ pub fn restrict(path: &Path) {
 pub fn restrict(_path: &Path) {}
 
 pub fn admin(store: ClientStore) -> Router {
-    admin_router(AdminState {
+    admin_router(AdminState::new(
         store,
-        token: Arc::new(AdminToken::new(TOKEN).unwrap()),
-        boot: Arc::new(BootReadiness::Disabled),
-        storage: None,
-    })
+        AdminToken::new(TOKEN).unwrap(),
+        BootReadiness::Disabled,
+        None,
+    ))
 }
 
 pub struct Reply {

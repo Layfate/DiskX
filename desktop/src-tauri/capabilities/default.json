@@ -1,0 +1,7 @@
+{
+  "$schema": "../gen/schemas/desktop-schema.json",
+  "identifier": "default",
+  "description": "The main window. No plugin permissions: the dashboard only makes HTTP requests to the configured server.",
+  "windows": ["main"],
+  "permissions": []
+}

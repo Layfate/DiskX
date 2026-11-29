@@ -1,6 +1,6 @@
 [workspace]
 resolver = "2"
-members = ["apps/server", "apps/cli", "apps/helper", "crates/storage"]
+members = ["apps/server", "apps/cli", "apps/helper", "apps/agent", "crates/storage"]
 
 [workspace.package]
 version = "0.1.0"
@@ -25,6 +25,7 @@ sha2 = "0.10"
 sqlx = { version = "0.8", default-features = false, features = ["runtime-tokio", "sqlite", "migrate", "macros"] }
 subtle = "2"
 thiserror = "2"
+tower-http = { version = "0.6", features = ["fs", "cors", "set-header"] }
 tokio = { version = "1", features = ["macros", "rt-multi-thread", "net", "signal", "fs", "io-util", "time", "sync"] }
 toml = "0.8"
 tracing = "0.1"

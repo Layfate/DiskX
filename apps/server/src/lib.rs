@@ -5,12 +5,17 @@
 //! diagnostic profile, and system-disk boot from private iSCSI volumes managed
 //! through the restricted storage helper ([`storage`]).
 
+pub mod access;
+pub mod agent_api;
 pub mod api;
 pub mod auth;
 pub mod boot;
 pub mod config;
 pub mod db;
 pub mod dnsmasq;
+pub mod doctor;
+pub mod events;
+pub mod fleet;
 pub mod mac;
 pub mod server;
 pub mod storage;

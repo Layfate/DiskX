@@ -7,6 +7,10 @@ listen = "127.0.0.1:7480"
 # One line, at least 32 characters, mode 0600, owned by the service user:
 #   head -c 32 /dev/urandom | base64 | install -m 0600 /dev/stdin /etc/diskora/admin.token
 token_file = "/etc/diskora/admin.token"
+# The built web dashboard, served at http://<admin.listen>/ui/ (v0.6.0).
+# ui_dir = "/usr/share/diskora/ui"
+# Origins allowed to call the API from another origin: the desktop app.
+# allowed_origins = ["tauri://localhost", "http://tauri.localhost"]
 
 [catalog]
 path = "/var/lib/diskora/catalog.db"
@@ -52,3 +56,14 @@ mode = "disabled"
 # boot_window_seconds = 120    # how long a client counts as booting
 # max_provisioning = 4         # boots preparing storage at the same time
 # retry_seconds = 10           # deferred clients ask again after this (+ jitter)
+
+# Optional client agents (v0.6.0; see docs/management.md). Agents report
+# telemetry and carry out operator-requested reboot and shutdown. There is no
+# TLS on this listener in this release, so agent tokens cross the network in
+# clear text: allow_plaintext must be set, and the listener belongs on an
+# isolated management segment.
+# [agents]
+# listen = "192.168.50.10:7481"
+# heartbeat_seconds = 30
+# action_ttl_seconds = 600     # an action nobody collects in time expires
+# allow_plaintext = true

@@ -186,6 +186,56 @@ Each release records the evidence behind its gate. Untested paths are not claime
   - `docs/lab/templates/game-compat.md` is the per-title launcher and
     anti-cheat record.
 
+- **Toward 0.6.0: management.** See [docs/management.md](docs/management.md).
+  Tested against the in-memory backend and in a browser against the
+  `devserver` example. No agent has run on a physical client yet.
+  - Operator roles (`migrations/0004_operators_fleet.sql`):
+    - `viewer`, `operator` and `admin` tokens, stored as SHA-256 digests and
+      shown once. They support expiry, rotation and final revocation. The
+      bootstrap token is `admin`.
+    - Every admin route has an explicit role in one policy table. A route
+      without a policy is refused for everyone.
+    - Refusals are audited. Jobs and audit entries now name the operator
+      instead of `admin-token`.
+    - Enrollment, assignment and first discovery are audited.
+  - Events (`GET /api/v1/events`):
+    - The stream moved out of storage. Clients, actions and agents now
+      publish events too.
+    - IDs are `<epoch>-<seq>`, and the last 1024 events are kept.
+      `Last-Event-ID` replays what a client missed, or sends `resync`.
+      Every stream opens with `hello` and its epoch.
+  - Web dashboard (`web/`, React + TypeScript + Vite):
+    - Served at `/ui/` when `admin.ui_dir` is set, with a strict CSP.
+    - Pages: overview, clients (enroll, assign, session, snapshots, reset,
+      fleet actions, agent credentials), images, jobs, Doctor, audit and
+      operators.
+    - Controls depend on the role.
+    - Destructive actions get a confirmation listing what they affect.
+    - It reconnects and reloads after a dropped stream or a server restart.
+  - Desktop app (`desktop/`, Tauri 2): the same build, with no Tauri
+    permissions. `admin.allowed_origins` enables CORS for it.
+  - Agents (`apps/agent`, `[agents]`):
+    - One credential per enrolled client, and a separate listener.
+    - Heartbeats carry hostname, OS, uptime and system-disk type.
+    - Operator-requested `reboot` and `shutdown` go through the agent.
+      Server-sent Wake-on-LAN covers `wake`.
+    - Actions expire when uncollected, and can be cancelled while queued.
+    - The listener has no TLS yet, so `allow_plaintext = true` is required.
+    - A systemd unit and Windows Task Scheduler steps are included.
+  - Diskora Doctor (`GET /api/v1/doctor`, `diskora doctor [--bundle]`):
+    - Catalog integrity, boot, helper, pool thresholds, cache mode and
+      dirty blocks, unknown and orphan storage, failed and long-running
+      jobs, silent agents, and expiring tokens. Each check comes with a
+      remedy.
+    - Support bundles contain no secrets.
+  - CLI: `operators`, `fleet`, `doctor`, `clients
+    agent-credential|revoke-agent|action|actions`, and `--token-file`.
+  - `apps/server/examples/devserver.rs`: a loopback server with in-memory
+    storage, for dashboard development and browser tests.
+  - CI: a dashboard job (frozen pnpm install, lint, typecheck, unit tests,
+    build, Playwright with axe-core), a Tauri Linux bundle, and a Windows
+    `cargo check` of the agent.
+
 ### Evidence
 
 - **System-disk rehearsal on real LVM and LIO, all passing, VMs only**
@@ -317,6 +367,51 @@ Each release records the evidence behind its gate. Untested paths are not claime
 - **VM limits:** QEMU's Legacy NIC ROM is itself iPXE, so the
   `undionly.kpxe` TFTP bootstrap is not exercised in VMs. VM results are not
   physical results.
+
+- **Management, in-memory backend and browser** (Windows 11 dev host, Rust
+  1.100.0, Node 24, Chromium from Playwright 1.65.1):
+  - `apps/server/tests/management.rs`, 6 tests, covers:
+    - Every route has a policy, checked for each role and without a token.
+    - Role boundaries.
+    - Audit attribution, refusals, and the job actor.
+    - Token rotation, expiry and revocation.
+    - Event replay, and `resync` for an unknown epoch.
+    - Agents limited to their own client: delivery, completion, expiry,
+      cancellation, Wake-on-LAN and revocation.
+    - Doctor thresholds and remedies, and a support bundle checked against
+      every token the test created.
+  - `apps/agent/tests/agent.rs`, 4 tests: the real agent against the real
+    agent listener on loopback.
+  - Vitest, 8 tests: the SSE parser, reconnection with `Last-Event-ID`, a
+    reload after a restart, backoff, role gating, and the confirmation
+    dialog.
+  - Playwright, 4 tests, all passing:
+    - An operator provisions, boots, updates (the running client stays on
+      v1), diagnoses and resets a client entirely through the dashboard.
+    - A viewer sees no controls, and the server answers 403.
+    - Keyboard-only operation.
+    - Recovery after a server restart while the stream is cut.
+  - axe-core reports no serious or critical WCAG 2.1 A/AA violations on
+    seven views.
+  - A mutation check broke three rules on purpose. Each time, the matching
+    test failed:
+    - a route missing from the policy table
+    - the role comparison
+    - the dashboard's resync handling
+  - The Tauri desktop app builds on Windows (release, 4.4 MB), but has not
+    been driven against a server.
+
+### v0.6.0 gate: not passed
+
+Outstanding:
+
+- The UI flow on lab hardware: a physical client provisioned, booted,
+  updated, diagnosed and reset through the dashboard, with an agent on its
+  real OS.
+- Wake-on-LAN on real NICs.
+- The desktop app against a remote server. That needs the TLS admin
+  listener (v0.7.0).
+- Everything that keeps v0.1.0 to v0.5.0 open.
 
 ### v0.5.0 gate: not passed
 

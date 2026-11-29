@@ -1,0 +1,29 @@
+[Unit]
+Description=Diskora client agent (telemetry and authorized reboot/shutdown)
+Documentation=file:///usr/share/doc/diskora/management.md
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=exec
+ExecStart=/usr/bin/diskora-agent --config /etc/diskora/agent.toml
+Restart=always
+RestartSec=10s
+# Root only because scheduling a reboot or poweroff needs it; the agent
+# opens no listening socket and reads nothing but its config and token.
+NoNewPrivileges=yes
+ProtectSystem=strict
+ProtectHome=yes
+PrivateTmp=yes
+ProtectKernelTunables=yes
+ProtectKernelModules=yes
+ProtectControlGroups=yes
+RestrictAddressFamilies=AF_INET AF_INET6 AF_UNIX
+RestrictNamespaces=yes
+LockPersonality=yes
+MemoryDenyWriteExecute=yes
+SystemCallArchitectures=native
+ReadOnlyPaths=/etc/diskora
+
+[Install]
+WantedBy=multi-user.target

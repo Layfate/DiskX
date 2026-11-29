@@ -12,6 +12,8 @@ use crate::auth::{AdminToken, TokenError};
 use crate::boot::{boot_router, BootService};
 use crate::config::{ConfigError, ServerConfig};
 use crate::db::{ClientStore, StoreError};
+use crate::events::EventBus;
+use crate::fleet::{FleetService, FleetSettings, UdpWake, WakeSender};
 use crate::storage::StorageService;
 
 #[derive(Debug, thiserror::Error)]
@@ -47,10 +49,13 @@ const WORKER_GRACE: std::time::Duration = std::time::Duration::from_secs(10);
 pub struct BoundServer {
     store: ClientStore,
     storage: Option<Arc<StorageService>>,
+    events: Arc<EventBus>,
     admin: (TcpListener, axum::Router),
     boot: Option<(TcpListener, axum::Router)>,
+    agents: Option<(TcpListener, axum::Router)>,
     admin_addr: SocketAddr,
     boot_addr: Option<SocketAddr>,
+    agents_addr: Option<SocketAddr>,
 }
 
 impl BoundServer {
@@ -86,10 +91,16 @@ impl BoundServer {
             }
         }
         let store = ClientStore::open(&config.catalog.path).await?;
+        let events = Arc::new(EventBus::new());
 
         let storage = match (&config.storage, backend) {
             (Some(storage_config), Some(backend)) => {
-                let service = StorageService::new(store.clone(), backend, storage_config.clone());
+                let service = StorageService::with_events(
+                    store.clone(),
+                    backend,
+                    storage_config.clone(),
+                    events.clone(),
+                );
                 match service.recover_at_startup().await {
                     Ok(report) => tracing::info!(?report, "storage reconciled"),
                     Err(err) => tracing::error!(error = %err,
@@ -103,7 +114,10 @@ impl BoundServer {
         let (readiness, boot_service) = match &enabled {
             None => (BootReadiness::Disabled, None),
             Some(_) => match BootService::from_config(store.clone(), config, storage.clone()) {
-                Ok(service) => (BootReadiness::Ready, Some(Arc::new(service))),
+                Ok(service) => (
+                    BootReadiness::Ready,
+                    Some(Arc::new(service.with_events(events.clone()))),
+                ),
                 Err(err) => {
                     tracing::error!(error = %err, "boot configuration failed; boot listener not started");
                     (BootReadiness::Unavailable(err.to_string()), None)
@@ -111,12 +125,31 @@ impl BoundServer {
             },
         };
 
-        let admin_router = admin_router(AdminState {
+        let settings = config
+            .agents
+            .as_ref()
+            .map_or_else(FleetSettings::default, |a| FleetSettings {
+                heartbeat_seconds: a.heartbeat_seconds,
+                action_ttl_seconds: a.action_ttl_seconds,
+            });
+        let wake: Option<Box<dyn WakeSender>> = enabled.as_ref().map(|net| {
+            Box::new(UdpWake {
+                from: net.boot_address,
+                broadcast: net.subnet.broadcast(),
+            }) as Box<dyn WakeSender>
+        });
+        let fleet = FleetService::new(store.clone(), events.clone(), settings, wake);
+        let state = AdminState {
+            operators: crate::access::OperatorStore::new(store.pool().clone()),
             store: store.clone(),
             token: Arc::new(token),
             boot: Arc::new(readiness),
             storage: storage.clone(),
-        });
+            fleet: fleet.clone(),
+            events: events.clone(),
+            config_summary: Arc::new(crate::api::config_summary(config)),
+        };
+        let admin_router = crate::api::with_ui(admin_router(state), &config.admin);
         let admin_listener = bind("admin", config.admin.listen).await?;
         let admin_addr = local_addr("admin", &admin_listener)?;
 
@@ -137,14 +170,35 @@ impl BoundServer {
             .map(|(l, _)| local_addr("boot", l))
             .transpose()?;
 
+        let agents = match &config.agents {
+            None => None,
+            Some(agents) => {
+                let listener = bind("agent", agents.listen).await?;
+                tracing::warn!(addr = %agents.listen,
+                    "agent listener enabled without TLS; keep it on an isolated management segment");
+                Some((listener, crate::agent_api::agent_router(fleet)))
+            }
+        };
+        let agents_addr = agents
+            .as_ref()
+            .map(|(l, _)| local_addr("agent", l))
+            .transpose()?;
+
         Ok(Self {
             store,
             storage,
+            events,
             admin: (admin_listener, admin_router),
             boot,
+            agents,
             admin_addr,
             boot_addr,
+            agents_addr,
         })
+    }
+
+    pub fn agents_addr(&self) -> Option<SocketAddr> {
+        self.agents_addr
     }
 
     pub fn admin_addr(&self) -> SocketAddr {
@@ -178,6 +232,16 @@ impl BoundServer {
             .as_ref()
             .map(|s| s.spawn_workers(rx.clone()))
             .unwrap_or_default();
+        let agents = self.agents.map(|(listener, router)| {
+            tokio::spawn(
+                axum::serve(
+                    listener,
+                    router.into_make_service_with_connect_info::<SocketAddr>(),
+                )
+                .with_graceful_shutdown(wait(rx.clone()))
+                .into_future(),
+            )
+        });
         let boot = self.boot.map(|(listener, router)| {
             tokio::spawn(
                 axum::serve(
@@ -192,9 +256,7 @@ impl BoundServer {
         shutdown.await;
         tracing::info!("shutting down");
         let _ = tx.send(true);
-        if let Some(storage) = &self.storage {
-            storage.close();
-        }
+        self.events.close();
         for worker in workers {
             let abort = worker.abort_handle();
             if tokio::time::timeout(WORKER_GRACE, worker).await.is_err() {
@@ -210,6 +272,10 @@ impl BoundServer {
             Some(task) => task.await.expect("boot task panicked"),
             None => Ok(()),
         };
+        let agents_result = match agents {
+            Some(task) => task.await.expect("agent task panicked"),
+            None => Ok(()),
+        };
         self.store.close().await;
         admin_result.map_err(|source| StartupError::Serve {
             listener: "admin",
@@ -217,6 +283,10 @@ impl BoundServer {
         })?;
         boot_result.map_err(|source| StartupError::Serve {
             listener: "boot",
+            source,
+        })?;
+        agents_result.map_err(|source| StartupError::Serve {
+            listener: "agent",
             source,
         })?;
         Ok(())

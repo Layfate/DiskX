@@ -18,6 +18,9 @@ dependency, or client cap.
 > - GameDisk and GameSync: shared game bases served as extra LUNs with
 >   private writes per client, staged incremental updates, scheduled
 >   promotion, and rollback
+> - management: a web dashboard and Tauri desktop app, scoped operator
+>   roles, optional Windows/Linux agents with authorized reboot, shutdown and
+>   Wake-on-LAN, and Diskora Doctor ([docs/management.md](docs/management.md))
 >
 > They are tested against an in-memory backend, and in CI against a real LVM
 > thin pool and LIO with QEMU clients (`tests/storage/rehearse.sh`). No
@@ -123,6 +126,22 @@ diskora images rollback steam
 
 See [docs/lab/gamedisk.md](docs/lab/gamedisk.md).
 
+## Management
+
+The dashboard is served at `/ui/` on the admin listener when
+`admin.ui_dir` is set, and the same build runs in the Tauri desktop app
+(`desktop/`). Operators sign in with a scoped token (`viewer`, `operator` or
+`admin`). Agents on client OSes report telemetry and carry out
+operator-requested reboot and shutdown. `diskora doctor` and the Doctor page
+run read-only checks with remedies. See [docs/management.md](docs/management.md).
+
+```sh
+diskora operators create alice --role operator --token-out alice.token
+diskora clients agent-credential <client-id> --out pc-01.token
+diskora clients action <client-id> reboot
+diskora doctor --bundle support.json
+```
+
 ## Admin API (v0.1.0)
 
 | Method and path | Auth | Result |
@@ -170,6 +189,25 @@ request with the same key gets `409 idempotency_conflict`. Responses echo
 | `POST /api/v1/storage/reconcile`, `GET /api/v1/storage/orphans`, `POST /api/v1/sessions/{id}/recover` | Reconciliation and recovery (`{"action":"adopt\|forget"}`) |
 | `GET /api/v1/audit` | Audit log, newest first (`?correlation_id=`) |
 
+### Management routes (v0.6.0)
+
+Every admin route has a required role (`viewer`, `operator` or `admin`; see
+[docs/management.md](docs/management.md#roles)). The bootstrap token is
+`admin`.
+
+| Method and path | Role | Result |
+| --- | --- | --- |
+| `GET /api/v1/whoami` | viewer | The caller's name and role |
+| `GET /api/v1/events` | viewer | Server-sent events; `Last-Event-ID` replays missed events or sends `resync` |
+| `GET /api/v1/doctor`, `GET /api/v1/doctor/bundle` | viewer, operator | Doctor checks; a support bundle without secrets |
+| `GET`/`POST /api/v1/operators`, `POST …/{id}/rotate`, `POST …/{id}/revoke` | admin | Operator accounts; tokens are shown once |
+| `GET /api/v1/fleet` | viewer | Every client's agent credential and observed runtime |
+| `POST`/`DELETE /api/v1/clients/{id}/agent-credential` | admin | Issue (token shown once) or revoke |
+| `GET`/`POST /api/v1/clients/{id}/actions`, `POST /api/v1/actions/{id}/cancel` | viewer, operator | Fleet actions `{"kind":"reboot\|shutdown\|wake"}` |
+
+Agent listener (`[agents]`, agent token): `POST /agent/v1/heartbeat` and
+`POST /agent/v1/actions/{id}/result`.
+
 Boot listener: `GET /boot/v1/entry.ipxe` (chains by `${netX/mac}`),
 `GET /boot/v1/clients/{mac}.ipxe` (a `sanboot` script with the session's
 initiator name and CHAP credentials for `system-disk`), and
@@ -185,10 +223,13 @@ peer address, path, status, and bytes sent.
 | `apps/server` | `diskora-server` binary and library (config, catalog, API, boot policy, storage jobs) |
 | `apps/cli` | `diskora` operator CLI |
 | `apps/helper` | `diskora-helper`: the restricted root helper (LVM thin volumes, LIO targets, import/export) |
+| `apps/agent` | `diskora-agent`: the optional client agent (Windows and Linux) |
+| `web/` | The React/TypeScript dashboard, its unit tests and Playwright end-to-end tests |
+| `desktop/` | The Tauri desktop app around the dashboard |
 | `crates/storage` | Helper protocol, validated names, socket client, and the in-memory test backend |
 | `migrations/` | SQLite schema |
 | `boot/diagnostic/` | Diagnostic initramfs `/init` and reproducible build script |
-| `boot/systemd/` | `diskora-server`, `diskora-helper` and `diskora-dnsmasq` units |
+| `boot/systemd/` | `diskora-server`, `diskora-helper`, `diskora-dnsmasq` and `diskora-agent` units |
 | `tests/boot/` | Namespace/QEMU boot harness and packet-capture analyzer |
 | `tests/iscsi/` | Disposable LIO lab targets, scratch LUN builder, and the iSCSI sanboot rehearsal |
 | `tests/physical/` | Evidence recorder for physical boot runs |

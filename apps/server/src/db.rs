@@ -231,17 +231,26 @@ impl ClientStore {
     /// sight. A single upsert statement, so concurrent discoveries of the same
     /// address converge on one row and one ID.
     pub async fn discover(&self, mac: MacAddress) -> Result<Client, StoreError> {
+        Ok(self.discover_new(mac).await?.0)
+    }
+
+    /// Like [`Self::discover`], also saying whether this call recorded the
+    /// client for the first time.
+    pub async fn discover_new(&self, mac: MacAddress) -> Result<(Client, bool), StoreError> {
+        let candidate = Uuid::new_v4();
         let row = sqlx::query(&format!(
             "INSERT INTO clients (id, mac) VALUES (?1, ?2) \
              ON CONFLICT (mac) DO UPDATE \
                SET last_seen_at = strftime('%Y-%m-%dT%H:%M:%fZ', 'now') \
              RETURNING {CLIENT_COLUMNS}"
         ))
-        .bind(Uuid::new_v4().to_string())
+        .bind(candidate.to_string())
         .bind(mac.to_string())
         .fetch_one(&self.pool)
         .await?;
-        client_from_row(&row)
+        let client = client_from_row(&row)?;
+        let new = client.id == candidate;
+        Ok((client, new))
     }
 
     pub async fn get(&self, id: Uuid) -> Result<Option<Client>, StoreError> {

@@ -10,7 +10,6 @@
 //! echoes `X-Correlation-Id` (taken from the request when valid), and the
 //! audit log records it.
 
-use std::convert::Infallible;
 use std::path::PathBuf;
 use std::sync::Arc;
 use std::time::Duration;
@@ -18,14 +17,11 @@ use std::time::Duration;
 use axum::extract::rejection::JsonRejection;
 use axum::extract::{Path, Query, State};
 use axum::http::{HeaderMap, HeaderName, HeaderValue, StatusCode};
-use axum::response::sse::{Event as SseEvent, KeepAlive, Sse};
 use axum::response::{IntoResponse, Response};
 use axum::routing::{delete, get, post};
 use axum::{Json, Router};
-use futures_util::Stream;
 use serde::{Deserialize, Serialize};
 use serde_json::{json, Value};
-use tokio::sync::broadcast::error::RecvError;
 use uuid::Uuid;
 
 use super::catalog::{Image, ImageKind, Publication, Session, Snapshot, Version, VersionState};
@@ -35,7 +31,6 @@ use super::ops::{self, ImportFormat};
 use super::{client_resource, image_resource, OpError, ReconcileReport, StorageService};
 use crate::api::{AdminState, ApiError};
 
-pub const ACTOR: &str = "admin-token";
 const CORRELATION: HeaderName = HeaderName::from_static("x-correlation-id");
 const IDEMPOTENCY: HeaderName = HeaderName::from_static("idempotency-key");
 const REPLAYED: HeaderName = HeaderName::from_static("idempotent-replayed");
@@ -89,7 +84,6 @@ pub fn routes() -> Router<AdminState> {
         .route("/jobs", get(list_jobs))
         .route("/jobs/{id}", get(show_job))
         .route("/jobs/{id}/cancel", post(cancel_job))
-        .route("/events", get(events))
         .route("/audit", get(audit))
 }
 
@@ -203,11 +197,12 @@ async fn submit_at(
 ) -> Result<Response, ApiError> {
     let correlation = correlation(headers);
     let key = idempotency_key(headers)?;
+    let actor = crate::access::actor();
     let spec = JobSpec {
         kind,
         resource: resource.clone(),
         payload,
-        actor: ACTOR,
+        actor: &actor,
         correlation_id: &correlation,
         idempotency_key: key.as_deref(),
         not_before,
@@ -225,7 +220,7 @@ async fn submit_at(
             let _ = service
                 .catalog
                 .audit(
-                    ACTOR,
+                    &crate::access::actor(),
                     kind,
                     &resource,
                     "requested",
@@ -328,7 +323,7 @@ async fn reconcile(
     let _ = service
         .catalog
         .audit(
-            ACTOR,
+            &crate::access::actor(),
             "storage.reconcile",
             "storage",
             "succeeded",
@@ -532,7 +527,7 @@ async fn create_image(
     let _ = service
         .catalog
         .audit(
-            ACTOR,
+            &crate::access::actor(),
             "image.create",
             &format!("image:{}", image.id),
             "succeeded",
@@ -1001,7 +996,7 @@ async fn recover_session(
         .recover_session(
             id,
             matches!(r.action, RecoverAction::Adopt),
-            ACTOR,
+            &crate::access::actor(),
             &correlation,
         )
         .await?;
@@ -1307,7 +1302,7 @@ async fn assign_game(
     let _ = service
         .catalog
         .audit(
-            ACTOR,
+            &crate::access::actor(),
             "client.assign_game",
             &client_resource(id),
             "succeeded",
@@ -1320,7 +1315,7 @@ async fn assign_game(
         )
         .await;
     tracing::info!(client.id = %id, game = %image.name, lun = assignment.lun,
-        writeback = %assignment.writeback, version = ?assignment.version_id, actor = ACTOR,
+        writeback = %assignment.writeback, version = ?assignment.version_id, actor = %crate::access::actor(),
         "game assigned");
     let view = client_games_view(service, id).await?;
     Ok(with_correlation(Json(view).into_response(), &correlation))
@@ -1346,7 +1341,7 @@ async fn unassign_game(
     let _ = service
         .catalog
         .audit(
-            ACTOR,
+            &crate::access::actor(),
             "client.unassign_game",
             &client_resource(id),
             "succeeded",
@@ -1424,7 +1419,7 @@ async fn recover_game_disk(
         .recover_game_disk(
             id,
             matches!(r.action, RecoverAction::Adopt),
-            ACTOR,
+            &crate::access::actor(),
             &correlation,
         )
         .await?;
@@ -1497,7 +1492,7 @@ async fn cancel_job(
     let _ = service
         .catalog
         .audit(
-            ACTOR,
+            &crate::access::actor(),
             "job.cancel",
             &format!("job:{id}"),
             "requested",
@@ -1514,33 +1509,6 @@ async fn cancel_job(
 
 /// Server-sent events: one `data:` JSON object per state change. A client
 /// that falls behind gets a `lagged` event and should re-read what it shows.
-async fn events(
-    State(state): State<AdminState>,
-) -> Result<Sse<impl Stream<Item = Result<SseEvent, Infallible>>>, ApiError> {
-    let service = storage(&state)?;
-    let rx = service.subscribe();
-    let closed = Box::pin(service.closed());
-    let stream = futures_util::stream::unfold((rx, closed), |(mut rx, mut closed)| async move {
-        let next = tokio::select! {
-            () = &mut closed => return None,
-            next = rx.recv() => next,
-        };
-        let event = match next {
-            Ok(ev) => SseEvent::default()
-                .event(ev.kind)
-                .id(ev.seq.to_string())
-                .json_data(&ev)
-                .unwrap_or_else(|_| SseEvent::default().event("error")),
-            Err(RecvError::Lagged(missed)) => {
-                SseEvent::default().event("lagged").data(missed.to_string())
-            }
-            Err(RecvError::Closed) => return None,
-        };
-        Some((Ok(event), (rx, closed)))
-    });
-    Ok(Sse::new(stream).keep_alive(KeepAlive::default()))
-}
-
 #[derive(Debug, Deserialize)]
 struct AuditQuery {
     limit: Option<i64>,

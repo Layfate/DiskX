@@ -1,0 +1,11 @@
+# Diskora agent configuration (the client side; see docs/management.md).
+# Linux: /etc/diskora/agent.toml   Windows: C:\ProgramData\Diskora\agent.toml
+
+# The server's [agents] listener.
+server = "http://192.168.50.10:7481"
+# One line: the dska_... token from `diskora clients agent-credential`.
+# Readable by the agent's account only.
+token_file = "/etc/diskora/agent.token"
+# Carry out reboot and shutdown. false reports them as failed instead, for a
+# first rollout that only collects telemetry.
+execute = true

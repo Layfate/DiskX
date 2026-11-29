@@ -81,12 +81,12 @@ impl Rig {
         service.recover_at_startup().await.unwrap();
         let (tx, rx) = watch::channel(false);
         service.spawn_workers(rx);
-        let admin = admin_router(AdminState {
-            store: store.clone(),
-            token: Arc::new(AdminToken::new(TOKEN).unwrap()),
-            boot: Arc::new(BootReadiness::Ready),
-            storage: Some(service.clone()),
-        });
+        let admin = admin_router(AdminState::new(
+            store.clone(),
+            AdminToken::new(TOKEN).unwrap(),
+            BootReadiness::Ready,
+            Some(service.clone()),
+        ));
         let boot = boot_router(Arc::new(
             BootService::new(store.clone(), BASE, None).with_storage(service.clone()),
         ));

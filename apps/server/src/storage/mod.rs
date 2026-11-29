@@ -17,12 +17,11 @@ mod ops;
 
 use std::collections::HashMap;
 use std::net::SocketAddrV4;
-use std::sync::atomic::{AtomicU64, Ordering};
 use std::sync::{Arc, Mutex};
 use std::time::Duration;
 
 use serde::Serialize;
-use tokio::sync::{broadcast, watch, OwnedMutexGuard};
+use tokio::sync::{watch, OwnedMutexGuard};
 use uuid::Uuid;
 
 use diskora_storage::{
@@ -34,6 +33,7 @@ use games::GameLun;
 
 use crate::config::StorageConfig;
 use crate::db::{Assignment, Client, ClientStore, StoreError, Writeback};
+use crate::events::EventBus;
 use crate::mac::MacAddress;
 use bootstorm::{Admission, Samples, Scheduler};
 use catalog::{Catalog, NewSession, Session, SessionState, Snapshot, SnapshotState};
@@ -104,16 +104,7 @@ impl From<StorageError> for OpError {
 
 pub type OpResult<T> = Result<T, OpError>;
 
-/// A state change, for `GET /api/v1/events`.
-#[derive(Debug, Clone, Serialize)]
-pub struct Event {
-    pub seq: u64,
-    pub kind: &'static str,
-    pub id: Uuid,
-    pub state: String,
-    #[serde(skip_serializing_if = "Option::is_none")]
-    pub detail: Option<String>,
-}
+pub use crate::events::Event;
 
 /// One async mutex per resource key (`client:<id>`, `image:<id>`).
 #[derive(Default)]
@@ -193,10 +184,8 @@ pub struct StorageService {
     pub config: StorageConfig,
     pub jobs: Jobs,
     locks: KeyedLocks,
-    events: broadcast::Sender<Event>,
-    event_seq: AtomicU64,
-    /// Turns true at shutdown; open event streams end on it.
-    closed: watch::Sender<bool>,
+    /// Shared with the admin API's event stream.
+    pub events: Arc<EventBus>,
     pub scheduler: Scheduler,
     provisioning: tokio::sync::Semaphore,
     /// How long preparing a boot took (ms), for admitted boots.
@@ -234,8 +223,17 @@ impl StorageService {
         backend: Arc<dyn Storage>,
         config: StorageConfig,
     ) -> Arc<Self> {
+        Self::with_events(clients, backend, config, Arc::new(EventBus::new()))
+    }
+
+    /// Like [`Self::new`], publishing on an existing event bus.
+    pub fn with_events(
+        clients: ClientStore,
+        backend: Arc<dyn Storage>,
+        config: StorageConfig,
+        events: Arc<EventBus>,
+    ) -> Arc<Self> {
         let pool = clients.pool().clone();
-        let (events, _) = broadcast::channel(256);
         Arc::new(Self {
             catalog: Catalog::new(pool.clone()),
             clients,
@@ -243,8 +241,6 @@ impl StorageService {
             jobs: Jobs::new(pool),
             locks: KeyedLocks::default(),
             events,
-            event_seq: AtomicU64::new(0),
-            closed: watch::channel(false).0,
             scheduler: Scheduler::new(config.bootstorm.clone()),
             provisioning: tokio::sync::Semaphore::new(config.bootstorm.max_provisioning),
             prepare_ms: Mutex::new(Samples::default()),
@@ -252,21 +248,14 @@ impl StorageService {
         })
     }
 
-    pub fn subscribe(&self) -> broadcast::Receiver<Event> {
-        self.events.subscribe()
-    }
-
-    /// Resolves once [`Self::close`] is called.
-    pub fn closed(&self) -> impl std::future::Future<Output = ()> + Send + 'static {
-        let mut rx = self.closed.subscribe();
-        async move {
-            let _ = rx.wait_for(|closed| *closed).await;
-        }
+    /// Live events (no replay).
+    pub fn subscribe(&self) -> tokio::sync::broadcast::Receiver<Event> {
+        self.events.subscribe(None).live
     }
 
     /// Ends open event streams so the admin listener can drain.
     pub fn close(&self) {
-        self.closed.send_replace(true);
+        self.events.close();
     }
 
     pub(crate) fn emit(
@@ -276,14 +265,7 @@ impl StorageService {
         state: impl Into<String>,
         detail: Option<String>,
     ) {
-        let seq = self.event_seq.fetch_add(1, Ordering::SeqCst) + 1;
-        let _ = self.events.send(Event {
-            seq,
-            kind,
-            id,
-            state: state.into(),
-            detail,
-        });
+        self.events.publish(kind, id, state, detail);
     }
 
     pub(crate) async fn lock(&self, key: &str) -> OwnedMutexGuard<()> {

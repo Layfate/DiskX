@@ -6,9 +6,13 @@ use std::process::ExitCode;
 use std::time::Duration;
 
 use clap::{Args, Parser, Subcommand, ValueEnum};
-use diskora_server::api::{ClientList, Readiness};
+use diskora_server::api::{
+    ActionList, AgentCredential, ClientList, FleetList, IssuedOperator, OperatorList, Readiness,
+};
 use diskora_server::auth::AdminToken;
 use diskora_server::db::{Client, Profile, Writeback};
+use diskora_server::doctor::Status as DoctorStatus;
+use diskora_server::fleet::Action;
 use diskora_server::storage::api::{
     AuditList, ClientGames, ImageList, ImageView, JobList, OrphanList, SessionList, SessionView,
     SnapshotList, StorageStatus,
@@ -35,6 +39,11 @@ struct Cli {
     /// Print JSON instead of tables.
     #[arg(long, global = true)]
     json: bool,
+
+    /// Token file to authenticate with instead of the bootstrap token in
+    /// admin.token_file (for example an operator token, mode 0600).
+    #[arg(long, global = true, env = "DISKORA_TOKEN_FILE")]
+    token_file: Option<PathBuf>,
 
     #[command(subcommand)]
     command: Command,
@@ -79,6 +88,19 @@ enum Command {
         #[command(subcommand)]
         command: JobsCommand,
     },
+    /// Run Diskora Doctor's read-only checks.
+    Doctor {
+        /// Also save a support bundle (no secrets) to this new file.
+        #[arg(long)]
+        bundle: Option<PathBuf>,
+    },
+    /// Operator accounts and their tokens (admin role).
+    Operators {
+        #[command(subcommand)]
+        command: OperatorsCommand,
+    },
+    /// Agents and observed runtime of every client.
+    Fleet,
     /// Security-relevant actions, newest first.
     Audit {
         /// Only the trail of one request.
@@ -87,6 +109,69 @@ enum Command {
         #[arg(long, default_value_t = 50)]
         limit: u32,
     },
+}
+
+#[derive(Debug, Subcommand)]
+enum OperatorsCommand {
+    List,
+    /// Create an operator. Its token is written to a new file (mode 0600)
+    /// and never printed.
+    Create {
+        name: String,
+        #[arg(long, value_enum)]
+        role: RoleArg,
+        /// When the token stops working, e.g. 2027-01-31T00:00:00Z.
+        #[arg(long)]
+        expires_at: Option<String>,
+        #[arg(long)]
+        token_out: PathBuf,
+    },
+    /// Replace an operator's token; the old one stops working at once.
+    Rotate {
+        id: Uuid,
+        #[arg(long)]
+        expires_at: Option<String>,
+        #[arg(long)]
+        token_out: PathBuf,
+    },
+    /// Revoke an operator for good.
+    Revoke {
+        id: Uuid,
+    },
+}
+
+#[derive(Debug, Clone, Copy, ValueEnum)]
+enum RoleArg {
+    Viewer,
+    Operator,
+    Admin,
+}
+
+impl RoleArg {
+    fn as_str(self) -> &'static str {
+        match self {
+            Self::Viewer => "viewer",
+            Self::Operator => "operator",
+            Self::Admin => "admin",
+        }
+    }
+}
+
+#[derive(Debug, Clone, Copy, ValueEnum)]
+enum ActionArg {
+    Reboot,
+    Shutdown,
+    Wake,
+}
+
+impl ActionArg {
+    fn as_str(self) -> &'static str {
+        match self {
+            Self::Reboot => "reboot",
+            Self::Shutdown => "shutdown",
+            Self::Wake => "wake",
+        }
+    }
 }
 
 #[derive(Debug, Subcommand)]
@@ -117,6 +202,24 @@ struct JobOptions {
 enum ClientsCommand {
     /// List known clients.
     List,
+    /// Issue (or replace) the agent credential of an enrolled client. The
+    /// token is written to a new file (mode 0600) for the agent's host.
+    AgentCredential {
+        id: Uuid,
+        #[arg(long)]
+        out: PathBuf,
+    },
+    /// Remove a client's agent credential.
+    RevokeAgent { id: Uuid },
+    /// Ask for a fleet action: reboot or shutdown through the client's
+    /// agent, or a Wake-on-LAN packet from the server.
+    Action {
+        id: Uuid,
+        #[arg(value_enum)]
+        kind: ActionArg,
+    },
+    /// A client's fleet actions, newest first.
+    Actions { id: Uuid },
     /// Enroll a discovered client.
     Enroll { id: Uuid },
     /// Assign a boot profile to an enrolled client.
@@ -484,7 +587,7 @@ async fn run(cli: Cli) -> Result<ExitCode, String> {
     }
 
     let config = ServerConfig::load_validated(&cli.config).map_err(|e| e.to_string())?;
-    let api = Api::new(&config)?;
+    let api = Api::new(&config, cli.token_file.as_deref())?;
     let json = cli.json;
 
     match cli.command {
@@ -518,6 +621,36 @@ async fn run(cli: Cli) -> Result<ExitCode, String> {
         Command::Games { command } => games(&api, command, json).await,
         Command::Storage { command } => storage(&api, command, json).await,
         Command::Jobs { command } => jobs(&api, command, json).await,
+        Command::Doctor { bundle } => doctor(&api, bundle, json).await,
+        Command::Operators { command } => operators(&api, command, json).await,
+        Command::Fleet => {
+            let list: FleetList = api.get("/api/v1/fleet").await?;
+            if json {
+                print_json(&list);
+            } else {
+                println!(
+                    "{:<17}  {:<8}  {:<7}  {:<16}  {:<10}  LAST SEEN",
+                    "MAC", "ENROLLED", "ONLINE", "HOSTNAME", "OS"
+                );
+                for e in &list.clients {
+                    let rt = e.runtime.as_ref();
+                    println!(
+                        "{:<17}  {:<8}  {:<7}  {:<16}  {:<10}  {}",
+                        e.mac.to_string(),
+                        e.enrolled,
+                        if e.agent_credential_issued_at.is_none() {
+                            "no agent".to_owned()
+                        } else {
+                            e.online.to_string()
+                        },
+                        rt.map_or("-", |r| r.hostname.as_str()),
+                        rt.map_or("-", |r| r.os.as_str()),
+                        rt.map_or("-", |r| r.last_seen_at.as_str()),
+                    );
+                }
+            }
+            Ok(ExitCode::SUCCESS)
+        }
         Command::Audit {
             correlation_id,
             limit,
@@ -547,8 +680,224 @@ async fn run(cli: Cli) -> Result<ExitCode, String> {
     }
 }
 
+/// Writes a secret to a new file that only its owner can read. Refuses to
+/// overwrite.
+fn write_secret(path: &std::path::Path, secret: &str) -> Result<(), String> {
+    use std::io::Write;
+    let mut options = std::fs::OpenOptions::new();
+    options.write(true).create_new(true);
+    #[cfg(unix)]
+    {
+        use std::os::unix::fs::OpenOptionsExt;
+        options.mode(0o600);
+    }
+    let mut file = options
+        .open(path)
+        .map_err(|e| format!("cannot create {}: {e}", path.display()))?;
+    file.write_all(format!("{secret}\n").as_bytes())
+        .and_then(|()| file.sync_all())
+        .map_err(|e| format!("cannot write {}: {e}", path.display()))
+}
+
+async fn doctor(api: &Api, bundle: Option<PathBuf>, json: bool) -> Result<ExitCode, String> {
+    let report: diskora_server::doctor::Report = api.get("/api/v1/doctor").await?;
+    if json {
+        print_json(&report);
+    } else {
+        println!("diskora-server {}: {:?}", report.version, report.status);
+        for c in &report.checks {
+            let mark = match c.status {
+                DoctorStatus::Ok => "ok  ",
+                DoctorStatus::Skip => "skip",
+                DoctorStatus::Warn => "WARN",
+                DoctorStatus::Fail => "FAIL",
+            };
+            println!("[{mark}] {:<22} {}", c.id, c.summary);
+            if let Some(remedy) = &c.remedy {
+                println!("       {:<22} -> {remedy}", "");
+            }
+        }
+    }
+    if let Some(path) = bundle {
+        let value: Value = api.get("/api/v1/doctor/bundle").await?;
+        let text = serde_json::to_string_pretty(&value).map_err(|e| e.to_string())?;
+        write_secret(&path, &text)?;
+        if !json {
+            eprintln!("support bundle written to {}", path.display());
+        }
+    }
+    Ok(match report.status {
+        DoctorStatus::Fail => ExitCode::FAILURE,
+        _ => ExitCode::SUCCESS,
+    })
+}
+
+async fn operators(api: &Api, command: OperatorsCommand, json: bool) -> Result<ExitCode, String> {
+    match command {
+        OperatorsCommand::List => {
+            let list: OperatorList = api.get("/api/v1/operators").await?;
+            if json {
+                print_json(&list);
+            } else {
+                println!(
+                    "{:<36}  {:<20}  {:<8}  {:<24}  STATE",
+                    "ID", "NAME", "ROLE", "EXPIRES"
+                );
+                for o in &list.operators {
+                    println!(
+                        "{:<36}  {:<20}  {:<8}  {:<24}  {}",
+                        o.id,
+                        o.name,
+                        o.role,
+                        o.expires_at.as_deref().unwrap_or("never"),
+                        if o.revoked_at.is_some() {
+                            "revoked"
+                        } else {
+                            "active"
+                        }
+                    );
+                }
+            }
+        }
+        OperatorsCommand::Create {
+            name,
+            role,
+            expires_at,
+            token_out,
+        } => {
+            if token_out.exists() {
+                return Err(format!("{} already exists", token_out.display()));
+            }
+            let issued: IssuedOperator = api
+                .send(api.http.post(api.url("/api/v1/operators")).json(&json!({
+                    "name": name, "role": role.as_str(), "expires_at": expires_at,
+                })))
+                .await?;
+            write_secret(&token_out, &issued.token)?;
+            if json {
+                print_json(&issued.operator);
+            } else {
+                println!(
+                    "operator {} ({}) created; token written to {}",
+                    issued.operator.name,
+                    issued.operator.role,
+                    token_out.display()
+                );
+            }
+        }
+        OperatorsCommand::Rotate {
+            id,
+            expires_at,
+            token_out,
+        } => {
+            if token_out.exists() {
+                return Err(format!("{} already exists", token_out.display()));
+            }
+            let issued: IssuedOperator = api
+                .send(
+                    api.http
+                        .post(api.url(&format!("/api/v1/operators/{id}/rotate")))
+                        .json(&json!({ "expires_at": expires_at })),
+                )
+                .await?;
+            write_secret(&token_out, &issued.token)?;
+            if json {
+                print_json(&issued.operator);
+            } else {
+                println!(
+                    "token of {} rotated; new token written to {}",
+                    issued.operator.name,
+                    token_out.display()
+                );
+            }
+        }
+        OperatorsCommand::Revoke { id } => {
+            let operator: diskora_server::access::Operator = api
+                .send(
+                    api.http
+                        .post(api.url(&format!("/api/v1/operators/{id}/revoke"))),
+                )
+                .await?;
+            if json {
+                print_json(&operator);
+            } else {
+                println!("operator {} revoked", operator.name);
+            }
+        }
+    }
+    Ok(ExitCode::SUCCESS)
+}
+
+fn print_actions(actions: &[Action]) {
+    println!(
+        "{:<36}  {:<8}  {:<9}  {:<14}  {:<24}  DETAIL",
+        "ID", "KIND", "STATE", "BY", "CREATED"
+    );
+    for a in actions {
+        println!(
+            "{:<36}  {:<8}  {:<9}  {:<14}  {:<24}  {}",
+            a.id,
+            a.kind.as_str(),
+            a.state,
+            a.requested_by,
+            a.created_at,
+            a.detail.as_deref().unwrap_or("")
+        );
+    }
+}
+
 async fn clients(api: &Api, command: ClientsCommand, json: bool) -> Result<ExitCode, String> {
     match command {
+        ClientsCommand::AgentCredential { id, out } => {
+            if out.exists() {
+                return Err(format!("{} already exists", out.display()));
+            }
+            let credential: AgentCredential = api
+                .send(
+                    api.http
+                        .post(api.url(&format!("/api/v1/clients/{id}/agent-credential"))),
+                )
+                .await?;
+            write_secret(&out, &credential.token)?;
+            if !json {
+                println!(
+                    "agent credential for {id} written to {}; any earlier credential stopped working",
+                    out.display()
+                );
+            }
+        }
+        ClientsCommand::RevokeAgent { id } => {
+            api.send_empty(
+                api.http
+                    .delete(api.url(&format!("/api/v1/clients/{id}/agent-credential"))),
+            )
+            .await?;
+            if !json {
+                println!("agent credential of {id} revoked");
+            }
+        }
+        ClientsCommand::Action { id, kind } => {
+            let action: Action = api
+                .send(
+                    api.http
+                        .post(api.url(&format!("/api/v1/clients/{id}/actions")))
+                        .json(&json!({ "kind": kind.as_str() })),
+                )
+                .await?;
+            if json {
+                print_json(&action);
+            } else {
+                print_actions(std::slice::from_ref(&action));
+            }
+        }
+        ClientsCommand::Actions { id } => {
+            let list: ActionList = api.get(&format!("/api/v1/clients/{id}/actions")).await?;
+            if json {
+                print_json(&list);
+            } else {
+                print_actions(&list.actions);
+            }
+        }
         ClientsCommand::List => {
             let list: ClientList = api.get("/api/v1/clients").await?;
             if json {
@@ -1190,8 +1539,9 @@ struct Api {
 const WAIT_SECONDS: u64 = 30;
 
 impl Api {
-    fn new(config: &ServerConfig) -> Result<Self, String> {
-        let token = AdminToken::load(&config.admin.token_file).map_err(|e| e.to_string())?;
+    fn new(config: &ServerConfig, token_file: Option<&std::path::Path>) -> Result<Self, String> {
+        let token = AdminToken::load(token_file.unwrap_or(&config.admin.token_file))
+            .map_err(|e| e.to_string())?;
         let http = reqwest::Client::builder()
             .no_proxy()
             .timeout(Duration::from_secs(10))
@@ -1224,6 +1574,20 @@ impl Api {
         let status = response.status();
         if status.is_success() {
             return response.json().await.map_err(|e| e.to_string());
+        }
+        Err(api_error(status, response).await)
+    }
+
+    /// Like `send`, for responses without a body.
+    async fn send_empty(&self, request: reqwest::RequestBuilder) -> Result<(), String> {
+        let response = request
+            .bearer_auth(self.token.expose())
+            .send()
+            .await
+            .map_err(|e| format!("cannot reach diskora-server at {}: {e}", self.base))?;
+        let status = response.status();
+        if status.is_success() {
+            return Ok(());
         }
         Err(api_error(status, response).await)
     }

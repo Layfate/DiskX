@@ -29,6 +29,24 @@ pub struct ServerConfig {
     /// endpoints answer `503 storage_disabled` and no system-disk client
     /// boots.
     pub storage: Option<StorageConfig>,
+    /// Optional client agents. Absent: no agent listener.
+    pub agents: Option<AgentsConfig>,
+}
+
+/// The listener client agents report to.
+#[derive(Debug, Clone, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct AgentsConfig {
+    pub listen: SocketAddr,
+    #[serde(default = "default_heartbeat_seconds")]
+    pub heartbeat_seconds: u32,
+    /// An action nobody collects within this time expires.
+    #[serde(default = "default_action_ttl_seconds")]
+    pub action_ttl_seconds: u32,
+    /// Agent tokens cross the network in clear text on this listener. Must
+    /// be set to `true`, on an isolated management segment only.
+    #[serde(default)]
+    pub allow_plaintext: bool,
 }
 
 #[derive(Debug, Clone, Deserialize)]
@@ -65,6 +83,13 @@ pub struct AdminConfig {
     pub listen: SocketAddr,
     #[serde(default = "default_token_file")]
     pub token_file: PathBuf,
+    /// Built web dashboard (`web/dist`), served at `/ui/` when set.
+    #[serde(default)]
+    pub ui_dir: Option<PathBuf>,
+    /// Browser origins allowed to call the API cross-origin, such as the
+    /// desktop app's `tauri://localhost` and `http://tauri.localhost`.
+    #[serde(default)]
+    pub allowed_origins: Vec<String>,
 }
 
 impl Default for AdminConfig {
@@ -72,6 +97,8 @@ impl Default for AdminConfig {
         Self {
             listen: default_admin_listen(),
             token_file: default_token_file(),
+            ui_dir: None,
+            allowed_origins: Vec::new(),
         }
     }
 }
@@ -312,6 +339,20 @@ pub enum ConfigError {
     RelativeHelperSocket,
     #[error("{0}")]
     InvalidBootstorm(&'static str),
+    #[error("admin.allowed_origins entry {0:?} must be scheme://host[:port] with no path")]
+    InvalidOrigin(String),
+    #[error("agents.listen {0} must name a specific address and a nonzero port")]
+    InvalidAgentListen(SocketAddr),
+    #[error("agents.listen {0} must differ from admin.listen")]
+    AgentListenClash(SocketAddr),
+    #[error("agents.heartbeat_seconds must be 5 to 3600")]
+    InvalidHeartbeat,
+    #[error("agents.action_ttl_seconds must be 60 to 86400 and at least two heartbeats")]
+    InvalidActionTtl,
+    #[error(
+        "the agent listener has no TLS in this release, so agent tokens travel in clear text;          set agents.allow_plaintext = true only on an isolated management segment"
+    )]
+    AgentPlaintextNotAllowed,
 }
 
 impl ServerConfig {
@@ -348,6 +389,35 @@ impl ServerConfig {
         }
         if let Some(profile) = &self.profiles.linux_diagnostic {
             validate_profile(profile)?;
+        }
+        for origin in &self.admin.allowed_origins {
+            if !valid_origin(origin) {
+                return Err(ConfigError::InvalidOrigin(origin.clone()));
+            }
+        }
+        if let Some(agents) = &self.agents {
+            self.validate_agents(agents)?;
+        }
+        Ok(())
+    }
+
+    fn validate_agents(&self, agents: &AgentsConfig) -> Result<(), ConfigError> {
+        if agents.listen.ip().is_unspecified() || agents.listen.port() == 0 {
+            return Err(ConfigError::InvalidAgentListen(agents.listen));
+        }
+        if agents.listen == self.admin.listen {
+            return Err(ConfigError::AgentListenClash(agents.listen));
+        }
+        if !(5..=3600).contains(&agents.heartbeat_seconds) {
+            return Err(ConfigError::InvalidHeartbeat);
+        }
+        if !(60..=86400).contains(&agents.action_ttl_seconds)
+            || agents.action_ttl_seconds < agents.heartbeat_seconds * 2
+        {
+            return Err(ConfigError::InvalidActionTtl);
+        }
+        if !agents.allow_plaintext {
+            return Err(ConfigError::AgentPlaintextNotAllowed);
         }
         Ok(())
     }
@@ -576,6 +646,20 @@ fn is_safe_config_path(path: &Path) -> bool {
         .is_some_and(|s| s.bytes().all(|b| b.is_ascii_graphic() && b != b'#'))
 }
 
+/// `scheme://host[:port]`, as browsers send in `Origin`.
+fn valid_origin(origin: &str) -> bool {
+    let Some((scheme, rest)) = origin.split_once("://") else {
+        return false;
+    };
+    !scheme.is_empty()
+        && scheme.bytes().all(|b| b.is_ascii_lowercase())
+        && !rest.is_empty()
+        && rest.len() <= 255
+        && rest
+            .bytes()
+            .all(|b| b.is_ascii_alphanumeric() || matches!(b, b'.' | b'-' | b':' | b'[' | b']'))
+}
+
 pub fn is_sha256_hex(s: &str) -> bool {
     s.len() == 64 && s.bytes().all(|b| matches!(b, b'0'..=b'9' | b'a'..=b'f'))
 }
@@ -626,6 +710,14 @@ fn default_snapshot_retention() -> u32 {
 
 fn default_job_workers() -> usize {
     2
+}
+
+fn default_heartbeat_seconds() -> u32 {
+    30
+}
+
+fn default_action_ttl_seconds() -> u32 {
+    600
 }
 
 fn default_diagnostic_cmdline() -> String {

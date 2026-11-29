@@ -220,17 +220,14 @@ async fn readiness_reports_catalog_and_boot() {
 async fn readiness_is_unavailable_when_boot_config_fails() {
     use diskora_server::api::{admin_router, AdminState, BootReadiness};
     use diskora_server::auth::AdminToken;
-    use std::sync::Arc;
 
     let lab = Lab::new();
-    let router = admin_router(AdminState {
-        store: lab.store().await,
-        token: Arc::new(AdminToken::new(TOKEN).unwrap()),
-        boot: Arc::new(BootReadiness::Unavailable(
-            "kernel checksum mismatch".into(),
-        )),
-        storage: None,
-    });
+    let router = admin_router(AdminState::new(
+        lab.store().await,
+        AdminToken::new(TOKEN).unwrap(),
+        BootReadiness::Unavailable("kernel checksum mismatch".into()),
+        None,
+    ));
     let reply = get(&router, "/api/v1/health", Some(TOKEN)).await;
     assert_eq!(reply.status, StatusCode::SERVICE_UNAVAILABLE);
     assert_eq!(reply.json()["status"], "unavailable");

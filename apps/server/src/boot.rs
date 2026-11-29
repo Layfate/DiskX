@@ -118,6 +118,7 @@ pub struct BootService {
     base_url: String,
     diagnostic: Option<DiagnosticPayload>,
     storage: Option<Arc<StorageService>>,
+    events: Option<Arc<crate::events::EventBus>>,
 }
 
 /// A script and the status it is served with.
@@ -148,13 +149,23 @@ impl BootService {
             base_url: base_url.into().trim_end_matches('/').to_owned(),
             diagnostic,
             storage: None,
+            events: None,
         }
     }
 
     /// Enables system-disk boot through `storage`.
     #[must_use]
     pub fn with_storage(mut self, storage: Arc<StorageService>) -> Self {
+        if self.events.is_none() {
+            self.events = Some(storage.events.clone());
+        }
         self.storage = Some(storage);
+        self
+    }
+
+    /// Publishes `client` events (first discovery) on `events`.
+    pub fn with_events(mut self, events: Arc<crate::events::EventBus>) -> Self {
+        self.events = Some(events);
         self
     }
 
@@ -191,7 +202,24 @@ impl BootService {
 
     /// Like [`Self::script_for`], with the HTTP status to serve it with.
     pub async fn respond(&self, mac: MacAddress) -> Result<Script, BootError> {
-        let client = self.store.discover(mac).await?;
+        let (client, new) = self.store.discover_new(mac).await?;
+        if new {
+            tracing::info!(client.id = %client.id, %mac, "client discovered");
+            if let Some(events) = &self.events {
+                events.publish("client", client.id, "discovered", Some(mac.to_string()));
+            }
+            let _ = crate::storage::catalog::Catalog::new(self.store.pool().clone())
+                .audit(
+                    crate::storage::BOOT_ACTOR,
+                    "client.discover",
+                    &crate::storage::client_resource(client.id),
+                    "succeeded",
+                    &uuid::Uuid::new_v4().to_string(),
+                    None,
+                    Some(&mac.to_string()),
+                )
+                .await;
+        }
         match (client.state, client.profile) {
             (ClientState::Enrolled, Some(Profile::LinuxDiagnostic)) => {
                 let Some(payload) = self.diagnostic.as_ref() else {
