@@ -113,10 +113,10 @@ pub struct BoundServer {
     storage: Option<Arc<StorageService>>,
     events: Arc<EventBus>,
     admin: (Bound, axum::Router),
-    boot: Option<(TcpListener, axum::Router)>,
+    boot: Vec<(TcpListener, axum::Router)>,
     agents: Option<(Bound, axum::Router)>,
     admin_addr: SocketAddr,
-    boot_addr: Option<SocketAddr>,
+    boot_addrs: Vec<SocketAddr>,
     agents_addr: Option<SocketAddr>,
 }
 
@@ -145,7 +145,7 @@ impl BoundServer {
         backend: Option<Arc<dyn diskora_storage::Storage>>,
     ) -> Result<Self, StartupError> {
         config.validate()?;
-        let enabled = config.enabled_boot()?;
+        let segments = config.enabled_segments()?;
         let token = BootstrapToken::load(&config.admin.token_file)?;
         if let Some(parent) = config.catalog.path.parent() {
             if !parent.as_os_str().is_empty() && !parent.exists() {
@@ -173,18 +173,20 @@ impl BoundServer {
             _ => None,
         };
 
-        let (readiness, boot_service) = match &enabled {
-            None => (BootReadiness::Disabled, None),
-            Some(_) => match BootService::from_config(store.clone(), config, storage.clone()) {
-                Ok(service) => (
-                    BootReadiness::Ready,
-                    Some(Arc::new(service.with_events(events.clone()))),
-                ),
-                Err(err) => {
-                    tracing::error!(error = %err, "boot configuration failed; boot listener not started");
-                    (BootReadiness::Unavailable(err.to_string()), None)
-                }
-            },
+        let built: Result<Vec<_>, _> = segments
+            .iter()
+            .map(|seg| {
+                BootService::for_segment(store.clone(), config, seg, storage.clone())
+                    .map(|service| (seg.clone(), Arc::new(service.with_events(events.clone()))))
+            })
+            .collect();
+        let (readiness, boot_services) = match built {
+            _ if segments.is_empty() => (BootReadiness::Disabled, Vec::new()),
+            Ok(services) => (BootReadiness::Ready, services),
+            Err(err) => {
+                tracing::error!(error = %err, "boot configuration failed; boot listeners not started");
+                (BootReadiness::Unavailable(err.to_string()), Vec::new())
+            }
         };
 
         let settings = config
@@ -194,11 +196,18 @@ impl BoundServer {
                 heartbeat_seconds: a.heartbeat_seconds,
                 action_ttl_seconds: a.action_ttl_seconds,
             });
-        let wake: Option<Box<dyn WakeSender>> = enabled.as_ref().map(|net| {
-            Box::new(UdpWake {
-                from: net.boot_address,
-                broadcast: net.subnet.broadcast(),
-            }) as Box<dyn WakeSender>
+        // A client's segment is not recorded, so a wake goes out on all of
+        // them; only the matching NIC reacts.
+        let wake: Option<Box<dyn WakeSender>> = (!segments.is_empty()).then(|| {
+            Box::new(crate::fleet::MultiWake(
+                segments
+                    .iter()
+                    .map(|net| UdpWake {
+                        from: net.boot_address,
+                        broadcast: net.subnet.broadcast(),
+                    })
+                    .collect(),
+            )) as Box<dyn WakeSender>
         });
         let fleet = FleetService::new(store.clone(), events.clone(), settings, wake);
         let state = AdminState {
@@ -222,22 +231,20 @@ impl BoundServer {
                 source,
             })?;
 
-        let boot = match (enabled, boot_service) {
-            (Some(net), Some(service)) => {
-                let listener = bind("boot", net.listen_addr()).await?;
-                tracing::info!(
-                    mode = net.mode.as_str(),
-                    interface = %net.interface,
-                    "boot listener enabled"
-                );
-                Some((listener, crate::boot::limited(boot_router(service))))
-            }
-            _ => None,
-        };
-        let boot_addr = boot
-            .as_ref()
-            .map(|(l, _)| local_addr("boot", l))
-            .transpose()?;
+        let mut boot = Vec::new();
+        let mut boot_addrs = Vec::new();
+        for (net, service) in boot_services {
+            let listener = bind("boot", net.listen_addr()).await?;
+            boot_addrs.push(local_addr("boot", &listener)?);
+            tracing::info!(
+                segment = %net.name,
+                mode = net.mode.as_str(),
+                interface = %net.interface,
+                vlan = ?net.vlan,
+                "boot listener enabled"
+            );
+            boot.push((listener, crate::boot::limited(boot_router(service))));
+        }
 
         let agents = match &config.agents {
             None => None,
@@ -267,7 +274,7 @@ impl BoundServer {
             boot,
             agents,
             admin_addr,
-            boot_addr,
+            boot_addrs,
             agents_addr,
         })
     }
@@ -280,8 +287,14 @@ impl BoundServer {
         self.admin_addr
     }
 
+    /// The primary segment's boot listener.
     pub fn boot_addr(&self) -> Option<SocketAddr> {
-        self.boot_addr
+        self.boot_addrs.first().copied()
+    }
+
+    /// Every segment's boot listener, the primary first.
+    pub fn boot_addrs(&self) -> &[SocketAddr] {
+        &self.boot_addrs
     }
 
     /// Serves until `shutdown` resolves, then drains connections and closes
@@ -306,9 +319,11 @@ impl BoundServer {
         let agents = self
             .agents
             .map(|(listener, router)| listener.spawn(router, wait(rx.clone())));
-        let boot = self
+        let boot: Vec<_> = self
             .boot
-            .map(|(listener, router)| tokio::spawn(serve_boot(listener, router, wait(rx.clone()))));
+            .into_iter()
+            .map(|(listener, router)| tokio::spawn(serve_boot(listener, router, wait(rx.clone()))))
+            .collect();
 
         shutdown.await;
         tracing::info!("shutting down");
@@ -325,10 +340,13 @@ impl BoundServer {
         }
 
         let admin_result = admin.await.expect("admin task panicked");
-        let boot_result = match boot {
-            Some(task) => task.await.expect("boot task panicked"),
-            None => Ok(()),
-        };
+        let mut boot_result = Ok(());
+        for task in boot {
+            let result = task.await.expect("boot task panicked");
+            if boot_result.is_ok() {
+                boot_result = result;
+            }
+        }
         let agents_result = match agents {
             Some(task) => task.await.expect("agent task panicked"),
             None => Ok(()),
@@ -424,8 +442,18 @@ fn boot_keepalive(stream: &mut tokio::net::TcpStream) {
         .with_time(std::time::Duration::from_secs(3))
         .with_interval(std::time::Duration::from_secs(1))
         .with_retries(2);
-    if let Err(err) = socket2::SockRef::from(&*stream).set_tcp_keepalive(&keepalive) {
+    let sock = socket2::SockRef::from(&*stream);
+    if let Err(err) = sock.set_tcp_keepalive(&keepalive) {
         tracing::debug!(error = %err, "cannot set keepalive on a boot connection");
+    }
+    // Keepalive only runs on an idle connection. GRUB hands over to the
+    // kernel without acknowledging its last segments, which leaves the
+    // server retransmitting, for up to 15 minutes by default. Six seconds
+    // without any acknowledgement drops the connection instead; on a working
+    // LAN an acknowledgement takes milliseconds.
+    #[cfg(target_os = "linux")]
+    if let Err(err) = sock.set_tcp_user_timeout(Some(std::time::Duration::from_secs(6))) {
+        tracing::debug!(error = %err, "cannot set the user timeout on a boot connection");
     }
 }
 

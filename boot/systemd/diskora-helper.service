@@ -15,8 +15,11 @@ Type=exec
 User=root
 # "+": module loading runs outside the sandbox below; the helper itself
 # cannot load modules.
-ExecStartPre=+/usr/sbin/modprobe -q target_core_mod
-ExecStartPre=+/usr/sbin/modprobe -q iscsi_target_mod
+# LVM would autoload the device-mapper targets on first use, which the
+# sandbox forbids (ProtectKernelModules), so load them here too.
+ExecStartPre=+/usr/sbin/modprobe -q -a target_core_mod target_core_iblock iscsi_target_mod
+ExecStartPre=+/usr/sbin/modprobe -q -a dm_thin_pool dm_snapshot
+ExecStartPre=-+/usr/sbin/modprobe -q dm_cache
 ExecStart=/usr/bin/diskora-helper --config /etc/diskora/helper.toml
 Restart=on-failure
 RestartSec=2s

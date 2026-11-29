@@ -12,6 +12,8 @@ use serde::Deserialize;
 
 pub const DEFAULT_ADMIN_LISTEN: &str = "127.0.0.1:7480";
 pub const DEFAULT_BOOT_HTTP_PORT: u16 = 8080;
+/// The name of the `[boot]` segment.
+pub const PRIMARY_SEGMENT: &str = "primary";
 /// Linux `IFNAMSIZ` minus the trailing NUL.
 const MAX_INTERFACE_LEN: usize = 15;
 
@@ -175,6 +177,32 @@ pub struct BootConfig {
     /// enrollment, so spoofed boot requests cannot fill the catalog.
     #[serde(default = "default_max_discovered")]
     pub max_discovered: u32,
+    /// Further boot segments (other NICs or VLANs), each with its own boot
+    /// listener on its own address. They share the TFTP root, bootstraps,
+    /// HTTP port and lease file of the primary segment above.
+    #[serde(default)]
+    pub segments: Vec<SegmentConfig>,
+}
+
+/// One further boot segment, `[[boot.segments]]`.
+#[derive(Debug, Clone, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct SegmentConfig {
+    /// 1 to 32 of `a-z 0-9 -`; used in dnsmasq tags and logs.
+    pub name: String,
+    pub mode: BootMode,
+    /// For example `enp3s0.20` or `vlan20`.
+    pub interface: String,
+    /// The 802.1Q VLAN ID this segment is on, for the record and the
+    /// support matrix. Diskora does not create VLAN interfaces.
+    #[serde(default)]
+    pub vlan: Option<u16>,
+    pub subnet: Ipv4Net,
+    pub boot_address: Ipv4Addr,
+    pub gateway: Option<Ipv4Addr>,
+    #[serde(default)]
+    pub allow_dedicated_dhcp: bool,
+    pub lease_range: Option<LeaseRange>,
 }
 
 /// iPXE bootstrap filenames inside `tftp_root`, by firmware type.
@@ -213,6 +241,7 @@ impl Default for BootConfig {
             lease_file: default_lease_file(),
             bootstrap: BootstrapConfig::default(),
             max_discovered: default_max_discovered(),
+            segments: Vec::new(),
         }
     }
 }
@@ -258,6 +287,9 @@ pub struct ArtifactConfig {
 /// Network settings that every enabled boot mode has, after validation.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct EnabledBoot {
+    /// `primary` for `[boot]`, else the segment's name.
+    pub name: String,
+    pub vlan: Option<u16>,
     pub mode: BootMode,
     pub interface: String,
     pub subnet: Ipv4Net,
@@ -316,6 +348,27 @@ pub enum ConfigError {
     ZeroHttpPort,
     #[error("boot.max_discovered must be 1 to 1000000")]
     InvalidMaxDiscovered,
+    #[error("[[boot.segments]] need the primary [boot] segment enabled")]
+    SegmentsWithoutPrimary,
+    #[error("boot segment name {0:?} must be 1-32 of a-z, 0-9, '-' and not \"primary\"")]
+    InvalidSegmentName(String),
+    #[error("two boot segments are named {0:?}")]
+    DuplicateSegment(String),
+    #[error("boot segment {name:?}: {source}")]
+    Segment {
+        name: String,
+        source: Box<ConfigError>,
+    },
+    #[error("mode must be proxy or dedicated")]
+    SegmentDisabled,
+    #[error("vlan must be 1 to 4094")]
+    InvalidVlan,
+    #[error("interface is already used by segment {0:?}")]
+    SegmentInterfaceClash(String),
+    #[error("boot_address is already used by segment {0:?}")]
+    SegmentAddressClash(String),
+    #[error("subnet overlaps segment {0:?}")]
+    SegmentSubnetOverlap(String),
     #[error(
         "boot.mode = \"dedicated\" runs a DHCP server; set boot.allow_dedicated_dhcp = true \
          only on an approved isolated subnet"
@@ -408,7 +461,7 @@ impl ServerConfig {
         if self.catalog.path.as_os_str().is_empty() {
             return Err(ConfigError::EmptyCatalogPath);
         }
-        self.validate_boot()?;
+        self.enabled_segments()?;
         if let Some(storage) = &self.storage {
             validate_storage(storage)?;
         }
@@ -452,8 +505,73 @@ impl ServerConfig {
         self.validate_boot()
     }
 
+    /// Every enabled boot segment, the primary first. Empty when boot is
+    /// disabled.
+    pub fn enabled_segments(&self) -> Result<Vec<EnabledBoot>, ConfigError> {
+        let Some(primary) = self.validate_boot()? else {
+            return Ok(Vec::new());
+        };
+        let mut all = vec![primary];
+        for seg in &self.boot.segments {
+            let wrap = |source: ConfigError| ConfigError::Segment {
+                name: seg.name.clone(),
+                source: Box::new(source),
+            };
+            if !valid_segment_name(&seg.name) || seg.name == PRIMARY_SEGMENT {
+                return Err(ConfigError::InvalidSegmentName(seg.name.clone()));
+            }
+            if seg.vlan.is_some_and(|v| !(1..=4094).contains(&v)) {
+                return Err(wrap(ConfigError::InvalidVlan));
+            }
+            if !seg.mode.is_enabled() {
+                return Err(wrap(ConfigError::SegmentDisabled));
+            }
+            let as_boot = BootConfig {
+                mode: seg.mode,
+                interface: Some(seg.interface.clone()),
+                subnet: Some(seg.subnet),
+                boot_address: Some(seg.boot_address),
+                gateway: seg.gateway,
+                allow_dedicated_dhcp: seg.allow_dedicated_dhcp,
+                lease_range: seg.lease_range,
+                segments: Vec::new(),
+                ..self.boot.clone()
+            };
+            let mut enabled = self
+                .validate_boot_config(&as_boot)
+                .map_err(wrap)?
+                .expect("an enabled mode yields a segment");
+            enabled.name = seg.name.clone();
+            enabled.vlan = seg.vlan;
+            for other in &all {
+                if other.name == enabled.name {
+                    return Err(ConfigError::DuplicateSegment(enabled.name.clone()));
+                }
+                if other.interface == enabled.interface {
+                    return Err(wrap(ConfigError::SegmentInterfaceClash(other.name.clone())));
+                }
+                if other.boot_address == enabled.boot_address {
+                    return Err(wrap(ConfigError::SegmentAddressClash(other.name.clone())));
+                }
+                if other.subnet.contains(&enabled.subnet.network())
+                    || enabled.subnet.contains(&other.subnet.network())
+                {
+                    return Err(wrap(ConfigError::SegmentSubnetOverlap(other.name.clone())));
+                }
+            }
+            all.push(enabled);
+        }
+        Ok(all)
+    }
+
     fn validate_boot(&self) -> Result<Option<EnabledBoot>, ConfigError> {
-        let boot = &self.boot;
+        if !self.boot.mode.is_enabled() && !self.boot.segments.is_empty() {
+            return Err(ConfigError::SegmentsWithoutPrimary);
+        }
+        self.validate_boot_config(&self.boot)
+    }
+
+    fn validate_boot_config(&self, boot: &BootConfig) -> Result<Option<EnabledBoot>, ConfigError> {
         let mode = boot.mode.as_str();
 
         if !boot.mode.is_enabled() {
@@ -550,6 +668,8 @@ impl ServerConfig {
         }
 
         Ok(Some(EnabledBoot {
+            name: PRIMARY_SEGMENT.to_owned(),
+            vlan: None,
             mode: boot.mode,
             interface: interface.to_owned(),
             subnet,
@@ -652,6 +772,13 @@ fn valid_interface_name(name: &str) -> bool {
         && name
             .bytes()
             .all(|b| b.is_ascii_graphic() && b != b'/' && b != b':')
+}
+
+fn valid_segment_name(name: &str) -> bool {
+    (1..=32).contains(&name.len())
+        && name
+            .bytes()
+            .all(|b| b.is_ascii_lowercase() || b.is_ascii_digit() || b == b'-')
 }
 
 fn valid_file_name(name: &str) -> bool {

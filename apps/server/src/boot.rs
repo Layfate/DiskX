@@ -189,6 +189,17 @@ impl BootService {
             .ok()
             .flatten()
             .ok_or(BootError::ProfileUnavailable)?;
+        Self::for_segment(store, config, &boot, storage)
+    }
+
+    /// The boot service of one segment: its scripts point at that
+    /// segment's own boot listener.
+    pub fn for_segment(
+        store: ClientStore,
+        config: &ServerConfig,
+        boot: &crate::config::EnabledBoot,
+        storage: Option<Arc<StorageService>>,
+    ) -> Result<Self, BootError> {
         let diagnostic = match (&config.profiles.linux_diagnostic, &storage) {
             (Some(profile), _) => Some(DiagnosticPayload::load(profile)?),
             (None, Some(_)) => None,

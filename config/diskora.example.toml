@@ -2,7 +2,7 @@
 # Validate with: diskora config check --config /etc/diskora/diskora.toml
 
 [admin]
-# Loopback only in this release. Remote management needs TLS and scoped auth.
+# Loopback, unless [admin.tls] is set (see docs/security.md).
 listen = "127.0.0.1:7480"
 # One line, at least 32 characters, mode 0600, owned by the service user:
 #   head -c 32 /dev/urandom | base64 | install -m 0600 /dev/stdin /etc/diskora/admin.token
@@ -11,6 +11,10 @@ token_file = "/etc/diskora/admin.token"
 # ui_dir = "/usr/share/diskora/ui"
 # Origins allowed to call the API from another origin: the desktop app.
 # allowed_origins = ["tauri://localhost", "http://tauri.localhost"]
+# HTTPS; required to listen anywhere but loopback. Key mode 0600. Both files
+# are re-read when they change.
+#   diskora tls self-signed --cert /etc/diskora/tls/admin.crt --key /etc/diskora/tls/admin.key --san 192.168.40.10
+# tls = { cert_file = "/etc/diskora/tls/admin.crt", key_file = "/etc/diskora/tls/admin.key" }
 
 [catalog]
 path = "/var/lib/diskora/catalog.db"
@@ -26,6 +30,10 @@ mode = "disabled"
 # boot_address = "192.168.50.10"   # this server, on the boot segment
 # gateway = "192.168.50.1"
 # http_port = 8080                 # boot listener, bound on boot_address
+# max_discovered = 1024            # new clients recorded while fewer wait for enrollment
+# Secure Boot clients: put the signed shimx64.efi and grubx64.efi in tftp_root,
+# render grub/grub.cfg with `diskora boot grub-config`, and set:
+# bootstrap = { efi_x86_64 = "shimx64.efi" }
 
 # Dedicated mode only:
 # allow_dedicated_dhcp = true
@@ -61,9 +69,10 @@ mode = "disabled"
 # telemetry and carry out operator-requested reboot and shutdown. There is no
 # TLS on this listener in this release, so agent tokens cross the network in
 # clear text: allow_plaintext must be set, and the listener belongs on an
-# isolated management segment.
+# isolated management segment, unless [agents.tls] is set.
 # [agents]
 # listen = "192.168.50.10:7481"
 # heartbeat_seconds = 30
 # action_ttl_seconds = 600     # an action nobody collects in time expires
-# allow_plaintext = true
+# tls = { cert_file = "/etc/diskora/tls/agents.crt", key_file = "/etc/diskora/tls/agents.key" }
+# allow_plaintext = true       # only without tls

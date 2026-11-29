@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Diskora isolated network-boot harness (implementation plan, Task 4).
 #
-#   sudo DIAG_DIR=out/diagnostic tests/boot/run.sh uefi|legacy|dedicated|secureboot|all
+#   sudo DIAG_DIR=out/diagnostic tests/boot/run.sh uefi|legacy|dedicated|secureboot|vlan|all
 #
 # Everything runs inside private network namespaces; the host's interfaces,
 # routes, and DHCP are never touched. Topology:
@@ -342,6 +342,12 @@ vm_start() { # name firmware segment mac console
     TAP[$name]=$tap
     ip -n dsk-sw tuntap add dev "$tap" mode tap
     ip -n dsk-sw link set "$tap" master "br-$seg" up
+    if [ -n "${VM_VLAN:-}" ]; then
+        # An access port: the client sends untagged frames, the switch
+        # carries them on VM_VLAN.
+        ip netns exec dsk-sw bridge vlan del dev "$tap" vid 1
+        ip netns exec dsk-sw bridge vlan add dev "$tap" vid "$VM_VLAN" pvid untagged
+    fi
     local args=(-name "$name" -m 512 -smp 1 -accel "$ACCEL" -cpu "$CPU"
         -display none -monitor none -serial "file:$console"
         -netdev "tap,id=n0,ifname=$tap,script=no,downscript=no")
@@ -659,11 +665,97 @@ scenario_secureboot() {
     stop_dnsmasq
 }
 
+scenario_vlan() {
+    local sc=vlan out="$EVIDENCE/vlan"
+    mkdir -p "$out"
+    log "=== $sc (two 802.1Q VLANs on one trunk, dedicated DHCP, accel $ACCEL)"
+    # A VLAN-aware switch: the server's port is a trunk for VLANs 20 and 30,
+    # each client's port an access port on one of them.
+    ip -n dsk-sw link add br-v type bridge stp_state 0 vlan_filtering 1
+    ip -n dsk-sw link set br-v up
+    ip -n dsk-sw link add sw-trunk0 type veth peer name trunk0 netns dsk-srv
+    ip -n dsk-sw link set sw-trunk0 master br-v up
+    ip netns exec dsk-sw bridge vlan del dev sw-trunk0 vid 1
+    local v
+    for v in 20 30; do
+        ip netns exec dsk-sw bridge vlan add dev sw-trunk0 vid "$v"
+    done
+    ip -n dsk-srv link set trunk0 up
+    for v in 20 30; do
+        ip -n dsk-srv link add link trunk0 name "trunk0.$v" type vlan id "$v"
+        ip -n dsk-srv addr add "192.168.$((60 + v)).10/24" dev "trunk0.$v"
+        ip -n dsk-srv link set "trunk0.$v" up
+    done
+    ip netns exec dsk-sw bridge vlan show > "$out/bridge-vlans.txt"
+
+    local catalog="$W/vlan.db" cfg="$out/diskora-vlan.toml"
+    write_config "$cfg" dedicated "$catalog" trunk0.20 192.168.80 \
+        "allow_dedicated_dhcp = true" \
+        'lease_range = { start = "192.168.80.100", end = "192.168.80.150" }' \
+        '[[boot.segments]]' \
+        'name = "vlan30"' \
+        'mode = "dedicated"' \
+        'interface = "trunk0.30"' \
+        'vlan = 30' \
+        'subnet = "192.168.90.0/24"' \
+        'boot_address = "192.168.90.10"' \
+        'allow_dedicated_dhcp = true' \
+        'lease_range = { start = "192.168.90.100", end = "192.168.90.150" }'
+    start_dnsmasq "$cfg" "$out"
+    start_server "$cfg" "$out/server.log"
+    cap_start seg-a a "$out"
+
+    local spec fw mac p
+    for spec in "uefi 20 52:54:00:d5:00:31" "legacy 30 52:54:00:d5:00:32"; do
+        read -r fw v mac <<< "$spec"
+        p=$((60 + v))
+        VM_VLAN=$v vm_start "vl-$fw-1" "$fw" v "$mac" "$out/$fw-vlan$v-discovery.console.log"
+        wait_for "$BOOT_TIMEOUT" client_field "$cfg" "$mac" state || die "$fw client on VLAN $v was never discovered"
+        sleep 3
+        vm_stop "vl-$fw-1"
+
+        local id
+        id=$(client_field "$cfg" "$mac" id)
+        cli "$cfg" clients enroll "$id" >> "$out/cli.log" 2>&1 || die "enroll failed"
+        cli "$cfg" clients assign "$id" linux-diagnostic >> "$out/cli.log" 2>&1 || die "assign failed"
+
+        VM_VLAN=$v vm_start "vl-$fw-2" "$fw" v "$mac" "$out/$fw-vlan$v-diag.console.log"
+        if ! wait_for "$BOOT_TIMEOUT" grep -q DISKORA_DIAG_READY "$out/$fw-vlan$v-diag.console.log"; then
+            vm_stop "vl-$fw-2"
+            die "$fw boot on VLAN $v did not reach DISKORA_DIAG_READY"
+        fi
+        local secs=$((SECONDS - VM_STARTED_AT))
+        sleep 2
+        vm_stop "vl-$fw-2"
+
+        # The lease came from this VLAN's range, and the client only ever
+        # talked to this VLAN's boot listener.
+        local lease
+        lease=$(awk -v m="$mac" '$2 == m { print $3 }' "$W/leases/diskora.leases" | tail -n 1)
+        case "$lease" in
+            "192.168.$p."*) ;;
+            *) die "$mac got lease ${lease:-none}, outside VLAN $v's 192.168.$p.0/24" ;;
+        esac
+        grep "boot request" "$out/server.log" | grep -q "peer=192.168.$p." \
+            || die "no boot request from VLAN $v's subnet"
+        result "$sc" "$fw-vlan$v-diag-boot" passed \
+            "{\"vlan\":$v,\"lease\":\"$lease\",\"seconds_to_ready\":$secs}"
+    done
+
+    # Each VLAN's clients were offered only that VLAN's boot address.
+    grep -E "DHCPOFFER|DHCPACK" "$out/dnsmasq.log" > "$out/dhcp-offers.txt" || true
+    cap_stop seg-a
+    check_pcap "$sc" segment-a-silent silent "$out/seg-a.pcap" --ip 192.168.50.10 --mac "$BOOT0_MAC"
+    cp "$W/leases/diskora.leases" "$out/" 2>/dev/null || true
+    stop_server
+    stop_dnsmasq
+}
+
 # ---------------------------------------------------------------- main
 
 main() {
     [ $# -eq 1 ] || usage
-    case "$1" in uefi | legacy | dedicated | secureboot | all) ;; *) usage ;; esac
+    case "$1" in uefi | legacy | dedicated | secureboot | vlan | all) ;; *) usage ;; esac
     mkdir -p "$EVIDENCE"
     : > "$EVIDENCE/results.jsonl"
     trap cleanup EXIT
@@ -676,6 +768,7 @@ main() {
         uefi | legacy) scenario_proxy "$1" ;;
         dedicated) scenario_dedicated ;;
         secureboot) scenario_secureboot ;;
+        vlan) scenario_vlan ;;
         all)
             scenario_proxy uefi
             scenario_proxy legacy

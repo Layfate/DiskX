@@ -211,7 +211,9 @@ preflight() {
         [ -f "$f" ] || die "missing file: $f"
     done
     local m
-    for m in target_core_mod target_core_iblock iscsi_target_mod dm_thin_pool dm_cache; do
+    # The confined helper cannot load modules (ProtectKernelModules), as in its
+    # unit, where ExecStartPre loads them first.
+    for m in target_core_mod target_core_iblock iscsi_target_mod dm_thin_pool dm_snapshot dm_cache; do
         modprobe "$m" || die "cannot load kernel module $m"
     done
     mountpoint -q /sys/kernel/config || mount -t configfs none /sys/kernel/config

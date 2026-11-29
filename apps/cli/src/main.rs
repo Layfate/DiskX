@@ -651,13 +651,15 @@ async fn run(cli: Cli) -> Result<ExitCode, String> {
     } = cli.command
     {
         let config = ServerConfig::load_validated(&cli.config).map_err(|e| e.to_string())?;
-        let boot = config
-            .enabled_boot()
-            .map_err(|e| e.to_string())?
-            .ok_or("boot.mode is \"disabled\"; there is no dnsmasq configuration to render")?;
+        let segments = config.enabled_segments().map_err(|e| e.to_string())?;
+        if segments.is_empty() {
+            return Err(
+                "boot.mode is \"disabled\"; there is no dnsmasq configuration to render".into(),
+            );
+        }
         print!(
             "{}",
-            diskora_server::dnsmasq::render(&boot, &cli.config.display().to_string())
+            diskora_server::dnsmasq::render_segments(&segments, &cli.config.display().to_string())
         );
         return Ok(ExitCode::SUCCESS);
     }

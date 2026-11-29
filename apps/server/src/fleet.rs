@@ -235,6 +235,26 @@ impl WakeSender for UdpWake {
     }
 }
 
+/// Sends on several segments; succeeds if any send does.
+pub struct MultiWake(pub Vec<UdpWake>);
+
+impl WakeSender for MultiWake {
+    fn send(&self, mac: MacAddress) -> std::io::Result<()> {
+        let mut last = None;
+        let mut sent = false;
+        for wake in &self.0 {
+            match wake.send(mac) {
+                Ok(()) => sent = true,
+                Err(err) => last = Some(err),
+            }
+        }
+        match (sent, last) {
+            (true, _) | (false, None) => Ok(()),
+            (false, Some(err)) => Err(err),
+        }
+    }
+}
+
 #[derive(Debug, Clone)]
 pub struct FleetSettings {
     pub heartbeat_seconds: u32,
