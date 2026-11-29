@@ -3,7 +3,16 @@
 All notable changes to DiskX. Versions follow [Semantic Versioning](https://semver.org/).
 Each release records the evidence behind its gate. Untested paths are not claimed.
 
-## [Unreleased] (toward 0.1.0)
+## [Unreleased]
+
+## [0.1.0-alpha.1] - 2026-11-29
+
+First public pre-release, for lab testing only. Everything below is
+implemented and passes CI in VMs and on a real LVM thin pool and LIO, but
+no physical client has booted from DiskX yet, so no milestone gate has
+passed (see the gate notes at the end) and nothing here is supported for
+production use. Verify downloads as described in
+[docs/release.md](docs/release.md).
 
 ### Added
 

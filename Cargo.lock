@@ -499,7 +499,7 @@ dependencies = [
 
 [[package]]
 name = "diskx-agent"
-version = "0.1.0"
+version = "0.1.0-alpha.1"
 dependencies = [
  "axum",
  "clap",
@@ -519,7 +519,7 @@ dependencies = [
 
 [[package]]
 name = "diskx-cli"
-version = "0.1.0"
+version = "0.1.0-alpha.1"
 dependencies = [
  "clap",
  "diskx-server",
@@ -535,7 +535,7 @@ dependencies = [
 
 [[package]]
 name = "diskx-helper"
-version = "0.1.0"
+version = "0.1.0-alpha.1"
 dependencies = [
  "blake3",
  "clap",
@@ -554,7 +554,7 @@ dependencies = [
 
 [[package]]
 name = "diskx-server"
-version = "0.1.0"
+version = "0.1.0-alpha.1"
 dependencies = [
  "axum",
  "blake3",
@@ -591,7 +591,7 @@ dependencies = [
 
 [[package]]
 name = "diskx-storage"
-version = "0.1.0"
+version = "0.1.0-alpha.1"
 dependencies = [
  "blake3",
  "serde",
