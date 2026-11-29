@@ -61,7 +61,7 @@ jobs:
           npx --yes @cyclonedx/cdxgen@12 -t js --required-only --no-recurse \
             -o sbom/diskx-web.cdx.json web
           ls -l sbom
-      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: sbom
           path: sbom/
@@ -94,7 +94,7 @@ jobs:
       - run: pnpm e2e
         env:
           CI: "1"
-      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         if: failure()
         with:
           name: playwright-report
@@ -126,7 +126,7 @@ jobs:
         with:
           workspaces: desktop/src-tauri
       - run: pnpm --dir desktop tauri build --bundles deb
-      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: diskx-desktop-deb
           path: desktop/src-tauri/target/release/bundle/deb/*.deb
@@ -240,13 +240,13 @@ jobs:
           cat evidence/package/results.jsonl 2>/dev/null || true
           tail -n 40 evidence/package/harness.log 2>/dev/null || true
           tail -n 40 evidence/package/journal-server.txt 2>/dev/null || true
-      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         if: always()
         with:
           name: package-evidence
           path: evidence/
           retention-days: 30
-      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: diskx-deb
           path: dist/new/*.deb
@@ -304,7 +304,7 @@ jobs:
           sudo chown -R "$(id -u)" evidence || true
           cat evidence/*/results.jsonl 2>/dev/null || true
           tail -n 60 evidence/*/harness.log 2>/dev/null || true
-      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         if: always()
         with:
           name: boot-evidence-${{ matrix.scenario }}
@@ -342,7 +342,7 @@ jobs:
           cat evidence/iscsi/results.jsonl 2>/dev/null || true
           tail -n 60 evidence/iscsi/harness.log 2>/dev/null || true
           for f in evidence/iscsi/*.console.log; do echo "--- $f"; tr -d '\r' < "$f" | tail -n 30; done
-      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         if: always()
         with:
           name: iscsi-rehearsal-evidence
@@ -387,7 +387,7 @@ jobs:
           echo "--- server"; tail -n 60 evidence/storage/server.log 2>/dev/null || true
           echo "--- helper"; tail -n 60 evidence/storage/helper.log 2>/dev/null || true
           for f in evidence/storage/*.console.log; do echo "--- $f"; tr -d '\r' < "$f" | tail -n 20; done
-      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         if: always()
         with:
           name: storage-rehearsal-evidence
