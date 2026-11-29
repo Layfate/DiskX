@@ -669,9 +669,9 @@ async fn schedule(service: &StorageService, at: Option<&str>) -> Result<Option<S
         return Err(bad());
     }
     let (normalized, future) = service.jobs.normalize_time(at).await?.ok_or_else(bad)?;
-    let within = sqlx::query_scalar::<_, i64>(&format!(
+    let within = sqlx::query_scalar::<_, i64>(sqlx::AssertSqlSafe(format!(
         "SELECT ?1 <= strftime('%Y-%m-%dT%H:%M:%fZ', 'now', '+{MAX_SCHEDULE_DAYS} days')"
-    ))
+    )))
     .bind(&normalized)
     .fetch_one(service.catalog.pool())
     .await

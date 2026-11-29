@@ -254,9 +254,9 @@ impl ClientStore {
         // One statement: the count and the insert see the same snapshot.
         // The WHERE clause also keeps SQLite from reading ON CONFLICT as
         // part of the SELECT.
-        let row = sqlx::query(&format!(
+        let row = sqlx::query(sqlx::AssertSqlSafe(format!(
             "INSERT INTO clients (id, mac)              SELECT ?1, ?2 WHERE ?3 IS NULL                OR (SELECT count(*) FROM clients WHERE state = 'discovered') < ?3                OR EXISTS (SELECT 1 FROM clients WHERE mac = ?2)              ON CONFLICT (mac) DO UPDATE                SET last_seen_at = strftime('%Y-%m-%dT%H:%M:%fZ', 'now')              RETURNING {CLIENT_COLUMNS}"
-        ))
+        )))
         .bind(candidate.to_string())
         .bind(mac.to_string())
         .bind(cap.map(i64::from))
@@ -269,9 +269,9 @@ impl ClientStore {
     }
 
     pub async fn get(&self, id: Uuid) -> Result<Option<Client>, StoreError> {
-        let row = sqlx::query(&format!(
+        let row = sqlx::query(sqlx::AssertSqlSafe(format!(
             "SELECT {CLIENT_COLUMNS} FROM clients WHERE id = ?1"
-        ))
+        )))
         .bind(id.to_string())
         .fetch_optional(&self.pool)
         .await?;
@@ -279,9 +279,9 @@ impl ClientStore {
     }
 
     pub async fn list(&self) -> Result<Vec<Client>, StoreError> {
-        let rows = sqlx::query(&format!(
+        let rows = sqlx::query(sqlx::AssertSqlSafe(format!(
             "SELECT {CLIENT_COLUMNS} FROM clients ORDER BY first_seen_at, id"
-        ))
+        )))
         .fetch_all(&self.pool)
         .await?;
         rows.iter().map(client_from_row).collect()
@@ -290,13 +290,13 @@ impl ClientStore {
     /// Marks a client enrolled. Idempotent: an already-enrolled client keeps
     /// its enrollment time and assignment.
     pub async fn enroll(&self, id: Uuid) -> Result<Client, StoreError> {
-        let row = sqlx::query(&format!(
+        let row = sqlx::query(sqlx::AssertSqlSafe(format!(
             "UPDATE clients \
                SET state = 'enrolled', \
                    enrolled_at = coalesce(enrolled_at, strftime('%Y-%m-%dT%H:%M:%fZ', 'now')) \
              WHERE id = ?1 \
              RETURNING {CLIENT_COLUMNS}"
-        ))
+        )))
         .bind(id.to_string())
         .fetch_optional(&self.pool)
         .await?;
@@ -364,11 +364,11 @@ impl ClientStore {
                 }
             }
         }
-        let row = sqlx::query(&format!(
+        let row = sqlx::query(sqlx::AssertSqlSafe(format!(
             "UPDATE clients SET profile = ?2, image_id = ?3, version_id = ?4, writeback = ?5 \
              WHERE id = ?1 AND state = 'enrolled' \
              RETURNING {CLIENT_COLUMNS}"
-        ))
+        )))
         .bind(id.to_string())
         .bind(assignment.profile().as_str())
         .bind(image)

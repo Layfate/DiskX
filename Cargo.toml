@@ -7,6 +7,7 @@ version = "0.1.0"
 edition = "2021"
 license = "Apache-2.0"
 rust-version = "1.100"
+publish = false
 
 [workspace.dependencies]
 axum = "0.8"
@@ -16,6 +17,8 @@ clap = { version = "4", features = ["derive", "env"] }
 diskora-storage = { path = "crates/storage" }
 futures-util = { version = "0.3", default-features = false, features = ["std"] }
 getrandom = "0.2"
+hyper = { version = "1", features = ["server", "http1"] }
+hyper-util = { version = "0.1", features = ["tokio", "server", "server-graceful", "service", "http1"] }
 ipnet = { version = "2", features = ["serde"] }
 libc = "0.2"
 reqwest = { version = "0.12", default-features = false, features = ["json", "rustls-tls-manual-roots"] }
@@ -23,9 +26,11 @@ rcgen = { version = "0.14", default-features = false, features = ["crypto", "pem
 rustls-pki-types = { version = "1", features = ["std"] }
 serde = { version = "1", features = ["derive"] }
 serde_json = "1"
+# Bundled SQLite 3.54+ (RUSTSEC-2026-0459). sqlx picks the version; this sets the floor.
+libsqlite3-sys = { version = ">=0.39.1, <0.41", features = ["bundled"] }
 socket2 = { version = "0.6", features = ["all"] }
 sha2 = "0.10"
-sqlx = { version = "0.8", default-features = false, features = ["runtime-tokio", "sqlite", "migrate", "macros"] }
+sqlx = { version = "0.9", default-features = false, features = ["runtime-tokio", "sqlite", "migrate", "macros"] }
 subtle = "2"
 thiserror = "2"
 tokio-rustls = { version = "0.26", default-features = false, features = ["ring", "logging", "tls12"] }

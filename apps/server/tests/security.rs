@@ -436,3 +436,64 @@ tls = {{ cert_file = {cert:?}, key_file = {key:?} }}
     task.await.unwrap().unwrap();
     let _ = BodyExt::collect(Body::empty()).await;
 }
+
+/// GRUB's HTTP client matches `Content-Length:` case-sensitively, so the
+/// boot listener must send title-case header names.
+#[tokio::test]
+async fn boot_listener_sends_title_case_headers() {
+    use tokio::io::{AsyncReadExt, AsyncWriteExt};
+    let lab = Lab::new();
+    let token = lab.write_token();
+    let port = std::net::TcpListener::bind("127.0.0.1:0")
+        .unwrap()
+        .local_addr()
+        .unwrap()
+        .port();
+    let pl = payload(&lab);
+    let config = ServerConfig::from_toml(&format!(
+        r#"
+[admin]
+listen = "127.0.0.1:0"
+token_file = {token:?}
+[catalog]
+path = {catalog:?}
+[boot]
+mode = "proxy"
+interface = "lo"
+subnet = "127.0.0.0/8"
+boot_address = "127.0.0.1"
+http_port = {port}
+[profiles.linux-diagnostic]
+kernel = {{ path = {k:?}, sha256 = "{ks}" }}
+initrd = {{ path = {i:?}, sha256 = "{is}" }}
+"#,
+        catalog = lab.catalog(),
+        k = lab.path("vmlinuz"),
+        i = lab.path("initrd"),
+        ks = sha256(b"kernel"),
+        is = sha256(b"initrd"),
+    ))
+    .unwrap();
+    drop(pl);
+    let server = BoundServer::bind(&config).await.unwrap();
+    let boot = server.boot_addr().unwrap();
+    let (tx, rx) = tokio::sync::oneshot::channel::<()>();
+    let task = tokio::spawn(server.serve(async {
+        let _ = rx.await;
+    }));
+    let mut stream = tokio::net::TcpStream::connect(boot).await.unwrap();
+    stream
+        .write_all(b"GET /boot/v1/clients/52:54:00:00:05:01.grub HTTP/1.1\r\nHost: x\r\nUser-Agent: GRUB 2.12\r\n\r\n")
+        .await
+        .unwrap();
+    let mut buf = vec![0u8; 4096];
+    let n = tokio::time::timeout(std::time::Duration::from_secs(5), stream.read(&mut buf))
+        .await
+        .unwrap()
+        .unwrap();
+    let head = String::from_utf8_lossy(&buf[..n]);
+    assert!(head.contains("\r\nContent-Length: "), "{head}");
+    assert!(head.contains("\r\nCache-Control: no-store"), "{head}");
+    tx.send(()).unwrap();
+    task.await.unwrap().unwrap();
+}

@@ -54,9 +54,12 @@ SystemCallFilter=~@clock @cpu-emulation @debug @module @obsolete @reboot @swap
 SystemCallErrorNumber=EPERM
 # Device-mapper and configfs administration, reading block devices, and
 # owning the socket.
-CapabilityBoundingSet=CAP_SYS_ADMIN CAP_SYS_RAWIO CAP_DAC_OVERRIDE CAP_DAC_READ_SEARCH CAP_FOWNER CAP_CHOWN CAP_MKNOD CAP_IPC_LOCK CAP_SYS_RESOURCE
+# CAP_SYS_NICE: LVM raises its priority while it holds VG locks.
+CapabilityBoundingSet=CAP_SYS_ADMIN CAP_SYS_RAWIO CAP_DAC_OVERRIDE CAP_DAC_READ_SEARCH CAP_FOWNER CAP_CHOWN CAP_MKNOD CAP_IPC_LOCK CAP_SYS_RESOURCE CAP_SYS_NICE
 UMask=0077
-ReadOnlyPaths=/etc/diskora
+# LVM archives and backs up VG metadata under /etc/lvm on every change.
+ReadWritePaths=-/etc/lvm/archive -/etc/lvm/backup
+ReadOnlyPaths=-/etc/diskora
 
 [Install]
 WantedBy=multi-user.target

@@ -306,17 +306,9 @@ impl BoundServer {
         let agents = self
             .agents
             .map(|(listener, router)| listener.spawn(router, wait(rx.clone())));
-        let boot = self.boot.map(|(listener, router)| {
-            use axum::serve::ListenerExt;
-            tokio::spawn(
-                axum::serve(
-                    listener.tap_io(boot_keepalive),
-                    router.into_make_service_with_connect_info::<SocketAddr>(),
-                )
-                .with_graceful_shutdown(wait(rx.clone()))
-                .into_future(),
-            )
-        });
+        let boot = self
+            .boot
+            .map(|(listener, router)| tokio::spawn(serve_boot(listener, router, wait(rx.clone()))));
 
         shutdown.await;
         tracing::info!("shutting down");
@@ -356,6 +348,66 @@ impl BoundServer {
         })?;
         Ok(())
     }
+}
+
+/// Serves the boot listener with hyper directly, for two things
+/// `axum::serve` cannot do:
+///
+/// - Title-case response headers. GRUB's HTTP client matches
+///   `Content-Length:` case-sensitively. Without it, GRUB reads until the
+///   connection closes, which a keep-alive server never does.
+/// - TCP keepalive on each connection ([`boot_keepalive`]).
+///
+/// No header-read timeout is set on purpose: closing an idle connection
+/// with FIN would leave the server in TIME_WAIT on GRUB's reused 4-tuple.
+async fn serve_boot(
+    listener: TcpListener,
+    router: axum::Router,
+    shutdown: impl Future<Output = ()> + Send + 'static,
+) -> std::io::Result<()> {
+    use hyper_util::rt::TokioIo;
+    use hyper_util::service::TowerToHyperService;
+    use tower::Service;
+
+    let mut make = router.into_make_service_with_connect_info::<SocketAddr>();
+    let graceful = hyper_util::server::graceful::GracefulShutdown::new();
+    tokio::pin!(shutdown);
+    loop {
+        let (stream, peer) = tokio::select! {
+            () = &mut shutdown => break,
+            accepted = listener.accept() => match accepted {
+                Ok(conn) => conn,
+                Err(err) => {
+                    tracing::warn!(error = %err, "boot listener accept failed");
+                    tokio::time::sleep(std::time::Duration::from_millis(50)).await;
+                    continue;
+                }
+            },
+        };
+        let mut stream = stream;
+        boot_keepalive(&mut stream);
+        let service = match make.call(peer).await {
+            Ok(service) => service,
+            Err(never) => match never {},
+        };
+        let connection = hyper::server::conn::http1::Builder::new()
+            .title_case_headers(true)
+            .serve_connection(TokioIo::new(stream), TowerToHyperService::new(service));
+        let connection = graceful.watch(connection);
+        tokio::spawn(async move {
+            if let Err(err) = connection.await {
+                tracing::debug!(%peer, error = %err, "boot connection ended with an error");
+            }
+        });
+    }
+    drop(listener);
+    tokio::select! {
+        () = graceful.shutdown() => {}
+        () = tokio::time::sleep(std::time::Duration::from_secs(5)) => {
+            tracing::debug!("boot connections still open at shutdown; dropping them");
+        }
+    }
+    Ok(())
 }
 
 /// Aggressive TCP keepalive on boot connections.

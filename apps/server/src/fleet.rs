@@ -354,7 +354,7 @@ impl FleetService {
         .bind(i64::from(self.settings.heartbeat_seconds) * 3)
         .fetch_optional(&mut *tx)
         .await?;
-        sqlx::query(&format!(
+        sqlx::query(sqlx::AssertSqlSafe(format!(
             "INSERT INTO client_runtime (client_id, last_seen_at, peer, hostname, os, os_version, \
                                          agent_version, uptime_seconds, system_disk) \
              VALUES (?1, {NOW}, ?2, ?3, ?4, ?5, ?6, ?7, ?8) \
@@ -362,7 +362,7 @@ impl FleetService {
                peer = excluded.peer, hostname = excluded.hostname, os = excluded.os, \
                os_version = excluded.os_version, agent_version = excluded.agent_version, \
                uptime_seconds = excluded.uptime_seconds, system_disk = excluded.system_disk"
-        ))
+        )))
         .bind(client_id.to_string())
         .bind(peer.ip().to_string())
         .bind(&report.hostname)
@@ -373,10 +373,10 @@ impl FleetService {
         .bind(report.system_disk.as_deref())
         .execute(&mut *tx)
         .await?;
-        let rows = sqlx::query(&format!(
+        let rows = sqlx::query(sqlx::AssertSqlSafe(format!(
             "UPDATE client_actions SET state = 'delivered', delivered_at = {NOW} \
              WHERE client_id = ?1 AND state = 'queued' RETURNING {ACTION_COLUMNS}"
-        ))
+        )))
         .bind(client_id.to_string())
         .fetch_all(&mut *tx)
         .await?;
@@ -423,10 +423,10 @@ impl FleetService {
             Outcome::Succeeded => "succeeded",
             Outcome::Failed => "failed",
         };
-        let row = sqlx::query(&format!(
+        let row = sqlx::query(sqlx::AssertSqlSafe(format!(
             "UPDATE client_actions SET state = ?3, finished_at = {NOW}, detail = ?4 \
              WHERE id = ?1 AND client_id = ?2 AND state = 'delivered' RETURNING {ACTION_COLUMNS}"
-        ))
+        )))
         .bind(action_id.to_string())
         .bind(client_id.to_string())
         .bind(state)
@@ -482,12 +482,12 @@ impl FleetService {
         } else if self.wake.is_none() {
             return Err(FleetError::WakeUnavailable);
         }
-        let row = sqlx::query(&format!(
+        let row = sqlx::query(sqlx::AssertSqlSafe(format!(
             "INSERT INTO client_actions (id, client_id, kind, requested_by, correlation_id, \
                                          expires_at) \
              VALUES (?1, ?2, ?3, ?4, ?5, strftime('%Y-%m-%dT%H:%M:%fZ', 'now', ?6)) \
              RETURNING {ACTION_COLUMNS}"
-        ))
+        )))
         .bind(Uuid::new_v4().to_string())
         .bind(client_id.to_string())
         .bind(kind.as_str())
@@ -522,10 +522,10 @@ impl FleetService {
                 ),
                 Err(err) => ("failed", format!("cannot send magic packet: {err}")),
             };
-            let row = sqlx::query(&format!(
+            let row = sqlx::query(sqlx::AssertSqlSafe(format!(
                 "UPDATE client_actions SET state = ?2, delivered_at = {NOW}, finished_at = {NOW}, \
                    detail = ?3 WHERE id = ?1 RETURNING {ACTION_COLUMNS}"
-            ))
+            )))
             .bind(action.id.to_string())
             .bind(state)
             .bind(&detail)
@@ -553,11 +553,11 @@ impl FleetService {
     /// Cancels a queued action. One already delivered to an agent cannot be
     /// called back.
     pub async fn cancel(&self, action_id: Uuid, actor: &str) -> Result<Action, FleetError> {
-        let row = sqlx::query(&format!(
+        let row = sqlx::query(sqlx::AssertSqlSafe(format!(
             "UPDATE client_actions SET state = 'cancelled', finished_at = {NOW}, \
                detail = 'cancelled by ' || ?2 \
              WHERE id = ?1 AND state = 'queued' RETURNING {ACTION_COLUMNS}"
-        ))
+        )))
         .bind(action_id.to_string())
         .bind(actor)
         .fetch_optional(&self.pool)
@@ -576,9 +576,9 @@ impl FleetService {
     }
 
     pub async fn action(&self, id: Uuid) -> Result<Option<Action>, StoreError> {
-        let row = sqlx::query(&format!(
+        let row = sqlx::query(sqlx::AssertSqlSafe(format!(
             "SELECT {ACTION_COLUMNS} FROM client_actions WHERE id = ?1"
-        ))
+        )))
         .bind(id.to_string())
         .fetch_optional(&self.pool)
         .await?;
@@ -588,10 +588,10 @@ impl FleetService {
     /// Newest first.
     pub async fn actions(&self, client_id: Uuid, limit: i64) -> Result<Vec<Action>, FleetError> {
         self.expire().await?;
-        let rows = sqlx::query(&format!(
+        let rows = sqlx::query(sqlx::AssertSqlSafe(format!(
             "SELECT {ACTION_COLUMNS} FROM client_actions WHERE client_id = ?1 \
              ORDER BY created_at DESC, id LIMIT ?2"
-        ))
+        )))
         .bind(client_id.to_string())
         .bind(limit)
         .fetch_all(&self.pool)
@@ -601,11 +601,11 @@ impl FleetService {
 
     /// Marks actions nobody collected in time as expired.
     pub async fn expire(&self) -> Result<usize, StoreError> {
-        let rows = sqlx::query(&format!(
+        let rows = sqlx::query(sqlx::AssertSqlSafe(format!(
             "UPDATE client_actions SET state = 'expired', finished_at = {NOW}, \
                detail = coalesce(detail, 'no agent collected it before it expired') \
              WHERE state IN ('queued', 'delivered') AND expires_at <= {NOW} RETURNING id"
-        ))
+        )))
         .fetch_all(&self.pool)
         .await?;
         for row in &rows {

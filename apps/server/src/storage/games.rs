@@ -148,9 +148,9 @@ impl Catalog {
 
     /// A client's game assignments, by LUN.
     pub async fn client_games(&self, client_id: Uuid) -> Result<Vec<GameAssignment>, StoreError> {
-        sqlx::query(&format!(
+        sqlx::query(sqlx::AssertSqlSafe(format!(
             "SELECT {ASSIGNMENT_COLUMNS} FROM client_games WHERE client_id = ?1 ORDER BY lun"
-        ))
+        )))
         .bind(client_id.to_string())
         .fetch_all(self.pool())
         .await?
@@ -171,7 +171,7 @@ impl Catalog {
         writeback: Writeback,
     ) -> Result<GameAssignment, AssignError> {
         // One statement: the enrollment check is part of the write.
-        let result = sqlx::query(&format!(
+        let result = sqlx::query(sqlx::AssertSqlSafe(format!(
             "INSERT INTO client_games (client_id, image_id, lun, version_id, writeback) \
              SELECT ?1, ?2, ?3, ?4, ?5 \
              WHERE EXISTS (SELECT 1 FROM clients WHERE id = ?1 AND state = 'enrolled') \
@@ -179,7 +179,7 @@ impl Catalog {
                SET lun = excluded.lun, version_id = excluded.version_id, \
                    writeback = excluded.writeback, updated_at = {NOW} \
              RETURNING {ASSIGNMENT_COLUMNS}"
-        ))
+        )))
         .bind(client_id.to_string())
         .bind(image_id.to_string())
         .bind(i64::from(lun))
@@ -226,10 +226,10 @@ impl Catalog {
     // ---- game disks ----
 
     pub async fn live_game_disks(&self, client_id: Uuid) -> Result<Vec<GameDisk>, StoreError> {
-        sqlx::query(&format!(
+        sqlx::query(sqlx::AssertSqlSafe(format!(
             "SELECT {DISK_COLUMNS} FROM game_disks \
              WHERE client_id = ?1 AND state <> 'removed' ORDER BY created_at, id"
-        ))
+        )))
         .bind(client_id.to_string())
         .fetch_all(self.pool())
         .await?
@@ -239,9 +239,9 @@ impl Catalog {
     }
 
     pub async fn all_live_game_disks(&self) -> Result<Vec<GameDisk>, StoreError> {
-        sqlx::query(&format!(
+        sqlx::query(sqlx::AssertSqlSafe(format!(
             "SELECT {DISK_COLUMNS} FROM game_disks WHERE state <> 'removed' ORDER BY created_at, id"
-        ))
+        )))
         .fetch_all(self.pool())
         .await?
         .iter()
@@ -250,9 +250,9 @@ impl Catalog {
     }
 
     pub async fn game_disk(&self, id: Uuid) -> Result<Option<GameDisk>, StoreError> {
-        let row = sqlx::query(&format!(
+        let row = sqlx::query(sqlx::AssertSqlSafe(format!(
             "SELECT {DISK_COLUMNS} FROM game_disks WHERE id = ?1"
-        ))
+        )))
         .bind(id.to_string())
         .fetch_optional(self.pool())
         .await?;
@@ -270,13 +270,13 @@ impl Catalog {
         version_id: Uuid,
         writeback: Writeback,
     ) -> Result<Option<GameDisk>, StoreError> {
-        let result = sqlx::query(&format!(
+        let result = sqlx::query(sqlx::AssertSqlSafe(format!(
             "INSERT INTO game_disks (id, client_id, image_id, version_id, writeback, state, volume_name) \
              SELECT ?1, ?2, ?3, ?4, ?5, 'provisioning', ?6 \
              WHERE EXISTS (SELECT 1 FROM image_versions \
                            WHERE id = ?4 AND image_id = ?3 AND state IN ('validated', 'published')) \
              RETURNING {DISK_COLUMNS}"
-        ))
+        )))
         .bind(id.to_string())
         .bind(client_id.to_string())
         .bind(image_id.to_string())
@@ -293,9 +293,9 @@ impl Catalog {
     }
 
     pub async fn set_game_disk_volume(&self, id: Uuid, uuid: &str) -> Result<(), StoreError> {
-        sqlx::query(&format!(
+        sqlx::query(sqlx::AssertSqlSafe(format!(
             "UPDATE game_disks SET volume_uuid = ?2, updated_at = {NOW} WHERE id = ?1"
-        ))
+        )))
         .bind(id.to_string())
         .bind(uuid)
         .execute(self.pool())
@@ -310,10 +310,10 @@ impl Catalog {
         detail: Option<&str>,
     ) -> Result<GameDisk, StoreError> {
         debug_assert_ne!(state, SessionState::Removed);
-        let row = sqlx::query(&format!(
+        let row = sqlx::query(sqlx::AssertSqlSafe(format!(
             "UPDATE game_disks SET state = ?2, detail = ?3, updated_at = {NOW} \
              WHERE id = ?1 AND state <> 'removed' RETURNING {DISK_COLUMNS}"
-        ))
+        )))
         .bind(id.to_string())
         .bind(state.as_str())
         .bind(detail)
@@ -326,11 +326,11 @@ impl Catalog {
     }
 
     pub async fn remove_game_disk(&self, id: Uuid, detail: Option<&str>) -> Result<(), StoreError> {
-        sqlx::query(&format!(
+        sqlx::query(sqlx::AssertSqlSafe(format!(
             "UPDATE game_disks \
                SET state = 'removed', removed_at = {NOW}, updated_at = {NOW}, detail = ?2 \
              WHERE id = ?1 AND state <> 'removed'"
-        ))
+        )))
         .bind(id.to_string())
         .bind(detail)
         .execute(self.pool())
@@ -339,11 +339,11 @@ impl Catalog {
     }
 
     pub async fn record_game_boot(&self, id: Uuid) -> Result<(), StoreError> {
-        sqlx::query(&format!(
+        sqlx::query(sqlx::AssertSqlSafe(format!(
             "UPDATE game_disks \
                SET boot_count = boot_count + 1, last_boot_at = {NOW}, updated_at = {NOW} \
              WHERE id = ?1"
-        ))
+        )))
         .bind(id.to_string())
         .execute(self.pool())
         .await?;

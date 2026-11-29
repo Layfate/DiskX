@@ -374,8 +374,8 @@ build_service() {
 }
 
 # The hardening directives of boot/systemd/diskora-helper.service, as
-# systemd-run properties. Path-scoped ones are left out: the lab keeps its
-# files under /tmp and its binaries under the checkout.
+# systemd-run properties. PrivateTmp and ProtectHome are left out: the lab
+# keeps its files under /tmp and its binaries under the checkout.
 helper_sandbox_props() {
     local unit="$REPO/boot/systemd/diskora-helper.service" in_service=false line key
     while IFS= read -r line; do
@@ -387,8 +387,7 @@ helper_sandbox_props() {
         $in_service || continue
         key=${line%%=*}
         case "$key" in
-            Type | User | Group | Exec* | Restart* | RuntimeDirectory* | PrivateTmp | ProtectHome \
-                | ReadOnlyPaths | ReadWritePaths) continue ;;
+            Type | User | Group | Exec* | Restart* | RuntimeDirectory* | PrivateTmp | ProtectHome) continue ;;
         esac
         printf '%s\0' "-p" "$line"
     done < "$unit"

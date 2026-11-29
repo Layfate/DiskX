@@ -5,6 +5,7 @@ version = "0.1.0"
 edition = "2021"
 license = "Apache-2.0"
 rust-version = "1.92"
+publish = false
 
 # Not part of the server workspace: Tauri brings its own dependency tree.
 [workspace]

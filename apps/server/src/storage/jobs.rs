@@ -206,9 +206,9 @@ impl Jobs {
         spec: &JobSpec<'_>,
         key: &str,
     ) -> Result<Option<(Job, String)>, StoreError> {
-        let row = sqlx::query(&format!(
+        let row = sqlx::query(sqlx::AssertSqlSafe(format!(
             "SELECT {JOB_COLUMNS} FROM jobs WHERE actor = ?1 AND kind = ?2 AND idempotency_key = ?3"
-        ))
+        )))
         .bind(spec.actor)
         .bind(spec.kind)
         .bind(key)
@@ -234,11 +234,11 @@ impl Jobs {
                 return replay(job, stored);
             }
         }
-        let inserted = sqlx::query(&format!(
+        let inserted = sqlx::query(sqlx::AssertSqlSafe(format!(
             "INSERT INTO jobs (id, kind, actor, correlation_id, idempotency_key, fingerprint, \
                                resource, payload, not_before) \
              VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9) RETURNING {JOB_COLUMNS}"
-        ))
+        )))
         .bind(Uuid::new_v4().to_string())
         .bind(spec.kind)
         .bind(spec.actor)
@@ -273,7 +273,7 @@ impl Jobs {
     /// Claims the oldest queued job that is due and whose resource has no
     /// running job.
     pub async fn claim(&self) -> Result<Option<Job>, StoreError> {
-        let row = sqlx::query(&format!(
+        let row = sqlx::query(sqlx::AssertSqlSafe(format!(
             "UPDATE jobs SET state = 'running', started_at = {NOW} \
              WHERE id = (SELECT j.id FROM jobs j \
                          WHERE j.state = 'queued' \
@@ -283,7 +283,7 @@ impl Jobs {
                          ORDER BY j.created_at, j.rowid LIMIT 1) \
                AND state = 'queued' \
              RETURNING {JOB_COLUMNS}"
-        ))
+        )))
         .fetch_optional(&self.pool)
         .await?;
         let job = row.as_ref().map(job_from_row).transpose()?;
@@ -341,11 +341,11 @@ impl Jobs {
                 Some(message),
             ),
         };
-        let row = sqlx::query(&format!(
+        let row = sqlx::query(sqlx::AssertSqlSafe(format!(
             "UPDATE jobs SET state = ?2, result = coalesce(?3, result), error_code = ?4, \
                              error_message = ?5, finished_at = {NOW} \
              WHERE id = ?1 RETURNING {JOB_COLUMNS}"
-        ))
+        )))
         .bind(id.to_string())
         .bind(state)
         .bind(result)
@@ -361,18 +361,20 @@ impl Jobs {
     }
 
     pub async fn get(&self, id: Uuid) -> Result<Option<Job>, StoreError> {
-        let row = sqlx::query(&format!("SELECT {JOB_COLUMNS} FROM jobs WHERE id = ?1"))
-            .bind(id.to_string())
-            .fetch_optional(&self.pool)
-            .await?;
+        let row = sqlx::query(sqlx::AssertSqlSafe(format!(
+            "SELECT {JOB_COLUMNS} FROM jobs WHERE id = ?1"
+        )))
+        .bind(id.to_string())
+        .fetch_optional(&self.pool)
+        .await?;
         row.as_ref().map(job_from_row).transpose()
     }
 
     /// Newest first.
     pub async fn list(&self, limit: i64) -> Result<Vec<Job>, StoreError> {
-        sqlx::query(&format!(
+        sqlx::query(sqlx::AssertSqlSafe(format!(
             "SELECT {JOB_COLUMNS} FROM jobs ORDER BY created_at DESC, rowid DESC LIMIT ?1"
-        ))
+        )))
         .bind(limit)
         .fetch_all(&self.pool)
         .await?
@@ -385,9 +387,9 @@ impl Jobs {
     /// with `Z` or `±HH:MM`) to UTC, and says whether it is in the future.
     /// `None` when SQLite cannot read it.
     pub async fn normalize_time(&self, at: &str) -> Result<Option<(String, bool)>, StoreError> {
-        let row: (Option<String>, Option<i64>) = sqlx::query_as(&format!(
+        let row: (Option<String>, Option<i64>) = sqlx::query_as(sqlx::AssertSqlSafe(format!(
             "SELECT strftime('%Y-%m-%dT%H:%M:%fZ', ?1), strftime('%Y-%m-%dT%H:%M:%fZ', ?1) > {NOW}"
-        ))
+        )))
         .bind(at)
         .fetch_one(&self.pool)
         .await?;
@@ -404,10 +406,10 @@ impl Jobs {
 
     /// Queued or running jobs on `resource`.
     pub async fn active_on(&self, resource: &str) -> Result<Vec<Job>, StoreError> {
-        sqlx::query(&format!(
+        sqlx::query(sqlx::AssertSqlSafe(format!(
             "SELECT {JOB_COLUMNS} FROM jobs \
              WHERE resource = ?1 AND state IN ('queued', 'running') ORDER BY created_at"
-        ))
+        )))
         .bind(resource)
         .fetch_all(&self.pool)
         .await?
@@ -444,11 +446,11 @@ impl Jobs {
     /// job that already changed backend state reconciles before it records
     /// its outcome.
     pub async fn cancel(&self, id: Uuid) -> Result<Option<Job>, StoreError> {
-        let queued = sqlx::query(&format!(
+        let queued = sqlx::query(sqlx::AssertSqlSafe(format!(
             "UPDATE jobs SET state = 'cancelled', cancel_requested = 1, error_code = 'cancelled', \
                              error_message = 'cancelled before it started', finished_at = {NOW} \
              WHERE id = ?1 AND state = 'queued' RETURNING {JOB_COLUMNS}"
-        ))
+        )))
         .bind(id.to_string())
         .fetch_optional(&self.pool)
         .await?;
@@ -456,10 +458,10 @@ impl Jobs {
             self.changed.notify_waiters();
             return Ok(Some(job_from_row(&row)?));
         }
-        let running = sqlx::query(&format!(
+        let running = sqlx::query(sqlx::AssertSqlSafe(format!(
             "UPDATE jobs SET cancel_requested = 1 WHERE id = ?1 AND state = 'running' \
              RETURNING {JOB_COLUMNS}"
-        ))
+        )))
         .bind(id.to_string())
         .fetch_optional(&self.pool)
         .await?;
@@ -473,13 +475,13 @@ impl Jobs {
     /// At startup: jobs left `running` by a previous process failed. Their
     /// resources are reconciled by the caller.
     pub async fn fail_interrupted(&self) -> Result<Vec<Job>, StoreError> {
-        sqlx::query(&format!(
+        sqlx::query(sqlx::AssertSqlSafe(format!(
             "UPDATE jobs SET state = 'failed', error_code = 'interrupted', \
                              error_message = 'diskora-server stopped while this job was running; \
                                               its resources were reconciled at the next start', \
                              finished_at = {NOW} \
              WHERE state = 'running' RETURNING {JOB_COLUMNS}"
-        ))
+        )))
         .fetch_all(&self.pool)
         .await?
         .iter()

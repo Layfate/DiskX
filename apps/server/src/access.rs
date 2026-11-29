@@ -286,10 +286,10 @@ impl OperatorStore {
             return Err(OperatorError::InvalidName);
         }
         let token = new_token(OPERATOR_TOKEN_PREFIX);
-        let inserted = sqlx::query(&format!(
+        let inserted = sqlx::query(sqlx::AssertSqlSafe(format!(
             "INSERT INTO operators (id, name, role, token_hash, created_by, expires_at) \
              VALUES (?1, ?2, ?3, ?4, ?5, ?6) RETURNING {OPERATOR_COLUMNS}"
-        ))
+        )))
         .bind(Uuid::new_v4().to_string())
         .bind(name)
         .bind(role.as_str())
@@ -308,18 +308,18 @@ impl OperatorStore {
     }
 
     pub async fn list(&self) -> Result<Vec<Operator>, StoreError> {
-        let rows = sqlx::query(&format!(
+        let rows = sqlx::query(sqlx::AssertSqlSafe(format!(
             "SELECT {OPERATOR_COLUMNS} FROM operators ORDER BY name"
-        ))
+        )))
         .fetch_all(&self.pool)
         .await?;
         rows.iter().map(operator_from_row).collect()
     }
 
     pub async fn get(&self, id: Uuid) -> Result<Option<Operator>, StoreError> {
-        let row = sqlx::query(&format!(
+        let row = sqlx::query(sqlx::AssertSqlSafe(format!(
             "SELECT {OPERATOR_COLUMNS} FROM operators WHERE id = ?1"
-        ))
+        )))
         .bind(id.to_string())
         .fetch_optional(&self.pool)
         .await?;
@@ -328,11 +328,11 @@ impl OperatorStore {
 
     /// Revoking is final. Repeating it keeps the first revocation time.
     pub async fn revoke(&self, id: Uuid) -> Result<Operator, OperatorError> {
-        let row = sqlx::query(&format!(
+        let row = sqlx::query(sqlx::AssertSqlSafe(format!(
             "UPDATE operators SET revoked_at = coalesce(revoked_at, {}) WHERE id = ?1 \
              RETURNING {OPERATOR_COLUMNS}",
             crate::storage::catalog::NOW
-        ))
+        )))
         .bind(id.to_string())
         .fetch_optional(&self.pool)
         .await
@@ -354,10 +354,10 @@ impl OperatorStore {
             return Err(OperatorError::Revoked);
         }
         let token = new_token(OPERATOR_TOKEN_PREFIX);
-        let row = sqlx::query(&format!(
+        let row = sqlx::query(sqlx::AssertSqlSafe(format!(
             "UPDATE operators SET token_hash = ?2, expires_at = ?3 \
              WHERE id = ?1 AND revoked_at IS NULL RETURNING {OPERATOR_COLUMNS}"
-        ))
+        )))
         .bind(id.to_string())
         .bind(token_digest(&token))
         .bind(expires_at)
@@ -377,12 +377,12 @@ impl OperatorStore {
         if !well_formed(token, OPERATOR_TOKEN_PREFIX) {
             return Ok(None);
         }
-        let row = sqlx::query(&format!(
+        let row = sqlx::query(sqlx::AssertSqlSafe(format!(
             "SELECT {OPERATOR_COLUMNS} FROM operators \
              WHERE token_hash = ?1 AND revoked_at IS NULL \
                AND (expires_at IS NULL OR expires_at > {})",
             crate::storage::catalog::NOW
-        ))
+        )))
         .bind(token_digest(token))
         .fetch_optional(&self.pool)
         .await?;
