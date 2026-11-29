@@ -29,7 +29,7 @@ serde_json = "1"
 # Bundled SQLite 3.54+ (RUSTSEC-2026-0459). sqlx picks the version; this sets the floor.
 libsqlite3-sys = { version = ">=0.39.1, <0.41", features = ["bundled"] }
 socket2 = { version = "0.6", features = ["all"] }
-sha2 = "0.10"
+sha2 = "0.11"
 sqlx = { version = "0.9", default-features = false, features = ["runtime-tokio", "sqlite", "migrate", "macros"] }
 subtle = "2"
 thiserror = "2"
