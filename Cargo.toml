@@ -16,7 +16,7 @@ bytes = "1"
 clap = { version = "4", features = ["derive", "env"] }
 diskx-storage = { path = "crates/storage" }
 futures-util = { version = "0.3", default-features = false, features = ["std"] }
-getrandom = "0.2"
+getrandom = "0.4"
 hyper = { version = "1", features = ["server", "http1"] }
 hyper-util = { version = "0.1", features = ["tokio", "server", "server-graceful", "service", "http1"] }
 ipnet = { version = "2", features = ["serde"] }
