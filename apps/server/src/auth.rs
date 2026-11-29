@@ -148,7 +148,7 @@ impl BootstrapToken {
 pub fn generate_token() -> String {
     const ALPHABET: &[u8] = b"ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-_";
     let mut bytes = [0u8; 48];
-    getrandom::getrandom(&mut bytes).expect("system random source");
+    getrandom::fill(&mut bytes).expect("system random source");
     bytes
         .iter()
         .map(|b| char::from(ALPHABET[usize::from(*b) % ALPHABET.len()]))

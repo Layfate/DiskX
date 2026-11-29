@@ -332,7 +332,10 @@ fn released_migrations_never_change() {
             continue;
         }
         let name = path.file_name().unwrap().to_string_lossy().into_owned();
-        let sum = format!("{:x}", Sha256::digest(std::fs::read(&path).unwrap()));
+        let sum: String = Sha256::digest(std::fs::read(&path).unwrap())
+            .iter()
+            .map(|b| format!("{b:02x}"))
+            .collect();
         match locked.get(&name) {
             Some(expected) => assert_eq!(
                 &sum, expected,

@@ -138,7 +138,7 @@ fn random_secret() -> String {
     let mut out = String::with_capacity(16);
     while out.len() < 16 {
         let mut bytes = [0u8; 32];
-        let _ = getrandom::getrandom(&mut bytes);
+        let _ = getrandom::fill(&mut bytes);
         for b in bytes {
             // Rejection sampling keeps the distribution uniform.
             if usize::from(b) < 256 - 256 % ALPHABET.len() && out.len() < 16 {

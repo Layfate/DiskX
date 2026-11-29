@@ -204,7 +204,7 @@ pub fn token_digest(token: &str) -> String {
 /// `<prefix><64 hex digits>` from 32 random bytes.
 pub fn new_token(prefix: &str) -> String {
     let mut bytes = [0u8; 32];
-    getrandom::getrandom(&mut bytes).expect("system random source");
+    getrandom::fill(&mut bytes).expect("system random source");
     let mut out = String::with_capacity(prefix.len() + 64);
     out.push_str(prefix);
     for b in bytes {

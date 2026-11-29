@@ -110,7 +110,7 @@ pub fn run_long(
 
 fn tempfile_path(program: &str) -> std::path::PathBuf {
     let mut bytes = [0u8; 8];
-    let _ = getrandom::getrandom(&mut bytes);
+    let _ = getrandom::fill(&mut bytes);
     let suffix: String = bytes.iter().map(|b| format!("{b:02x}")).collect();
     std::env::temp_dir().join(format!("diskx-helper-{program}-{suffix}.log"))
 }

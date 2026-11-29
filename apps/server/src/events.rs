@@ -53,7 +53,7 @@ impl Default for EventBus {
 impl EventBus {
     pub fn new() -> Self {
         let mut epoch = [0u8; 4];
-        getrandom::getrandom(&mut epoch).expect("system random source");
+        getrandom::fill(&mut epoch).expect("system random source");
         Self {
             epoch: u32::from_le_bytes(epoch),
             seq: AtomicU64::new(0),

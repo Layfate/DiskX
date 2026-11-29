@@ -203,7 +203,7 @@ fn random_secret() -> String {
     let mut out = String::with_capacity(16);
     while out.len() < 16 {
         let mut bytes = [0u8; 32];
-        getrandom::getrandom(&mut bytes).expect("system random source");
+        getrandom::fill(&mut bytes).expect("system random source");
         for b in bytes {
             if usize::from(b) < 256 - 256 % ALPHABET.len() && out.len() < 16 {
                 out.push(char::from(ALPHABET[usize::from(b) % ALPHABET.len()]));
