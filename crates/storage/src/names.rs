@@ -1,4 +1,4 @@
-//! Validated names for the objects Diskora owns.
+//! Validated names for the objects DiskX owns.
 //!
 //! The helper only ever touches LVM volumes and LIO objects whose names start
 //! with [`OWNED_PREFIX`]. Every name crossing the helper socket is parsed into
@@ -10,7 +10,7 @@ use std::str::FromStr;
 
 use serde::{Deserialize, Deserializer, Serialize, Serializer};
 
-/// Prefix of every Diskora-owned LVM volume and LIO storage object.
+/// Prefix of every DiskX-owned LVM volume and LIO storage object.
 pub const OWNED_PREFIX: &str = "dsk-";
 const MAX_OWNED_NAME: usize = 64;
 /// RFC 3720: an iSCSI name is at most 223 bytes.
@@ -18,7 +18,7 @@ const MAX_IQN: usize = 223;
 
 #[derive(Debug, Clone, PartialEq, Eq, thiserror::Error)]
 pub enum NameError {
-    #[error("{0:?} is not a Diskora-owned name (dsk- followed by up to 60 of a-z, 0-9, '-')")]
+    #[error("{0:?} is not a DiskX-owned name (dsk- followed by up to 60 of a-z, 0-9, '-')")]
     NotOwned(String),
     #[error("{0:?} is not an iSCSI qualified name (iqn.YYYY-MM.<reversed domain>[:<id>])")]
     Iqn(String),
@@ -315,9 +315,9 @@ mod tests {
 
     #[test]
     fn iqns() {
-        let prefix = IqnPrefix::parse("iqn.2026-11.invalid.diskora").unwrap();
+        let prefix = IqnPrefix::parse("iqn.2026-11.invalid.diskx").unwrap();
         let iqn = Iqn::with_suffix(&prefix, "client-1234").unwrap();
-        assert_eq!(iqn.as_str(), "iqn.2026-11.invalid.diskora:client-1234");
+        assert_eq!(iqn.as_str(), "iqn.2026-11.invalid.diskx:client-1234");
         assert_eq!(
             Iqn::parse("IQN.1991-05.COM.Microsoft:Host")
                 .unwrap()

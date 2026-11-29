@@ -1,6 +1,6 @@
 [package]
-name = "diskora-desktop"
-description = "Diskora desktop app: the web dashboard in a native window"
+name = "diskx-desktop"
+description = "DiskX desktop app: the web dashboard in a native window"
 version = "0.1.0"
 edition = "2021"
 license = "Apache-2.0"

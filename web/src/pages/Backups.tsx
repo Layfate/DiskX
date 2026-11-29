@@ -10,7 +10,7 @@ export function Backups() {
       <h1 tabIndex={-1}>Backups</h1>
       <p className="muted">
         A backup set is a consistent copy of the catalog and every validated or published image version, with a
-        manifest of their digests. Restore one onto an empty server with <code>diskora-server restore --from</code>.
+        manifest of their digests. Restore one onto an empty server with <code>diskx-server restore --from</code>.
         Client private volumes and snapshots are not included.
       </p>
       <ErrorNote error={list.error} />

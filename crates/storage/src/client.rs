@@ -1,4 +1,4 @@
-//! Unix-socket client for `diskora-helper`.
+//! Unix-socket client for `diskx-helper`.
 
 use std::path::PathBuf;
 use std::time::Duration;

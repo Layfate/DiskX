@@ -1,0 +1,24 @@
+#!/bin/sh
+# diskx-agent postinst. The agent is enabled, but its unit starts only
+# once /etc/diskx/agent.toml exists (see the example in
+# /usr/share/diskx/examples).
+set -e
+
+if [ "$1" = configure ]; then
+    install -d -m 0755 /etc/diskx
+    deb-systemd-helper unmask diskx-agent.service > /dev/null || true
+    if [ -z "$2" ]; then
+        deb-systemd-helper enable diskx-agent.service > /dev/null || true
+    else
+        deb-systemd-helper update-state diskx-agent.service > /dev/null || true
+    fi
+    if [ -d /run/systemd/system ]; then
+        systemctl --system daemon-reload > /dev/null || true
+        if [ -e /etc/diskx/agent.toml ]; then
+            deb-systemd-invoke restart diskx-agent.service || \
+                echo "diskx-agent: did not start; see journalctl -u diskx-agent" >&2
+        fi
+    fi
+fi
+
+exit 0

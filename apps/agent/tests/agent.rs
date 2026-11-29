@@ -3,10 +3,10 @@
 use std::net::SocketAddr;
 use std::sync::{Arc, Mutex};
 
-use diskora_agent::{Agent, AgentConfig, Executor};
-use diskora_server::agent_api::agent_router;
-use diskora_server::events::EventBus;
-use diskora_server::fleet::{ActionKind, FleetService, FleetSettings};
+use diskx_agent::{Agent, AgentConfig, Executor};
+use diskx_server::agent_api::agent_router;
+use diskx_server::events::EventBus;
+use diskx_server::fleet::{ActionKind, FleetService, FleetSettings};
 
 #[derive(Clone, Default)]
 struct Recorder(Arc<Mutex<Vec<String>>>);
@@ -21,14 +21,14 @@ impl Executor for Recorder {
 struct Lab {
     _dir: tempfile::TempDir,
     fleet: Arc<FleetService>,
-    store: diskora_server::db::ClientStore,
+    store: diskx_server::db::ClientStore,
     client: uuid::Uuid,
     config: AgentConfig,
 }
 
 async fn lab(execute: bool) -> Lab {
     let dir = tempfile::tempdir().unwrap();
-    let store = diskora_server::db::ClientStore::open(&dir.path().join("catalog.db"))
+    let store = diskx_server::db::ClientStore::open(&dir.path().join("catalog.db"))
         .await
         .unwrap();
     let client = store

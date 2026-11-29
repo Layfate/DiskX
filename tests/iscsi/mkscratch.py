@@ -6,15 +6,15 @@
 Writes a raw disk whose MBR boot sector, once firmware (iPXE's INT 13h SAN
 hook) hands over to it:
 
-  1. prints  DISKORA_SAN_HANDOFF  on COM1 (port 0x3f8, for VMs) and on the
+  1. prints  DISKX_SAN_HANDOFF  on COM1 (port 0x3f8, for VMs) and on the
      screen (INT 10h teletype, for physical clients);
   2. reads LBA 1 from the boot drive with INT 13h AH=42h (extended read);
-  3. prints the NUL-terminated text stored there, DISKORA_SAN_READY, the
+  3. prints the NUL-terminated text stored there, DISKX_SAN_READY, the
      same way.
 
 The ready marker is only in sector 1, so seeing it on the serial console
 proves a block read over iSCSI succeeded after the firmware handoff.
-On a read error the sector prints DISKORA_SAN_READ_FAILED instead.
+On a read error the sector prints DISKX_SAN_READ_FAILED instead.
 
 The UEFI image (GPT + ESP with GRUB) is built by rehearse.sh with standard
 tools; see build_uefi_image there.
@@ -24,9 +24,9 @@ import argparse
 import struct
 import sys
 
-HANDOFF = b"DISKORA_SAN_HANDOFF\r\n\0"
-READY = b"DISKORA_SAN_READY\r\n\0"
-FAILED = b"DISKORA_SAN_READ_FAILED\r\n\0"
+HANDOFF = b"DISKX_SAN_HANDOFF\r\n\0"
+READY = b"DISKX_SAN_READY\r\n\0"
+FAILED = b"DISKX_SAN_READ_FAILED\r\n\0"
 ORG = 0x7C00
 BUFFER = 0x8000
 

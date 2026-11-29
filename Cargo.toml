@@ -14,7 +14,7 @@ axum = "0.8"
 blake3 = "1"
 bytes = "1"
 clap = { version = "4", features = ["derive", "env"] }
-diskora-storage = { path = "crates/storage" }
+diskx-storage = { path = "crates/storage" }
 futures-util = { version = "0.3", default-features = false, features = ["std"] }
 getrandom = "0.2"
 hyper = { version = "1", features = ["server", "http1"] }

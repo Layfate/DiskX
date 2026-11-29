@@ -1,5 +1,5 @@
 //! v0.6.0 management: role enforcement, event-stream recovery, agents and
-//! fleet actions, and Diskora Doctor. Storage uses the in-memory backend.
+//! fleet actions, and DiskX Doctor. Storage uses the in-memory backend.
 
 mod common;
 
@@ -11,18 +11,18 @@ use axum::body::Body;
 use axum::extract::ConnectInfo;
 use axum::http::{Method, Request, StatusCode};
 use axum::Router;
-use diskora_server::agent_api::agent_router;
-use diskora_server::api::{admin_router, AdminState, BootReadiness};
-use diskora_server::auth::AdminToken;
-use diskora_server::boot::{boot_router, BootService};
-use diskora_server::config::StorageConfig;
-use diskora_server::db::ClientStore;
-use diskora_server::events::EventBus;
-use diskora_server::fleet::{FleetService, FleetSettings, WakeSender};
-use diskora_server::mac::MacAddress;
-use diskora_server::storage::StorageService;
-use diskora_storage::fake::FakeStorage;
-use diskora_storage::IqnPrefix;
+use diskx_server::agent_api::agent_router;
+use diskx_server::api::{admin_router, AdminState, BootReadiness};
+use diskx_server::auth::AdminToken;
+use diskx_server::boot::{boot_router, BootService};
+use diskx_server::config::StorageConfig;
+use diskx_server::db::ClientStore;
+use diskx_server::events::EventBus;
+use diskx_server::fleet::{FleetService, FleetSettings, WakeSender};
+use diskx_server::mac::MacAddress;
+use diskx_server::storage::StorageService;
+use diskx_storage::fake::FakeStorage;
+use diskx_storage::IqnPrefix;
 use http_body_util::BodyExt;
 use serde_json::{json, Value};
 use tokio::sync::watch;
@@ -60,9 +60,9 @@ struct Rig {
 
 fn storage_config() -> StorageConfig {
     StorageConfig {
-        helper_socket: "/run/diskora/helper.sock".into(),
+        helper_socket: "/run/diskx/helper.sock".into(),
         portal: "192.0.2.10:3260".parse().unwrap(),
-        initiator_prefix: IqnPrefix::parse("iqn.2026-11.invalid.diskora").unwrap(),
+        initiator_prefix: IqnPrefix::parse("iqn.2026-11.invalid.diskx").unwrap(),
         max_data_percent: 85.0,
         max_metadata_percent: 75.0,
         snapshot_retention: 7,
@@ -994,7 +994,7 @@ async fn doctor_reports_problems_with_remedies_and_bundles_without_secrets() {
     assert!(helper["remedy"]
         .as_str()
         .unwrap()
-        .contains("diskora-helper"));
+        .contains("diskx-helper"));
     rig.fake.set_available(true);
     rig.fake.set_usage(10.0, 10.0);
 

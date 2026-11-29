@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Summarize a Diskora soak run (soak.jsonl from tests/storage/rehearse.sh
+"""Summarize a DiskX soak run (soak.jsonl from tests/storage/rehearse.sh
 with SOAK_MINUTES set, or the same format from a lab run) and decide whether
 it passed.
 
@@ -10,7 +10,7 @@ Each line is one boot cycle:
    "server": {"rss_kb": 23100, "fds": 41, "cpu_ticks": 812},
    "helper": {"rss_kb": 9800, "fds": 12, "cpu_ticks": 301},
    "pool": {"data_percent": 3.1, "metadata_percent": 10.2},
-   "catalog_bytes": 405504, "diskora_lvs": 7, "lio_targets": 0}
+   "catalog_bytes": 405504, "diskx_lvs": 7, "lio_targets": 0}
 
 Usage: summarize.py soak.jsonl [--max-rss-growth-mib 64] [--max-fd-growth 16]
                                [--max-pool-growth 1.0] [--min-hours 0]
@@ -94,7 +94,7 @@ def summarize(cycles, max_rss_growth_mib=64.0, max_fd_growth=16, max_pool_growth
         growth = pool[-1] - pool[0]
         check("pool-returns-to-baseline", growth <= max_pool_growth,
               first=pool[0], last=pool[-1], growth=round(growth, 2), limit=max_pool_growth)
-    lvs = [c["diskora_lvs"] for c in cycles if c.get("diskora_lvs") is not None]
+    lvs = [c["diskx_lvs"] for c in cycles if c.get("diskx_lvs") is not None]
     if lvs:
         check("no-volume-leak", lvs[-1] <= lvs[0], first=lvs[0], last=lvs[-1], max=max(lvs))
     targets = [c["lio_targets"] for c in cycles if c.get("lio_targets") is not None]

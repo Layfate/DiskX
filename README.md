@@ -1,4 +1,6 @@
-# Diskora
+<p align="center"><img src="docs/assets/diskx-logo.png" alt="DiskX logo" width="200"></p>
+
+# DiskX
 
 Free, open-source diskless boot and network storage for gaming cafés, schools,
 labs, and other managed fleets. Local-first: no account, subscription, cloud
@@ -20,7 +22,7 @@ dependency, or client cap.
 >   promotion, and rollback
 > - management: a web dashboard and Tauri desktop app, scoped operator
 >   roles, optional Windows/Linux agents with authorized reboot, shutdown and
->   Wake-on-LAN, and Diskora Doctor ([docs/management.md](docs/management.md))
+>   Wake-on-LAN, and DiskX Doctor ([docs/management.md](docs/management.md))
 > - hardening: TLS listeners, credential rotation, request limits, a
 >   Secure Boot path, unit sandboxing and supply-chain checks
 >   ([docs/security.md](docs/security.md))
@@ -40,31 +42,31 @@ dependency, or client cap.
 > physical client has booted an operating system from them yet. No game title,
 > launcher or anti-cheat has been tested, and no performance result is
 > claimed ([BENCHMARKS.md](BENCHMARKS.md)). See
-> [the implementation plan](Diskora_IMPLEMENTATION_PLAN.md) for the roadmap and
+> [the implementation plan](DiskX_IMPLEMENTATION_PLAN.md) for the roadmap and
 > [CHANGELOG.md](CHANGELOG.md) for what each gate has actually proven.
 
 ## How it fits together
 
 ```
-firmware PXE ──ProxyDHCP/TFTP (dnsmasq)──▶ iPXE ──HTTP──▶ diskora-server boot listener
+firmware PXE ──ProxyDHCP/TFTP (dnsmasq)──▶ iPXE ──HTTP──▶ diskx-server boot listener
                                             │              │  GET /boot/v1/clients/{mac}.ipxe
-operator ──diskora CLI──▶ admin API (127.0.0.1 only) ──────┤
+operator ──diskx CLI──▶ admin API (127.0.0.1 only) ──────┤
                                             │              ▼
                                             │        SQLite catalog ── jobs, audit
                                             │              │ Unix socket, peer UID checked
                                             │              ▼
-                                            │        diskora-helper (root): LVM thin pool + LIO
+                                            │        diskx-helper (root): LVM thin pool + LIO
                                             └──iSCSI sanboot──▶ client's private thin volume
 ```
 
-- **diskora-server** runs two listeners:
+- **diskx-server** runs two listeners:
   - **admin** (loopback only): `GET /healthz`, plus the bearer-token API under `/api/v1`.
   - **boot** (on `boot.boot_address`, only when boot is enabled): iPXE scripts and checksum-pinned diagnostic artifacts. It has no admin routes.
 - A client is **discovered** the first time it requests a script. It gets a script that exits back to firmware until an operator **enrolls** it and **assigns** it `linux-diagnostic` or `system-disk`.
-- **diskora-helper** is the only process that runs as root. It accepts a closed set of typed requests, from allowed UIDs only, and acts only on `dsk-*` volumes in one approved thin pool and `dsk-*` exports on one approved portal. See [docs/lab/storage.md](docs/lab/storage.md).
+- **diskx-helper** is the only process that runs as root. It accepts a closed set of typed requests, from allowed UIDs only, and acts only on `dsk-*` volumes in one approved thin pool and `dsk-*` exports on one approved portal. See [docs/lab/storage.md](docs/lab/storage.md).
 - Boot is **disabled by default**. Proxy mode needs an explicit interface and subnet. Dedicated DHCP also needs `allow_dedicated_dhcp = true` and a lease range.
 
-`diskora boot dnsmasq-config` renders the dnsmasq configuration for the boot
+`diskx boot dnsmasq-config` renders the dnsmasq configuration for the boot
 segment as a read-only preview. See [docs/lab/network-boot.md](docs/lab/network-boot.md)
 for install, packet-capture diagnostics, and uninstall. `tests/boot/run.sh` boots
 OVMF and SeaBIOS VMs through the whole chain in an isolated namespace lab, and
@@ -92,8 +94,8 @@ On Ubuntu 24.04 LTS, install the package built by `packaging/deb/build.sh`
 (or from a release):
 
 ```sh
-sudo apt install ./diskora_<version>_amd64.deb
-diskora status
+sudo apt install ./diskx_<version>_amd64.deb
+diskx status
 ```
 
 It starts only the server, on loopback, with boot disabled. Upgrades copy
@@ -103,24 +105,24 @@ install, upgrade, rollback and uninstall.
 ## Try it locally
 
 ```sh
-mkdir -p /etc/diskora /var/lib/diskora
-cp config/diskora.example.toml /etc/diskora/diskora.toml
-head -c 32 /dev/urandom | base64 | install -m 0600 /dev/stdin /etc/diskora/admin.token
+mkdir -p /etc/diskx /var/lib/diskx
+cp config/diskx.example.toml /etc/diskx/diskx.toml
+head -c 32 /dev/urandom | base64 | install -m 0600 /dev/stdin /etc/diskx/admin.token
 
-diskora config check --config /etc/diskora/diskora.toml
-diskora-server --config /etc/diskora/diskora.toml &
+diskx config check --config /etc/diskx/diskx.toml
+diskx-server --config /etc/diskx/diskx.toml &
 
-diskora status
-diskora clients list
-diskora clients enroll <client-id>
-diskora clients assign <client-id> linux-diagnostic
+diskx status
+diskx clients list
+diskx clients enroll <client-id>
+diskx clients assign <client-id> linux-diagnostic
 ```
 
-Both binaries read `--config`, or `DISKORA_CONFIG`, and default to
-`/etc/diskora/diskora.toml`. The CLI reads the admin token from
+Both binaries read `--config`, or `DISKX_CONFIG`, and default to
+`/etc/diskx/diskx.toml`. The CLI reads the admin token from
 `admin.token_file`. It is never accepted as an argument. Add `--json` for
-machine-readable output. Set the server log level with `DISKORA_LOG`, for
-example `DISKORA_LOG=debug`.
+machine-readable output. Set the server log level with `DISKX_LOG`, for
+example `DISKX_LOG=debug`.
 
 To enable boot, build the diagnostic payload on a Linux host, then paste the
 profile block it prints into the config:
@@ -129,26 +131,26 @@ profile block it prints into the config:
 KERNEL=/boot/vmlinuz-$(uname -r) boot/diagnostic/build.sh out/diagnostic
 ```
 
-The payload's `/init` prints `DISKORA_DIAG_READY` to every active console.
+The payload's `/init` prints `DISKX_DIAG_READY` to every active console.
 
 To boot system disks, set up the helper and a thin pool
 ([docs/lab/storage.md](docs/lab/storage.md)), uncomment `[storage]`, then:
 
 ```sh
-diskora images create win11
-diskora images import win11 /var/lib/diskora/import/win11.raw
-diskora images publish win11 1
-diskora clients assign <client-id> system-disk --image win11 --writeback persistent
-diskora clients reset <client-id>          # verified detach, then discard its writes
+diskx images create win11
+diskx images import win11 /var/lib/diskx/import/win11.raw
+diskx images publish win11 1
+diskx clients assign <client-id> system-disk --image win11 --writeback persistent
+diskx clients reset <client-id>          # verified detach, then discard its writes
 
 # GameDisk: a game library as LUN 1 of the client's export, private writes per client
-diskora images create steam --kind game
-diskora images import steam /var/lib/diskora/import/steam.img
-diskora images publish steam 1
-diskora games assign <client-id> steam --lun 1 --writeback disposable
-diskora images update steam /var/lib/diskora/import/steam-patched.img   # stages v2: changed blocks only
-diskora images publish steam 2 --at 2026-12-01T05:00:00+08:00           # scheduled promotion
-diskora images rollback steam
+diskx images create steam --kind game
+diskx images import steam /var/lib/diskx/import/steam.img
+diskx images publish steam 1
+diskx games assign <client-id> steam --lun 1 --writeback disposable
+diskx images update steam /var/lib/diskx/import/steam-patched.img   # stages v2: changed blocks only
+diskx images publish steam 2 --at 2026-12-01T05:00:00+08:00           # scheduled promotion
+diskx images rollback steam
 ```
 
 See [docs/lab/gamedisk.md](docs/lab/gamedisk.md).
@@ -159,14 +161,14 @@ The dashboard is served at `/ui/` on the admin listener when
 `admin.ui_dir` is set, and the same build runs in the Tauri desktop app
 (`desktop/`). Operators sign in with a scoped token (`viewer`, `operator` or
 `admin`). Agents on client OSes report telemetry and carry out
-operator-requested reboot and shutdown. `diskora doctor` and the Doctor page
+operator-requested reboot and shutdown. `diskx doctor` and the Doctor page
 run read-only checks with remedies. See [docs/management.md](docs/management.md).
 
 ```sh
-diskora operators create alice --role operator --token-out alice.token
-diskora clients agent-credential <client-id> --out pc-01.token
-diskora clients action <client-id> reboot
-diskora doctor --bundle support.json
+diskx operators create alice --role operator --token-out alice.token
+diskx clients agent-credential <client-id> --out pc-01.token
+diskx clients action <client-id> reboot
+diskx doctor --bundle support.json
 ```
 
 ## Admin API (v0.1.0)
@@ -250,16 +252,16 @@ peer address, path, status, and bytes sent.
 
 | Path | Contents |
 | --- | --- |
-| `apps/server` | `diskora-server` binary and library (config, catalog, API, boot policy, storage jobs) |
-| `apps/cli` | `diskora` operator CLI |
-| `apps/helper` | `diskora-helper`: the restricted root helper (LVM thin volumes, LIO targets, import/export) |
-| `apps/agent` | `diskora-agent`: the optional client agent (Windows and Linux) |
+| `apps/server` | `diskx-server` binary and library (config, catalog, API, boot policy, storage jobs) |
+| `apps/cli` | `diskx` operator CLI |
+| `apps/helper` | `diskx-helper`: the restricted root helper (LVM thin volumes, LIO targets, import/export) |
+| `apps/agent` | `diskx-agent`: the optional client agent (Windows and Linux) |
 | `web/` | The React/TypeScript dashboard, its unit tests and Playwright end-to-end tests |
 | `desktop/` | The Tauri desktop app around the dashboard |
 | `crates/storage` | Helper protocol, validated names, socket client, and the in-memory test backend |
 | `migrations/` | SQLite schema; `CHECKSUMS` locks released migrations |
 | `boot/diagnostic/` | Diagnostic initramfs `/init` and reproducible build script |
-| `boot/systemd/` | `diskora-server`, `diskora-helper`, `diskora-dnsmasq` and `diskora-agent` units |
+| `boot/systemd/` | `diskx-server`, `diskx-helper`, `diskx-dnsmasq` and `diskx-agent` units |
 | `tests/boot/` | Namespace/QEMU boot harness and packet-capture analyzer |
 | `tests/iscsi/` | Disposable LIO lab targets, scratch LUN builder, and the iSCSI sanboot rehearsal |
 | `tests/physical/` | Evidence recorder for physical boot runs |

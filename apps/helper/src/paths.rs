@@ -4,7 +4,7 @@ use std::fs::{File, OpenOptions};
 use std::path::{Path, PathBuf};
 
 use crate::error::{HelperError, HelperResult};
-use diskora_storage::ErrorCode;
+use diskx_storage::ErrorCode;
 
 fn not_allowed(message: impl Into<String>) -> HelperError {
     HelperError::new(ErrorCode::PathNotAllowed, message)

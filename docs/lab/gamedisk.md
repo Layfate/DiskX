@@ -56,10 +56,10 @@ that holds the game library.
 3. Import, check, and publish it:
 
 ```sh
-diskora images create steam --kind game
-diskora images import steam /var/lib/diskora/import/steam.vhdx --format vhdx --note "Steam library 2026-11"
-diskora images show steam
-diskora images publish steam 1
+diskx images create steam --kind game
+diskx images import steam /var/lib/diskx/import/steam.vhdx --format vhdx --note "Steam library 2026-11"
+diskx images show steam
+diskx images publish steam 1
 ```
 
 **Drive letters.** Every client's game disk is a snapshot of the same base,
@@ -76,17 +76,17 @@ been run on Windows yet. Record what you see** (see
 ## Assigning games
 
 ```sh
-diskora games assign <client-id> steam --lun 1 --writeback disposable
-diskora games assign <client-id> epic  --lun 2 --writeback persistent --version 3
-diskora games list <client-id>
-diskora games unassign <client-id> epic
+diskx games assign <client-id> steam --lun 1 --writeback disposable
+diskx games assign <client-id> epic  --lun 2 --writeback persistent --version 3
+diskx games list <client-id>
+diskx games unassign <client-id> epic
 ```
 
 | Mode | At boot | Writes |
 | --- | --- | --- |
 | `disposable` | A new game disk on the current version (published, or the pin) | Discarded at the next boot, after the LUN is unmapped |
-| `persistent` | The existing game disk, on the version it was made from | Kept until `diskora games reset` or `diskora clients reset` |
-| `maintenance` | An exclusive writable game disk (one per version) | Become a new version with `diskora games promote` |
+| `persistent` | The existing game disk, on the version it was made from | Kept until `diskx games reset` or `diskx clients reset` |
+| `maintenance` | An exclusive writable game disk (one per version) | Become a new version with `diskx games promote` |
 
 The client must be enrolled. Game assignments take effect only on
 `system-disk` boots. Assignments are refused for a system image, LUN 0 or
@@ -97,12 +97,12 @@ not a validated or published version.
 
 ```
 #!ipxe
-echo Diskora: booting win11 v4 (persistent) for 52:54:00:aa:10:01
-echo Diskora: game steam v2 (disposable) on LUN 1
-echo Diskora: game epic v3 (persistent) on LUN 2
-set initiator-iqn iqn.2026-11.invalid.diskora:client-525400aa1001
+echo DiskX: booting win11 v4 (persistent) for 52:54:00:aa:10:01
+echo DiskX: game steam v2 (disposable) on LUN 1
+echo DiskX: game epic v3 (persistent) on LUN 2
+set initiator-iqn iqn.2026-11.invalid.diskx:client-525400aa1001
 ...
-sanboot --keep iscsi:192.168.80.1::::iqn.2026-11.invalid.diskora:dsk-c-<session> || goto failed
+sanboot --keep iscsi:192.168.80.1::::iqn.2026-11.invalid.diskx:dsk-c-<session> || goto failed
 ```
 
 A problem with one game never blocks the system disk. The game is skipped
@@ -128,8 +128,8 @@ A `persistent` game disk keeps its version and data across boots. To move
 it to the current version, reset it (with the client shut down):
 
 ```sh
-diskora games reset <client-id> steam     # unmaps LUN, removes the game disk; next boot makes a new one
-diskora clients reset <client-id>         # the system session and all game disks
+diskx games reset <client-id> steam     # unmaps LUN, removes the game disk; next boot makes a new one
+diskx clients reset <client-id>         # the system session and all game disks
 ```
 
 Both refuse with `session_attached` while the client is logged in, and leave
@@ -145,11 +145,11 @@ storage.
 ### 1. An incremental update from a RAW file
 
 ```sh
-diskora images update steam /var/lib/diskora/import/steam-2026-12.img --note "patch 1.0.1"
-diskora images update steam /var/lib/diskora/import/steam-2026-12.img --from 2
+diskx images update steam /var/lib/diskx/import/steam-2026-12.img --note "patch 1.0.1"
+diskx images update steam /var/lib/diskx/import/steam-2026-12.img --from 2
 ```
 
-Diskora makes the new version a thin snapshot of the published version (or
+DiskX makes the new version a thin snapshot of the published version (or
 `--from`). The helper then compares the source with it in 64 KiB blocks and
 writes **only the blocks that differ**. The unchanged blocks stay shared with
 the parent in the thin pool, so an update costs the space of what changed.
@@ -170,9 +170,9 @@ game disk. It boots, the launcher updates the games on LUN 1, and then the
 client shuts down:
 
 ```sh
-diskora games assign <updater-id> steam --lun 1 --writeback maintenance
+diskx games assign <updater-id> steam --lun 1 --writeback maintenance
 # boot the updater, let the launcher update, shut it down
-diskora games promote <updater-id> steam --note "launcher update 2026-12-01"
+diskx games promote <updater-id> steam --note "launcher update 2026-12-01"
 ```
 
 `promote` first unmaps the LUN, which needs the updater logged out. It then
@@ -181,16 +181,16 @@ maintenance disk. Only one maintenance game disk can exist per version.
 
 ### 3. A full import
 
-`diskora images import steam <file>` makes a version that shares no blocks
+`diskx images import steam <file>` makes a version that shares no blocks
 with earlier ones. Use it when the disk's size or layout changes.
 
 ### Promotion, now or scheduled
 
 ```sh
-diskora images publish steam 2                                 # now
-diskora images publish steam 2 --at 2026-12-01T05:00:00+08:00  # scheduled
-diskora jobs list
-diskora jobs cancel <job-id>                                   # before it runs
+diskx images publish steam 2                                 # now
+diskx images publish steam 2 --at 2026-12-01T05:00:00+08:00  # scheduled
+diskx jobs list
+diskx jobs cancel <job-id>                                   # before it runs
 ```
 
 A scheduled promotion is a durable job with a `not_before` time, normalized
@@ -202,9 +202,9 @@ pointer. Other jobs on the image run in the meantime.
 ### Rollback
 
 ```sh
-diskora images rollback steam             # back to the version that was live before this one
-diskora images rollback steam --version 1 # any version that was published before
-diskora images show steam                 # versions, and the publication history
+diskx images rollback steam             # back to the version that was live before this one
+diskx images rollback steam --version 1 # any version that was published before
+diskx images show steam                 # versions, and the publication history
 ```
 
 Every move of the published pointer is recorded in the image's publication
@@ -222,15 +222,15 @@ still references it.
 
 ## Recovery
 
-`diskora storage reconcile` checks game disks against the helper, along with
+`diskx storage reconcile` checks game disks against the helper, along with
 sessions and snapshots. A game disk whose volume vanished, or has a different
 UUID, becomes `unknown`. It is skipped at boot (the system disk still boots)
 until an operator decides:
 
 ```sh
-diskora games recover <game-disk-id> adopt    # record the UUID of the volume carrying its name
-diskora games recover <game-disk-id> forget   # mark it removed; the next boot makes a new one
-diskora storage orphans                       # volumes the catalog does not account for
+diskx games recover <game-disk-id> adopt    # record the UUID of the volume carrying its name
+diskx games recover <game-disk-id> forget   # mark it removed; the next boot makes a new one
+diskx storage orphans                       # volumes the catalog does not account for
 ```
 
 ## Local-OS hybrid mode: evaluation
@@ -238,7 +238,7 @@ diskora storage orphans                       # volumes the catalog does not acc
 Some titles may refuse to run from a network system disk, for example when
 an anti-cheat driver or a launcher rejects the boot volume. **Hybrid mode**
 would boot such a client's own local Windows, and attach only the game disk
-from Diskora over iSCSI.
+from DiskX over iSCSI.
 
 This was evaluated, not built, for 0.5.0:
 
@@ -249,7 +249,7 @@ This was evaluated, not built, for 0.5.0:
   - A way to hand the local OS its per-client initiator name and CHAP secret.
     Today these reach the client only in its boot script. Putting them into a
     local Windows image by hand, as a persistent iSCSI favorite target, would
-    put credentials in a place Diskora cannot rotate.
+    put credentials in a place DiskX cannot rotate.
   - A trigger for "the client logged out", so a disposable game disk can be
     replaced. Without a network boot there is no boot request to hang it on.
 - **Proposed path.** Build hybrid mode with the v0.6.0 Windows agent. The

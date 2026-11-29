@@ -6,7 +6,7 @@
 use std::net::{Ipv4Addr, SocketAddr, SocketAddrV4};
 use std::path::{Path, PathBuf};
 
-use diskora_storage::IqnPrefix;
+use diskx_storage::IqnPrefix;
 use ipnet::Ipv4Net;
 use serde::Deserialize;
 
@@ -27,7 +27,7 @@ pub struct ServerConfig {
     pub boot: BootConfig,
     #[serde(default)]
     pub profiles: ProfilesConfig,
-    /// System-disk storage through `diskora-helper`. Absent: storage
+    /// System-disk storage through `diskx-helper`. Absent: storage
     /// endpoints answer `503 storage_disabled` and no system-disk client
     /// boots.
     pub storage: Option<StorageConfig>,
@@ -109,7 +109,7 @@ pub struct StorageConfig {
     pub helper_socket: PathBuf,
     /// The iSCSI portal clients log in to. Must match the helper's `portal`.
     pub portal: SocketAddrV4,
-    /// Prefix of the initiator names Diskora gives clients:
+    /// Prefix of the initiator names DiskX gives clients:
     /// `<prefix>:client-<mac>`.
     pub initiator_prefix: IqnPrefix,
     /// New allocations (sessions, imports, snapshots) are refused once the
@@ -234,7 +234,7 @@ pub struct SegmentConfig {
     /// For example `enp3s0.20` or `vlan20`.
     pub interface: String,
     /// The 802.1Q VLAN ID this segment is on, for the record and the
-    /// support matrix. Diskora does not create VLAN interfaces.
+    /// support matrix. DiskX does not create VLAN interfaces.
     #[serde(default)]
     pub vlan: Option<u16>,
     pub subnet: Ipv4Net,
@@ -893,7 +893,7 @@ fn default_admin_listen() -> SocketAddr {
 }
 
 fn default_token_file() -> PathBuf {
-    PathBuf::from("/etc/diskora/admin.token")
+    PathBuf::from("/etc/diskx/admin.token")
 }
 
 fn default_boot_http_port() -> u16 {
@@ -901,11 +901,11 @@ fn default_boot_http_port() -> u16 {
 }
 
 fn default_tftp_root() -> PathBuf {
-    PathBuf::from("/var/lib/diskora/tftp")
+    PathBuf::from("/var/lib/diskx/tftp")
 }
 
 fn default_lease_file() -> PathBuf {
-    PathBuf::from("/var/lib/diskora/dnsmasq.leases")
+    PathBuf::from("/var/lib/diskx/dnsmasq.leases")
 }
 
 fn default_bios_bootstrap() -> String {
@@ -917,7 +917,7 @@ fn default_efi_bootstrap() -> String {
 }
 
 fn default_helper_socket() -> PathBuf {
-    PathBuf::from("/run/diskora/helper.sock")
+    PathBuf::from("/run/diskx/helper.sock")
 }
 
 fn default_max_data_percent() -> f64 {

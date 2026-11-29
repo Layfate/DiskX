@@ -1,14 +1,14 @@
 [Unit]
-Description=Diskora client agent (telemetry and authorized reboot/shutdown)
-Documentation=file:///usr/share/doc/diskora/management.md
+Description=DiskX client agent (telemetry and authorized reboot/shutdown)
+Documentation=file:///usr/share/doc/diskx/management.md
 After=network-online.target
 Wants=network-online.target
 # Installed and enabled by the package before it is configured.
-ConditionPathExists=/etc/diskora/agent.toml
+ConditionPathExists=/etc/diskx/agent.toml
 
 [Service]
 Type=exec
-ExecStart=/usr/bin/diskora-agent --config /etc/diskora/agent.toml
+ExecStart=/usr/bin/diskx-agent --config /etc/diskx/agent.toml
 Restart=always
 RestartSec=10s
 # Root only because scheduling a reboot or poweroff needs it; the agent
@@ -25,7 +25,7 @@ RestrictNamespaces=yes
 LockPersonality=yes
 MemoryDenyWriteExecute=yes
 SystemCallArchitectures=native
-ReadOnlyPaths=/etc/diskora
+ReadOnlyPaths=/etc/diskx
 
 [Install]
 WantedBy=multi-user.target

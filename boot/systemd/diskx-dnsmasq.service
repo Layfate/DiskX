@@ -1,18 +1,18 @@
 [Unit]
-Description=Diskora boot-segment dnsmasq (ProxyDHCP/DHCP + TFTP)
-Documentation=file:///usr/share/doc/diskora/network-boot.md
-After=network-online.target diskora-server.service
+Description=DiskX boot-segment dnsmasq (ProxyDHCP/DHCP + TFTP)
+Documentation=file:///usr/share/doc/diskx/network-boot.md
+After=network-online.target diskx-server.service
 Wants=network-online.target
 # A separate instance: the host's own dnsmasq.service and /etc/dnsmasq.d are
 # not read or modified.
-ConditionPathExists=/etc/diskora/dnsmasq.conf
+ConditionPathExists=/etc/diskx/dnsmasq.conf
 
 [Service]
 Type=exec
-ExecStartPre=/usr/sbin/dnsmasq --test --conf-file=/etc/diskora/dnsmasq.conf
-ExecStart=/usr/sbin/dnsmasq --keep-in-foreground --conf-file=/etc/diskora/dnsmasq.conf \
-    --pid-file=/run/diskora-dnsmasq/dnsmasq.pid --user=dnsmasq --group=nogroup --log-facility=-
-RuntimeDirectory=diskora-dnsmasq
+ExecStartPre=/usr/sbin/dnsmasq --test --conf-file=/etc/diskx/dnsmasq.conf
+ExecStart=/usr/sbin/dnsmasq --keep-in-foreground --conf-file=/etc/diskx/dnsmasq.conf \
+    --pid-file=/run/diskx-dnsmasq/dnsmasq.pid --user=dnsmasq --group=nogroup --log-facility=-
+RuntimeDirectory=diskx-dnsmasq
 Restart=on-failure
 RestartSec=2s
 
@@ -36,8 +36,8 @@ LockPersonality=yes
 MemoryDenyWriteExecute=yes
 SystemCallArchitectures=native
 CapabilityBoundingSet=CAP_NET_BIND_SERVICE CAP_NET_ADMIN CAP_NET_RAW CAP_SETUID CAP_SETGID CAP_CHOWN
-ReadOnlyPaths=/etc/diskora /var/lib/diskora/tftp
-ReadWritePaths=/var/lib/diskora
+ReadOnlyPaths=/etc/diskx /var/lib/diskx/tftp
+ReadWritePaths=/var/lib/diskx
 
 [Install]
 WantedBy=multi-user.target

@@ -1,4 +1,4 @@
-/* Diskora dashboard. Indigo/cyan palette; every text/background pair below
+/* DiskX dashboard. Indigo/cyan palette; every text/background pair below
    meets WCAG AA (4.5:1) in both schemes, and focus is always visible. */
 
 :root {
@@ -111,6 +111,9 @@ h1:focus {
 }
 
 .brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
   font-weight: 700;
   font-size: 1.15rem;
   color: var(--primary);

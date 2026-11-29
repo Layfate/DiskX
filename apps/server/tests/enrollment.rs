@@ -2,8 +2,8 @@ mod common;
 
 use axum::http::{Method, StatusCode};
 use common::{admin, call, get, Lab, TOKEN};
-use diskora_server::db::{ClientState, Profile};
-use diskora_server::MacAddress;
+use diskx_server::db::{ClientState, Profile};
+use diskx_server::MacAddress;
 use serde_json::json;
 
 #[tokio::test]
@@ -218,8 +218,8 @@ async fn readiness_reports_catalog_and_boot() {
 
 #[tokio::test]
 async fn readiness_is_unavailable_when_boot_config_fails() {
-    use diskora_server::api::{admin_router, AdminState, BootReadiness};
-    use diskora_server::auth::AdminToken;
+    use diskx_server::api::{admin_router, AdminState, BootReadiness};
+    use diskx_server::auth::AdminToken;
 
     let lab = Lab::new();
     let router = admin_router(AdminState::new(

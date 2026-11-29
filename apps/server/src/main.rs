@@ -2,19 +2,19 @@ use std::path::PathBuf;
 use std::process::ExitCode;
 
 use clap::{Parser, Subcommand};
-use diskora_server::server::{shutdown_signal, BoundServer};
-use diskora_server::ServerConfig;
+use diskx_server::server::{shutdown_signal, BoundServer};
+use diskx_server::ServerConfig;
 use tracing_subscriber::EnvFilter;
 
-/// Diskora control-plane service.
+/// DiskX control-plane service.
 #[derive(Debug, Parser)]
 #[command(version)]
 struct Args {
     /// Path to the server configuration file.
     #[arg(
         long,
-        env = "DISKORA_CONFIG",
-        default_value = "/etc/diskora/diskora.toml"
+        env = "DISKX_CONFIG",
+        default_value = "/etc/diskx/diskx.toml"
     )]
     config: PathBuf,
 
@@ -45,7 +45,7 @@ enum CatalogCommand {
     /// The catalog's schema against this build, and its pre-migration copies.
     Status,
     /// Put a pre-migration copy back in place of the catalog, before
-    /// installing an older Diskora. The service must be stopped. The catalog
+    /// installing an older DiskX. The service must be stopped. The catalog
     /// in place is moved aside, not deleted. Changes made since the upgrade
     /// are not in the copy.
     Rollback {
@@ -64,7 +64,7 @@ async fn main() -> ExitCode {
         .with_writer(std::io::stderr)
         .with_ansi(std::io::IsTerminal::is_terminal(&std::io::stderr()))
         .with_env_filter(
-            EnvFilter::try_from_env("DISKORA_LOG").unwrap_or_else(|_| EnvFilter::new("info")),
+            EnvFilter::try_from_env("DISKX_LOG").unwrap_or_else(|_| EnvFilter::new("info")),
         )
         .init();
 
@@ -81,7 +81,7 @@ async fn main() -> ExitCode {
             tracing::error!("{err}");
             return ExitCode::FAILURE;
         }
-        return match diskora_server::storage::backup::restore_offline(from, &config.catalog.path)
+        return match diskx_server::storage::backup::restore_offline(from, &config.catalog.path)
             .await
         {
             Ok(report) => {
@@ -90,7 +90,7 @@ async fn main() -> ExitCode {
                     serde_json::to_string_pretty(&report).unwrap_or_default()
                 );
                 eprintln!(
-                    "restored the catalog of backup {} ({}). Start diskora-server: job {} \
+                    "restored the catalog of backup {} ({}). Start diskx-server: job {} \
                      re-imports {} image versions. Client sessions, snapshots and game disks \
                      were not in the backup and start fresh.",
                     report.backup_id,
@@ -126,7 +126,7 @@ async fn main() -> ExitCode {
 }
 
 async fn catalog_command(action: &CatalogCommand, config: &ServerConfig) -> ExitCode {
-    use diskora_server::upgrade;
+    use diskx_server::upgrade;
     let path = &config.catalog.path;
     let result = match action {
         CatalogCommand::Status => upgrade::status(path)
@@ -136,7 +136,7 @@ async fn catalog_command(action: &CatalogCommand, config: &ServerConfig) -> Exit
             if !yes {
                 eprintln!(
                     "rollback replaces the catalog with its copy from before the last upgrade; \
-                     changes made since then are left out. Stop diskora-server, then run again \
+                     changes made since then are left out. Stop diskx-server, then run again \
                      with --yes."
                 );
                 return ExitCode::from(2);
@@ -151,7 +151,7 @@ async fn catalog_command(action: &CatalogCommand, config: &ServerConfig) -> Exit
             .is_ok_and(|c| c.is_ok())
             {
                 eprintln!(
-                    "something answers on the admin listener {}: stop diskora-server first",
+                    "something answers on the admin listener {}: stop diskx-server first",
                     config.admin.listen
                 );
                 return ExitCode::FAILURE;

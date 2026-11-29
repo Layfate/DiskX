@@ -13,7 +13,7 @@ toward either. Label them separately in any write-up.
 
 Use disposable lab clients, storage and segments only. Read
 [network-boot.md](network-boot.md) first: this guide assumes its install
-steps are done and that `diskora status` reports ready.
+steps are done and that `diskx status` reports ready.
 
 ## Tools
 
@@ -21,7 +21,7 @@ steps are done and that `diskora status` reports ready.
 | --- | --- |
 | `tests/physical/record.sh` | Per-run evidence. `env` records the server. `boot` captures one cold boot, asks the operator what happened, and checks the capture and the access log. `summary` prints the results table. |
 | `tests/boot/pcap_dhcp.py` | Used by `record.sh`. Checks who issued the lease, the bootstrap/iPXE ordering, and the HTTP fetches. |
-| `tests/iscsi/lio_lab.py` | Creates, inspects and removes disposable LIO targets named `iqn.2026-11.invalid.diskora:lab-<name>`, and renders the iPXE attach and sanboot scripts. |
+| `tests/iscsi/lio_lab.py` | Creates, inspects and removes disposable LIO targets named `iqn.2026-11.invalid.diskx:lab-<name>`, and renders the iPXE attach and sanboot scripts. |
 | `tests/iscsi/rehearse.sh images DIR` | Builds the scratch LUN images for the physical attach check. |
 | `docs/lab/templates/hardware-record.md` | Per-client record. `record.sh env` copies it into the run directory. |
 
@@ -47,7 +47,7 @@ Before each run:
   `ipxe.efi` is not signed for Secure Boot, so UEFI clients need Secure Boot
   off. Signed boot is a v0.7.0 item.
 - Check that the diagnostic kernel can drive the client's display. The payload
-  prints `DISKORA_DIAG_READY` on `tty0`, which is the screen. The Ubuntu generic
+  prints `DISKX_DIAG_READY` on `tty0`, which is the screen. The Ubuntu generic
   kernel has built-in EFI/VGA framebuffer consoles.
 
 **Procedure.** On the lab server, from the repository checkout:
@@ -58,9 +58,9 @@ sudo tests/physical/record.sh env "$RUN"            # then fill in $RUN/hardware
 
 # First boot: discovery. The client gets the exit script and returns to firmware.
 sudo tests/physical/record.sh boot "$RUN" discovery --discovery --mac <mac> --upstream-ip <dhcp-server>
-diskora clients list
-diskora clients enroll <id>
-diskora clients assign <id> linux-diagnostic
+diskx clients list
+diskx clients enroll <id>
+diskx clients assign <id> linux-diagnostic
 
 for n in 1 2 3; do
   sudo tests/physical/record.sh boot "$RUN" cold-$n --mac <mac> --upstream-ip <dhcp-server>
@@ -69,7 +69,7 @@ tests/physical/record.sh summary "$RUN"
 ```
 
 For each `boot`, power the client **fully off**, then on. A warm reboot does
-not count. Press Enter once `DISKORA_DIAG_READY` is on the screen. Attach a
+not count. Press Enter once `DISKX_DIAG_READY` is on the screen. Attach a
 photo of the screen when asked, showing the marker and the hardware facts the
 payload prints after it. In dedicated mode, leave out `--upstream-ip`.
 
@@ -77,9 +77,9 @@ payload prints after it. In dedicated mode, leave out `--upstream-ip`.
 
 | Check | Source |
 | --- | --- |
-| The operator saw `DISKORA_DIAG_READY` | the prompt |
-| Proxy mode: only the upstream server issued a lease, and Diskora assigned no address. Dedicated mode: Diskora issued the lease. iPXE never re-fetched the bootstrap, and the firmware never restarted DHCP after iPXE started. | `pcap_dhcp.py boot --diag` on the capture |
-| The leased address fetched `kernel` and `initrd` with status 200 and the full byte counts | `boot request` lines in the `diskora-server` journal |
+| The operator saw `DISKX_DIAG_READY` | the prompt |
+| Proxy mode: only the upstream server issued a lease, and DiskX assigned no address. Dedicated mode: DiskX issued the lease. iPXE never re-fetched the bootstrap, and the firmware never restarted DHCP after iPXE started. | `pcap_dhcp.py boot --diag` on the capture |
+| The leased address fetched `kernel` and `initrd` with status 200 and the full byte counts | `boot request` lines in the `diskx-server` journal |
 
 **Decision.** A profile qualifies for diagnostic network boot when its three
 cold boots pass. A failed boot is evidence, not a retry: keep it in
@@ -87,7 +87,7 @@ cold boots pass. A failed boot is evidence, not a retry: keep it in
 
 ## Part 2: Windows 11 iSCSI feasibility
 
-This is a manual experiment, not a supported Diskora feature. Diskora's
+This is a manual experiment, not a supported DiskX feature. DiskX's
 service does not manage iSCSI in v0.1.0, and the managed storage helper starts
 in v0.2.0. The kit below only gives the experiment a disposable target with an
 explicit ACL and CHAP, and iPXE scripts that match it.
@@ -110,11 +110,11 @@ embeds the CHAP secret. Serve it only on the boot segment, from a directory
 only root can read, and stop the server afterwards:
 
 ```sh
-sudo install -d -m 0700 /root/diskora-lab-http
-sudo python3 -m http.server 8081 --bind <boot_address> --directory /root/diskora-lab-http
+sudo install -d -m 0700 /root/diskx-lab-http
+sudo python3 -m http.server 8081 --bind <boot_address> --directory /root/diskx-lab-http
 ```
 
-On the client, let firmware PXE load Diskora's iPXE. Press **Ctrl-B** at
+On the client, let firmware PXE load DiskX's iPXE. Press **Ctrl-B** at
 "Press Ctrl-B for the iPXE command line", then enter:
 
 ```
@@ -132,7 +132,7 @@ printf 'lab-win11\n%s\n' "$(head -c 12 /dev/urandom | base64 | tr -dc A-Za-z0-9 
 ```
 
 Pick an initiator IQN for the client, for example
-`iqn.2026-11.invalid.diskora:client-<name>`, and use the same one in every
+`iqn.2026-11.invalid.diskx:client-<name>`, and use the same one in every
 step.
 
 ### Step 1: scratch attach on the physical client
@@ -141,16 +141,16 @@ This confirms DHCP, iPXE, target login and firmware handoff on this hardware
 before Windows is involved.
 
 ```sh
-tests/iscsi/rehearse.sh images /var/lib/diskora/lab-scratch
+tests/iscsi/rehearse.sh images /var/lib/diskx/lab-scratch
 sudo tests/iscsi/lio_lab.py create scratch --portal <boot_address> \
-  --initiator <client-iqn> --file /var/lib/diskora/lab-scratch/uefi.img --size 64M \
+  --initiator <client-iqn> --file /var/lib/diskx/lab-scratch/uefi.img --size 64M \
   --chap-file /root/win11.chap
 sudo tests/iscsi/lio_lab.py ipxe scratch --portal <boot_address> --initiator <client-iqn> \
-  --chap-file /root/win11.chap --mode sanboot | sudo tee /root/diskora-lab-http/scratch.ipxe >/dev/null
+  --chap-file /root/win11.chap --mode sanboot | sudo tee /root/diskx-lab-http/scratch.ipxe >/dev/null
 ```
 
 Chain `scratch.ipxe` on the client. GRUB, loaded from the iSCSI disk, prints
-`DISKORA_SAN_HANDOFF` and then `DISKORA_SAN_READY`, which it reads from a file
+`DISKX_SAN_HANDOFF` and then `DISKX_SAN_READY`, which it reads from a file
 on that disk. While the screen shows them, run
 `sudo tests/iscsi/lio_lab.py sessions scratch` and photograph the screen.
 For a Legacy client, use `legacy.img` with `--size 16M` instead. Its boot
@@ -165,7 +165,7 @@ sudo tests/iscsi/lio_lab.py create win11 --portal <boot_address> --initiator <cl
   --block /dev/<vg>/<disposable-lv> --disposable --chap-file /root/win11.chap
 for mode in attach sanboot; do
   sudo tests/iscsi/lio_lab.py ipxe win11 --portal <boot_address> --initiator <client-iqn> \
-    --chap-file /root/win11.chap --mode $mode | sudo tee /root/diskora-lab-http/win11-$mode.ipxe >/dev/null
+    --chap-file /root/win11.chap --mode $mode | sudo tee /root/diskx-lab-http/win11-$mode.ipxe >/dev/null
 done
 ```
 
@@ -202,7 +202,7 @@ Fill in the Windows section of `hardware.md` and copy the outcome into
 
 ```sh
 sudo tests/iscsi/lio_lab.py destroy win11     # keeps the LV; wipe or remove it yourself
-sudo rm -rf /root/diskora-lab-http /root/win11.chap
+sudo rm -rf /root/diskx-lab-http /root/win11.chap
 ```
 
 `lio_lab.py` never writes the saved LIO configuration, so a lab target also

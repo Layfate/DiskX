@@ -1,10 +1,10 @@
-//! A self-contained Diskora server for dashboard development and browser
+//! A self-contained DiskX server for dashboard development and browser
 //! end-to-end tests. NOT a product binary: storage is the in-memory backend,
 //! everything binds to loopback, and the catalog lives in a temporary
 //! directory that is removed on exit.
 //!
 //! ```text
-//! cargo run -p diskora-server --example devserver -- --ui web/dist
+//! cargo run -p diskx-server --example devserver -- --ui web/dist
 //! ```
 //!
 //! On start it prints one JSON line: the admin URL, the bootstrap token, the
@@ -25,10 +25,10 @@ use axum::http::StatusCode;
 use axum::routing::post;
 use axum::{Json, Router};
 use clap::Parser;
-use diskora_server::server::BoundServer;
-use diskora_server::storage::catalog::Catalog;
-use diskora_server::ServerConfig;
-use diskora_storage::fake::FakeStorage;
+use diskx_server::server::BoundServer;
+use diskx_server::storage::catalog::Catalog;
+use diskx_server::ServerConfig;
+use diskx_storage::fake::FakeStorage;
 use serde::Deserialize;
 use serde_json::json;
 
@@ -57,7 +57,7 @@ const TOKEN: &str = "devserver-bootstrap-token-0123456789abcdef";
 #[derive(Clone)]
 struct Control {
     fake: Arc<FakeStorage>,
-    store: diskora_server::db::ClientStore,
+    store: diskx_server::db::ClientStore,
     sources: PathBuf,
 }
 
@@ -115,7 +115,7 @@ http_port = {boot}
 
 [storage]
 portal = "127.0.0.1:3260"
-initiator_prefix = "iqn.2026-11.invalid.diskora"
+initiator_prefix = "iqn.2026-11.invalid.diskx"
 
 [backup]
 dir = {backups:?}
@@ -142,7 +142,7 @@ allow_plaintext = true
     let server = BoundServer::bind_with_storage(&config, Some(fake.clone()))
         .await
         .expect("devserver binds");
-    let store = diskora_server::db::ClientStore::open(&catalog)
+    let store = diskx_server::db::ClientStore::open(&catalog)
         .await
         .unwrap();
 
@@ -170,7 +170,7 @@ allow_plaintext = true
         })
     );
     server
-        .serve(diskora_server::server::shutdown_signal())
+        .serve(diskx_server::server::shutdown_signal())
         .await
         .unwrap();
     drop(temp);
@@ -185,7 +185,7 @@ async fn initiator(
         "logout" => false,
         _ => return Err((StatusCode::NOT_FOUND, "login or logout".into())),
     };
-    let mac: diskora_server::MacAddress = mac
+    let mac: diskx_server::MacAddress = mac
         .parse()
         .map_err(|_| (StatusCode::BAD_REQUEST, "bad mac".into()))?;
     let clients = c.store.list().await.map_err(internal)?;

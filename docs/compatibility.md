@@ -1,6 +1,6 @@
 # Compatibility and migration policy (from 1.0.0)
 
-Diskora follows [Semantic Versioning](https://semver.org/). From 1.0.0 on,
+DiskX follows [Semantic Versioning](https://semver.org/). From 1.0.0 on,
 this page says what each kind of release may change. Before 1.0.0, any
 release may break anything, and the CHANGELOG says what did.
 
@@ -10,10 +10,10 @@ release may break anything, and the CHANGELOG says what did.
 | --- | --- |
 | Admin API v1 | [api/v1.md](api/v1.md). `tests/api_surface.rs` keeps it equal to the server's route and policy table |
 | Agent API v1 and boot listener v1 | [api/v1.md](api/v1.md#other-stable-interfaces) |
-| Configuration files | `diskora.toml`, `helper.toml`, `agent.toml` (the examples in `config/`) |
+| Configuration files | `diskx.toml`, `helper.toml`, `agent.toml` (the examples in `config/`) |
 | The catalog | `migrations/`, locked by `migrations/CHECKSUMS` |
-| CLI commands, flags and `--json` output | `diskora --help` |
-| Packages | File locations, the `diskora` account, unit names ([upgrade.md](upgrade.md)) |
+| CLI commands, flags and `--json` output | `diskx --help` |
+| Packages | File locations, the `diskx` account, unit names ([upgrade.md](upgrade.md)) |
 
 Not covered: the helper socket protocol (internal; the server and helper
 always come from the same package), log messages, human-readable CLI
@@ -37,7 +37,7 @@ Minor releases are additive:
   deprecated in api/v1.md and the CHANGELOG for at least one minor release.
 - **Configuration.** New keys, always optional, with defaults that keep
   the old behavior. Unknown keys are still rejected, so a configuration
-  written for a newer minor release fails `diskora config check` on an
+  written for a newer minor release fails `diskx config check` on an
   older one instead of being silently ignored. A key is renamed or removed
   only in a major release. Until then, the old name keeps working and
   `config check` warns about it.

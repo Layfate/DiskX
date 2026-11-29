@@ -10,7 +10,7 @@ use sqlx::sqlite::SqliteRow;
 use sqlx::{Row, SqlitePool};
 use uuid::Uuid;
 
-use diskora_storage::{VolumeName, VolumeRef};
+use diskx_storage::{VolumeName, VolumeRef};
 
 use crate::db::{opt_uuid, StoreError, Writeback};
 
@@ -260,8 +260,8 @@ impl Session {
             .map(|uuid| VolumeRef { name, uuid }))
     }
 
-    pub fn target(&self) -> Result<diskora_storage::TargetName, StoreError> {
-        diskora_storage::TargetName::parse(&self.target_name)
+    pub fn target(&self) -> Result<diskx_storage::TargetName, StoreError> {
+        diskx_storage::TargetName::parse(&self.target_name)
             .map_err(|e| StoreError::Corrupt(format!("session {}: {e}", self.id)))
     }
 }

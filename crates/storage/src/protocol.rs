@@ -20,7 +20,7 @@ pub const MAX_LUN: u8 = 7;
 
 /// A volume as the control plane knows it: the name it chose and the LVM
 /// UUID the helper reported at creation. Mutating operations check both, so a
-/// volume that was replaced behind Diskora's back is never touched.
+/// volume that was replaced behind DiskX's back is never touched.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]
 pub struct VolumeRef {
@@ -78,7 +78,7 @@ impl SourceFormat {
 pub enum Request {
     /// Thin pool size and data/metadata usage.
     PoolStatus {},
-    /// Every Diskora-owned volume in the approved pool.
+    /// Every DiskX-owned volume in the approved pool.
     VolumeList {},
     VolumeCreate {
         name: VolumeName,
@@ -159,7 +159,7 @@ pub enum Request {
     TargetSessions {
         name: TargetName,
     },
-    /// Every Diskora-owned export.
+    /// Every DiskX-owned export.
     TargetList {},
     /// The optional read cache in front of the thin pool's data.
     CacheStatus {},

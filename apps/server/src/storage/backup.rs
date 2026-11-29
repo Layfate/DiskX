@@ -1,7 +1,7 @@
 //! Backup sets and offline restore.
 //!
 //! A backup set is a group of files in one directory, all named
-//! `diskora-<UTC stamp>-<id>.*`:
+//! `diskx-<UTC stamp>-<id>.*`:
 //!
 //! - `.catalog.db`: a consistent copy of the catalog (`VACUUM INTO`).
 //! - `.<version id>.raw`: every validated or published image version,
@@ -30,7 +30,7 @@ pub const MANIFEST_FORMAT: u32 = 1;
 #[serde(deny_unknown_fields)]
 pub struct Manifest {
     pub format: u32,
-    pub diskora_version: String,
+    pub diskx_version: String,
     pub backup_id: Uuid,
     pub created_at: String,
     pub prefix: String,
@@ -60,9 +60,9 @@ pub enum RestoreError {
         path: PathBuf,
         source: std::io::Error,
     },
-    #[error("{0} is not a Diskora backup manifest: {1}")]
+    #[error("{0} is not a DiskX backup manifest: {1}")]
     Manifest(PathBuf, String),
-    #[error("manifest format {0} is newer than this Diskora understands ({MANIFEST_FORMAT})")]
+    #[error("manifest format {0} is newer than this DiskX understands ({MANIFEST_FORMAT})")]
     Format(u32),
     #[error("{file}: expected {what} {expected}, found {found}")]
     Mismatch {
@@ -73,7 +73,7 @@ pub enum RestoreError {
     },
     #[error(
         "{0} already exists; restore only into a server without a catalog \
-         (stop diskora-server and move the old catalog away first)"
+         (stop diskx-server and move the old catalog away first)"
     )]
     CatalogExists(PathBuf),
     #[error("cannot write {path}: {source}")]

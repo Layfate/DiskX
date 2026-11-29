@@ -1,0 +1,3 @@
+# The unprivileged DiskX service account (diskx-server). Its group owns
+# the storage helper's socket and may read /etc/diskx.
+u diskx - "DiskX control plane" /var/lib/diskx /usr/sbin/nologin

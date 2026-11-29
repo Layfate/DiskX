@@ -1,6 +1,6 @@
 [package]
-name = "diskora-server"
-description = "Diskora control plane: enrollment, boot policy, and catalog"
+name = "diskx-server"
+description = "DiskX control plane: enrollment, boot policy, and catalog"
 version.workspace = true
 edition.workspace = true
 license.workspace = true
@@ -8,11 +8,11 @@ rust-version.workspace = true
 publish.workspace = true
 
 [lib]
-name = "diskora_server"
+name = "diskx_server"
 path = "src/lib.rs"
 
 [[bin]]
-name = "diskora-server"
+name = "diskx-server"
 path = "src/main.rs"
 
 [dependencies]
@@ -20,7 +20,7 @@ axum.workspace = true
 blake3.workspace = true
 bytes.workspace = true
 clap.workspace = true
-diskora-storage.workspace = true
+diskx-storage.workspace = true
 futures-util.workspace = true
 rcgen.workspace = true
 # Native roots for https alert webhooks; the CLI and agent pin their own.

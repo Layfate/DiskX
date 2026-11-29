@@ -672,7 +672,7 @@ async fn doctor_bundle(State(state): State<AdminState>) -> Response {
     let mut response = Json(crate::doctor::bundle(&state).await).into_response();
     response.headers_mut().insert(
         header::CONTENT_DISPOSITION,
-        HeaderValue::from_static("attachment; filename=\"diskora-doctor.json\""),
+        HeaderValue::from_static("attachment; filename=\"diskx-doctor.json\""),
     );
     response
 }

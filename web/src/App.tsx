@@ -69,8 +69,9 @@ function Shell() {
         Skip to content
       </a>
       <header className="top">
-        <span className="brand" aria-label="Diskora">
-          Diskora
+        <span className="brand" aria-label="DiskX">
+          <img src="./favicon.png" alt="" width="28" height="28" />
+          DiskX
         </span>
         <nav aria-label="Main">
           <ul>
@@ -127,7 +128,7 @@ function SignIn(props: { onSignedIn: (p: Principal) => void; inDesktop: boolean 
   const [busy, setBusy] = useState(false);
   return (
     <main className="signin" id="main">
-      <h1>Sign in to Diskora</h1>
+      <h1>Sign in to DiskX</h1>
       <form
         onSubmit={(e) => {
           e.preventDefault();

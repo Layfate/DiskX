@@ -1,7 +1,7 @@
 # Management: dashboard, desktop app, roles, agents and Doctor (v0.6.0)
 
 This covers the web dashboard, the Tauri desktop app, operator roles, the
-optional client agents and their fleet actions, and Diskora Doctor.
+optional client agents and their fleet actions, and DiskX Doctor.
 
 Status: tested against the in-memory storage backend, and in a browser
 against the `devserver` example. No agent has run on a physical client yet,
@@ -9,21 +9,21 @@ and Wake-on-LAN has not been tried on hardware. See [Evidence](#evidence).
 
 ## Dashboard
 
-`diskora-server` serves the built dashboard at `/ui/` on the admin
+`diskx-server` serves the built dashboard at `/ui/` on the admin
 listener when `admin.ui_dir` points at it:
 
 ```toml
 [admin]
 listen = "127.0.0.1:7480"
-token_file = "/etc/diskora/admin.token"
-ui_dir = "/usr/share/diskora/ui"
+token_file = "/etc/diskx/admin.token"
+ui_dir = "/usr/share/diskx/ui"
 ```
 
 In this release the admin listener is loopback only, so open the dashboard
 on the server itself, or through an SSH tunnel:
 
 ```sh
-ssh -L 7480:127.0.0.1:7480 admin@diskora-server
+ssh -L 7480:127.0.0.1:7480 admin@diskx-server
 # then browse to http://127.0.0.1:7480/ui/
 ```
 
@@ -72,10 +72,10 @@ and reloads what it shows when an event arrives. Each event has the ID
 cd web
 pnpm install --frozen-lockfile
 pnpm build
-cargo run -p diskora-server --example devserver -- --ui web/dist   # from the repo root
+cargo run -p diskx-server --example devserver -- --ui web/dist   # from the repo root
 ```
 
-The `devserver` example is a whole Diskora server on loopback with
+The `devserver` example is a whole DiskX server on loopback with
 in-memory storage and a temporary catalog. It prints its URLs and
 bootstrap token as one JSON line. Its control listener stands in for lab
 hardware: an initiator logging in or out, and writing a RAW source file to
@@ -134,11 +134,11 @@ stores only their SHA-256, and a token is shown once, when it is created or
 rotated. Tokens may expire (`expires_at`), and revocation is final.
 
 ```sh
-diskora operators create alice --role operator --token-out alice.token   # mode 0600, never printed
-diskora operators list
-diskora operators rotate <id> --token-out alice.new.token                # the old token stops at once
-diskora operators revoke <id>
-diskora --token-file alice.token clients list                            # act as alice
+diskx operators create alice --role operator --token-out alice.token   # mode 0600, never printed
+diskx operators list
+diskx operators rotate <id> --token-out alice.new.token                # the old token stops at once
+diskx operators revoke <id>
+diskx --token-file alice.token clients list                            # act as alice
 ```
 
 Jobs and audit entries record the operator's name as the actor. The
@@ -185,23 +185,23 @@ segment. `allow_plaintext = true` must be set explicitly, or the
 configuration is refused.
 
 ```sh
-diskora clients agent-credential <client-id> --out pc-01.token   # admin; replaces any earlier one
-diskora clients revoke-agent <client-id>
-diskora clients action <client-id> reboot|shutdown|wake
-diskora clients actions <client-id>
-diskora fleet
+diskx clients agent-credential <client-id> --out pc-01.token   # admin; replaces any earlier one
+diskx clients revoke-agent <client-id>
+diskx clients action <client-id> reboot|shutdown|wake
+diskx clients actions <client-id>
+diskx fleet
 ```
 
 ### Linux client
 
 ```sh
-install -m 0755 diskora-agent /usr/bin/diskora-agent
-install -d -m 0750 /etc/diskora
-install -m 0600 pc-01.token /etc/diskora/agent.token
-install -m 0644 config/agent.example.toml /etc/diskora/agent.toml   # set server
-diskora-agent --once        # one heartbeat; prints "heartbeat accepted"
-install -m 0644 boot/systemd/diskora-agent.service /etc/systemd/system/
-systemctl enable --now diskora-agent
+install -m 0755 diskx-agent /usr/bin/diskx-agent
+install -d -m 0750 /etc/diskx
+install -m 0600 pc-01.token /etc/diskx/agent.token
+install -m 0644 config/agent.example.toml /etc/diskx/agent.toml   # set server
+diskx-agent --once        # one heartbeat; prints "heartbeat accepted"
+install -m 0644 boot/systemd/diskx-agent.service /etc/systemd/system/
+systemctl enable --now diskx-agent
 ```
 
 ### Windows client
@@ -210,24 +210,24 @@ There is no Windows service wrapper yet. Run the agent at startup as
 SYSTEM with Task Scheduler:
 
 ```bat
-mkdir C:\ProgramData\Diskora
-copy diskora-agent.exe "C:\Program Files\Diskora\diskora-agent.exe"
-copy pc-01.token C:\ProgramData\Diskora\agent.token
-copy agent.example.toml C:\ProgramData\Diskora\agent.toml
-rem edit server, and set token_file = 'C:\ProgramData\Diskora\agent.token'
-icacls C:\ProgramData\Diskora\agent.token /inheritance:r /grant:r SYSTEM:R Administrators:R
-"C:\Program Files\Diskora\diskora-agent.exe" --once
-schtasks /create /tn "Diskora agent" /sc onstart /ru SYSTEM /rl highest ^
-  /tr "\"C:\Program Files\Diskora\diskora-agent.exe\""
+mkdir C:\ProgramData\DiskX
+copy diskx-agent.exe "C:\Program Files\DiskX\diskx-agent.exe"
+copy pc-01.token C:\ProgramData\DiskX\agent.token
+copy agent.example.toml C:\ProgramData\DiskX\agent.toml
+rem edit server, and set token_file = 'C:\ProgramData\DiskX\agent.token'
+icacls C:\ProgramData\DiskX\agent.token /inheritance:r /grant:r SYSTEM:R Administrators:R
+"C:\Program Files\DiskX\diskx-agent.exe" --once
+schtasks /create /tn "DiskX agent" /sc onstart /ru SYSTEM /rl highest ^
+  /tr "\"C:\Program Files\DiskX\diskx-agent.exe\""
 ```
 
 Set `execute = false` in `agent.toml` to roll an agent out for telemetry
 only. It then reports reboot and shutdown as failed with `execution
 disabled`.
 
-## Diskora Doctor
+## DiskX Doctor
 
-`GET /api/v1/doctor` (viewer), `diskora doctor`, and the dashboard's Doctor
+`GET /api/v1/doctor` (viewer), `diskx doctor`, and the dashboard's Doctor
 page all run the same read-only checks. Each check gives a status (`ok`,
 `warn`, `fail` or `skip`), a summary, and, when something is wrong, what to
 do about it:
@@ -240,12 +240,12 @@ do about it:
 | `storage.pool.data`, `storage.pool.metadata` | Usage against `max_*_percent`: warn at 90% of the limit, fail at the limit. |
 | `storage.cache` | An attached read cache is writethrough with no dirty blocks. |
 | `storage.unknown` | Sessions and game disks left in an unknown state. |
-| `storage.orphans` | Diskora-named volumes missing from the catalog. |
+| `storage.orphans` | DiskX-named volumes missing from the catalog. |
 | `jobs.failed`, `jobs.long_running` | Failures in the last day, and jobs running over an hour. |
 | `fleet.agents` | Agents with a credential that have not reported in three intervals. |
 | `access.operators` | Operator tokens that have expired or expire within 7 days. |
 
-`diskora doctor` exits nonzero when any check fails. `diskora doctor --bundle
+`diskx doctor` exits nonzero when any check fails. `diskx doctor --bundle
 out.json` also saves a support bundle, as does the dashboard's download
 button (operator role). The bundle holds the report and the
 configuration's non-secret facts. It also holds clients, fleet runtime,

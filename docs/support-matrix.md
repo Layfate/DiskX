@@ -30,7 +30,7 @@ been recorded. That is the open v0.1.0 gate.
 | ProxyDHCP → `ipxe.efi` → HTTP script | UEFI x86-64 (client-arch 7/9) | VM-tested | OVMF 2024.02, 3/3 cold boots to the diagnostic payload |
 | ProxyDHCP → iPXE NIC ROM → HTTP script | Legacy BIOS with iPXE ROM | VM-tested | SeaBIOS with QEMU's iPXE ROM |
 | ProxyDHCP → `undionly.kpxe` → HTTP script | Legacy BIOS with vendor PXE ROM | experimental | Not exercised in VMs (QEMU's ROM is already iPXE). Needs a physical BIOS client. |
-| Dedicated DHCP, UEFI and Legacy | as above | VM-tested | Isolated segment; leases only from Diskora |
+| Dedicated DHCP, UEFI and Legacy | as above | VM-tested | Isolated segment; leases only from DiskX |
 | Secure Boot: shim → GRUB → signed kernel, diagnostic profile | UEFI x86-64, Secure Boot enforced, Microsoft UEFI CA | VM-tested (dedicated DHCP) | Unsigned iPXE and an unsigned kernel are refused. ProxyDHCP on this path has not been run. |
 | Secure Boot with iPXE (signed, shim-loaded) | UEFI Secure Boot | unsupported (untested) | No signed iPXE in the tested distribution |
 | HTTP boot (UEFI native) | UEFI | unsupported | Not offered |
@@ -42,7 +42,7 @@ been recorded. That is the open v0.1.0 gate.
 | Configuration | Status | Evidence and limits |
 | --- | --- | --- |
 | iPXE `sanboot` of a scratch LUN, Legacy and UEFI | VM-tested | iSCSI rehearsal, with ACL and CHAP refusal |
-| iPXE `sanboot` of a private thin snapshot, from Diskora's own scripts | VM-tested | Storage rehearsal: Legacy 9 s, UEFI 17 s to the marker, still logged in after handoff |
+| iPXE `sanboot` of a private thin snapshot, from DiskX's own scripts | VM-tested | Storage rehearsal: Legacy 9 s, UEFI 17 s to the marker, still logged in after handoff |
 | Linux OS installed on the system disk | experimental | Not booted to an OS yet |
 | Windows 11 on the system disk (iBFT handoff) | experimental | The v0.1.0 Windows feasibility run is outstanding |
 | Game disks as LUNs 1–7 | VM-tested | Seen by a Linux initiator. No Windows client or game tested. |
@@ -53,7 +53,7 @@ been recorded. That is the open v0.1.0 gate.
 | Configuration | Status |
 | --- | --- |
 | One boot segment, ProxyDHCP alongside an existing DHCP server | VM-tested |
-| Competing DHCP on another segment (Diskora silent there) | VM-tested |
+| Competing DHCP on another segment (DiskX silent there) | VM-tested |
 | Dedicated DHCP on an isolated segment | VM-tested |
 | Several boot segments and VLANs | See v0.8.0 below |
 | Wake-on-LAN | experimental (the packet format is unit-tested; no real NIC) |

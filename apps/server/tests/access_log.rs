@@ -7,8 +7,8 @@ mod common;
 use std::sync::Arc;
 
 use common::Lab;
-use diskora_server::boot::{boot_router, BootService, DiagnosticPayload};
-use diskora_server::config::{ArtifactConfig, DiagnosticProfileConfig};
+use diskx_server::boot::{boot_router, BootService, DiagnosticPayload};
+use diskx_server::config::{ArtifactConfig, DiagnosticProfileConfig};
 use sha2::{Digest, Sha256};
 
 const INITRD: &[u8] = b"fake initramfs bytes";

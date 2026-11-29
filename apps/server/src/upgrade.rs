@@ -3,7 +3,7 @@
 //!
 //! [`crate::db::ClientStore::open`] copies a catalog to
 //! `<path>.pre-migration-<schema>` before it applies newer migrations, and
-//! refuses a catalog from a newer Diskora. Rolling back a package is then:
+//! refuses a catalog from a newer DiskX. Rolling back a package is then:
 //! stop the service, run [`rollback`] with the newer build (it knows both
 //! schemas), install the older package, start the service.
 
@@ -25,7 +25,7 @@ pub enum SchemaState {
     Current,
     /// Older; the next start copies it, then migrates it.
     NeedsUpgrade,
-    /// Written by a newer Diskora; this build refuses to open it.
+    /// Written by a newer DiskX; this build refuses to open it.
     Newer,
 }
 

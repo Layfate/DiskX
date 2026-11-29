@@ -8,7 +8,7 @@ use std::fs::{File, OpenOptions};
 use std::io::{Read, Seek, SeekFrom, Write};
 use std::path::{Path, PathBuf};
 
-use diskora_storage::{ImportResult, PartitionLayout, SourceFormat, SyncResult};
+use diskx_storage::{ImportResult, PartitionLayout, SourceFormat, SyncResult};
 use serde::Deserialize;
 
 use crate::args;
@@ -456,7 +456,7 @@ pub fn wim_deploy(
         progress,
     )?;
 
-    let scratch = std::env::temp_dir().join(format!("diskora-wim-{}", std::process::id()));
+    let scratch = std::env::temp_dir().join(format!("diskx-wim-{}", std::process::id()));
     let _ = std::fs::remove_dir_all(&scratch);
     std::fs::create_dir_all(&scratch).map_err(|e| io(&scratch, &e))?;
     let boot = (|| {

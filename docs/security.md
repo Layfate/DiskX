@@ -13,12 +13,12 @@ provider; TLS 1.2 and 1.3):
 ```toml
 [admin]
 listen = "192.168.40.10:7480"     # anywhere but loopback needs [admin.tls]
-token_file = "/etc/diskora/admin.token"
-tls = { cert_file = "/etc/diskora/tls/admin.crt", key_file = "/etc/diskora/tls/admin.key" }
+token_file = "/etc/diskx/admin.token"
+tls = { cert_file = "/etc/diskx/tls/admin.crt", key_file = "/etc/diskx/tls/admin.key" }
 
 [agents]
 listen = "192.168.50.10:7481"
-tls = { cert_file = "/etc/diskora/tls/agents.crt", key_file = "/etc/diskora/tls/agents.key" }
+tls = { cert_file = "/etc/diskx/tls/agents.crt", key_file = "/etc/diskx/tls/agents.key" }
 ```
 
 - The key file must be mode 0600, the same as the token file. Startup
@@ -36,8 +36,8 @@ tls = { cert_file = "/etc/diskora/tls/agents.crt", key_file = "/etc/diskora/tls/
 For a lab, or any site without its own CA:
 
 ```sh
-diskora tls self-signed --cert /etc/diskora/tls/admin.crt --key /etc/diskora/tls/admin.key \
-    --san 192.168.40.10 --san diskora.lan          # 127.0.0.1 is always added
+diskx tls self-signed --cert /etc/diskx/tls/admin.crt --key /etc/diskx/tls/admin.key \
+    --san 192.168.40.10 --san diskx.lan          # 127.0.0.1 is always added
 ```
 
 The CLI trusts exactly the certificate (or CA) in `admin.tls.cert_file`,
@@ -49,9 +49,9 @@ allows plain HTTP only to loopback, so a remote server needs TLS.
 
 | Credential | How to rotate | Effect |
 | --- | --- | --- |
-| Bootstrap token (`admin.token_file`) | `diskora token rotate-bootstrap` writes a new random token atomically (temporary file, fsync, rename, mode 0600). | The server re-reads the file within 5 seconds. The old token stops working. A replacement that fails the strength or permission check is refused, and the old token stays valid. |
-| Operator tokens | `diskora operators rotate <id> --token-out <file>`, or the dashboard's Rotate button. | The old token stops working at once. An optional new `expires_at` can be set. |
-| Agent credentials | `diskora clients agent-credential <id> --out <file>` again. | It replaces the credential. The old token stops working at once. |
+| Bootstrap token (`admin.token_file`) | `diskx token rotate-bootstrap` writes a new random token atomically (temporary file, fsync, rename, mode 0600). | The server re-reads the file within 5 seconds. The old token stops working. A replacement that fails the strength or permission check is refused, and the old token stays valid. |
+| Operator tokens | `diskx operators rotate <id> --token-out <file>`, or the dashboard's Rotate button. | The old token stops working at once. An optional new `expires_at` can be set. |
+| Agent credentials | `diskx clients agent-credential <id> --out <file>` again. | It replaces the credential. The old token stops working at once. |
 | TLS certificates | Replace the PEM files. | Reloaded within 10 seconds. |
 | CHAP secrets | Nothing to do. | A new secret is generated for each storage session. |
 
@@ -83,7 +83,7 @@ distribution's signed chain instead:
 
 ```
 firmware (Microsoft UEFI CA) ─▶ shim (Microsoft-signed) ─▶ GRUB (distribution-signed)
-   ─▶ grub/grub.cfg (TFTP) ─▶ GET /boot/v1/clients/<mac>.grub (Diskora)
+   ─▶ grub/grub.cfg (TFTP) ─▶ GET /boot/v1/clients/<mac>.grub (DiskX)
    ─▶ kernel (distribution-signed; GRUB verifies it through shim) + initramfs
 ```
 
@@ -95,7 +95,7 @@ Set it up:
    `shimx64.efi` and `grubx64.efi`. Shim loads `grubx64.efi` from the same
    TFTP directory.
 2. Set `bootstrap = { efi_x86_64 = "shimx64.efi" }` under `[boot]`.
-3. Render the static GRUB configuration: `diskora boot grub-config >
+3. Render the static GRUB configuration: `diskx boot grub-config >
    <tftp_root>/grub/grub.cfg`. It loads GRUB's `http` module and sources the
    per-client script from the boot listener.
 4. Build the diagnostic payload from a kernel signed by the same vendor as
@@ -125,10 +125,10 @@ enrolled):
 
 1. Unsigned `ipxe.efi` is fetched by the firmware and refused. Nothing
    reaches the boot listener, and no client is cataloged.
-2. Shim, then GRUB, then Diskora's GRUB script. The client is discovered
+2. Shim, then GRUB, then DiskX's GRUB script. The client is discovered
    through the signed chain.
 3. After enrollment, three cold boots of the signed Ubuntu kernel reach
-   `DISKORA_DIAG_READY`.
+   `DISKX_DIAG_READY`.
 4. The same kernel with its signature removed (`sbattach --remove`) is
    fetched, and is not booted.
 
@@ -141,10 +141,10 @@ physical [support matrix](support-matrix.md).
 
 | Unit | Runs as | Confinement |
 | --- | --- | --- |
-| `diskora-server` | `diskora`, no capabilities | `CapabilityBoundingSet=` (empty), `ProtectSystem=strict`, private `/tmp` and devices, kernel and clock protection, `@system-service` syscalls minus `@privileged`, `UMask=0027`, read-only `/etc/diskora` |
-| `diskora-helper` | root, limited capability set | `CapabilityBoundingSet` cut down to device-mapper/configfs administration (`CAP_SYS_ADMIN`, `CAP_SYS_RAWIO`, `CAP_DAC_*`, `CAP_FOWNER`, `CAP_CHOWN`, `CAP_MKNOD`, `CAP_IPC_LOCK`, `CAP_SYS_RESOURCE`). Also `@system-service` syscalls without clock/debug/module/reboot/swap, `AF_UNIX` and `AF_NETLINK` only, and no kernel module loading (the `modprobe` steps run before the sandbox applies, marked `+`). Peer UID checks on its socket, and Diskora-owned objects only. |
-| `diskora-dnsmasq` | root, then `dnsmasq` | Network capabilities and set-UID only, `ProtectSystem=strict`, private devices, read-only TFTP root |
-| `diskora-agent` | root (needed for reboot/poweroff) | No listening socket, `ProtectSystem=strict`, and kernel protection |
+| `diskx-server` | `diskx`, no capabilities | `CapabilityBoundingSet=` (empty), `ProtectSystem=strict`, private `/tmp` and devices, kernel and clock protection, `@system-service` syscalls minus `@privileged`, `UMask=0027`, read-only `/etc/diskx` |
+| `diskx-helper` | root, limited capability set | `CapabilityBoundingSet` cut down to device-mapper/configfs administration (`CAP_SYS_ADMIN`, `CAP_SYS_RAWIO`, `CAP_DAC_*`, `CAP_FOWNER`, `CAP_CHOWN`, `CAP_MKNOD`, `CAP_IPC_LOCK`, `CAP_SYS_RESOURCE`). Also `@system-service` syscalls without clock/debug/module/reboot/swap, `AF_UNIX` and `AF_NETLINK` only, and no kernel module loading (the `modprobe` steps run before the sandbox applies, marked `+`). Peer UID checks on its socket, and DiskX-owned objects only. |
+| `diskx-dnsmasq` | root, then `dnsmasq` | Network capabilities and set-UID only, `ProtectSystem=strict`, private devices, read-only TFTP root |
+| `diskx-agent` | root (needed for reboot/poweroff) | No listening socket, `ProtectSystem=strict`, and kernel protection |
 
 The helper's directives that cannot be used, and why:
 

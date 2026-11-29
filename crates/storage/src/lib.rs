@@ -1,4 +1,4 @@
-//! Diskora storage: the typed protocol between the unprivileged control plane
+//! DiskX storage: the typed protocol between the unprivileged control plane
 //! and the restricted storage helper, a socket client for it, and an
 //! in-memory backend with the same rules for tests.
 

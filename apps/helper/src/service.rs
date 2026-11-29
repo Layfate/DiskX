@@ -9,7 +9,7 @@ use std::collections::HashSet;
 use std::path::PathBuf;
 use std::sync::{Mutex, MutexGuard};
 
-use diskora_storage::{
+use diskx_storage::{
     check_luns, ErrorCode, Reply, Request, TargetName, VolumeInfo, VolumeName, VolumeRef,
 };
 
@@ -111,7 +111,7 @@ impl Service {
         Ok(v)
     }
 
-    fn cache_status(&self) -> HelperResult<diskora_storage::CacheStatus> {
+    fn cache_status(&self) -> HelperResult<diskx_storage::CacheStatus> {
         self.lvm.cache_status(self.config.cache_volume.as_deref())
     }
 
@@ -354,7 +354,7 @@ impl Service {
                         return Err(HelperError::new(
                             ErrorCode::Exists,
                             format!(
-                                "a cache in {} mode is already attached; Diskora only uses writethrough",
+                                "a cache in {} mode is already attached; DiskX only uses writethrough",
                                 status.mode.as_deref().unwrap_or("unknown")
                             ),
                         ));

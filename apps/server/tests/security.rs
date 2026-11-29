@@ -13,11 +13,11 @@ use axum::extract::ConnectInfo;
 use axum::http::{Method, Request, StatusCode};
 use axum::Router;
 use common::{admin, get, Lab, TOKEN};
-use diskora_server::boot::{boot_router, BootService, DiagnosticPayload};
-use diskora_server::config::{ArtifactConfig, DiagnosticProfileConfig};
-use diskora_server::server::BoundServer;
-use diskora_server::tls::{self_signed, ReloadingResolver};
-use diskora_server::{MacAddress, ServerConfig};
+use diskx_server::boot::{boot_router, BootService, DiagnosticPayload};
+use diskx_server::config::{ArtifactConfig, DiagnosticProfileConfig};
+use diskx_server::server::BoundServer;
+use diskx_server::tls::{self_signed, ReloadingResolver};
+use diskx_server::{MacAddress, ServerConfig};
 use http_body_util::BodyExt;
 use sha2::{Digest, Sha256};
 use tower::ServiceExt;
@@ -105,7 +105,7 @@ path = {catalog:?}
 fn remote_admin_needs_tls() {
     let base = |extra: &str| {
         format!(
-            "[admin]\nlisten = \"192.0.2.10:7480\"\n{extra}\n[catalog]\npath = \"/var/lib/diskora/catalog.db\"\n"
+            "[admin]\nlisten = \"192.0.2.10:7480\"\n{extra}\n[catalog]\npath = \"/var/lib/diskx/catalog.db\"\n"
         )
     };
     let err = ServerConfig::from_toml(&base(""))
@@ -114,7 +114,7 @@ fn remote_admin_needs_tls() {
         .unwrap_err();
     assert!(err.to_string().contains("[admin.tls]"), "{err}");
     ServerConfig::from_toml(&base(
-        "tls = { cert_file = \"/etc/diskora/tls/admin.crt\", key_file = \"/etc/diskora/tls/admin.key\" }",
+        "tls = { cert_file = \"/etc/diskx/tls/admin.crt\", key_file = \"/etc/diskx/tls/admin.key\" }",
     ))
     .unwrap()
     .validate()
@@ -125,7 +125,7 @@ fn remote_admin_needs_tls() {
 fn agents_need_tls_or_an_explicit_plaintext_opt_in() {
     let with = |agents: &str| {
         ServerConfig::from_toml(&format!(
-            "[catalog]\npath = \"/var/lib/diskora/catalog.db\"\n[agents]\nlisten = \"192.0.2.10:7481\"\n{agents}\n"
+            "[catalog]\npath = \"/var/lib/diskx/catalog.db\"\n[agents]\nlisten = \"192.0.2.10:7481\"\n{agents}\n"
         ))
         .unwrap()
         .validate()
@@ -265,7 +265,7 @@ async fn boot_requests_are_rate_limited_per_address() {
     let lab = Lab::new();
     let store = lab.store().await;
     let router =
-        diskora_server::boot::limited(boot_router(Arc::new(BootService::new(store, BASE, None))));
+        diskx_server::boot::limited(boot_router(Arc::new(BootService::new(store, BASE, None))));
     let mut limited = 0;
     for i in 0..60 {
         let status = from(
@@ -341,7 +341,7 @@ async fn grub_path_boots_only_the_diagnostic_profile() {
     let id = store.list().await.unwrap()[0].id;
     store.enroll(id).await.unwrap();
     store
-        .assign(id, diskora_server::db::Profile::LinuxDiagnostic)
+        .assign(id, diskx_server::db::Profile::LinuxDiagnostic)
         .await
         .unwrap();
     let script = get(&router, &format!("/boot/v1/clients/{mac}.grub"), None)
@@ -370,7 +370,7 @@ fn grub_cfg_hands_over_to_the_boot_listener() {
     let config = ServerConfig::from_toml(
         r#"
 [catalog]
-path = "/var/lib/diskora/catalog.db"
+path = "/var/lib/diskx/catalog.db"
 [boot]
 mode = "proxy"
 interface = "enp3s0"
@@ -383,7 +383,7 @@ initrd = { path = "/i", sha256 = "0000000000000000000000000000000000000000000000
     )
     .unwrap();
     let boot = config.enabled_boot().unwrap().unwrap();
-    let cfg = diskora_server::boot::grub_cfg(&boot);
+    let cfg = diskx_server::boot::grub_cfg(&boot);
     assert!(cfg.contains("insmod http"));
     assert!(
         cfg.contains("source (http,192.168.50.10:8080)/boot/v1/clients/${net_default_mac}.grub")

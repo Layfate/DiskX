@@ -81,7 +81,7 @@ impl FakeStorage {
                     ..CacheStatus::default()
                 },
             }),
-            iqn_prefix: IqnPrefix::parse("iqn.2026-11.invalid.diskora").expect("valid"),
+            iqn_prefix: IqnPrefix::parse("iqn.2026-11.invalid.diskx").expect("valid"),
             portal: "192.0.2.10:3260".to_owned(),
             pool_size: Self::POOL_SIZE,
         }
@@ -642,7 +642,7 @@ mod tests {
         assert!(err.is(ErrorCode::OwnershipMismatch));
 
         let t = TargetName::parse("dsk-s-1").unwrap();
-        let iqn = Iqn::parse("iqn.2026-11.invalid.diskora:client-1").unwrap();
+        let iqn = Iqn::parse("iqn.2026-11.invalid.diskx:client-1").unwrap();
         let chap = ChapCredentials::new("u", "abcdefghijklmn").unwrap();
         c.target_ensure(&t, &snap.reference(), &iqn, &chap, &[])
             .await
@@ -671,7 +671,7 @@ mod tests {
         let game = c.volume_create(&vol("dsk-g-1"), 4096).await.unwrap();
         let other = c.volume_create(&vol("dsk-g-2"), 4096).await.unwrap();
         let t = TargetName::parse("dsk-c-1").unwrap();
-        let iqn = Iqn::parse("iqn.2026-11.invalid.diskora:client-1").unwrap();
+        let iqn = Iqn::parse("iqn.2026-11.invalid.diskx:client-1").unwrap();
         let chap = ChapCredentials::new("u", "abcdefghijklmn").unwrap();
         let at = |lun: u8, v: &VolumeInfo| LunMapping {
             lun,

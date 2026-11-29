@@ -21,7 +21,7 @@ use sqlx::sqlite::SqliteRow;
 use sqlx::Row;
 use uuid::Uuid;
 
-use diskora_storage::{ErrorCode, LunMapping, TargetName, VolumeInfo, VolumeName, VolumeRef};
+use diskx_storage::{ErrorCode, LunMapping, TargetName, VolumeInfo, VolumeName, VolumeRef};
 
 use super::catalog::{
     game_disk_volume_name, opt_uuid_col, uuid_col, Catalog, ImageKind, Session, SessionState, NOW,
@@ -511,13 +511,13 @@ impl StorageService {
         &self,
         session: &Session,
         games: &[ExportedGame],
-    ) -> OpResult<diskora_storage::TargetInfo> {
+    ) -> OpResult<diskx_storage::TargetInfo> {
         let volume = session
             .volume_ref()?
             .ok_or_else(|| OpError::state("session volume identity is not recorded"))?;
-        let initiator = diskora_storage::Iqn::parse(&session.initiator_iqn)
+        let initiator = diskx_storage::Iqn::parse(&session.initiator_iqn)
             .map_err(|e| OpError::new("catalog_unavailable", e.to_string()))?;
-        let chap = diskora_storage::ChapCredentials::new(
+        let chap = diskx_storage::ChapCredentials::new(
             session.chap_user.clone(),
             session.chap_secret.clone(),
         )

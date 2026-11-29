@@ -1,12 +1,12 @@
 #!/usr/bin/env python3
-"""Disposable LIO iSCSI targets for Diskora lab experiments (Task 5).
+"""Disposable LIO iSCSI targets for DiskX lab experiments (Task 5).
 
 Not the v0.2.0 storage helper: a lab tool for the Windows 11 iSCSI
 feasibility run and its VM rehearsal. It only creates, inspects and removes
 objects it names itself:
 
-  target IQN   iqn.2026-11.invalid.diskora:lab-<name>
-  backstore    diskora-lab-<name>
+  target IQN   iqn.2026-11.invalid.diskx:lab-<name>
+  backstore    diskx-lab-<name>
 
 (".invalid" is a reserved TLD, so the IQN cannot collide with a real naming
 authority.) Nothing is written to the saved LIO configuration, so a reboot
@@ -40,8 +40,8 @@ import re
 import stat
 import sys
 
-IQN_PREFIX = "iqn.2026-11.invalid.diskora:lab-"
-BACKSTORE_PREFIX = "diskora-lab-"
+IQN_PREFIX = "iqn.2026-11.invalid.diskx:lab-"
+BACKSTORE_PREFIX = "diskx-lab-"
 NAME_RE = re.compile(r"^[a-z0-9][a-z0-9-]{0,31}$")
 IQN_RE = re.compile(r"^iqn\.\d{4}-\d{2}\.[a-z0-9.-]+(:[^\s]+)?$")
 SIZE_RE = re.compile(r"^(\d+)([KMGT]?)$")
@@ -244,7 +244,7 @@ def ipxe_script(name, portal, initiator, chap, mode):
     uri = f"iscsi:{ip}::{'' if port == 3260 else port}::{target_iqn(name)}"
     lines = [
         "#!ipxe",
-        f"# Diskora lab iSCSI {mode} script for {target_iqn(name)}",
+        f"# DiskX lab iSCSI {mode} script for {target_iqn(name)}",
         "dhcp || goto failed",
         f"set initiator-iqn {initiator}",
     ]
@@ -254,20 +254,20 @@ def ipxe_script(name, portal, initiator, chap, mode):
         # Attach, describe via iBFT, then hand over to the next boot device
         # (e.g. Windows Setup media) with the disk still registered as 0x80.
         lines += [
-            f"echo Diskora lab: attaching {uri}",
+            f"echo DiskX lab: attaching {uri}",
             f"sanhook --drive 0x80 {uri} || goto failed",
-            "echo Diskora lab: attached as drive 0x80; exiting to the next boot device",
+            "echo DiskX lab: attached as drive 0x80; exiting to the next boot device",
             "set keep-san 1",
             "exit",
         ]
     else:
         lines += [
-            f"echo Diskora lab: sanboot {uri}",
+            f"echo DiskX lab: sanboot {uri}",
             f"sanboot --keep {uri} || goto failed",
         ]
     lines += [
         ":failed",
-        "echo Diskora lab: iSCSI step failed",
+        "echo DiskX lab: iSCSI step failed",
         "shell",
     ]
     return "\n".join(lines) + "\n"

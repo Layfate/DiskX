@@ -1,4 +1,4 @@
-//! Diskora client agent.
+//! DiskX client agent.
 //!
 //! Runs on a client OS (Windows or Linux), holds a credential for exactly
 //! one enrolled client, and talks only to the server's agent listener. Each

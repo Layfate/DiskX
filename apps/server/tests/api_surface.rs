@@ -9,7 +9,7 @@ use std::collections::BTreeSet;
 
 use axum::http::{Method, StatusCode};
 use common::{admin, call, Lab, TOKEN};
-use diskora_server::access::POLICY;
+use diskx_server::access::POLICY;
 
 fn documented() -> BTreeSet<(String, String, String)> {
     let doc = std::fs::read_to_string(concat!(env!("CARGO_MANIFEST_DIR"), "/../../docs/api/v1.md"))

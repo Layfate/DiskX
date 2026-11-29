@@ -15,13 +15,13 @@ def cycle(n, rss=20000, fds=40, ok=True, pool=3.0, lvs=7, targets=0, uefi=17, le
         "cycle": n,
         "t": n * 60.0,
         "ok": ok,
-        "failures": [] if ok else ["uefi: no DISKORA_SAN_READY"],
+        "failures": [] if ok else ["uefi: no DISKX_SAN_READY"],
         "boot_seconds": {"uefi": uefi if ok else None, "legacy": legacy},
         "server": {"rss_kb": rss, "fds": fds, "cpu_ticks": n * 10},
         "helper": {"rss_kb": 9000, "fds": 12, "cpu_ticks": n * 3},
         "pool": {"data_percent": pool, "metadata_percent": 10.0},
         "catalog_bytes": 400000,
-        "diskora_lvs": lvs,
+        "diskx_lvs": lvs,
         "lio_targets": targets,
     }
 

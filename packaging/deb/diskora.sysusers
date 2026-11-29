@@ -1,3 +1,0 @@
-# The unprivileged Diskora service account (diskora-server). Its group owns
-# the storage helper's socket and may read /etc/diskora.
-u diskora - "Diskora control plane" /var/lib/diskora /usr/sbin/nologin

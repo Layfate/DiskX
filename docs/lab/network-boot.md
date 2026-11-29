@@ -1,6 +1,6 @@
 # Network boot lab guide (v0.1.0)
 
-This guide sets up Diskora's diagnostic network boot on a lab segment, shows
+This guide sets up DiskX's diagnostic network boot on a lab segment, shows
 where to capture packets and what each capture should contain, and removes
 the setup again. It applies to **lab systems only**. Use a segment you are
 approved to run boot services on.
@@ -9,16 +9,16 @@ approved to run boot services on.
 
 ```
 native firmware PXE ──DHCP──▶ upstream DHCP server        (address; proxy mode)
-        │           ◀─────── Diskora dnsmasq              (ProxyDHCP: boot info only)
+        │           ◀─────── DiskX dnsmasq              (ProxyDHCP: boot info only)
         ├─TFTP─▶ ipxe.efi (UEFI) | undionly.kpxe (BIOS)   (from boot.tftp_root)
         ▼
-iPXE  ──DHCP (option 175, user class "iPXE")──▶ Diskora dnsmasq
+iPXE  ──DHCP (option 175, user class "iPXE")──▶ DiskX dnsmasq
         │           ◀── http://<boot_address>:8080/boot/v1/entry.ipxe
         ├─HTTP─▶ /boot/v1/entry.ipxe ─chain─▶ /boot/v1/clients/<mac>.ipxe
         │         unknown / unassigned ⇒ "exit" (back to firmware)
         │         enrolled + linux-diagnostic ⇒ kernel + initrd
         ▼
-Linux diagnostic initramfs ─▶ prints DISKORA_DIAG_READY on every console
+Linux diagnostic initramfs ─▶ prints DISKX_DIAG_READY on every console
 ```
 
 **Loop guard.** iPXE always sends option 175. Every bootstrap rule in the
@@ -45,7 +45,7 @@ answer a client or impersonate one. In v0.1.0:
 - Artifacts are fetched over plain HTTP and are not signed. Keep the boot
   segment isolated. Signed boot (iPXE code signing or Secure Boot) is a
   v0.7.0 item.
-- dnsmasq runs as its own instance from `/etc/diskora/dnsmasq.conf`, bound
+- dnsmasq runs as its own instance from `/etc/diskx/dnsmasq.conf`, bound
   to one interface, with DNS disabled (`port=0`) and TFTP restricted to
   `boot.tftp_root`.
 
@@ -53,22 +53,22 @@ answer a client or impersonate one. In v0.1.0:
 
 ```sh
 sudo apt-get install --no-install-recommends dnsmasq-base ipxe
-sudo useradd --system --home /var/lib/diskora --shell /usr/sbin/nologin diskora
+sudo useradd --system --home /var/lib/diskx --shell /usr/sbin/nologin diskx
 sudo useradd --system --no-create-home --shell /usr/sbin/nologin dnsmasq 2>/dev/null || true
-sudo install -m 0755 target/release/diskora target/release/diskora-server /usr/bin/
-sudo install -d -m 0755 /etc/diskora /var/lib/diskora/tftp /var/lib/diskora/payloads
-sudo install -m 0644 /usr/lib/ipxe/undionly.kpxe /usr/lib/ipxe/ipxe.efi /var/lib/diskora/tftp/
-head -c 32 /dev/urandom | base64 | sudo install -m 0600 -o diskora /dev/stdin /etc/diskora/admin.token
-sudo install -m 0644 config/diskora.example.toml /etc/diskora/diskora.toml
+sudo install -m 0755 target/release/diskx target/release/diskx-server /usr/bin/
+sudo install -d -m 0755 /etc/diskx /var/lib/diskx/tftp /var/lib/diskx/payloads
+sudo install -m 0644 /usr/lib/ipxe/undionly.kpxe /usr/lib/ipxe/ipxe.efi /var/lib/diskx/tftp/
+head -c 32 /dev/urandom | base64 | sudo install -m 0600 -o diskx /dev/stdin /etc/diskx/admin.token
+sudo install -m 0644 config/diskx.example.toml /etc/diskx/diskx.toml
 ```
 
 Build the payload and paste the printed `[profiles.linux-diagnostic]` block
-into `/etc/diskora/diskora.toml`:
+into `/etc/diskx/diskx.toml`:
 
 ```sh
 sudo install -m 0644 /boot/vmlinuz-$(uname -r) /tmp/vmlinuz
 KERNEL=/tmp/vmlinuz boot/diagnostic/build.sh /tmp/diag
-sudo install -m 0644 /tmp/diag/vmlinuz /tmp/diag/initrd /var/lib/diskora/payloads/
+sudo install -m 0644 /tmp/diag/vmlinuz /tmp/diag/initrd /var/lib/diskx/payloads/
 ```
 
 Next, set `[boot]` to `mode = "proxy"` and fill in `interface`, `subnet` and
@@ -76,21 +76,21 @@ Next, set `[boot]` to `mode = "proxy"` and fill in `interface`, `subnet` and
 Then validate, render, and start the services:
 
 ```sh
-diskora config check --config /etc/diskora/diskora.toml
-diskora boot dnsmasq-config --config /etc/diskora/diskora.toml | sudo tee /etc/diskora/dnsmasq.conf
-sudo dnsmasq --test --conf-file=/etc/diskora/dnsmasq.conf      # "syntax check OK."
-sudo install -m 0644 boot/systemd/diskora-*.service /etc/systemd/system/
+diskx config check --config /etc/diskx/diskx.toml
+diskx boot dnsmasq-config --config /etc/diskx/diskx.toml | sudo tee /etc/diskx/dnsmasq.conf
+sudo dnsmasq --test --conf-file=/etc/diskx/dnsmasq.conf      # "syntax check OK."
+sudo install -m 0644 boot/systemd/diskx-*.service /etc/systemd/system/
 sudo systemctl daemon-reload
-sudo systemctl enable --now diskora-server diskora-dnsmasq
-diskora status
+sudo systemctl enable --now diskx-server diskx-dnsmasq
+diskx status
 ```
 
 Boot a client, then enroll and assign it:
 
 ```sh
-diskora clients list
-diskora clients enroll <id>
-diskora clients assign <id> linux-diagnostic
+diskx clients list
+diskx clients enroll <id>
+diskx clients assign <id> linux-diagnostic
 ```
 
 ## Diagnostics: capture points and expected responses
@@ -101,19 +101,19 @@ Capture on the server's boot interface:
 sudo tcpdump -ni <boot-if> -w boot.pcap 'udp port 67 or udp port 68 or udp port 4011 or udp port 69 or tcp port 8080'
 python3 tests/boot/pcap_dhcp.py summary boot.pcap
 python3 tests/boot/pcap_dhcp.py boot boot.pcap --mode proxy --diag \
-    --diskora-ip <boot_address> --upstream-ip <dhcp-server> --client-mac <mac>
+    --diskx-ip <boot_address> --upstream-ip <dhcp-server> --client-mac <mac>
 ```
 
 | Stage | Expected on the wire |
 | --- | --- |
 | Firmware DISCOVER | Client broadcast with vendor class `PXEClient:Arch:<n>` and option 93. No option 175. |
-| Address | **Proxy mode:** an OFFER/ACK from the upstream server with `yiaddr` set. Diskora's replies (UDP 67/4011) always have `yiaddr 0.0.0.0`. **Dedicated mode:** Diskora issues the ACK, inside `lease_range`. |
+| Address | **Proxy mode:** an OFFER/ACK from the upstream server with `yiaddr` set. DiskX's replies (UDP 67/4011) always have `yiaddr 0.0.0.0`. **Dedicated mode:** DiskX issues the ACK, inside `lease_range`. |
 | Bootstrap | One TFTP RRQ for `ipxe.efi` or `undionly.kpxe`. UEFI firmware often sends a `tsize` probe first, so two RRQs is normal. |
-| iPXE DHCP | Requests carry option 175 and user class `iPXE`. Diskora's reply names `…/boot/v1/entry.ipxe`. There are no further TFTP RRQs. |
+| iPXE DHCP | Requests carry option 175 and user class `iPXE`. DiskX's reply names `…/boot/v1/entry.ipxe`. There are no further TFTP RRQs. |
 | HTTP | `GET /boot/v1/entry.ipxe`, then `/boot/v1/clients/<mac>.ipxe`. An assigned client then fetches `/artifacts/linux-diagnostic/kernel` and `initrd`. |
-| Ready | `DISKORA_DIAG_READY` on the client console. |
+| Ready | `DISKX_DIAG_READY` on the client console. |
 
-A segment Diskora does not serve should show **no** UDP 67/4011/69 or TCP 8080
+A segment DiskX does not serve should show **no** UDP 67/4011/69 or TCP 8080
 traffic from the server. Check that with:
 
 ```sh
@@ -122,21 +122,21 @@ python3 tests/boot/pcap_dhcp.py silent other.pcap --ip <server-ip-on-that-segmen
 
 Logs to check:
 
-- `journalctl -u diskora-dnsmasq`: with `log-dhcp`, each request is logged with its tags (`ipxe`, `bios`, `efi64`).
-- `journalctl -u diskora-server`: each script decision is logged per client ID and MAC.
+- `journalctl -u diskx-dnsmasq`: with `log-dhcp`, each request is logged with its tags (`ipxe`, `bios`, `efi64`).
+- `journalctl -u diskx-server`: each script decision is logged per client ID and MAC.
 
 ## Uninstall
 
-This stops the services and removes only what Diskora installed. The catalog,
-payloads and token stay under `/var/lib/diskora` and `/etc/diskora/admin.token`.
+This stops the services and removes only what DiskX installed. The catalog,
+payloads and token stay under `/var/lib/diskx` and `/etc/diskx/admin.token`.
 
 ```sh
-sudo systemctl disable --now diskora-dnsmasq diskora-server
-sudo rm -f /etc/systemd/system/diskora-dnsmasq.service /etc/systemd/system/diskora-server.service
+sudo systemctl disable --now diskx-dnsmasq diskx-server
+sudo rm -f /etc/systemd/system/diskx-dnsmasq.service /etc/systemd/system/diskx-server.service
 sudo systemctl daemon-reload
-sudo rm -f /etc/diskora/dnsmasq.conf /usr/bin/diskora /usr/bin/diskora-server
+sudo rm -f /etc/diskx/dnsmasq.conf /usr/bin/diskx /usr/bin/diskx-server
 # Operator data, removed only on purpose:
-#   /etc/diskora/diskora.toml /etc/diskora/admin.token /var/lib/diskora
+#   /etc/diskx/diskx.toml /etc/diskx/admin.token /var/lib/diskx
 ```
 
 ## Automated harness

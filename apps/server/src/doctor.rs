@@ -1,4 +1,4 @@
-//! Diskora Doctor: read-only checks of the running service, each with a
+//! DiskX Doctor: read-only checks of the running service, each with a
 //! status and, when something is wrong, what to do about it.
 //!
 //! Nothing here changes state. A check that cannot run (storage disabled,
@@ -122,7 +122,7 @@ fn boot(state: &AdminState) -> Check {
             Status::Fail,
             format!("boot is enabled but not serving: {reason}"),
         )
-        .remedy("fix the boot configuration or artifact checksums, then restart diskora-server"),
+        .remedy("fix the boot configuration or artifact checksums, then restart diskx-server"),
     }
 }
 
@@ -144,7 +144,7 @@ async fn storage(state: &AdminState) -> Vec<Check> {
                     format!("the storage helper did not answer: {err}"),
                 )
                 .remedy(
-                    "check `systemctl status diskora-helper` and that the server's UID is in \
+                    "check `systemctl status diskx-helper` and that the server's UID is in \
                      the helper's allowed_uids",
                 ),
             );
@@ -219,7 +219,7 @@ async fn storage(state: &AdminState) -> Vec<Check> {
                         Status::Fail,
                         format!("read cache is attached in mode {mode:?} with {dirty} dirty blocks; only writethrough with none is supported"),
                     )
-                    .remedy("detach the cache with `diskora storage cache detach` and inspect the LVM cache"),
+                    .remedy("detach the cache with `diskx storage cache detach` and inspect the LVM cache"),
                 );
             } else {
                 checks.push(Check::new(
@@ -258,7 +258,7 @@ async fn storage(state: &AdminState) -> Vec<Check> {
                 Status::Warn,
                 format!("{s} sessions and {g} game disks are in an unknown state and left in place"),
             )
-            .remedy("inspect them, then `diskora storage recover <id> adopt|forget` or `diskora games recover`"),
+            .remedy("inspect them, then `diskx storage recover <id> adopt|forget` or `diskx games recover`"),
         ),
         (Err(err), _) | (_, Err(err)) => checks.push(Check::new(
             "storage.unknown",
@@ -271,14 +271,14 @@ async fn storage(state: &AdminState) -> Vec<Check> {
         Ok(orphans) if orphans.is_empty() => checks.push(Check::new(
             "storage.orphans",
             Status::Ok,
-            "every Diskora volume in the pool is in the catalog",
+            "every DiskX volume in the pool is in the catalog",
         )),
         Ok(orphans) => checks.push(
             Check::new(
                 "storage.orphans",
                 Status::Warn,
                 format!(
-                    "{} Diskora-named volumes are not in the catalog: {}",
+                    "{} DiskX-named volumes are not in the catalog: {}",
                     orphans.len(),
                     orphans
                         .iter()
@@ -289,7 +289,7 @@ async fn storage(state: &AdminState) -> Vec<Check> {
                 ),
             )
             .remedy(
-                "run `diskora storage reconcile`; volumes it cannot place stay for manual review",
+                "run `diskx storage reconcile`; volumes it cannot place stay for manual review",
             ),
         ),
         Err(err) => checks.push(Check::new(
@@ -325,7 +325,7 @@ async fn jobs(state: &AdminState) -> Vec<Check> {
             Status::Warn,
             format!("{n} jobs failed in the last 24 hours"),
         )
-        .remedy("read their error codes with `diskora jobs list` and the audit trail of each correlation ID"),
+        .remedy("read their error codes with `diskx jobs list` and the audit trail of each correlation ID"),
         Err(err) => Check::new("jobs.failed", Status::Fail, format!("cannot read jobs: {err}")),
     });
     checks.push(match long {
@@ -418,7 +418,7 @@ async fn operators(state: &AdminState) -> Check {
                 names.join(", ")
             ),
         )
-        .remedy("rotate them with `diskora operators rotate <id>`"),
+        .remedy("rotate them with `diskx operators rotate <id>`"),
         Err(err) => Check::new(
             "access.operators",
             Status::Fail,
@@ -443,13 +443,13 @@ async fn backup(state: &AdminState) -> Check {
             format!("cannot read backups: {err}"),
         ),
         Ok(None) => Check::new("backup.age", Status::Warn, "no backup has been taken yet")
-            .remedy("run `diskora backups create`, and schedule it (for example a systemd timer)"),
+            .remedy("run `diskx backups create`, and schedule it (for example a systemd timer)"),
         Ok(Some(age)) if age > limit => Check::new(
             "backup.age",
             Status::Warn,
             format!("the newest backup is {age:.0} hours old, over the {limit:.0}-hour limit"),
         )
-        .remedy("run `diskora backups create`; check the job's error if a scheduled run failed"),
+        .remedy("run `diskx backups create`; check the job's error if a scheduled run failed"),
         Ok(Some(age)) => Check::new(
             "backup.age",
             Status::Ok,

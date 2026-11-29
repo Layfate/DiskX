@@ -2,7 +2,7 @@
 import { defineConfig } from "vite";
 import react from "@vitejs/plugin-react";
 
-// `base: "./"` with hash routing works both at /ui/ on diskora-server and
+// `base: "./"` with hash routing works both at /ui/ on diskx-server and
 // inside the Tauri desktop app.
 export default defineConfig({
   base: "./",

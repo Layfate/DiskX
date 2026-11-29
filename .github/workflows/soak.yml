@@ -46,7 +46,7 @@ jobs:
         run: |
           case "$MINUTES" in ''|*[!0-9]*) echo "minutes must be a number" >&2; exit 2 ;; esac
           [ "$MINUTES" -le 300 ] || { echo "at most 300 minutes on a hosted runner" >&2; exit 2; }
-          sudo env EVIDENCE_DIR="$PWD/evidence/soak" DISKORA_BIN_DIR="$PWD/target/release" \
+          sudo env EVIDENCE_DIR="$PWD/evidence/soak" DISKX_BIN_DIR="$PWD/target/release" \
             SOAK_MINUTES="$MINUTES" tests/storage/rehearse.sh
       - name: Show results
         if: always()

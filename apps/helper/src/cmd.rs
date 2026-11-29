@@ -112,7 +112,7 @@ fn tempfile_path(program: &str) -> std::path::PathBuf {
     let mut bytes = [0u8; 8];
     let _ = getrandom::getrandom(&mut bytes);
     let suffix: String = bytes.iter().map(|b| format!("{b:02x}")).collect();
-    std::env::temp_dir().join(format!("diskora-helper-{program}-{suffix}.log"))
+    std::env::temp_dir().join(format!("diskx-helper-{program}-{suffix}.log"))
 }
 
 /// `&OsStr` views of mixed string and path arguments.

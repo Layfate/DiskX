@@ -1,5 +1,5 @@
 #!/bin/busybox sh
-# Diskora linux-diagnostic /init.
+# DiskX linux-diagnostic /init.
 #
 # Mounts the pseudo-filesystems, prints the ready marker that the boot
 # harness and physical runs look for, then reports basic hardware facts and
@@ -23,10 +23,10 @@ emit() {
     done < /proc/consoles
 }
 
-emit "DISKORA_DIAG_READY"
+emit "DISKX_DIAG_READY"
 
 {
-    echo "--- diskora diagnostic ---"
+    echo "--- diskx diagnostic ---"
     echo "kernel:  $(uname -r) $(uname -m)"
     echo "cmdline: $(cat /proc/cmdline)"
     if [ -d /sys/firmware/efi ]; then echo "firmware: UEFI"; else echo "firmware: BIOS/legacy"; fi

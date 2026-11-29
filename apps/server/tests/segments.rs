@@ -4,12 +4,12 @@
 mod common;
 
 use common::Lab;
-use diskora_server::server::BoundServer;
-use diskora_server::ServerConfig;
+use diskx_server::server::BoundServer;
+use diskx_server::ServerConfig;
 
 const PRIMARY: &str = r#"
 [catalog]
-path = "/var/lib/diskora/catalog.db"
+path = "/var/lib/diskx/catalog.db"
 [boot]
 mode = "proxy"
 interface = "enp3s0"
@@ -179,7 +179,7 @@ initrd = {{ path = {i:?}, sha256 = "{is}" }}
     );
     // The catalog is shared: a client discovered on one segment is known on the other.
     get(addrs[1], "/boot/v1/clients/52:54:00:00:08:01.ipxe").await;
-    let store = diskora_server::db::ClientStore::open(&lab.catalog())
+    let store = diskx_server::db::ClientStore::open(&lab.catalog())
         .await
         .unwrap();
     assert_eq!(store.count().await.unwrap(), 1);

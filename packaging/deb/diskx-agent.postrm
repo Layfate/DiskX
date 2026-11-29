@@ -1,0 +1,17 @@
+#!/bin/sh
+# Purge keeps /etc/diskx/agent.toml and the agent token: they hold the
+# client's credential, which the operator revokes on the server.
+set -e
+case "$1" in
+    remove)
+        if [ -d /run/systemd/system ]; then
+            systemctl --system daemon-reload > /dev/null || true
+        fi
+        deb-systemd-helper mask diskx-agent.service > /dev/null || true
+        ;;
+    purge)
+        deb-systemd-helper purge diskx-agent.service > /dev/null || true
+        deb-systemd-helper unmask diskx-agent.service > /dev/null || true
+        ;;
+esac
+exit 0

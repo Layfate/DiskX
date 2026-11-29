@@ -5,10 +5,10 @@ use std::sync::Arc;
 use axum::http::StatusCode;
 use axum::Router;
 use common::{get, Lab, TOKEN};
-use diskora_server::boot::{boot_router, BootError, BootService, DiagnosticPayload};
-use diskora_server::config::{ArtifactConfig, DiagnosticProfileConfig};
-use diskora_server::db::{ClientState, ClientStore, Profile};
-use diskora_server::MacAddress;
+use diskx_server::boot::{boot_router, BootError, BootService, DiagnosticPayload};
+use diskx_server::config::{ArtifactConfig, DiagnosticProfileConfig};
+use diskx_server::db::{ClientState, ClientStore, Profile};
+use diskx_server::MacAddress;
 use sha2::{Digest, Sha256};
 
 const BASE: &str = "http://192.168.50.10:8080";

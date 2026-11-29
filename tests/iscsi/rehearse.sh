@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Diskora iSCSI sanboot rehearsal (implementation plan, Task 5 preparation).
+# DiskX iSCSI sanboot rehearsal (implementation plan, Task 5 preparation).
 #
 #   sudo tests/iscsi/rehearse.sh
 #   tests/iscsi/rehearse.sh images DIR   only build the scratch LUN images
@@ -19,11 +19,11 @@
 #
 # Scenarios, each a cold VM boot with a fixed MAC (denials run first):
 #   legacy    SeaBIOS + QEMU's iPXE NIC ROM -> sanboot -> MBR boot sector
-#             (tests/iscsi/mkscratch.py) prints DISKORA_SAN_HANDOFF, reads
-#             LBA 1 over INT 13h and prints the DISKORA_SAN_READY stored there.
+#             (tests/iscsi/mkscratch.py) prints DISKX_SAN_HANDOFF, reads
+#             LBA 1 over INT 13h and prints the DISKX_SAN_READY stored there.
 #   uefi      OVMF native PXE -> TFTP ipxe.efi -> iPXE -> sanboot -> GRUB
-#             from the LUN's ESP prints DISKORA_SAN_HANDOFF, then cats
-#             DISKORA_SAN_READY from a file on that ESP.
+#             from the LUN's ESP prints DISKX_SAN_HANDOFF, then cats
+#             DISKX_SAN_READY from a file on that ESP.
 #   acl-deny  a client whose initiator IQN is not in the ACL: no handoff and
 #             no session.
 #   chap-deny the right initiator IQN with a wrong CHAP secret: same.
@@ -48,7 +48,7 @@ HOST_IF=dsk-san0
 SRV=192.168.80.1
 PORTAL=$SRV:3260
 HTTP_PORT=8081
-IQN_CLIENT=iqn.2026-11.invalid.diskora:client
+IQN_CLIENT=iqn.2026-11.invalid.diskx:client
 TARGETS=(rehearse-legacy rehearse-uefi)
 
 declare -A PID=()
@@ -189,24 +189,24 @@ build_uefi_image() {
     # that to serial in VMs, and on a physical client it is the screen. (Adding
     # GRUB's own serial terminal interleaves every character twice.)
     cat > "$W/grub.cfg" <<'EOF'
-echo DISKORA_SAN_HANDOFF
-if search --no-floppy --file --set=esp /diskora-marker.txt; then
-    cat ($esp)/diskora-marker.txt
+echo DISKX_SAN_HANDOFF
+if search --no-floppy --file --set=esp /diskx-marker.txt; then
+    cat ($esp)/diskx-marker.txt
 else
-    echo DISKORA_SAN_READ_FAILED
+    echo DISKX_SAN_READ_FAILED
 fi
 sleep 3600
 EOF
     grub-mkstandalone -O x86_64-efi --locales= --themes= --fonts= \
         --modules="part_gpt fat search search_fs_file cat echo sleep" \
         -o "$W/BOOTX64.EFI" "boot/grub/grub.cfg=$W/grub.cfg"
-    printf 'DISKORA_SAN_READY\n' > "$W/diskora-marker.txt"
+    printf 'DISKX_SAN_READY\n' > "$W/diskx-marker.txt"
 
     truncate -s 40M "$W/esp.img"
     mkfs.vfat -n DSKESP "$W/esp.img" >/dev/null
     mmd -i "$W/esp.img" ::/EFI ::/EFI/BOOT
     mcopy -i "$W/esp.img" "$W/BOOTX64.EFI" ::/EFI/BOOT/BOOTX64.EFI
-    mcopy -i "$W/esp.img" "$W/diskora-marker.txt" ::/diskora-marker.txt
+    mcopy -i "$W/esp.img" "$W/diskx-marker.txt" ::/diskx-marker.txt
 
     truncate -s 64M "$W/uefi.img"
     printf 'label: gpt\nstart=2048, size=%d, type=U, name="ESP"\n' $((40 * 2048)) \
@@ -343,13 +343,13 @@ scenario_boot() { # firmware target mac
     local fw=$1 target=$2 mac=$3 console="$EVIDENCE/$1.console.log"
     log "=== $fw sanboot from $target (client $mac, accel $ACCEL)"
     vm_start "$fw" "$fw" "$mac" "$console"
-    if ! wait_for "$BOOT_TIMEOUT" grep -q DISKORA_SAN_READY "$console"; then
+    if ! wait_for "$BOOT_TIMEOUT" grep -q DISKX_SAN_READY "$console"; then
         vm_stop "$fw"
-        grep -q DISKORA_SAN_READ_FAILED "$console" && die "$fw: post-handoff read failed"
-        die "$fw: no DISKORA_SAN_READY within ${BOOT_TIMEOUT}s"
+        grep -q DISKX_SAN_READ_FAILED "$console" && die "$fw: post-handoff read failed"
+        die "$fw: no DISKX_SAN_READY within ${BOOT_TIMEOUT}s"
     fi
     local secs=$((SECONDS - VM_STARTED_AT))
-    grep -q DISKORA_SAN_HANDOFF "$console" || die "$fw: ready marker without handoff marker"
+    grep -q DISKX_SAN_HANDOFF "$console" || die "$fw: ready marker without handoff marker"
     # Storage must still be attached while the handed-off code runs.
     sleep 5
     logged_in "$target" "$IQN_CLIENT-$fw" || die "$fw: initiator not logged in after handoff"
@@ -365,11 +365,11 @@ scenario_deny() { # name target mac initiator script-tag
     local deadline=$((SECONDS + DENY_WINDOW)) seen=0
     while [ "$SECONDS" -lt "$deadline" ]; do
         if logged_in "$target" "$initiator"; then seen=1; fi
-        grep -q DISKORA_SAN_HANDOFF "$console" && break
+        grep -q DISKX_SAN_HANDOFF "$console" && break
         sleep 2
     done
     vm_stop "$name"
-    grep -q DISKORA_SAN_HANDOFF "$console" && die "$name: disk was handed off"
+    grep -q DISKX_SAN_HANDOFF "$console" && die "$name: disk was handed off"
     # The client must have asked: its script was fetched.
     grep -q "GET /$tag.ipxe" "$EVIDENCE/http.log" \
         || die "$name: client never fetched its iPXE script"
@@ -383,7 +383,7 @@ main() {
         mkdir -p "$W"
         build_legacy_image
         build_uefi_image
-        rm -f "$W/esp.img" "$W/grub.cfg" "$W/BOOTX64.EFI" "$W/diskora-marker.txt"
+        rm -f "$W/esp.img" "$W/grub.cfg" "$W/BOOTX64.EFI" "$W/diskx-marker.txt"
         (cd "$W" && sha256sum legacy.img uefi.img)
         W=""
         return
@@ -394,7 +394,7 @@ main() {
     trap cleanup EXIT
     trap 'log "error: line $LINENO: $BASH_COMMAND"' ERR
     preflight
-    W=$(mktemp -d /tmp/diskora-iscsi.XXXXXX)
+    W=$(mktemp -d /tmp/diskx-iscsi.XXXXXX)
     build_legacy_image
     build_uefi_image
     record_environment

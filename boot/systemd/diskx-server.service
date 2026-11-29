@@ -1,10 +1,10 @@
 [Unit]
-Description=Diskora control plane (catalog, admin API, boot listener)
-Documentation=file:///usr/share/doc/diskora/network-boot.md
-After=network-online.target diskora-helper.service
+Description=DiskX control plane (catalog, admin API, boot listener)
+Documentation=file:///usr/share/doc/diskx/network-boot.md
+After=network-online.target diskx-helper.service
 Wants=network-online.target
 # Only with [storage] configured; ignored when the helper unit is absent.
-Wants=diskora-helper.service
+Wants=diskx-helper.service
 
 [Service]
 # READY=1 once every listener is bound, so `systemctl start` and package
@@ -12,14 +12,14 @@ Wants=diskora-helper.service
 Type=notify
 NotifyAccess=main
 TimeoutStartSec=90s
-User=diskora
-Group=diskora
-ExecStartPre=/usr/bin/diskora config check --config /etc/diskora/diskora.toml
-ExecStart=/usr/bin/diskora-server --config /etc/diskora/diskora.toml
+User=diskx
+Group=diskx
+ExecStartPre=/usr/bin/diskx config check --config /etc/diskx/diskx.toml
+ExecStart=/usr/bin/diskx-server --config /etc/diskx/diskx.toml
 Restart=on-failure
 RestartSec=2s
 
-StateDirectory=diskora
+StateDirectory=diskx
 StateDirectoryMode=0750
 NoNewPrivileges=yes
 ProtectSystem=strict
@@ -46,7 +46,7 @@ SystemCallErrorNumber=EPERM
 CapabilityBoundingSet=
 AmbientCapabilities=
 UMask=0027
-ReadOnlyPaths=/etc/diskora
+ReadOnlyPaths=/etc/diskx
 
 [Install]
 WantedBy=multi-user.target

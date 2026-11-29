@@ -8,7 +8,7 @@ writing.
 
 | Item | Value |
 | --- | --- |
-| Diskora version (package and commit) | |
+| DiskX version (package and commit) | |
 | Server: distribution, kernel, CPU, RAM | |
 | Storage: devices, pool size, cache device | |
 | Network: NICs, link speed, switch, mode (proxy / dedicated), VLANs | |
@@ -27,7 +27,7 @@ games or applications), and how many boots happened in total.
 
 | Measure | Value | How measured |
 | --- | --- | --- |
-| Boots attempted / succeeded | | access log, `diskora jobs`, site notes |
+| Boots attempted / succeeded | | access log, `diskx jobs`, site notes |
 | Firmware-to-ready time, median and p95 | | |
 | Simultaneous power-on: clients, all ready within | | |
 | Lost or corrupted writes | | |

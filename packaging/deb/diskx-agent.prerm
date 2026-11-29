@@ -1,6 +1,6 @@
 #!/bin/sh
 set -e
 if [ "$1" = remove ] && [ -d /run/systemd/system ]; then
-    deb-systemd-invoke stop diskora-agent.service > /dev/null || true
+    deb-systemd-invoke stop diskx-agent.service > /dev/null || true
 fi
 exit 0

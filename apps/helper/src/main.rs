@@ -1,9 +1,9 @@
-//! `diskora-helper`: the only Diskora process that runs as root.
+//! `diskx-helper`: the only DiskX process that runs as root.
 //!
 //! It accepts a closed set of typed requests on a local socket from allowed
-//! peer UIDs, and acts only on Diskora-owned thin volumes in one approved pool
-//! and Diskora-owned LIO exports on one approved portal. See
-//! `diskora_storage::protocol` for the operations.
+//! peer UIDs, and acts only on DiskX-owned thin volumes in one approved pool
+//! and DiskX-owned LIO exports on one approved portal. See
+//! `diskx_storage::protocol` for the operations.
 
 // Off Linux the helper only validates its configuration.
 #![cfg_attr(not(unix), allow(dead_code))]
@@ -26,12 +26,12 @@ use clap::Parser;
 use tracing_subscriber::EnvFilter;
 
 #[derive(Debug, Parser)]
-#[command(version, about = "Diskora restricted storage helper")]
+#[command(version, about = "DiskX restricted storage helper")]
 struct Args {
     #[arg(
         long,
-        env = "DISKORA_HELPER_CONFIG",
-        default_value = "/etc/diskora/helper.toml"
+        env = "DISKX_HELPER_CONFIG",
+        default_value = "/etc/diskx/helper.toml"
     )]
     config: PathBuf,
     /// Validate the configuration and probe LVM and configfs, then exit.
@@ -45,7 +45,7 @@ async fn main() -> ExitCode {
         .with_writer(std::io::stderr)
         .with_ansi(std::io::IsTerminal::is_terminal(&std::io::stderr()))
         .with_env_filter(
-            EnvFilter::try_from_env("DISKORA_LOG").unwrap_or_else(|_| EnvFilter::new("info")),
+            EnvFilter::try_from_env("DISKX_LOG").unwrap_or_else(|_| EnvFilter::new("info")),
         )
         .init();
     let args = Args::parse();
@@ -92,6 +92,6 @@ async fn run(service: std::sync::Arc<service::Service>) -> ExitCode {
 
 #[cfg(not(unix))]
 async fn run(_service: std::sync::Arc<service::Service>) -> ExitCode {
-    tracing::error!("diskora-helper needs Linux (LVM and LIO)");
+    tracing::error!("diskx-helper needs Linux (LVM and LIO)");
     ExitCode::FAILURE
 }

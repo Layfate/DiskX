@@ -114,7 +114,7 @@ test.describe("dashboard", () => {
     await expect(page.getByRole("list", { name: "Checks" }).getByText("storage.helper")).toBeVisible();
     const download = page.waitForEvent("download");
     await page.getByRole("button", { name: "Download support bundle" }).click();
-    expect((await download).suggestedFilename()).toBe("diskora-doctor.json");
+    expect((await download).suggestedFilename()).toBe("diskx-doctor.json");
     await axe(page, "doctor");
 
     // Shut it down through its agent, then reset its storage.
@@ -259,7 +259,7 @@ test.describe("dashboard", () => {
     await expect(page.getByText("No backups yet.")).toBeVisible();
     await axe(page, "backups");
     await page.getByRole("button", { name: "Create backup now" }).click();
-    await expect(page.getByRole("row", { name: /diskora-\d{8}T\d{6}Z/ })).toBeVisible();
+    await expect(page.getByRole("row", { name: /diskx-\d{8}T\d{6}Z/ })).toBeVisible();
     // Doctor now sees a recent backup.
     await nav(page, "Doctor").click();
     await expect(page.getByRole("list", { name: "Checks" }).getByText(/newest backup is/)).toBeVisible();

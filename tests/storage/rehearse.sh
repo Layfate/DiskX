@@ -1,9 +1,9 @@
 #!/usr/bin/env bash
-# Diskora system-disk rehearsal: diskora-server and diskora-helper against a
+# DiskX system-disk rehearsal: diskx-server and diskx-helper against a
 # real LVM thin pool and LIO, with VM clients booting through the server's
 # own sanboot scripts.
 #
-#   sudo DISKORA_BIN_DIR=target/release tests/storage/rehearse.sh
+#   sudo DISKX_BIN_DIR=target/release tests/storage/rehearse.sh
 #
 # Everything is disposable: the thin pool lives on a loop device backed by a
 # sparse file, the network is a namespace, and cleanup removes all of it.
@@ -20,7 +20,7 @@
 #   images     RAW import + publish; bases are read-only, tagged, and equal to
 #              their sources byte for byte
 #   legacy     SeaBIOS client, persistent: sanboot from its private volume,
-#              DISKORA_SAN_READY, still logged in after the handoff
+#              DISKX_SAN_READY, still logged in after the handoff
 #   detach     reset refused while logged in (volume and export kept), then
 #              accepted once the session is gone (volume and export removed)
 #   uefi       OVMF client, persistent: same boot check
@@ -53,7 +53,7 @@
 #              SIGKILL mid-import: the published pointer is unchanged, the
 #              draft is retired, and reconciliation removes its volume
 #   backup     a backup set (catalog + every bootable version) is written; the
-#              pool's Diskora volumes, the exports and the catalog are then
+#              pool's DiskX volumes, the exports and the catalog are then
 #              removed, a tampered copy of the set is refused, the set is
 #              restored offline, the restore job re-imports the bases (equal
 #              to their sources), and a restored client boots
@@ -82,13 +82,13 @@
 # usage, volumes and exports into soak.jsonl; tests/soak/summarize.py
 # decides the result.
 #
-# Inputs (environment): DISKORA_BIN_DIR (default target/release), IPXE_DIR,
+# Inputs (environment): DISKX_BIN_DIR (default target/release), IPXE_DIR,
 # OVMF_CODE, OVMF_VARS, EVIDENCE_DIR, SOAK_MINUTES.
 
 set -Eeuo pipefail
 
 REPO=$(cd "$(dirname "$0")/../.." && pwd)
-BIN=${DISKORA_BIN_DIR:-$REPO/target/release}
+BIN=${DISKX_BIN_DIR:-$REPO/target/release}
 IPXE_DIR=${IPXE_DIR:-/usr/lib/ipxe}
 OVMF_CODE=${OVMF_CODE:-/usr/share/OVMF/OVMF_CODE_4M.fd}
 OVMF_VARS=${OVMF_VARS:-/usr/share/OVMF/OVMF_VARS_4M.fd}
@@ -103,7 +103,7 @@ ADMIN=127.0.0.1:7481
 VG=dskrh
 PV_DM=dskrh-pv
 PV_SECTORS=0
-PREFIX=iqn.2026-11.invalid.diskora
+PREFIX=iqn.2026-11.invalid.diskx
 SVC=dsk-rehearse
 IFACE=dsk-host
 MAC_LEGACY=52:54:00:d5:03:01
@@ -169,7 +169,7 @@ wait_for() { # timeout-seconds cmd...
 
 # The operator CLI, as root (it reads the token file; the server runs as $SVC).
 dsk() {
-    "$BIN/diskora" --config "$W/diskora.toml" "$@"
+    "$BIN/diskx" --config "$W/diskx.toml" "$@"
 }
 
 # Evaluates a Python expression over JSON on stdin, bound to `d`.
@@ -272,7 +272,7 @@ preflight() {
         command -v "$tool" >/dev/null || die "missing tool: $tool"
     done
     local f
-    for f in "$BIN/diskora" "$BIN/diskora-server" "$BIN/diskora-helper" \
+    for f in "$BIN/diskx" "$BIN/diskx-server" "$BIN/diskx-helper" \
         "$IPXE_DIR/ipxe.efi" "$OVMF_CODE" "$OVMF_VARS"; do
         [ -f "$f" ] || die "missing file: $f"
     done
@@ -310,9 +310,9 @@ record_environment() {
         for m in target_core_mod target_core_iblock iscsi_target_mod dm_thin_pool; do
             echo "$m $(modinfo -F version "$m" 2>/dev/null) $(modinfo -n "$m" 2>/dev/null)"
         done
-        echo "--- diskora"
-        "$BIN/diskora" --version
-        sha256sum "$BIN/diskora" "$BIN/diskora-server" "$BIN/diskora-helper"
+        echo "--- diskx"
+        "$BIN/diskx" --version
+        sha256sum "$BIN/diskx" "$BIN/diskx-server" "$BIN/diskx-helper"
         echo "--- sources"
         sha256sum "$W/import/legacy.img" "$W/import/uefi.img"
     } > "$EVIDENCE/environment.txt" 2>&1
@@ -404,7 +404,7 @@ import_dirs = ["$W/import", "$W/backup"]
 export_dirs = ["$W/export", "$W/backup"]
 cache_volume = "nvme"
 EOF
-    cat > "$W/diskora.toml" <<EOF
+    cat > "$W/diskx.toml" <<EOF
 [admin]
 listen = "$ADMIN"
 token_file = "$W/admin.token"
@@ -447,17 +447,17 @@ build_service() {
     chown "$SVC:$SVC" "$W/admin.token"
     chmod 0600 "$W/admin.token"
     write_configs 85
-    "$BIN/diskora-helper" --config "$W/helper.toml" --check > "$EVIDENCE/helper-check.txt" 2>&1 \
-        || die "diskora-helper --check failed: $(cat "$EVIDENCE/helper-check.txt")"
+    "$BIN/diskx-helper" --config "$W/helper.toml" --check > "$EVIDENCE/helper-check.txt" 2>&1 \
+        || die "diskx-helper --check failed: $(cat "$EVIDENCE/helper-check.txt")"
     start_helper
     start_server
 }
 
-# The hardening directives of boot/systemd/diskora-helper.service, as
+# The hardening directives of boot/systemd/diskx-helper.service, as
 # systemd-run properties. PrivateTmp and ProtectHome are left out: the lab
 # keeps its files under /tmp and its binaries under the checkout.
 helper_sandbox_props() {
-    local unit="$REPO/boot/systemd/diskora-helper.service" in_service=false line key
+    local unit="$REPO/boot/systemd/diskx-helper.service" in_service=false line key
     while IFS= read -r line; do
         case "$line" in
             '[Service]') in_service=true; continue ;;
@@ -482,10 +482,10 @@ start_helper() {
         printf '%s\n' "${props[@]}" | grep -v '^-p$' > "$EVIDENCE/helper-sandbox.txt"
         systemctl reset-failed dsk-helper.service 2>/dev/null || true
         start_bg helper "$EVIDENCE/helper.log" systemd-run --unit=dsk-helper --quiet --pipe --wait \
-            --collect "${props[@]}" "$BIN/diskora-helper" --config "$W/helper.toml"
+            --collect "${props[@]}" "$BIN/diskx-helper" --config "$W/helper.toml"
         HELPER_SANDBOXED=1
     else
-        start_bg helper "$EVIDENCE/helper.log" "$BIN/diskora-helper" --config "$W/helper.toml"
+        start_bg helper "$EVIDENCE/helper.log" "$BIN/diskx-helper" --config "$W/helper.toml"
         HELPER_SANDBOXED=0
     fi
     wait_for 15 test -S "$W/run/helper.sock" || die "helper socket did not appear: $(tail -n 5 "$EVIDENCE/helper.log")"
@@ -502,8 +502,8 @@ stop_helper() { # [signal]
 
 start_server() {
     start_bg server "$EVIDENCE/server.log" setpriv --reuid "$SVC_UID" --regid "$SVC_GID" --clear-groups \
-        env DISKORA_LOG=info "$BIN/diskora-server" --config "$W/diskora.toml"
-    wait_for 30 dsk status || die "diskora-server did not become ready: $(tail -n 5 "$EVIDENCE/server.log")"
+        env DISKX_LOG=info "$BIN/diskx-server" --config "$W/diskx.toml"
+    wait_for 30 dsk status || die "diskx-server did not become ready: $(tail -n 5 "$EVIDENCE/server.log")"
 }
 
 # ---------------------------------------------------------------- VMs
@@ -625,7 +625,7 @@ scenario_images() {
         attr=$(lvm lvs --noheadings -o lv_attr "$VG/$vol" | tr -d ' ')
         tags=$(lvm lvs --noheadings -o lv_tags "$VG/$vol" | tr -d ' ')
         [ "${attr:1:1}" = r ] || die "$image base $vol is not read-only ($attr)"
-        [ "$tags" = diskora ] || die "$image base $vol is not tagged diskora ($tags)"
+        [ "$tags" = diskx ] || die "$image base $vol is not tagged diskx ($tags)"
         cmp -n "$(stat -c %s "$W/import/$image.img")" "/dev/$VG/$vol" "$W/import/$image.img" \
             || die "$image base differs from its source"
         result images "$image" passed "{\"volume\":\"$vol\",\"attr\":\"$attr\"}"
@@ -636,12 +636,12 @@ scenario_images() {
 boot_check() { # scenario firmware mac client-id
     local scenario=$1 fw=$2 mac=$3 id=$4 console="$EVIDENCE/$1.console.log"
     vm_start "$scenario" "$fw" "$mac" "$console"
-    if ! wait_for "$BOOT_TIMEOUT" grep -q DISKORA_SAN_READY "$console"; then
+    if ! wait_for "$BOOT_TIMEOUT" grep -q DISKX_SAN_READY "$console"; then
         vm_stop "$scenario"
-        die "$scenario: no DISKORA_SAN_READY within ${BOOT_TIMEOUT}s"
+        die "$scenario: no DISKX_SAN_READY within ${BOOT_TIMEOUT}s"
     fi
     BOOT_SECONDS=$((SECONDS - VM_STARTED_AT))
-    grep -q DISKORA_SAN_HANDOFF "$console" || die "$scenario: ready marker without handoff marker"
+    grep -q DISKX_SAN_HANDOFF "$console" || die "$scenario: ready marker without handoff marker"
     sleep 5
     logged_in "$id" || die "$scenario: client not logged in after the handoff"
 }
@@ -763,10 +763,10 @@ scenario_write_and_snapshot() {
     host_login "$MAC_HOST"
     session=$(session_field "$id" "d['session']['id']")
     vol=$(session_field "$id" "d['session']['volume_name']")
-    write_marker "$H_DEV" DISKORA_GUEST_WRITE_1
+    write_marker "$H_DEV" DISKX_GUEST_WRITE_1
     blockdev --flushbufs "$H_DEV"
     host_logout
-    [ "$(read_marker "/dev/$VG/$vol")" = DISKORA_GUEST_WRITE_1 ] || die "the write is not on $vol"
+    [ "$(read_marker "/dev/$VG/$vol")" = DISKX_GUEST_WRITE_1 ] || die "the write is not on $vol"
     base_vol=$(version_field legacy 1 "v['volume_name']")
     cmp -n "$(stat -c %s "$W/import/legacy.img")" "/dev/$VG/$base_vol" "$W/import/legacy.img" \
         || die "the base changed after a client write"
@@ -775,18 +775,18 @@ scenario_write_and_snapshot() {
     # Next boot of a persistent client: same session, same data.
     host_login "$MAC_HOST"
     [ "$(session_field "$id" "d['session']['id']")" = "$session" ] || die "persistent session replaced"
-    [ "$(read_marker "$H_DEV")" = DISKORA_GUEST_WRITE_1 ] || die "the write did not survive a reboot"
+    [ "$(read_marker "$H_DEV")" = DISKX_GUEST_WRITE_1 ] || die "the write did not survive a reboot"
     result write survives-reboot passed
 
     dsk --json clients snapshot "$id" --keep --label rehearsal > "$EVIDENCE/snapshot.json" \
         || die "snapshot failed"
     snap=$(jget "d['result']['snapshot_id']" < "$EVIDENCE/snapshot.json")
-    write_marker "$H_DEV" DISKORA_GUEST_WRITE_2
+    write_marker "$H_DEV" DISKX_GUEST_WRITE_2
     host_logout
     dsk clients restore "$id" "$snap" > "$EVIDENCE/restore.txt" || die "restore failed: $(cat "$EVIDENCE/restore.txt")"
     lv_exists "$vol" && die "restore left the replaced volume"
     host_login "$MAC_HOST"
-    [ "$(read_marker "$H_DEV")" = DISKORA_GUEST_WRITE_1 ] || die "restore did not bring back the snapshot's data"
+    [ "$(read_marker "$H_DEV")" = DISKX_GUEST_WRITE_1 ] || die "restore did not bring back the snapshot's data"
     host_logout
     cmp -n "$(stat -c %s "$W/import/legacy.img")" "/dev/$VG/$base_vol" "$W/import/legacy.img" \
         || die "the base changed after snapshot and restore"
@@ -830,7 +830,7 @@ scenario_cache_detach() {
     lvm lvs "$VG/nvme" > /dev/null 2>&1 || die "detach removed the cache volume"
     local vol
     vol=$(session_field "$HOST_ID" "d['session']['volume_name']")
-    [ "$(read_marker "/dev/$VG/$vol")" = DISKORA_GUEST_WRITE_1 ] || die "data written under the cache is not on the pool"
+    [ "$(read_marker "/dev/$VG/$vol")" = DISKX_GUEST_WRITE_1 ] || die "data written under the cache is not on the pool"
     result cache detached-data-on-pool passed "{\"segtypes\":\"$(pool_data_segtype)\"}"
 }
 
@@ -892,7 +892,7 @@ scenario_games() {
     local g disk_a session_a
     g=$(host_lun 1)
     cmp -n 32M "$g" "$W/import/game-v1.img" || die "A's LUN 1 differs from the game base"
-    write_marker "$g" DISKORA_GAME_WRITE_A
+    write_marker "$g" DISKX_GAME_WRITE_A
     blockdev --flushbufs "$g"
     disk_a=$(game_disk_field "$a" "d['disks'][0]['volume_name']")
     session_a=$(session_field "$a" "d['session']['volume_name']")
@@ -900,7 +900,7 @@ scenario_games() {
     host_logout
     [ -d "/sys/kernel/config/target/iscsi/$PREFIX:$session_a/tpgt_1/lun/lun_1" ] \
         || die "the export of A has no lun_1"
-    [ "$(read_marker "/dev/$VG/$disk_a")" = DISKORA_GAME_WRITE_A ] || die "A's write is not on its game disk"
+    [ "$(read_marker "/dev/$VG/$disk_a")" = DISKX_GAME_WRITE_A ] || die "A's write is not on its game disk"
     cmp -n 32M "/dev/$VG/$base1" "$W/import/game-v1.img" || die "the game base changed after A's write"
     result games lun1-private-write passed "{\"game_disk\":\"$disk_a\"}"
 
@@ -997,7 +997,7 @@ scenario_storm() {
         [ "$booting" -gt "$peak" ] && peak=$booting
         ready=0
         for i in 0 1 2; do
-            if grep -q DISKORA_SAN_READY "$EVIDENCE/storm-$i.console.log"; then
+            if grep -q DISKX_SAN_READY "$EVIDENCE/storm-$i.console.log"; then
                 ready=$((ready + 1))
                 [ -n "${done_at[$i]:-}" ] || done_at[$i]=$((SECONDS - started))
             fi
@@ -1063,7 +1063,7 @@ check_fault_outcome() { # scenario image
     vol=$(version_field "$2" "$number" "v['volume_name']")
     [ "$(dsk --json images show "$2" | jget "d['published_version']")" = 1 ] || die "$1: published pointer moved"
     # The helper may still be finishing the cancelled copy; reconcile until the volume is gone.
-    wait_for 60 sh -c "'$BIN/diskora' --config '$W/diskora.toml' storage reconcile >/dev/null; ! lvm lvs '$VG/$vol'" \
+    wait_for 60 sh -c "'$BIN/diskx' --config '$W/diskx.toml' storage reconcile >/dev/null; ! lvm lvs '$VG/$vol'" \
         || die "$1: reconciliation did not remove $vol"
     [ "$(dsk --json storage orphans | jget "len(d['volumes'])")" -eq 0 ] || die "$1: orphan volumes left"
     result "$1" pointer-kept-and-cleaned passed "{\"version\":$number,\"job\":\"$JOB\"}"
@@ -1112,12 +1112,12 @@ scenario_link_loss() {
     host_login "$mac"
     session=$(session_field "$id" "d['session']['id']")
     vol=$(session_field "$id" "d['session']['volume_name']")
-    write_marker "$H_DEV" DISKORA_BEFORE_LINK_LOSS
+    write_marker "$H_DEV" DISKX_BEFORE_LINK_LOSS
     cut_host_link
     local t0=$SECONDS
     # Issued while the link is down: it waits in the initiator, and must
     # complete (and be flushed) once the link is back.
-    write_marker "$H_DEV" DISKORA_DURING_LINK_LOSS 2050 &
+    write_marker "$H_DEV" DISKX_DURING_LINK_LOSS 2050 &
     writer=$!
     sleep 20
     restore_host_link
@@ -1132,8 +1132,8 @@ scenario_link_loss() {
     logged_in "$id" || die "link-loss: the client is not logged in after the outage"
     iscsiadm -m session -P 1 > "$EVIDENCE/link-loss-session.txt" 2>&1 || true
     host_logout
-    [ "$(read_marker "/dev/$VG/$vol")" = DISKORA_BEFORE_LINK_LOSS ] || die "link-loss: data from before the outage is gone"
-    [ "$(read_marker "/dev/$VG/$vol" 2050)" = DISKORA_DURING_LINK_LOSS ] || die "link-loss: the delayed write is not on the volume"
+    [ "$(read_marker "/dev/$VG/$vol")" = DISKX_BEFORE_LINK_LOSS ] || die "link-loss: data from before the outage is gone"
+    [ "$(read_marker "/dev/$VG/$vol" 2050)" = DISKX_DURING_LINK_LOSS ] || die "link-loss: the delayed write is not on the volume"
     result link-loss session-recovers passed "{\"outage_seconds\":20,\"write_completed_after_seconds\":$secs}"
     wait_detached "$id"
 }
@@ -1144,7 +1144,7 @@ scenario_client_power_loss() {
     id=$(enroll_assign "$mac" legacy persistent)
     host_login "$mac"
     vol=$(session_field "$id" "d['session']['volume_name']")
-    write_marker "$H_DEV" DISKORA_BEFORE_CLIENT_POWER_LOSS
+    write_marker "$H_DEV" DISKX_BEFORE_CLIENT_POWER_LOSS
     cut_host_link
     local t0=$SECONDS
     wait_detached "$id"
@@ -1153,12 +1153,12 @@ scenario_client_power_loss() {
     timeout 90 iscsiadm -m node -T "$H_TIQN" -p "$PORTAL" -I "$IFACE" --logout > /dev/null 2>&1 || true
     iscsiadm -m node -T "$H_TIQN" -p "$PORTAL" -I "$IFACE" -o delete > /dev/null 2>&1 || true
     restore_host_link
-    [ "$(read_marker "/dev/$VG/$vol")" = DISKORA_BEFORE_CLIENT_POWER_LOSS ] \
+    [ "$(read_marker "/dev/$VG/$vol")" = DISKX_BEFORE_CLIENT_POWER_LOSS ] \
         || die "client-power-loss: flushed data is not on the volume"
     host_login "$mac"
     [ "$(session_field "$id" "d['session']['volume_name']")" = "$vol" ] \
         || die "client-power-loss: a persistent client got a new volume"
-    [ "$(read_marker "$H_DEV")" = DISKORA_BEFORE_CLIENT_POWER_LOSS ] \
+    [ "$(read_marker "$H_DEV")" = DISKX_BEFORE_CLIENT_POWER_LOSS ] \
         || die "client-power-loss: the next boot does not see the flushed data"
     host_logout
     result client-power-loss detach-and-reboot passed "{\"seconds_to_detach\":$secs}"
@@ -1180,7 +1180,7 @@ scenario_power_loss() {
     vol=$(session_field "$id" "d['session']['volume_name']")
     base_vol=$(version_field legacy 1 "v['volume_name']")
     cache=$(initiator_cache_type)
-    write_marker "$H_DEV" DISKORA_FLUSHED_BEFORE_POWER_LOSS
+    write_marker "$H_DEV" DISKX_FLUSHED_BEFORE_POWER_LOSS
     # Unflushed writes are in flight when the power goes (10 to 14 MiB).
     dd if=/dev/urandom of="$H_DEV" bs=64k seek=160 count=64 oflag=direct status=none 2>/dev/null &
     writer=$!
@@ -1220,7 +1220,7 @@ scenario_power_loss() {
         || die "the pool does not activate after the power loss: $(tail -n 5 "$EVIDENCE/powerloss-activate.txt")"
     lvm lvs -a -o lv_name,lv_attr,data_percent,metadata_percent,lv_health_status "$VG" \
         > "$EVIDENCE/powerloss-lvs.txt"
-    [ "$(read_marker "/dev/$VG/$vol")" = DISKORA_FLUSHED_BEFORE_POWER_LOSS ] \
+    [ "$(read_marker "/dev/$VG/$vol")" = DISKX_FLUSHED_BEFORE_POWER_LOSS ] \
         || die "power-loss: flushed data was lost (initiator cache: $cache)"
     cmp -n "$(stat -c %s "$W/import/legacy.img")" "/dev/$VG/$base_vol" "$W/import/legacy.img" \
         || die "power-loss: the base changed"
@@ -1231,7 +1231,7 @@ scenario_power_loss() {
     start_server
     wait_for 60 detached "$id" || die "power-loss: the dead session was not settled after the restart"
     host_login "$mac"
-    [ "$(read_marker "$H_DEV")" = DISKORA_FLUSHED_BEFORE_POWER_LOSS ] \
+    [ "$(read_marker "$H_DEV")" = DISKX_FLUSHED_BEFORE_POWER_LOSS ] \
         || die "power-loss: the client does not see its flushed data after the restart"
     host_logout
     dsk --json storage orphans > "$EVIDENCE/powerloss-orphans.json" 2>&1 || true
@@ -1296,9 +1296,9 @@ scenario_exhaustion() {
     wait_for 30 sh -c "[ \"\$(lvm lvs --noheadings -o lv_health_status '$VG/pool' | tr -d ' ')\" = '' ]" \
         || die "the pool stayed in out-of-space mode: $(lvm lvs --noheadings -o lv_health_status "$VG/pool")"
     host_login 52:54:00:d5:05:01
-    write_marker "$H_DEV" DISKORA_AFTER_EXHAUSTION
+    write_marker "$H_DEV" DISKX_AFTER_EXHAUSTION
     host_logout
-    [ "$(read_marker "/dev/$VG/$vol_a")" = DISKORA_AFTER_EXHAUSTION ] || die "client A cannot write after recovery"
+    [ "$(read_marker "/dev/$VG/$vol_a")" = DISKX_AFTER_EXHAUSTION ] || die "client A cannot write after recovery"
     [ "$(dsk --json storage status | jget "d['admitting']")" = True ] || die "the pool does not admit after recovery"
     result exhaustion recovered-after-reset passed "{\"pool_data_percent\":\"$(pool_data_percent)\"}"
 }
@@ -1371,16 +1371,16 @@ scenario_backup_restore() {
     allocated=$(du -sB1 "$W/backup" | cut -f1)
     result backup create passed "{\"versions\":$versions,\"apparent_bytes\":$apparent,\"allocated_bytes\":$allocated}"
 
-    # The replacement server: services stopped, every Diskora volume and
+    # The replacement server: services stopped, every DiskX volume and
     # export gone, and no catalog.
     stop_bg server
     stop_helper
     lio_cleanup
     local lv
-    for lv in $(lvm lvs --noheadings -o lv_name -S 'lv_tags=diskora' "$VG"); do
+    for lv in $(lvm lvs --noheadings -o lv_name -S 'lv_tags=diskx' "$VG"); do
         remove_lv "$lv" || die "cannot remove $lv: $(head -n 3 "$EVIDENCE/lvremove.txt")"
     done
-    [ -z "$(lvm lvs --noheadings -o lv_name -S 'lv_tags=diskora' "$VG")" ] || die "Diskora volumes are left"
+    [ -z "$(lvm lvs --noheadings -o lv_name -S 'lv_tags=diskx' "$VG")" ] || die "DiskX volumes are left"
     install -d -m 0750 -o "$SVC" -g "$SVC" "$W/state-old"
     mv "$W/state"/catalog.db* "$W/state-old/"
 
@@ -1394,8 +1394,8 @@ scenario_backup_restore() {
     rm "$W/tampered/$first"
     cp -p "$W/backup/$first" "$W/tampered/$first"
     printf 'X' | dd of="$W/tampered/$first" bs=1 seek=4096 conv=notrunc status=none
-    if setpriv --reuid "$SVC_UID" --regid "$SVC_GID" --clear-groups "$BIN/diskora-server" \
-        --config "$W/diskora.toml" restore --from "$W/tampered/$(basename "$manifest")" \
+    if setpriv --reuid "$SVC_UID" --regid "$SVC_GID" --clear-groups "$BIN/diskx-server" \
+        --config "$W/diskx.toml" restore --from "$W/tampered/$(basename "$manifest")" \
         > /dev/null 2> "$EVIDENCE/restore-tampered.log"; then
         die "a tampered backup was restored"
     fi
@@ -1403,8 +1403,8 @@ scenario_backup_restore() {
     [ -e "$W/state/catalog.db" ] && die "a refused restore wrote a catalog"
     result restore tampered-refused passed
 
-    setpriv --reuid "$SVC_UID" --regid "$SVC_GID" --clear-groups "$BIN/diskora-server" \
-        --config "$W/diskora.toml" restore --from "$manifest" \
+    setpriv --reuid "$SVC_UID" --regid "$SVC_GID" --clear-groups "$BIN/diskx-server" \
+        --config "$W/diskx.toml" restore --from "$manifest" \
         > "$EVIDENCE/restore.json" 2> "$EVIDENCE/restore.log" \
         || die "restore failed: $(tail -n 5 "$EVIDENCE/restore.log")"
     local job
@@ -1479,19 +1479,19 @@ scenario_soak() {
         vm_start soak-legacy legacy "$MAC_LEGACY" "$EVIDENCE/soak-legacy.console.log"
         local deadline=$((SECONDS + BOOT_TIMEOUT))
         while [ "$SECONDS" -lt "$deadline" ] && { [ "$bu" = null ] || [ "$bl" = null ]; }; do
-            [ "$bu" != null ] || ! grep -q DISKORA_SAN_READY "$EVIDENCE/soak-uefi.console.log" || bu=$((SECONDS - t0))
-            [ "$bl" != null ] || ! grep -q DISKORA_SAN_READY "$EVIDENCE/soak-legacy.console.log" || bl=$((SECONDS - t0))
+            [ "$bu" != null ] || ! grep -q DISKX_SAN_READY "$EVIDENCE/soak-uefi.console.log" || bu=$((SECONDS - t0))
+            [ "$bl" != null ] || ! grep -q DISKX_SAN_READY "$EVIDENCE/soak-legacy.console.log" || bl=$((SECONDS - t0))
             sleep 1
         done
-        [ "$bu" != null ] || failures+=("uefi: no DISKORA_SAN_READY")
-        [ "$bl" != null ] || failures+=("legacy: no DISKORA_SAN_READY")
+        [ "$bu" != null ] || failures+=("uefi: no DISKX_SAN_READY")
+        [ "$bl" != null ] || failures+=("legacy: no DISKX_SAN_READY")
         # A persistent client writes and flushes a new marker every cycle.
         host_login "$MAC_HOST"
-        write_marker "$H_DEV" "DISKORA_SOAK_$cycle"
+        write_marker "$H_DEV" "DISKX_SOAK_$cycle"
         host_logout
         local vol
         vol=$(session_field "$p" "d['session']['volume_name']")
-        [ "$(read_marker "/dev/$VG/$vol")" = "DISKORA_SOAK_$cycle" ] || failures+=("persistent: marker $cycle missing")
+        [ "$(read_marker "/dev/$VG/$vol")" = "DISKX_SOAK_$cycle" ] || failures+=("persistent: marker $cycle missing")
         vm_stop soak-uefi
         vm_stop soak-legacy
         wait_for 150 detached "$u" || failures+=("uefi: session did not end")
@@ -1503,10 +1503,10 @@ scenario_soak() {
         fjson=$(printf '%s\n' "${failures[@]}" | python3 -c 'import json,sys; print(json.dumps([l for l in sys.stdin.read().splitlines() if l]))')
         local data meta lvs targets catalog
         read -r data meta < <(lvm lvs --noheadings -o data_percent,metadata_percent "$VG/pool")
-        lvs=$(lvm lvs --noheadings -o lv_name -S 'lv_tags=diskora' "$VG" | wc -l)
+        lvs=$(lvm lvs --noheadings -o lv_name -S 'lv_tags=diskx' "$VG" | wc -l)
         targets=$(find /sys/kernel/config/target/iscsi -maxdepth 1 -name "$PREFIX:dsk-*" | wc -l)
         catalog=$(du -cb "$W/state"/catalog.db* | tail -n 1 | cut -f1)
-        printf '{"cycle":%d,"t":%d,"ok":%s,"failures":%s,"boot_seconds":{"uefi":%s,"legacy":%s},"server":%s,"helper":%s,"pool":{"data_percent":%s,"metadata_percent":%s},"catalog_bytes":%s,"diskora_lvs":%s,"lio_targets":%s}\n' \
+        printf '{"cycle":%d,"t":%d,"ok":%s,"failures":%s,"boot_seconds":{"uefi":%s,"legacy":%s},"server":%s,"helper":%s,"pool":{"data_percent":%s,"metadata_percent":%s},"catalog_bytes":%s,"diskx_lvs":%s,"lio_targets":%s}\n' \
             "$cycle" "$((SECONDS - start))" "$ok" "$fjson" "$bu" "$bl" \
             "$(proc_sample "$(server_pid)")" "$(proc_sample "$(helper_pid)")" \
             "$data" "$meta" "$catalog" "$lvs" "$targets" >> "$EVIDENCE/soak.jsonl"
@@ -1524,12 +1524,12 @@ main() {
     trap cleanup EXIT
     trap 'log "error: line $LINENO: $BASH_COMMAND"' ERR
     preflight
-    W=$(mktemp -d /tmp/diskora-storage.XXXXXX)
+    W=$(mktemp -d /tmp/diskx-storage.XXXXXX)
     chmod 0755 "$W"
     # The server runs as $SVC, which cannot reach a build tree under a home
     # directory; run every binary from a copy.
     install -d -m 0755 "$W/bin"
-    install -m 0755 "$BIN/diskora" "$BIN/diskora-server" "$BIN/diskora-helper" "$W/bin/"
+    install -m 0755 "$BIN/diskx" "$BIN/diskx-server" "$BIN/diskx-helper" "$W/bin/"
     BIN=$W/bin
     "$REPO/tests/iscsi/rehearse.sh" images "$W/import" > /dev/null
     chmod 0644 "$W/import"/*.img

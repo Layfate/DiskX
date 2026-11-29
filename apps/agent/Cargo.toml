@@ -1,6 +1,6 @@
 [package]
-name = "diskora-agent"
-description = "Optional Diskora client agent: telemetry and authorized fleet actions"
+name = "diskx-agent"
+description = "Optional DiskX client agent: telemetry and authorized fleet actions"
 version.workspace = true
 edition.workspace = true
 license.workspace = true
@@ -8,11 +8,11 @@ rust-version.workspace = true
 publish.workspace = true
 
 [[bin]]
-name = "diskora-agent"
+name = "diskx-agent"
 path = "src/main.rs"
 
 [lib]
-name = "diskora_agent"
+name = "diskx_agent"
 path = "src/lib.rs"
 
 [dependencies]
@@ -29,8 +29,8 @@ uuid.workspace = true
 
 [dev-dependencies]
 axum.workspace = true
-diskora-server = { path = "../server" }
-diskora-storage.workspace = true
+diskx-server = { path = "../server" }
+diskx-storage.workspace = true
 tempfile.workspace = true
 
 [lints]

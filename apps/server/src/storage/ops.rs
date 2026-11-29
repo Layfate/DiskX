@@ -12,7 +12,7 @@ use serde_json::{json, Value};
 use tokio::sync::watch;
 use uuid::Uuid;
 
-use diskora_storage::{
+use diskx_storage::{
     CallOptions, ErrorCode, ImportResult, SourceFormat, VolumeInfo, VolumeName, VolumeRef,
 };
 
@@ -251,7 +251,7 @@ impl<'a> Ctx<'a> {
     /// a few times a second) and the job's cancel flag attached.
     async fn long_call<T, F>(&self, call: impl FnOnce(CallOptions) -> F) -> OpResult<T>
     where
-        F: std::future::Future<Output = Result<T, diskora_storage::StorageError>>,
+        F: std::future::Future<Output = Result<T, diskx_storage::StorageError>>,
     {
         let (tx, mut rx) = watch::channel((0u64, 0u64));
         let options = CallOptions {
@@ -1230,7 +1230,7 @@ async fn cache_change(ctx: &Ctx<'_>, attach: bool) -> OpResult<Value> {
 // ---- reconciliation ----
 
 /// Retires drafts when no job is running, removing their
-/// volumes when the catalog proves they are Diskora's.
+/// volumes when the catalog proves they are DiskX's.
 pub(super) async fn retire_orphan_drafts(
     s: &StorageService,
     volumes: &[VolumeInfo],
@@ -1343,7 +1343,7 @@ async fn backup_create(ctx: &Ctx<'_>, p: BackupPayload) -> OpResult<Value> {
     .fetch_one(pool)
     .await
     .map_err(crate::db::StoreError::from)?;
-    let prefix = format!("diskora-{stamp}-{}", &id.simple().to_string()[..8]);
+    let prefix = format!("diskx-{stamp}-{}", &id.simple().to_string()[..8]);
     let catalog_name = format!("{prefix}.catalog.db");
     let catalog_path = p.dir.join(&catalog_name);
     sqlx::query("VACUUM INTO ?1")
@@ -1397,7 +1397,7 @@ async fn backup_create(ctx: &Ctx<'_>, p: BackupPayload) -> OpResult<Value> {
     let bytes: u64 = versions.iter().map(|v| v.size).sum();
     let manifest = Manifest {
         format: MANIFEST_FORMAT,
-        diskora_version: env!("CARGO_PKG_VERSION").to_owned(),
+        diskx_version: env!("CARGO_PKG_VERSION").to_owned(),
         backup_id: id,
         created_at,
         prefix: prefix.clone(),

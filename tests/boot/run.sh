@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Diskora isolated network-boot harness (implementation plan, Task 4).
+# DiskX isolated network-boot harness (implementation plan, Task 4).
 #
 #   sudo DIAG_DIR=out/diagnostic tests/boot/run.sh uefi|legacy|dedicated|secureboot|vlan|all
 #
@@ -7,11 +7,11 @@
 # routes, and DHCP are never touched. Topology:
 #
 #   segment A  br-a  192.168.50.0/24  upstream DHCP .2 (dsk-upa)
-#                                     Diskora boot0 .10 (ProxyDHCP scenarios)
+#                                     DiskX boot0 .10 (ProxyDHCP scenarios)
 #   segment B  br-b  192.168.60.0/24  upstream DHCP .2 (dsk-upb)
-#                                     Diskora other0 .10 (must stay silent)
+#                                     DiskX other0 .10 (must stay silent)
 #                                     a "stranger" PXE client
-#   segment C  br-c  192.168.70.0/24  no upstream; Diskora iso0 .10
+#   segment C  br-c  192.168.70.0/24  no upstream; DiskX iso0 .10
 #                                     (dedicated-DHCP scenario only)
 #
 # Clients are QEMU VMs with a fixed MAC: OVMF (UEFI, firmware-native PXE with
@@ -21,15 +21,15 @@
 #   0. boot services disabled -> bounded failure at discovery: the client gets
 #      an upstream lease but no boot offer, and is never cataloged;
 #   1. ProxyDHCP enabled -> discovery-only boot (exit script);
-#   2. `diskora clients enroll` + `assign linux-diagnostic` via the CLI;
-#   3. DIAG_BOOTS cold boots, each must print DISKORA_DIAG_READY.
+#   2. `diskx clients enroll` + `assign linux-diagnostic` via the CLI;
+#   3. DIAG_BOOTS cold boots, each must print DISKX_DIAG_READY.
 # Packet captures are checked for: who issued leases, no address assignment
-# by Diskora in proxy mode, no bootstrap re-fetch once iPXE runs, and no
-# Diskora DHCP/TFTP/HTTP traffic on segments B and C.
+# by DiskX in proxy mode, no bootstrap re-fetch once iPXE runs, and no
+# DiskX DHCP/TFTP/HTTP traffic on segments B and C.
 #
 # Inputs (environment):
 #   DIAG_DIR         directory with vmlinuz + initrd (boot/diagnostic/build.sh)
-#   DISKORA_BIN_DIR  diskora + diskora-server (default target/release)
+#   DISKX_BIN_DIR  diskx + diskx-server (default target/release)
 #   IPXE_DIR         undionly.kpxe + ipxe.efi (default /usr/lib/ipxe)
 #   OVMF_CODE/OVMF_VARS  (default Ubuntu 24.04 ovmf 4M images)
 #   EVIDENCE_DIR     output (default tests/boot/evidence/<UTC timestamp>)
@@ -41,15 +41,15 @@
 #
 # The secureboot scenario runs on the isolated segment C with Secure Boot
 # enforced: unsigned iPXE must be refused by the firmware; the signed chain
-# shim -> GRUB -> the runner's signed kernel must reach DISKORA_DIAG_READY
-# through Diskora's GRUB script; and the same kernel with its signature
+# shim -> GRUB -> the runner's signed kernel must reach DISKX_DIAG_READY
+# through DiskX's GRUB script; and the same kernel with its signature
 # removed must be refused.
 
 set -Eeuo pipefail
 
 REPO=$(cd "$(dirname "$0")/../.." && pwd)
 PCAP_TOOL="$REPO/tests/boot/pcap_dhcp.py"
-BIN_DIR=${DISKORA_BIN_DIR:-$REPO/target/release}
+BIN_DIR=${DISKX_BIN_DIR:-$REPO/target/release}
 DIAG_DIR=${DIAG_DIR:-}
 IPXE_DIR=${IPXE_DIR:-/usr/lib/ipxe}
 OVMF_CODE=${OVMF_CODE:-/usr/share/OVMF/OVMF_CODE_4M.fd}
@@ -151,7 +151,7 @@ preflight() {
         command -v "$tool" >/dev/null || die "missing tool: $tool"
     done
     [ -n "$DIAG_DIR" ] || die "set DIAG_DIR to the diagnostic payload directory"
-    for f in "$BIN_DIR/diskora" "$BIN_DIR/diskora-server" "$DIAG_DIR/vmlinuz" "$DIAG_DIR/initrd" \
+    for f in "$BIN_DIR/diskx" "$BIN_DIR/diskx-server" "$DIAG_DIR/vmlinuz" "$DIAG_DIR/initrd" \
         "$IPXE_DIR/$BIOS_BOOTSTRAP" "$IPXE_DIR/$EFI_BOOTSTRAP" "$OVMF_CODE" "$OVMF_VARS"; do
         [ -f "$f" ] || die "missing file: $f"
     done
@@ -176,7 +176,7 @@ record_environment() {
         dpkg-query -W qemu-system-x86 ovmf seabios ipxe ipxe-qemu dnsmasq-base busybox-static 2>/dev/null || true
         echo "--- sha256"
         sha256sum "$OVMF_CODE" "$OVMF_VARS" "$IPXE_DIR/$BIOS_BOOTSTRAP" "$IPXE_DIR/$EFI_BOOTSTRAP" \
-            "$DIAG_DIR/vmlinuz" "$DIAG_DIR/initrd" "$BIN_DIR/diskora" "$BIN_DIR/diskora-server"
+            "$DIAG_DIR/vmlinuz" "$DIAG_DIR/initrd" "$BIN_DIR/diskx" "$BIN_DIR/diskx-server"
         for rom in /usr/share/qemu/pxe-e1000.rom /usr/lib/ipxe/qemu/pxe-e1000.rom /usr/share/qemu/efi-e1000.rom; do
             [ -f "$rom" ] && sha256sum "$(readlink -f "$rom")"
         done
@@ -244,7 +244,7 @@ build_lab() {
     wait_for 10 grep -q "DHCP, IP range" "$EVIDENCE/upstream-dhcp-b.log" || die "upstream DHCP B did not start"
 }
 
-# ---------------------------------------------------------------- diskora
+# ---------------------------------------------------------------- diskx
 
 write_config() { # path mode catalog [interface subnet-prefix extra...]
     local path=$1 mode=$2 catalog=$3 iface=${4:-} prefix=${5:-}
@@ -267,7 +267,7 @@ write_config() { # path mode catalog [interface subnet-prefix extra...]
             echo "gateway = \"$prefix.1\""
             echo "http_port = 8080"
             echo "tftp_root = \"$W/tftp\""
-            echo "lease_file = \"$W/leases/diskora.leases\""
+            echo "lease_file = \"$W/leases/diskx.leases\""
             local line
             for line in "$@"; do echo "$line"; done
         fi
@@ -281,14 +281,14 @@ write_config() { # path mode catalog [interface subnet-prefix extra...]
 cli() { # config args...
     local cfg=$1
     shift
-    ip netns exec dsk-srv "$BIN_DIR/diskora" --config "$cfg" "$@"
+    ip netns exec dsk-srv "$BIN_DIR/diskx" --config "$cfg" "$@"
 }
 
 start_server() { # config logfile
-    "$BIN_DIR/diskora" config check --config "$1" >> "$EVIDENCE/harness.log" 2>&1 \
-        || die "diskora config check rejected $1"
-    start_bg server "$2" ip netns exec dsk-srv env DISKORA_LOG=info "$BIN_DIR/diskora-server" --config "$1"
-    wait_for 20 cli "$1" status || die "diskora-server did not become ready (see $2)"
+    "$BIN_DIR/diskx" config check --config "$1" >> "$EVIDENCE/harness.log" 2>&1 \
+        || die "diskx config check rejected $1"
+    start_bg server "$2" ip netns exec dsk-srv env DISKX_LOG=info "$BIN_DIR/diskx-server" --config "$1"
+    wait_for 20 cli "$1" status || die "diskx-server did not become ready (see $2)"
 }
 
 stop_server() { stop_bg server; }
@@ -302,9 +302,9 @@ start_dnsmasq() { # config outdir
         die "dnsmasq --test rejected the rendered configuration"
     fi
     start_bg dnsmasq "$2/dnsmasq.log" ip netns exec dsk-srv dnsmasq --keep-in-foreground \
-        --conf-file="$conf" --pid-file="$W/diskora-dnsmasq.pid" --log-facility=- \
+        --conf-file="$conf" --pid-file="$W/diskx-dnsmasq.pid" --log-facility=- \
         --user=nobody --group=nogroup
-    wait_for 10 grep -q "TFTP root is" "$2/dnsmasq.log" || die "Diskora dnsmasq did not start (see $2/dnsmasq.log)"
+    wait_for 10 grep -q "TFTP root is" "$2/dnsmasq.log" || die "DiskX dnsmasq did not start (see $2/dnsmasq.log)"
 }
 
 stop_dnsmasq() { stop_bg dnsmasq; }
@@ -405,7 +405,7 @@ scenario_proxy() { # firmware
         legacy) mac=52:54:00:d5:00:02 stranger=52:54:00:d5:00:0c ;;
     esac
     mkdir -p "$out"
-    local catalog="$W/$sc.db" cfg_off="$out/diskora-disabled.toml" cfg="$out/diskora-proxy.toml"
+    local catalog="$W/$sc.db" cfg_off="$out/diskx-disabled.toml" cfg="$out/diskx-proxy.toml"
     write_config "$cfg_off" disabled "$catalog"
     write_config "$cfg" proxy "$catalog" boot0 192.168.50
     log "=== $sc (client $mac, accel $ACCEL)"
@@ -420,7 +420,7 @@ scenario_proxy() { # firmware
     sleep "$QUIET_WINDOW"
     vm_stop "$fw-off"
     cap_stop disabled-a
-    grep -q DISKORA_DIAG_READY "$out/$fw-off.console.log" && die "diagnostic booted with boot disabled"
+    grep -q DISKX_DIAG_READY "$out/$fw-off.console.log" && die "diagnostic booted with boot disabled"
     [ "$(catalog_count "$cfg_off")" -eq 0 ] || die "client cataloged with boot disabled"
     check_pcap "$sc" disabled-silent silent "$out/disabled-a.pcap" --ip 192.168.50.10 --mac "$BOOT0_MAC"
     # The failure must be at discovery, not in the lab network: the upstream
@@ -445,11 +445,11 @@ scenario_proxy() { # firmware
     sleep 5
     vm_stop "$fw-1"
     cap_stop discovery-a
-    grep -q DISKORA_DIAG_READY "$out/$fw-discovery.console.log" && die "unassigned client booted the payload"
+    grep -q DISKX_DIAG_READY "$out/$fw-discovery.console.log" && die "unassigned client booted the payload"
     [ "$(client_field "$cfg" "$mac" state)" = discovered ] || die "client state is not discovered"
     [ "$(catalog_count "$cfg")" -eq 1 ] || die "catalog should hold exactly one client"
     check_pcap "$sc" discovery-dhcp boot "$out/discovery-a.pcap" --mode proxy \
-        --diskora-ip 192.168.50.10 --upstream-ip 192.168.50.2 --client-mac "$mac"
+        --diskx-ip 192.168.50.10 --upstream-ip 192.168.50.2 --client-mac "$mac"
     result "$sc" discovery passed "{\"seconds\":$((SECONDS - VM_STARTED_AT))}"
 
     # 2. Operator enrolls and assigns through the CLI.
@@ -465,17 +465,17 @@ scenario_proxy() { # firmware
     for i in $(seq "$DIAG_BOOTS"); do
         cap_start "diag-$i-a" a "$out"
         vm_start "$fw-d$i" "$fw" a "$mac" "$out/$fw-diag-$i.console.log"
-        if ! wait_for "$BOOT_TIMEOUT" grep -q DISKORA_DIAG_READY "$out/$fw-diag-$i.console.log"; then
+        if ! wait_for "$BOOT_TIMEOUT" grep -q DISKX_DIAG_READY "$out/$fw-diag-$i.console.log"; then
             vm_stop "$fw-d$i"
             cap_stop "diag-$i-a"
-            die "cold boot $i did not reach DISKORA_DIAG_READY within ${BOOT_TIMEOUT}s"
+            die "cold boot $i did not reach DISKX_DIAG_READY within ${BOOT_TIMEOUT}s"
         fi
         local secs=$((SECONDS - VM_STARTED_AT))
         sleep 2
         vm_stop "$fw-d$i"
         cap_stop "diag-$i-a"
         check_pcap "$sc" "diag-$i-dhcp" boot "$out/diag-$i-a.pcap" --mode proxy --diag \
-            --diskora-ip 192.168.50.10 --upstream-ip 192.168.50.2 --client-mac "$mac" \
+            --diskx-ip 192.168.50.10 --upstream-ip 192.168.50.2 --client-mac "$mac" \
             --bootstrap "$BIOS_BOOTSTRAP" "$EFI_BOOTSTRAP"
         result "$sc" "diag-boot-$i" passed "{\"seconds_to_ready\":$secs}"
     done
@@ -497,7 +497,7 @@ scenario_proxy() { # firmware
 scenario_dedicated() {
     local sc=dedicated out="$EVIDENCE/dedicated"
     mkdir -p "$out"
-    local catalog="$W/dedicated.db" cfg="$out/diskora-dedicated.toml"
+    local catalog="$W/dedicated.db" cfg="$out/diskx-dedicated.toml"
     write_config "$cfg" dedicated "$catalog" iso0 192.168.70 \
         "allow_dedicated_dhcp = true" \
         'lease_range = { start = "192.168.70.100", end = "192.168.70.150" }'
@@ -520,7 +520,7 @@ scenario_dedicated() {
         vm_stop "ded-$fw-1"
         cap_stop "$fw-discovery-c"
         check_pcap "$sc" "$fw-discovery-dhcp" boot "$out/$fw-discovery-c.pcap" --mode dedicated \
-            --diskora-ip 192.168.70.10 --client-mac "$mac" --range 192.168.70.100 192.168.70.150
+            --diskx-ip 192.168.70.10 --client-mac "$mac" --range 192.168.70.100 192.168.70.150
 
         local id
         id=$(client_field "$cfg" "$mac" id)
@@ -529,27 +529,27 @@ scenario_dedicated() {
 
         cap_start "$fw-diag-c" c "$out"
         vm_start "ded-$fw-2" "$fw" c "$mac" "$out/$fw-diag.console.log"
-        if ! wait_for "$BOOT_TIMEOUT" grep -q DISKORA_DIAG_READY "$out/$fw-diag.console.log"; then
+        if ! wait_for "$BOOT_TIMEOUT" grep -q DISKX_DIAG_READY "$out/$fw-diag.console.log"; then
             vm_stop "ded-$fw-2"
             cap_stop "$fw-diag-c"
-            die "dedicated $fw boot did not reach DISKORA_DIAG_READY"
+            die "dedicated $fw boot did not reach DISKX_DIAG_READY"
         fi
         local secs=$((SECONDS - VM_STARTED_AT))
         sleep 2
         vm_stop "ded-$fw-2"
         cap_stop "$fw-diag-c"
         check_pcap "$sc" "$fw-diag-dhcp" boot "$out/$fw-diag-c.pcap" --mode dedicated --diag \
-            --diskora-ip 192.168.70.10 --client-mac "$mac" --range 192.168.70.100 192.168.70.150 \
+            --diskx-ip 192.168.70.10 --client-mac "$mac" --range 192.168.70.100 192.168.70.150 \
             --bootstrap "$BIOS_BOOTSTRAP" "$EFI_BOOTSTRAP"
         result "$sc" "$fw-diag-boot" passed "{\"seconds_to_ready\":$secs}"
-        grep -q "$mac" "$W/leases/diskora.leases" || die "lease for $mac missing from Diskora's lease file"
+        grep -q "$mac" "$W/leases/diskx.leases" || die "lease for $mac missing from DiskX's lease file"
     done
 
     cap_stop seg-a
     cap_stop seg-b
     check_pcap "$sc" segment-a-silent silent "$out/seg-a.pcap" --ip 192.168.50.10 --mac "$BOOT0_MAC"
     check_pcap "$sc" segment-b-silent silent "$out/seg-b.pcap" --ip 192.168.60.10 --mac "$OTHER0_MAC"
-    cp "$W/leases/diskora.leases" "$out/" 2>/dev/null || true
+    cp "$W/leases/diskx.leases" "$out/" 2>/dev/null || true
     stop_server
     stop_dnsmasq
 }
@@ -581,7 +581,7 @@ scenario_secureboot() {
         || die "the diagnostic kernel is not signed; build the payload from a distribution-signed kernel"
 
     local mac=52:54:00:d5:00:21 catalog="$W/secureboot.db"
-    local cfg_ipxe="$out/diskora-ipxe.toml" cfg="$out/diskora-shim.toml" cfg_bad="$out/diskora-unsigned-kernel.toml"
+    local cfg_ipxe="$out/diskx-ipxe.toml" cfg="$out/diskx-shim.toml" cfg_bad="$out/diskx-unsigned-kernel.toml"
     local dhcp=("allow_dedicated_dhcp = true" 'lease_range = { start = "192.168.70.100", end = "192.168.70.150" }')
     write_config "$cfg_ipxe" dedicated "$catalog" iso0 192.168.70 "${dhcp[@]}"
     write_config "$cfg" dedicated "$catalog" iso0 192.168.70 "${dhcp[@]}" \
@@ -606,14 +606,14 @@ scenario_secureboot() {
     stop_server
     stop_dnsmasq
 
-    # 2. Signed chain: shim -> GRUB -> Diskora's GRUB script (discovery).
+    # 2. Signed chain: shim -> GRUB -> DiskX's GRUB script (discovery).
     cli "$cfg" boot grub-config > "$W/tftp/grub/grub.cfg" || die "cannot render grub.cfg"
     cp "$W/tftp/grub/grub.cfg" "$out/grub.cfg"
     start_dnsmasq "$cfg" "$out/shim"
     start_server "$cfg" "$out/server-shim.log"
     cap_start shim-discovery-c c "$out"
     vm_start sb-1 uefi-sb c "$mac" "$out/sb-discovery.console.log"
-    wait_for "$BOOT_TIMEOUT" client_field "$cfg" "$mac" state || die "client never reached Diskora through shim and GRUB"
+    wait_for "$BOOT_TIMEOUT" client_field "$cfg" "$mac" state || die "client never reached DiskX through shim and GRUB"
     wait_for 20 grep -q "$mac.grub" "$out/server-shim.log" || die "no GRUB script request in the access log"
     sleep 3
     vm_stop sb-1
@@ -632,9 +632,9 @@ scenario_secureboot() {
     local i
     for i in $(seq "$DIAG_BOOTS"); do
         vm_start "sb-d$i" uefi-sb c "$mac" "$out/sb-diag-$i.console.log"
-        if ! wait_for "$BOOT_TIMEOUT" grep -q DISKORA_DIAG_READY "$out/sb-diag-$i.console.log"; then
+        if ! wait_for "$BOOT_TIMEOUT" grep -q DISKX_DIAG_READY "$out/sb-diag-$i.console.log"; then
             vm_stop "sb-d$i"
-            die "Secure Boot cold boot $i did not reach DISKORA_DIAG_READY within ${BOOT_TIMEOUT}s"
+            die "Secure Boot cold boot $i did not reach DISKX_DIAG_READY within ${BOOT_TIMEOUT}s"
         fi
         local secs=$((SECONDS - VM_STARTED_AT))
         sleep 2
@@ -657,7 +657,7 @@ scenario_secureboot() {
         || die "GRUB never fetched the unsigned kernel"
     sleep "$QUIET_WINDOW"
     vm_stop sb-bad
-    grep -q DISKORA_DIAG_READY "$out/sb-unsigned.console.log" && die "an unsigned kernel booted under Secure Boot"
+    grep -q DISKX_DIAG_READY "$out/sb-unsigned.console.log" && die "an unsigned kernel booted under Secure Boot"
     local verdict=false
     grep -qiE "bad shim signature|invalid signature|security violation|load the kernel first" "$out/sb-unsigned.console.log" && verdict=true
     result "$sc" unsigned-kernel-refused passed "{\"fetched\":true,\"refusal_message\":$verdict}"
@@ -688,7 +688,7 @@ scenario_vlan() {
     done
     ip netns exec dsk-sw bridge vlan show > "$out/bridge-vlans.txt"
 
-    local catalog="$W/vlan.db" cfg="$out/diskora-vlan.toml"
+    local catalog="$W/vlan.db" cfg="$out/diskx-vlan.toml"
     write_config "$cfg" dedicated "$catalog" trunk0.20 192.168.80 \
         "allow_dedicated_dhcp = true" \
         'lease_range = { start = "192.168.80.100", end = "192.168.80.150" }' \
@@ -720,9 +720,9 @@ scenario_vlan() {
         cli "$cfg" clients assign "$id" linux-diagnostic >> "$out/cli.log" 2>&1 || die "assign failed"
 
         VM_VLAN=$v vm_start "vl-$fw-2" "$fw" v "$mac" "$out/$fw-vlan$v-diag.console.log"
-        if ! wait_for "$BOOT_TIMEOUT" grep -q DISKORA_DIAG_READY "$out/$fw-vlan$v-diag.console.log"; then
+        if ! wait_for "$BOOT_TIMEOUT" grep -q DISKX_DIAG_READY "$out/$fw-vlan$v-diag.console.log"; then
             vm_stop "vl-$fw-2"
-            die "$fw boot on VLAN $v did not reach DISKORA_DIAG_READY"
+            die "$fw boot on VLAN $v did not reach DISKX_DIAG_READY"
         fi
         local secs=$((SECONDS - VM_STARTED_AT))
         sleep 2
@@ -731,7 +731,7 @@ scenario_vlan() {
         # The lease came from this VLAN's range, and the client only ever
         # talked to this VLAN's boot listener.
         local lease
-        lease=$(awk -v m="$mac" '$2 == m { print $3 }' "$W/leases/diskora.leases" | tail -n 1)
+        lease=$(awk -v m="$mac" '$2 == m { print $3 }' "$W/leases/diskx.leases" | tail -n 1)
         case "$lease" in
             "192.168.$p."*) ;;
             *) die "$mac got lease ${lease:-none}, outside VLAN $v's 192.168.$p.0/24" ;;
@@ -746,7 +746,7 @@ scenario_vlan() {
     grep -E "DHCPOFFER|DHCPACK" "$out/dnsmasq.log" > "$out/dhcp-offers.txt" || true
     cap_stop seg-a
     check_pcap "$sc" segment-a-silent silent "$out/seg-a.pcap" --ip 192.168.50.10 --mac "$BOOT0_MAC"
-    cp "$W/leases/diskora.leases" "$out/" 2>/dev/null || true
+    cp "$W/leases/diskx.leases" "$out/" 2>/dev/null || true
     stop_server
     stop_dnsmasq
 }
@@ -761,7 +761,7 @@ main() {
     trap cleanup EXIT
     trap 'log "error: line $LINENO: $BASH_COMMAND"' ERR
     preflight
-    W=$(mktemp -d /tmp/diskora-lab.XXXXXX)
+    W=$(mktemp -d /tmp/diskx-lab.XXXXXX)
     record_environment
     build_lab
     case "$1" in

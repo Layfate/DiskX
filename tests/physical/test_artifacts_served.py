@@ -11,7 +11,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import artifacts_served as a  # noqa: E402
 
 PCAP = json.dumps({"leases": [["192.168.50.123", "192.168.50.2"]]}) + "\nboot: 52:54:00:d5:00:01 checks passed\n"
-PREFIX = "2026-11-27T10:00:00.000000+00:00 lab diskora-server[812]: 2026-11-27T10:00:00.000000Z  INFO diskora_server::boot: "
+PREFIX = "2026-11-27T10:00:00.000000+00:00 lab diskx-server[812]: 2026-11-27T10:00:00.000000Z  INFO diskx_server::boot: "
 
 
 def line(peer, path, status=200, nbytes=None):

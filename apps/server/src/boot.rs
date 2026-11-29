@@ -250,7 +250,7 @@ impl BootService {
     }
 
     /// The GRUB script for `mac`, for UEFI Secure Boot clients that reach
-    /// Diskora through a signed shim and GRUB instead of iPXE. Only the
+    /// DiskX through a signed shim and GRUB instead of iPXE. Only the
     /// Linux diagnostic profile can boot this way: GRUB has no iSCSI, so a
     /// system-disk client is told why and sent back to firmware.
     pub async fn respond_grub(&self, mac: MacAddress) -> Result<Script, BootError> {
@@ -274,7 +274,7 @@ impl BootService {
                     format!(" {}", payload.cmdline)
                 };
                 Ok(Script::ok(format!(
-                    "echo \"Diskora: booting linux-diagnostic for {mac}\"\n\
+                    "echo \"DiskX: booting linux-diagnostic for {mac}\"\n\
                      # kernel sha256 {ksum}\n\
                      # initrd sha256 {isum}\n\
                      linux (http,{host})/boot/v1/artifacts/linux-diagnostic/kernel{cmdline}\n\
@@ -306,7 +306,7 @@ impl BootService {
         let Some(client) = self.discover(mac).await? else {
             return Ok(Script::ok(format!(
                 "#!ipxe
-echo Diskora: {mac} not recorded; too many clients await enrollment
+echo DiskX: {mac} not recorded; too many clients await enrollment
 exit
 "
             )));
@@ -369,7 +369,7 @@ exit
     fn retry_script(&self, mac: MacAddress, why: &str, after: u32) -> String {
         format!(
             "#!ipxe\n\
-             echo Diskora: {mac} waits {after}s: {why}\n\
+             echo DiskX: {mac} waits {after}s: {why}\n\
              sleep {after}\n\
              chain --autofree --replace {base}/boot/v1/clients/{mac}.ipxe || exit\n",
             why = ipxe_text(why),
@@ -395,7 +395,7 @@ exit
         };
         format!(
             "#!ipxe\n\
-             echo Diskora: booting linux-diagnostic for {mac}\n\
+             echo DiskX: booting linux-diagnostic for {mac}\n\
              # kernel sha256 {ksum}\n\
              # initrd sha256 {isum}\n\
              kernel {base}/boot/v1/artifacts/linux-diagnostic/kernel initrd=initrd{cmdline}\n\
@@ -422,7 +422,7 @@ fn grub_exit(why: &str) -> String {
         .chars()
         .filter(|c| !matches!(c, '"' | '\\' | '$'))
         .collect();
-    format!("echo \"Diskora: {why}\"\nsleep 3\nexit\n")
+    format!("echo \"DiskX: {why}\"\nsleep 3\nexit\n")
 }
 
 /// The static `grub/grub.cfg` for the TFTP root of a Secure Boot segment.
@@ -430,11 +430,11 @@ fn grub_exit(why: &str) -> String {
 /// listener's per-client GRUB script.
 pub fn grub_cfg(boot: &crate::config::EnabledBoot) -> String {
     format!(
-        "# Diskora: rendered by `diskora boot grub-config`. Place at <tftp_root>/grub/grub.cfg.\n\
+        "# DiskX: rendered by `diskx boot grub-config`. Place at <tftp_root>/grub/grub.cfg.\n\
          set timeout=0\n\
          insmod http\n\
          source (http,{}:{})/boot/v1/clients/${{net_default_mac}}.grub\n\
-         echo \"Diskora: no boot script from the server\"\n\
+         echo \"DiskX: no boot script from the server\"\n\
          sleep 3\n\
          exit\n",
         boot.boot_address, boot.http_port
@@ -442,12 +442,12 @@ pub fn grub_cfg(boot: &crate::config::EnabledBoot) -> String {
 }
 
 fn exit_script(mac: MacAddress) -> String {
-    format!("#!ipxe\necho Diskora: {mac} has no boot assignment\nexit\n")
+    format!("#!ipxe\necho DiskX: {mac} has no boot assignment\nexit\n")
 }
 
 fn message_exit_script(mac: MacAddress, why: &str) -> String {
     format!(
-        "#!ipxe\necho Diskora: {mac} cannot boot its system disk: {}\nexit\n",
+        "#!ipxe\necho DiskX: {mac} cannot boot its system disk: {}\nexit\n",
         ipxe_text(why)
     )
 }
@@ -482,7 +482,7 @@ fn sanboot_script(mac: MacAddress, t: &SanbootTarget) -> String {
     let mut games = String::new();
     for g in &t.games {
         games.push_str(&format!(
-            "echo Diskora: game {} v{} ({}) on LUN {}\n",
+            "echo DiskX: game {} v{} ({}) on LUN {}\n",
             ipxe_text(&g.image_name),
             g.version_number,
             g.writeback,
@@ -490,18 +490,18 @@ fn sanboot_script(mac: MacAddress, t: &SanbootTarget) -> String {
         ));
     }
     for note in &t.notes {
-        games.push_str(&format!("echo Diskora: {}\n", ipxe_text(note)));
+        games.push_str(&format!("echo DiskX: {}\n", ipxe_text(note)));
     }
     format!(
         "#!ipxe\n\
-         echo Diskora: booting {image} v{version} ({writeback}) for {mac}\n\
+         echo DiskX: booting {image} v{version} ({writeback}) for {mac}\n\
          {games}\
          set initiator-iqn {initiator}\n\
          set username {user}\n\
          set password {secret}\n\
          sanboot --keep {uri} || goto failed\n\
          :failed\n\
-         echo Diskora: sanboot of {uri} failed\n\
+         echo DiskX: sanboot of {uri} failed\n\
          exit\n",
         image = ipxe_text(&t.image_name),
         version = t.version_number,

@@ -1,7 +1,7 @@
-# Diskora Implementation Plan
+# DiskX Implementation Plan
 
 **Status** · Proposed roadmap and execution plan  
-**Source** · [Original Diskora implementation plan](../Diskora_IMPLEMENTATION_PLAN.md)  
+**Source** · [Original DiskX implementation plan](../DiskX_IMPLEMENTATION_PLAN.md)  
 **Goal** · Build a free, open-source diskless boot and network storage platform for gaming cafés, schools, labs, and other managed fleets.  
 **Architecture** · A Rust service manages enrollment, boot policy, images, and jobs. dnsmasq and iPXE deliver the boot chain. Linux LIO and LVM thin volumes handle block I/O and private client writes.  
 **Stack** · Rust, Tokio, Axum, Serde, SQLx/SQLite, tracing, dnsmasq, iPXE, LIO, LVM2, and QEMU/KVM. React, TypeScript, Vite, and Tauri enter with the management UI.
@@ -18,7 +18,7 @@
 ## Global constraints
 
 - Start at `0.1.0` on `main`. Target one documented Linux x86-64 LTS server distribution. Windows 11 and Linux x86-64 client support is specific to tested configurations. Legacy PXE is for applicable client profiles. Management starts with a CLI, then adds a browser UI and Tauri where tested.
-- Keep core operations local and usable without a Diskora account, subscription, cloud dependency, or artificial client cap. Telemetry is opt-in and off by default.
+- Keep core operations local and usable without a DiskX account, subscription, cloud dependency, or artificial client cap. Telemetry is opt-in and off by default.
 - Use Apache-2.0 for original code, subject to dependency and distribution review. Operators supply appropriately licensed Windows, WinPE, and games. Record third-party licenses, notices, and applicable source obligations for the actual packages.
 - Use mature boot and storage components. A custom Windows driver requires a documented need, a signing plan, and a separate compatibility decision.
 - Use real firmware and platform security controls. Record actual Secure Boot, TPM, DMA, IOMMU, and anti-cheat behavior. Publish compatibility only for tested paths.
@@ -34,7 +34,7 @@
 | **0.3.0** | Disposable, persistent, and maintenance writeback, snapshots, restore, retention, and pool admission control | Fault tests demonstrate client isolation, unchanged base hashes, preservation of flushed data, and safe reset after verified detach. |
 | **0.4.0** | SmartCache and BootStorm with measured kernel caching, bounded admission, fair scheduling, and optional NVMe read cache | Repeatable improvements on named workloads within memory and durability limits. Cache disable and cold-cache baseline are verified. |
 | **0.5.0** | GameDisk and GameSync with versioned shared game bases, private writes, staged incremental updates, scheduled promotion, and rollback | Two clients keep separate writes. In-flight clients retain their assigned version. Publish launcher and anti-cheat results for tested titles. Evaluate local-OS hybrid mode for incompatible titles. |
-| **0.6.0** | Web dashboard, Tauri packaging, optional Windows/Linux agents, authorized fleet actions, and Diskora Doctor | An operator can provision, boot, update, diagnose, and reset a client through the UI. Verify role enforcement, accessible controls, and recovery after a disconnected event stream. |
+| **0.6.0** | Web dashboard, Tauri packaging, optional Windows/Linux agents, authorized fleet actions, and DiskX Doctor | An operator can provision, boot, update, diagnose, and reset a client through the UI. Verify role enforcement, accessible controls, and recovery after a disconnected event stream. |
 | **0.7.0** | Security hardening, real signed boot chain validation, and expanded hardware profiles | Scoped roles, TLS, credential rotation, enrollment audit, helper isolation, supply-chain checks, and a published hardware and boot support matrix. |
 | **0.8.0** | Multi-NIC and VLAN deployments, health alerts, backup and restore, and measured QoS where supported | Restore metadata and image data onto an isolated replacement server and boot a restored client. Publish capacity and degraded-link results. |
 | **0.9.0** | Performance qualification, fault testing, packaging, and pilot readiness | Archive cold/warm boot results, a 168-hour soak, storage and power-loss results, and install/upgrade/rollback/uninstall evidence. Resolve release-blocking defects. |
@@ -63,7 +63,7 @@ flowchart LR
 - Use separate management, boot, and storage listeners or clearly enforced network boundaries. Start the v0.1.0 admin API on loopback only with a bootstrap token from a restricted file. Remote management requires TLS and scoped authentication before exposure. Serve an unauthenticated `/healthz` on the admin listener for minimal liveness.
 - dnsmasq provides ProxyDHCP/TFTP on the configured interface. In ProxyDHCP mode the existing DHCP service continues allocating addresses. Boot selection distinguishes native firmware from already-chainloaded iPXE and chooses an architecture-specific bootstrap. [dnsmasq manual](https://thekelleys.org.uk/dnsmasq/docs/dnsmasq-man.html), [iPXE chainloading](https://ipxe.org/howto/chainloading)
 - Treat MACs, UUIDs, and iSCSI IQNs as identifiers. Use explicit enrollment, target ACLs, per-client CHAP where supported, and an isolated storage segment. CHAP provides authentication. Use network isolation for baseline transport protection and evaluate IPsec separately. Document the TFTP/PXE trust boundary and authenticate artifact delivery where supported.
-- From v0.2.0, the helper accepts typed and allowlisted operations through a permission-controlled local socket with peer identity checks. Restrict operations to Diskora-owned objects in an approved pool and target portal. Resolve ownership from stable backend IDs. Keep secrets out of API responses, caches, logs, and diagnostic bundles. [LIO administration](https://github.com/open-iscsi/targetcli-fb)
+- From v0.2.0, the helper accepts typed and allowlisted operations through a permission-controlled local socket with peer identity checks. Restrict operations to DiskX-owned objects in an approved pool and target portal. Resolve ownership from stable backend IDs. Keep secrets out of API responses, caches, logs, and diagnostic bundles. [LIO administration](https://github.com/open-iscsi/targetcli-fb)
 - Record security-relevant actions with actor, resource, outcome, timestamp, and correlation ID. Before production, verify role enforcement, input and request limits, credential rotation, signed boot trust on the reference matrix, and a vulnerability-reporting process. [iPXE Secure Boot](https://ipxe.org/secboot), [Microsoft Secure Boot](https://learn.microsoft.com/en-us/windows-hardware/design/device-experiences/oem-secure-boot)
 
 ### Metadata, jobs, and storage
@@ -106,13 +106,13 @@ flowchart LR
 
 ## v0.1.0 implementation tasks
 
-The planning folder contains the source document. Start in the actual Diskora repository after inspecting it. The paths below are proposed for a new repository. Use existing equivalents if a project is already initialized.
+The planning folder contains the source document. Start in the actual DiskX repository after inspecting it. The paths below are proposed for a new repository. Use existing equivalents if a project is already initialized.
 
 | Path | Responsibility |
 | --- | --- |
 | `Cargo.toml`, `Cargo.lock`, `rust-toolchain.toml` | Rust workspace and reproducible toolchain/dependencies |
 | `apps/server/src/{main,lib,config,db,api,boot}.rs` | Service entry point, shared testable modules, and boot policy |
-| `apps/cli/src/main.rs` | `diskora config check`, `diskora status`, and client operations |
+| `apps/cli/src/main.rs` | `diskx config check`, `diskx status`, and client operations |
 | `migrations/0001_clients.sql` | Client discovery, enrollment, and assignment |
 | `boot/dnsmasq/`, `boot/ipxe/` | Boot configuration template and bootstrap assets/source instructions |
 | `apps/server/tests/`, `tests/boot/` | Portable Rust tests and isolated VM boot harness |
@@ -121,24 +121,24 @@ The planning folder contains the source document. Start in the actual Diskora re
 ### Task 1 · Service and validated configuration
 
 - [ ] Add `apps/server/tests/startup.rs`. Assert `config_check_rejects_invalid_network` for blank interface, out-of-subnet boot address, and dedicated DHCP without explicit opt-in. Also cover an out-of-subnet lease range and proxy mode with a configured lease range. Assert `healthz_is_minimal` returns exactly the liveness object in the API table.
-- [ ] Run `cargo test -p diskora-server --test startup`. On a new workspace the target first becomes runnable once minimal manifests and test stubs exist. Verify the behavior tests fail before implementation.
+- [ ] Run `cargo test -p diskx-server --test startup`. On a new workspace the target first becomes runnable once minimal manifests and test stubs exist. Verify the behavior tests fail before implementation.
 - [ ] Implement `ServerConfig::validate(&self) -> Result<(), ConfigError>` in `config.rs`. Accept `disabled`, `proxy`, and `dedicated` boot modes with `disabled` as the default. Require a configured interface, IPv4 subnet, and in-subnet boot address for enabled modes. Require `allow_dedicated_dhcp = true` and an ordered in-subnet lease range that excludes the boot and gateway addresses for dedicated mode. Reject a lease range in proxy or disabled mode.
-- [ ] Wire `diskora config check --config <path>` to parse and validate without starting listeners or changing system state. Exit `0` for valid config and nonzero for invalid config. Wire `diskora-server --config <path>` to validate before listening, serve loopback liveness, and shut down cleanly.
+- [ ] Wire `diskx config check --config <path>` to parse and validate without starting listeners or changing system state. Exit `0` for valid config and nonzero for invalid config. Wire `diskx-server --config <path>` to validate before listening, serve loopback liveness, and shut down cleanly.
 - [ ] Pin the toolchain and dependencies, add README/changelog/license and portable CI, and run `cargo fmt --all -- --check`, `cargo clippy --workspace --all-targets --all-features -- -D warnings`, and `cargo test --workspace --locked`. Review and commit the working startup slice.
 
 ### Task 2 · Enrollment and authenticated operator access
 
 - [ ] Add `apps/server/tests/enrollment.rs`. Assert that two concurrent discoveries with equivalent MAC case produce one client ID, a repeat enroll preserves state, an assignment before enrollment returns `409`, and missing/invalid tokens return `401`. Reopen the database and confirm the same enrolled record and assignment.
-- [ ] Run `cargo test -p diskora-server --test enrollment` and record the failing assertions.
+- [ ] Run `cargo test -p diskx-server --test enrollment` and record the failing assertions.
 - [ ] Add `migrations/0001_clients.sql`, enforce unique normalized MAC and state rules, and implement `ClientStore::discover(&self, mac: MacAddress) -> Result<Client, StoreError>` as one atomic write/read operation. `Client` exposes `id`, `mac`, `state`, and `profile`. Store a normalized lowercase colon-separated MAC.
-- [ ] Implement the authenticated health and client endpoints from the API table. Source the lab admin token from a restricted file. Add CLI commands `diskora status`, `diskora clients list`, `diskora clients enroll <id>`, and `diskora clients assign <id> linux-diagnostic` using the same API. Keep token values out of command arguments and logs.
+- [ ] Implement the authenticated health and client endpoints from the API table. Source the lab admin token from a restricted file. Add CLI commands `diskx status`, `diskx clients list`, `diskx clients enroll <id>`, and `diskx clients assign <id> linux-diagnostic` using the same API. Keep token values out of command arguments and logs.
 - [ ] Rerun the enrollment tests and workspace checks. Confirm `401`, `409`, and persistence cases pass. Review and commit.
 
 ### Task 3 · Boot policy and diagnostic payload
 
 - [ ] Add `apps/server/tests/boot_policy.rs`. Assert that malformed MACs leave the catalog unchanged, a new client and an enrolled but unassigned client each get an exit script, discovery inserts only one record, and an enrolled client gets a diagnostic script after assignment. Assert boot responses use `Cache-Control: no-store` and no admin routes exist on the boot listener.
-- [ ] Run `cargo test -p diskora-server --test boot_policy` and record the failing assertions.
-- [ ] Implement `BootService::script_for(&self, mac: MacAddress) -> Result<String, BootError>` in `boot.rs` using `ClientStore::discover`. Use server-configured artifact URLs for the assigned profile. Fix the diagnostic kernel and initramfs by checksum and make successful user-space startup print `DISKORA_DIAG_READY` to the configured console.
+- [ ] Run `cargo test -p diskx-server --test boot_policy` and record the failing assertions.
+- [ ] Implement `BootService::script_for(&self, mac: MacAddress) -> Result<String, BootError>` in `boot.rs` using `ClientStore::discover`. Use server-configured artifact URLs for the assigned profile. Fix the diagnostic kernel and initramfs by checksum and make successful user-space startup print `DISKX_DIAG_READY` to the configured console.
 - [ ] Serve the script through the dedicated boot listener. Keep enabled boot interfaces explicit and keep test fixtures and payload build instructions reproducible.
 - [ ] Rerun the boot policy tests and workspace checks. Verify the generated script selects the diagnostic payload only for an enrolled, assigned client. Review and commit.
 
@@ -146,8 +146,8 @@ The planning folder contains the source document. Start in the actual Diskora re
 
 - [ ] Add `tests/boot/run.sh` and the isolated QEMU/KVM network fixtures using OVMF for UEFI and SeaBIOS for Legacy. The harness uses a fixed guest MAC, triggers a discovery-only first boot, then uses the CLI to enroll and assign the guest before restarting it for the diagnostic boot. First run with boot listeners disabled and require a bounded failure at the discovery step.
 - [ ] Integrate the dnsmasq and iPXE assets. Record the exact firmware architecture IDs, filenames, and pinned binaries tested. Use an iPXE-aware DHCP rule to return the HTTP script after chainload. Provide a read-only configuration preview and validate rendered dnsmasq configuration with `dnsmasq --test --conf-file=<rendered-config>`. [dnsmasq manual](https://thekelleys.org.uk/dnsmasq/docs/dnsmasq-man.html), [iPXE user class](https://ipxe.org/cfg/user-class)
-- [ ] Run `bash tests/boot/run.sh uefi` and `bash tests/boot/run.sh legacy` on an isolated Linux runner. Require `DISKORA_DIAG_READY` after one bootstrap. Test with a competing lab segment, confirming only the upstream DHCP server assigns leases on the configured ProxyDHCP segment and Diskora emits no responses on the other segment. Test dedicated mode on its own isolated segment.
-- [ ] Write install, diagnostics, and uninstall steps in `docs/lab/network-boot.md`. Include packet capture points and expected responses. Uninstall stops services and removes only Diskora-managed config, preserving operator data. Archive the VM evidence and commit.
+- [ ] Run `bash tests/boot/run.sh uefi` and `bash tests/boot/run.sh legacy` on an isolated Linux runner. Require `DISKX_DIAG_READY` after one bootstrap. Test with a competing lab segment, confirming only the upstream DHCP server assigns leases on the configured ProxyDHCP segment and DiskX emits no responses on the other segment. Test dedicated mode on its own isolated segment.
+- [ ] Write install, diagnostics, and uninstall steps in `docs/lab/network-boot.md`. Include packet capture points and expected responses. Uninstall stops services and removes only DiskX-managed config, preserving operator data. Archive the VM evidence and commit.
 
 ### Task 5 · Physical boot and release evidence
 
@@ -160,7 +160,7 @@ The planning folder contains the source document. Start in the actual Diskora re
 
 | Check | Evidence and decision |
 | --- | --- |
-| Linux diagnostic, v0.1.0 | Three cold starts reach `DISKORA_DIAG_READY` from the network. Attach boot logs and DHCP evidence to the reference hardware record. This qualifies diagnostic network boot. |
+| Linux diagnostic, v0.1.0 | Three cold starts reach `DISKX_DIAG_READY` from the network. Attach boot logs and DHCP evidence to the reference hardware record. This qualifies diagnostic network boot. |
 | Windows feasibility, v0.1.0 | Record `passed` after three cold boots of the installed Windows OS from the remote system disk with local OS storage disabled and persistent access after OS startup. Record `blocked` after an attempted test with a reproducible failure and last confirmed stage. Record `unverified` if the hardware or licensed image is unavailable. The v0.1.0 gate requires an attempted Windows run. |
 | Linux and Windows system-disk boot, v0.2.0 | Each supported physical profile boots three times from the remote system disk and passes one guest write, flush, and reboot check. Record the storage session and OS system-disk evidence. A blocked or unverified Windows profile keeps the full v0.2.0 milestone open. |
 | Storage and security follow-up | At v0.3.0, exercise link loss, service kill/restart, power loss, duplicate requests, import interruption, conflicting reset, and independent data/metadata exhaustion. Record surviving flushed data, guest filesystem state, unchanged bases, and client isolation. At v0.7.0, qualify actual firmware trust, signatures, TPM, and exact supported hardware profiles. |

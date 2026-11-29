@@ -186,7 +186,7 @@ pub enum StoreError {
     #[error("catalog migration failed: {0}")]
     Migrate(#[from] sqlx::migrate::MigrateError),
     #[error(
-        "the catalog was upgraded by a newer Diskora (schema {applied}); this version knows \
+        "the catalog was upgraded by a newer DiskX (schema {applied}); this version knows \
          schema {known} at most. Reinstall the newer version, or stop the service and restore \
          the copy taken before that upgrade ({path}.pre-migration-*)"
     )]
@@ -206,7 +206,7 @@ pub fn known_migrations() -> Vec<i64> {
     MIGRATOR.iter().map(|m| m.version).collect()
 }
 
-/// Before any migration runs: refuse a catalog from a newer Diskora, and
+/// Before any migration runs: refuse a catalog from a newer DiskX, and
 /// keep a consistent copy of a catalog that is about to be migrated.
 async fn guard_upgrade(pool: &SqlitePool, path: &Path) -> Result<(), StoreError> {
     let has_table: Option<String> = sqlx::query_scalar(

@@ -131,10 +131,10 @@ impl BoundServer {
     /// `storage.helper_socket`.
     pub async fn bind(config: &ServerConfig) -> Result<Self, StartupError> {
         config.validate()?;
-        let backend: Option<Arc<dyn diskora_storage::Storage>> = match &config.storage {
+        let backend: Option<Arc<dyn diskx_storage::Storage>> = match &config.storage {
             None => None,
             #[cfg(unix)]
-            Some(storage) => Some(Arc::new(diskora_storage::HelperClient::new(
+            Some(storage) => Some(Arc::new(diskx_storage::HelperClient::new(
                 storage.helper_socket.clone(),
             ))),
             #[cfg(not(unix))]
@@ -147,7 +147,7 @@ impl BoundServer {
     /// in-memory one). `backend` is used only when `[storage]` is configured.
     pub async fn bind_with_storage(
         config: &ServerConfig,
-        backend: Option<Arc<dyn diskora_storage::Storage>>,
+        backend: Option<Arc<dyn diskx_storage::Storage>>,
     ) -> Result<Self, StartupError> {
         config.validate()?;
         let segments = config.enabled_segments()?;

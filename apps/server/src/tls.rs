@@ -288,7 +288,7 @@ pub fn self_signed(sans: &[String], days: u32) -> Result<(String, String), Strin
     }
     params
         .distinguished_name
-        .push(rcgen::DnType::CommonName, "Diskora server");
+        .push(rcgen::DnType::CommonName, "DiskX server");
     let now = SystemTime::now()
         .duration_since(SystemTime::UNIX_EPOCH)
         .map_err(|e| e.to_string())?
@@ -334,7 +334,7 @@ mod tests {
     #[test]
     fn self_signed_pair_loads() {
         let dir = tempfile::tempdir().unwrap();
-        let (cert, key) = self_signed(&["127.0.0.1".into(), "diskora.lan".into()], 30).unwrap();
+        let (cert, key) = self_signed(&["127.0.0.1".into(), "diskx.lan".into()], 30).unwrap();
         let (c, k) = (dir.path().join("c.pem"), dir.path().join("k.pem"));
         std::fs::write(&c, cert).unwrap();
         std::fs::write(&k, key).unwrap();

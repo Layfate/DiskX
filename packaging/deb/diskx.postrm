@@ -1,11 +1,11 @@
 #!/bin/sh
-# diskora postrm. Removal keeps /etc/diskora and /var/lib/diskora. Purge
+# diskx postrm. Removal keeps /etc/diskx and /var/lib/diskx. Purge
 # deletes the configuration this package generated, and still keeps
-# /var/lib/diskora: the catalog, backups and image files are the
+# /var/lib/diskx: the catalog, backups and image files are the
 # operator's to delete (docs/upgrade.md#uninstall).
 set -e
 
-UNITS="diskora-server.service diskora-helper.service diskora-dnsmasq.service"
+UNITS="diskx-server.service diskx-helper.service diskx-dnsmasq.service"
 
 case "$1" in
     remove)
@@ -21,11 +21,11 @@ case "$1" in
             deb-systemd-helper purge "$unit" > /dev/null || true
             deb-systemd-helper unmask "$unit" > /dev/null || true
         done
-        rm -f /etc/diskora/diskora.toml /etc/diskora/helper.toml /etc/diskora/admin.token \
-            /etc/diskora/dnsmasq.conf
-        rmdir /etc/diskora 2> /dev/null || true
-        if [ -d /var/lib/diskora ]; then
-            echo "diskora: /var/lib/diskora (catalog, backups, images) was kept; delete it yourself if it is no longer needed" >&2
+        rm -f /etc/diskx/diskx.toml /etc/diskx/helper.toml /etc/diskx/admin.token \
+            /etc/diskx/dnsmasq.conf
+        rmdir /etc/diskx 2> /dev/null || true
+        if [ -d /var/lib/diskx ]; then
+            echo "diskx: /var/lib/diskx (catalog, backups, images) was kept; delete it yourself if it is no longer needed" >&2
         fi
         ;;
 esac

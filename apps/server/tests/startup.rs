@@ -4,9 +4,9 @@ use std::time::Duration;
 
 use axum::http::StatusCode;
 use common::{admin, get, Lab};
-use diskora_server::config::{BootMode, ConfigError};
-use diskora_server::server::BoundServer;
-use diskora_server::ServerConfig;
+use diskx_server::config::{BootMode, ConfigError};
+use diskx_server::server::BoundServer;
+use diskx_server::ServerConfig;
 use tokio::io::{AsyncReadExt, AsyncWriteExt};
 
 const SHA: &str = "0000000000000000000000000000000000000000000000000000000000000000";
@@ -243,7 +243,7 @@ async fn server_serves_loopback_liveness_and_shuts_down() {
 
 #[test]
 fn example_config_validates_with_storage_enabled() {
-    let example = include_str!("../../../config/diskora.example.toml");
+    let example = include_str!("../../../config/diskx.example.toml");
     let config = ServerConfig::from_toml(example).unwrap();
     config.validate().unwrap();
     assert!(config.storage.is_none(), "storage is off by default");
@@ -290,8 +290,8 @@ fn example_config_validates_with_storage_enabled() {
         ("boot_window_seconds = 120", "boot_window_seconds = 1"),
         ("max_provisioning = 4", "max_provisioning = 0"),
         ("retry_seconds = 10", "retry_seconds = 1"),
-        ("\"/run/diskora/helper.sock\"", "\"run/helper.sock\""),
-        ("iqn.2026-11.invalid.diskora\"", "iqn.bad\""),
+        ("\"/run/diskx/helper.sock\"", "\"run/helper.sock\""),
+        ("iqn.2026-11.invalid.diskx\"", "iqn.bad\""),
     ] {
         assert!(enabled.contains(from), "{from}");
         let bad = enabled.replace(from, to);
@@ -300,7 +300,7 @@ fn example_config_validates_with_storage_enabled() {
     }
 }
 
-const STORAGE: &str = "\n[storage]\nportal = \"192.168.50.10:3260\"\ninitiator_prefix = \"iqn.2026-11.invalid.diskora\"\n";
+const STORAGE: &str = "\n[storage]\nportal = \"192.168.50.10:3260\"\ninitiator_prefix = \"iqn.2026-11.invalid.diskx\"\n";
 
 #[test]
 fn storage_alone_is_something_to_boot() {
@@ -333,7 +333,7 @@ async fn storage_only_server_binds_its_boot_listener() {
     );
     let config = ServerConfig::from_toml(&toml).unwrap();
     config.validate().unwrap();
-    let fake = std::sync::Arc::new(diskora_storage::fake::FakeStorage::new());
+    let fake = std::sync::Arc::new(diskx_storage::fake::FakeStorage::new());
     let server = BoundServer::bind_with_storage(&config, Some(fake))
         .await
         .unwrap();

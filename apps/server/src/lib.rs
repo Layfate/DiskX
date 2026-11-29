@@ -1,4 +1,4 @@
-//! Diskora control plane.
+//! DiskX control plane.
 //!
 //! Validated configuration, client discovery and enrollment, a loopback admin
 //! API, and a boot listener that serves iPXE scripts: a checksum-pinned Linux

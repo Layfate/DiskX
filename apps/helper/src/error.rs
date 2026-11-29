@@ -1,4 +1,4 @@
-use diskora_storage::ErrorCode;
+use diskx_storage::ErrorCode;
 
 /// An operation failure with a stable protocol code.
 #[derive(Debug, Clone)]

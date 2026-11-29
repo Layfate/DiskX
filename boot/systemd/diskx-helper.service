@@ -1,15 +1,15 @@
 [Unit]
-Description=Diskora storage helper (allowlisted LVM thin-volume and LIO iSCSI operations)
-Documentation=file:///usr/share/doc/diskora/storage.md
+Description=DiskX storage helper (allowlisted LVM thin-volume and LIO iSCSI operations)
+Documentation=file:///usr/share/doc/diskx/storage.md
 # configfs must be mounted and target_core_mod loaded before LIO is usable.
 After=local-fs.target sys-kernel-config.mount lvm2-monitor.service
 Wants=sys-kernel-config.mount
-Before=diskora-server.service
+Before=diskx-server.service
 
 [Service]
 Type=exec
-# The only Diskora process that runs as root. It accepts typed requests on
-# /run/diskora/helper.sock from the UIDs in helper.toml (allowed_uids) and
+# The only DiskX process that runs as root. It accepts typed requests on
+# /run/diskx/helper.sock from the UIDs in helper.toml (allowed_uids) and
 # acts only on dsk-* volumes in the configured thin pool and dsk-* exports on
 # the configured portal.
 User=root
@@ -20,13 +20,13 @@ User=root
 ExecStartPre=+/usr/sbin/modprobe -q -a target_core_mod target_core_iblock iscsi_target_mod
 ExecStartPre=+/usr/sbin/modprobe -q -a dm_thin_pool dm_snapshot
 ExecStartPre=-+/usr/sbin/modprobe -q dm_cache
-ExecStart=/usr/bin/diskora-helper --config /etc/diskora/helper.toml
+ExecStart=/usr/bin/diskx-helper --config /etc/diskx/helper.toml
 Restart=on-failure
 RestartSec=2s
 
-# Holds the socket. 0755 so the diskora group can reach the socket, which
+# Holds the socket. 0755 so the diskx group can reach the socket, which
 # the helper creates 0660 with socket_gid.
-RuntimeDirectory=diskora
+RuntimeDirectory=diskx
 RuntimeDirectoryMode=0755
 RuntimeDirectoryPreserve=no
 
@@ -62,7 +62,7 @@ CapabilityBoundingSet=CAP_SYS_ADMIN CAP_SYS_RAWIO CAP_DAC_OVERRIDE CAP_DAC_READ_
 UMask=0077
 # LVM archives and backs up VG metadata under /etc/lvm on every change.
 ReadWritePaths=-/etc/lvm/archive -/etc/lvm/backup
-ReadOnlyPaths=-/etc/diskora
+ReadOnlyPaths=-/etc/diskx
 
 [Install]
 WantedBy=multi-user.target

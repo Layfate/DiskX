@@ -3,7 +3,7 @@
 Game libraries as extra LUNs (GameDisk, GameSync) build on this setup. See
 [gamedisk.md](gamedisk.md).
 
-This guide sets up Diskora's system-disk storage on a lab server: the
+This guide sets up DiskX's system-disk storage on a lab server: the
 restricted storage helper, an LVM thin pool on a disk set aside for it, and
 the LIO iSCSI portal clients boot from. It covers the operator workflow
 (images, assignments, resets, snapshots, maintenance), recovery, and removal.
@@ -11,8 +11,8 @@ the LIO iSCSI portal clients boot from. It covers the operator workflow
 > **Status.** The control plane, the helper protocol and every rule below are
 > tested against an in-memory backend that enforces the helper's rules on
 > real bytes (`apps/server/tests/storage.rs`). They are also tested in VMs,
-> on every push, by `tests/storage/rehearse.sh`: `diskora-server` and
-> `diskora-helper` on a real LVM thin pool (loop devices) and LIO, with QEMU
+> on every push, by `tests/storage/rehearse.sh`: `diskx-server` and
+> `diskx-helper` on a real LVM thin pool (loop devices) and LIO, with QEMU
 > Legacy and UEFI clients booting through the server's own sanboot scripts.
 > That covers RAW import, boots, verified detach, the writeback modes, guest
 > writes through a real initiator, snapshots, the read cache, BootStorm, pool
@@ -23,14 +23,14 @@ the LIO iSCSI portal clients boot from. It covers the operator workflow
 ## How it fits together
 
 ```
-operator ─diskora CLI─▶ admin API (loopback, bearer token)
+operator ─diskx CLI─▶ admin API (loopback, bearer token)
                           │  durable jobs: import, publish, reset, snapshot…
                           ▼
-                   diskora-server (user diskora) ── SQLite catalog: intent,
+                   diskx-server (user diskx) ── SQLite catalog: intent,
                           │                           backend UUIDs, audit
-                          │ /run/diskora/helper.sock (0660, peer UID checked)
+                          │ /run/diskx/helper.sock (0660, peer UID checked)
                           ▼
-                   diskora-helper (root) ── typed requests only
+                   diskx-helper (root) ── typed requests only
                     ├─ LVM: dsk-* thin volumes in one approved thin pool
                     └─ LIO: dsk-* targets on one approved portal, explicit
                             ACL per initiator, one-way CHAP
@@ -64,7 +64,7 @@ For system-disk boot, add:
   traffic, or request that URL with a client's MAC, learns that session's
   secret. CHAP plus the per-initiator ACL decides *which initiator may log in
   to which target*; it does not protect the segment. Keep the boot and storage
-  segments isolated and limited to Diskora clients. A per-session secret is
+  segments isolated and limited to DiskX clients. A per-session secret is
   replaced whenever the session is replaced (every boot for `disposable`, on
   reset otherwise).
 - **CHAP secrets stay out of the API, events, logs and audit.** Session
@@ -91,14 +91,14 @@ then:
 ```sh
 sudo apt-get install --no-install-recommends lvm2 targetcli-fb qemu-utils \
      dosfstools ntfs-3g wimtools mtools
-sudo install -m 0755 target/release/diskora-helper /usr/bin/
-sudo install -d -m 0750 -o diskora -g diskora /var/lib/diskora/import /var/lib/diskora/export
-sudo install -m 0644 config/helper.example.toml /etc/diskora/helper.toml   # then edit
-sudo install -m 0644 boot/systemd/diskora-helper.service /etc/systemd/system/
+sudo install -m 0755 target/release/diskx-helper /usr/bin/
+sudo install -d -m 0750 -o diskx -g diskx /var/lib/diskx/import /var/lib/diskx/export
+sudo install -m 0644 config/helper.example.toml /etc/diskx/helper.toml   # then edit
+sudo install -m 0644 boot/systemd/diskx-helper.service /etc/systemd/system/
 ```
 
-`targetcli-fb` is not used by Diskora; it is the easiest way to inspect LIO
-by hand. Diskora writes configfs directly and never saves LIO configuration
+`targetcli-fb` is not used by DiskX; it is the easiest way to inspect LIO
+by hand. DiskX writes configfs directly and never saves LIO configuration
 (`/etc/rtslib-fb-target/saveconfig.json`), so a reboot clears every export:
 the catalog is the record, and each export is re-created at its client's next
 boot.
@@ -106,27 +106,27 @@ boot.
 **Thin pool.** On a disk you are prepared to lose:
 
 ```sh
-sudo vgcreate diskora /dev/sdX
-sudo lvcreate --type thin-pool -l 90%FREE -n pool diskora
-sudo lvs -o lv_name,data_percent,metadata_percent diskora
+sudo vgcreate diskx /dev/sdX
+sudo lvcreate --type thin-pool -l 90%FREE -n pool diskx
+sudo lvs -o lv_name,data_percent,metadata_percent diskx
 ```
 
 Leave free extents in the volume group so the pool's metadata can be extended
-if it runs short (`lvextend --poolmetadatasize +1G diskora/pool`).
+if it runs short (`lvextend --poolmetadatasize +1G diskx/pool`).
 
-**Configure.** In `/etc/diskora/helper.toml` set `allowed_uids` and
-`socket_gid` to the `diskora` user's UID and GID, `portal` to this server's
+**Configure.** In `/etc/diskx/helper.toml` set `allowed_uids` and
+`socket_gid` to the `diskx` user's UID and GID, `portal` to this server's
 address on the storage segment, and the pool names. In
-`/etc/diskora/diskora.toml` uncomment `[storage]` with the same `portal`.
+`/etc/diskx/diskx.toml` uncomment `[storage]` with the same `portal`.
 Then:
 
 ```sh
-sudo diskora-helper --config /etc/diskora/helper.toml --check
-diskora config check --config /etc/diskora/diskora.toml
+sudo diskx-helper --config /etc/diskx/helper.toml --check
+diskx config check --config /etc/diskx/diskx.toml
 sudo systemctl daemon-reload
-sudo systemctl enable --now diskora-helper diskora-server
-diskora status          # storage: ok
-diskora storage status  # pool usage and admission thresholds
+sudo systemctl enable --now diskx-helper diskx-server
+diskx status          # storage: ok
+diskx storage status  # pool usage and admission thresholds
 ```
 
 ## Operator workflow
@@ -137,12 +137,12 @@ An image is a named series of versions. A version moves
 `draft → validated → published → retired`:
 
 ```sh
-diskora images create win11
+diskx images create win11
 # The source must be inside an import_dirs directory on the server.
-diskora images import win11 /var/lib/diskora/import/win11-26100.vhdx \
+diskx images import win11 /var/lib/diskx/import/win11-26100.vhdx \
         --format vhdx --os-build 26100.2605 --driver-profile optiplex-7010
-diskora images show win11
-diskora images publish win11 1
+diskx images show win11
+diskx images publish win11 1
 ```
 
 - **Import** records a draft and its volume name, creates the volume, writes
@@ -150,7 +150,7 @@ diskora images publish win11 1
   the device cache, reads the volume back, protects it, reads it back again,
   and only then marks the version `validated` with its BLAKE3 digest, size and
   partition layout. A failed or cancelled import removes the draft's volume
-  (when its UUID proves it is Diskora's) and retires the draft. **It never
+  (when its UUID proves it is DiskX's) and retires the draft. **It never
   touches the published pointer.**
 - **Publish** re-reads the base, refuses on a digest mismatch, then marks the
   version published and moves the image's pointer in one transaction.
@@ -187,9 +187,9 @@ yet. Operators supply licensed Windows media.
 ### Assigning a client
 
 ```sh
-diskora clients enroll <client-id>
-diskora clients assign <client-id> system-disk --image win11 --writeback persistent
-diskora clients assign <client-id> system-disk --image win11 --version 3 --writeback disposable
+diskx clients enroll <client-id>
+diskx clients assign <client-id> system-disk --image win11 --writeback persistent
+diskx clients assign <client-id> system-disk --image win11 --version 3 --writeback disposable
 ```
 
 Writeback modes:
@@ -197,8 +197,8 @@ Writeback modes:
 | Mode | At boot | Writes |
 | --- | --- | --- |
 | `disposable` | A new private volume per boot | Discarded at the next boot, after a verified detach |
-| `persistent` | The existing private volume | Kept until `diskora clients reset` |
-| `maintenance` | An exclusive writable clone (one per version) | Become a new version with `diskora clients promote` |
+| `persistent` | The existing private volume | Kept until `diskx clients reset` |
+| `maintenance` | An exclusive writable clone (one per version) | Become a new version with `diskx clients promote` |
 
 Changing a client's assignment never moves its live session. A `disposable`
 session is replaced at the next boot. A `persistent` or `maintenance` session
@@ -208,11 +208,11 @@ is kept, with a warning in the log, until it is reset.
 
 ```
 #!ipxe
-echo Diskora: booting win11 v1 (persistent) for 52:54:00:aa:00:01
-set initiator-iqn iqn.2026-11.invalid.diskora:client-525400aa0001
+echo DiskX: booting win11 v1 (persistent) for 52:54:00:aa:00:01
+set initiator-iqn iqn.2026-11.invalid.diskx:client-525400aa0001
 set username client-525400aa0001
 set password <session secret>
-sanboot --keep iscsi:192.168.80.1::::iqn.2026-11.invalid.diskora:dsk-c-<session> || goto failed
+sanboot --keep iscsi:192.168.80.1::::iqn.2026-11.invalid.diskx:dsk-c-<session> || goto failed
 ```
 
 If the previous session is still logged in (the last OS instance's iSCSI
@@ -224,19 +224,19 @@ created.
 ### Reset, snapshots and restore
 
 ```sh
-diskora clients session <client-id>           # session, and who is logged in now
-diskora clients reset <client-id>             # verified detach, then remove the private volume
-diskora clients snapshot <client-id> --label "before driver update" --keep
-diskora clients snapshots <client-id>
-diskora clients restore <client-id> <snapshot-id>
-diskora clients delete-snapshot <client-id> <snapshot-id>
+diskx clients session <client-id>           # session, and who is logged in now
+diskx clients reset <client-id>             # verified detach, then remove the private volume
+diskx clients snapshot <client-id> --label "before driver update" --keep
+diskx clients snapshots <client-id>
+diskx clients restore <client-id> <snapshot-id>
+diskx clients delete-snapshot <client-id> <snapshot-id>
 ```
 
 **Verified detach.** A reset (and a restore, a promotion, and the replacement
 of a disposable session) first asks the helper to remove the export. The
 helper blocks new logins, checks that no initiator is logged in, and only
 then removes the target. If a session is still logged in it restores the
-export and answers `busy`; Diskora leaves the session exactly as it was and
+export and answers `busy`; DiskX leaves the session exactly as it was and
 the job fails with `session_attached`. Shut the client down and retry.
 
 Snapshots are **crash-consistent**: they capture the volume as it was at one
@@ -248,10 +248,10 @@ new one made from the snapshot, and keeps the snapshot.
 ### Maintenance and promotion
 
 ```sh
-diskora clients assign <client-id> system-disk --image win11 --writeback maintenance
+diskx clients assign <client-id> system-disk --image win11 --writeback maintenance
 # boot it, install updates, shut it down
-diskora clients promote <client-id> --note "2026-11 cumulative update"
-diskora images publish win11 2
+diskx clients promote <client-id> --note "2026-11 cumulative update"
+diskx images publish win11 2
 ```
 
 Promotion detaches the session (refused while the client is logged in),
@@ -261,14 +261,14 @@ version is `validated`, not published.
 
 ### Jobs, events and audit
 
-Everything that changes storage is a durable job. `diskora` waits for it by
+Everything that changes storage is a durable job. `diskx` waits for it by
 default and prints the outcome; `--no-wait` returns the job at once.
 
 ```sh
-diskora jobs list
-diskora jobs wait <job-id>
-diskora jobs cancel <job-id>
-diskora audit --correlation-id <id>
+diskx jobs list
+diskx jobs wait <job-id>
+diskx jobs cancel <job-id>
+diskx audit --correlation-id <id>
 ```
 
 - Jobs on the same image or client run one at a time; others run in parallel
@@ -308,7 +308,7 @@ retry_seconds = 10        # deferred clients ask again after this, plus jitter
   does not take a second slot. A boot that ends without a sanboot (refused,
   storage unavailable, previous session still attached) frees its slot at
   once.
-- `diskora storage metrics` shows clients booting and waiting, admitted and
+- `diskx storage metrics` shows clients booting and waiting, admitted and
   deferred totals, and percentiles of the wait and of boot preparation time.
 
 The window is a time budget, not a measurement of the client's progress.
@@ -321,12 +321,12 @@ them with the storm procedure in [BENCHMARKS.md](../../BENCHMARKS.md).
 An NVMe device can sit in front of the thin pool's data as an LVM dm-cache:
 
 ```sh
-sudo vgextend diskora /dev/nvme0n1
-sudo lvcreate -L 100G -n nvme diskora /dev/nvme0n1
-# helper.toml: cache_volume = "nvme"; restart diskora-helper
-diskora storage cache attach
-diskora storage cache status    # mode, blocks used, dirty blocks, read hit ratio
-diskora storage cache detach    # the LV is kept; attach again to reuse it (it is wiped)
+sudo vgextend diskx /dev/nvme0n1
+sudo lvcreate -L 100G -n nvme diskx /dev/nvme0n1
+# helper.toml: cache_volume = "nvme"; restart diskx-helper
+diskx storage cache attach
+diskx storage cache status    # mode, blocks used, dirty blocks, read hit ratio
+diskx storage cache detach    # the LV is kept; attach again to reuse it (it is wiped)
 ```
 
 - **Writethrough only.** A write is acknowledged once it is on the pool. The
@@ -354,7 +354,7 @@ measurement that has not been made yet ([BENCHMARKS.md](../../BENCHMARKS.md)).
 New allocations (sessions, imports, snapshots, promotions) are refused with
 `pool_full` once thin pool data usage reaches `max_data_percent` (default 85)
 or metadata usage reaches `max_metadata_percent` (default 75). Clients already
-running keep writing. `diskora storage status` shows both numbers and whether
+running keep writing. `diskx storage status` shows both numbers and whether
 the pool is admitting. Plan to act well before either limit: delete snapshots,
 retire versions, reset idle persistent clients, or extend the pool.
 
@@ -368,7 +368,7 @@ stored before the helper creates it, and its LVM UUID as soon as the helper
 reports it. Live state (who is logged in, pool usage) is always read from the
 helper.
 
-At startup, `diskora-server` fails any job a previous process left running
+At startup, `diskx-server` fails any job a previous process left running
 (`interrupted`), then reconciles:
 
 | Catalog says | Helper shows | Result |
@@ -385,29 +385,29 @@ A client whose session is `unknown` does not boot (`503`) until an operator
 recovers it:
 
 ```sh
-diskora storage sessions
-diskora storage reconcile                 # on demand; safe while jobs run
-diskora storage recover <session-id> adopt    # record the UUID of the volume that has the session's name
-diskora storage recover <session-id> forget   # mark it removed without touching the backend
-diskora storage orphans                   # dsk-* volumes the catalog does not account for
+diskx storage sessions
+diskx storage reconcile                 # on demand; safe while jobs run
+diskx storage recover <session-id> adopt    # record the UUID of the volume that has the session's name
+diskx storage recover <session-id> forget   # mark it removed without touching the backend
+diskx storage orphans                   # dsk-* volumes the catalog does not account for
 ```
 
-Diskora never removes an orphan. Inspect it with `lvs -o+lv_uuid,lv_tags`
+DiskX never removes an orphan. Inspect it with `lvs -o+lv_uuid,lv_tags`
 and remove it by hand if it is not needed.
 
 ## Uninstall
 
 ```sh
-sudo systemctl disable --now diskora-server diskora-helper
-sudo rm /etc/systemd/system/diskora-helper.service /usr/bin/diskora-helper
+sudo systemctl disable --now diskx-server diskx-helper
+sudo rm /etc/systemd/system/diskx-helper.service /usr/bin/diskx-helper
 sudo systemctl daemon-reload
 ```
 
 Stopping the helper leaves exports in configfs until reboot. To remove them
 now, delete each `dsk-c-*` target with `targetcli` after its client is shut
 down. The thin pool, its volumes and the catalog are operator data and are
-kept. Remove them only on purpose (`lvremove diskora/pool`, `vgremove
-diskora`).
+kept. Remove them only on purpose (`lvremove diskx/pool`, `vgremove
+diskx`).
 
 ## Not yet verified
 

@@ -25,7 +25,7 @@ the last step that worked and the exact message.
 | Client hardware record | link to `templates/hardware-record.md` copy |
 | Windows edition and build | |
 | Secure Boot / TPM / VBS / HVCI | on / off for each |
-| Diskora commit and server version | |
+| DiskX commit and server version | |
 | System image and version (BLAKE3) | |
 | Game image and version (BLAKE3) | |
 | Game disk writeback | disposable / persistent / maintenance |
@@ -50,7 +50,7 @@ the last step that worked and the exact message.
 ## Evidence
 
 - Boot script and `boot request` log lines for the run.
-- `diskora games list <client>` and `diskora images show <game>` (JSON).
+- `diskx games list <client>` and `diskx images show <game>` (JSON).
 - Screenshots or logs of the launcher and anti-cheat messages, redacted of
   account names.
 - For failures: the last confirmed step, and whether a reboot or a game disk

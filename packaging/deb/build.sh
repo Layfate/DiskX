@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Builds the Diskora Debian packages for the reference distribution
+# Builds the DiskX Debian packages for the reference distribution
 # (Ubuntu 24.04 LTS, x86-64) from already-built release binaries.
 #
 #   packaging/deb/build.sh --version 0.9.0 [--bin target/release] [--ui web/dist] [--out dist]
@@ -10,9 +10,9 @@
 # tests.
 #
 # Produces, in --out:
-#   diskora_<version>_amd64.deb        server, CLI, storage helper, units,
+#   diskx_<version>_amd64.deb        server, CLI, storage helper, units,
 #                                      dashboard, docs
-#   diskora-agent_<version>_amd64.deb  the optional Linux client agent
+#   diskx-agent_<version>_amd64.deb  the optional Linux client agent
 #
 # The packages are reproducible for a given input: file times come from
 # SOURCE_DATE_EPOCH (default: the last commit's time), ownership is root,
@@ -41,7 +41,7 @@ done
 [ -n "$VERSION" ] || usage
 # Debian versions: digits first; letters, digits, . + ~ after.
 [[ $VERSION =~ ^[0-9][A-Za-z0-9.+~]*$ ]] || { echo "bad version: $VERSION" >&2; exit 2; }
-for b in diskora diskora-server diskora-helper diskora-agent; do
+for b in diskx diskx-server diskx-helper diskx-agent; do
     [ -x "$BIN/$b" ] || { echo "missing $BIN/$b; build with cargo build --release --locked" >&2; exit 1; }
 done
 command -v dpkg-deb > /dev/null || { echo "dpkg-deb is required" >&2; exit 1; }
@@ -71,11 +71,11 @@ doc_files() { # dest
     done
     {
         echo "Format: https://www.debian.org/doc/packaging-manuals/copyright-format/1.0/"
-        echo "Upstream-Name: Diskora"
-        echo "Source: https://github.com/Layfate/diskora"
+        echo "Upstream-Name: DiskX"
+        echo "Source: https://github.com/Layfate/DiskX"
         echo
         echo "Files: *"
-        echo "Copyright: 2026 Diskora contributors"
+        echo "Copyright: 2026 DiskX contributors"
         echo "License: Apache-2.0"
         echo " On Debian systems, the full text is in /usr/share/common-licenses/Apache-2.0."
         if [ -f "$REPO/THIRD-PARTY-NOTICES.md" ]; then
@@ -105,48 +105,48 @@ finish() { # root control-template package
     echo "$OUT/${package}_${VERSION}_amd64.deb"
 }
 
-# --- diskora --------------------------------------------------------------
-R=$WORK/diskora
+# --- diskx --------------------------------------------------------------
+R=$WORK/diskx
 install -d -m 0755 "$R/usr/bin" "$R/usr/lib/systemd/system" "$R/usr/lib/sysusers.d" \
-    "$R/usr/share/diskora/examples" "$R/usr/share/diskora/default"
-install -m 0755 "$BIN/diskora" "$BIN/diskora-server" "$BIN/diskora-helper" "$R/usr/bin/"
+    "$R/usr/share/diskx/examples" "$R/usr/share/diskx/default"
+install -m 0755 "$BIN/diskx" "$BIN/diskx-server" "$BIN/diskx-helper" "$R/usr/bin/"
 strip_all "$R"/usr/bin/*
-install -m 0644 "$REPO/boot/systemd/diskora-server.service" "$REPO/boot/systemd/diskora-helper.service" \
-    "$REPO/boot/systemd/diskora-dnsmasq.service" "$R/usr/lib/systemd/system/"
-install -m 0644 "$HERE/diskora.sysusers" "$R/usr/lib/sysusers.d/diskora.conf"
-install -m 0644 "$REPO/config/diskora.example.toml" "$REPO/config/helper.example.toml" \
-    "$R/usr/share/diskora/examples/"
+install -m 0644 "$REPO/boot/systemd/diskx-server.service" "$REPO/boot/systemd/diskx-helper.service" \
+    "$REPO/boot/systemd/diskx-dnsmasq.service" "$R/usr/lib/systemd/system/"
+install -m 0644 "$HERE/diskx.sysusers" "$R/usr/lib/sysusers.d/diskx.conf"
+install -m 0644 "$REPO/config/diskx.example.toml" "$REPO/config/helper.example.toml" \
+    "$R/usr/share/diskx/examples/"
 # The configuration a fresh install starts from: the example, with the
 # packaged dashboard switched on.
-sed 's|^# ui_dir = "/usr/share/diskora/ui"|ui_dir = "/usr/share/diskora/ui"|' \
-    "$REPO/config/diskora.example.toml" > "$R/usr/share/diskora/default/diskora.toml"
-install -m 0644 "$REPO/config/helper.example.toml" "$R/usr/share/diskora/default/helper.toml"
+sed 's|^# ui_dir = "/usr/share/diskx/ui"|ui_dir = "/usr/share/diskx/ui"|' \
+    "$REPO/config/diskx.example.toml" > "$R/usr/share/diskx/default/diskx.toml"
+install -m 0644 "$REPO/config/helper.example.toml" "$R/usr/share/diskx/default/helper.toml"
 if [ -n "$UI" ]; then
     [ -f "$UI/index.html" ] || { echo "$UI has no index.html; build it with pnpm --dir web build" >&2; exit 1; }
-    install -d -m 0755 "$R/usr/share/diskora/ui"
-    cp -r "$UI"/. "$R/usr/share/diskora/ui/"
-    find "$R/usr/share/diskora/ui" -type d -exec chmod 0755 {} + -o -type f -exec chmod 0644 {} +
+    install -d -m 0755 "$R/usr/share/diskx/ui"
+    cp -r "$UI"/. "$R/usr/share/diskx/ui/"
+    find "$R/usr/share/diskx/ui" -type d -exec chmod 0755 {} + -o -type f -exec chmod 0644 {} +
 else
     # No dashboard in this build: leave ui_dir off.
-    sed -i 's|^ui_dir = |# ui_dir = |' "$R/usr/share/diskora/default/diskora.toml"
+    sed -i 's|^ui_dir = |# ui_dir = |' "$R/usr/share/diskx/default/diskx.toml"
 fi
-doc_files "$R/usr/share/doc/diskora"
+doc_files "$R/usr/share/doc/diskx"
 for s in postinst prerm postrm; do
-    install -D -m 0755 "$HERE/diskora.$s" "$R/DEBIAN/$s"
+    install -D -m 0755 "$HERE/diskx.$s" "$R/DEBIAN/$s"
 done
-finish "$R" control.diskora diskora
+finish "$R" control.diskx diskx
 
-# --- diskora-agent ----------------------------------------------------------
+# --- diskx-agent ----------------------------------------------------------
 A=$WORK/agent
-install -d -m 0755 "$A/usr/bin" "$A/usr/lib/systemd/system" "$A/usr/share/diskora/examples"
-install -m 0755 "$BIN/diskora-agent" "$A/usr/bin/"
+install -d -m 0755 "$A/usr/bin" "$A/usr/lib/systemd/system" "$A/usr/share/diskx/examples"
+install -m 0755 "$BIN/diskx-agent" "$A/usr/bin/"
 strip_all "$A"/usr/bin/*
-install -m 0644 "$REPO/boot/systemd/diskora-agent.service" "$A/usr/lib/systemd/system/"
-install -m 0644 "$REPO/config/agent.example.toml" "$A/usr/share/diskora/examples/"
-install -d -m 0755 "$A/usr/share/doc/diskora-agent"
-install -m 0644 "$R/usr/share/doc/diskora/copyright" "$R/usr/share/doc/diskora/changelog.gz" \
-    "$A/usr/share/doc/diskora-agent/"
+install -m 0644 "$REPO/boot/systemd/diskx-agent.service" "$A/usr/lib/systemd/system/"
+install -m 0644 "$REPO/config/agent.example.toml" "$A/usr/share/diskx/examples/"
+install -d -m 0755 "$A/usr/share/doc/diskx-agent"
+install -m 0644 "$R/usr/share/doc/diskx/copyright" "$R/usr/share/doc/diskx/changelog.gz" \
+    "$A/usr/share/doc/diskx-agent/"
 for s in postinst prerm postrm; do
-    install -D -m 0755 "$HERE/diskora-agent.$s" "$A/DEBIAN/$s"
+    install -D -m 0755 "$HERE/diskx-agent.$s" "$A/DEBIAN/$s"
 done
-finish "$A" control.diskora-agent diskora-agent
+finish "$A" control.diskx-agent diskx-agent

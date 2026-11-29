@@ -6,11 +6,11 @@ Each release on GitHub has:
 
 | File | Contents |
 | --- | --- |
-| `diskora_<v>_amd64.deb`, `diskora-agent_<v>_amd64.deb` | The packages ([upgrade.md](upgrade.md)) |
-| `diskora-<v>-x86_64-linux.tar.gz` | Binaries, systemd units, example configs, dashboard, docs and migrations, for other systemd distributions |
-| `diskora-<v>-source.tar.gz` | The source at the tag |
-| `diskora-<v>-THIRD-PARTY-NOTICES.md` | Every third-party Rust crate and JavaScript package in the binaries and dashboard, with its licence and licence texts |
-| `diskora-<v>-*.cdx.json` | CycloneDX SBOMs: one per Rust binary crate, one for the dashboard |
+| `diskx_<v>_amd64.deb`, `diskx-agent_<v>_amd64.deb` | The packages ([upgrade.md](upgrade.md)) |
+| `diskx-<v>-x86_64-linux.tar.gz` | Binaries, systemd units, example configs, dashboard, docs and migrations, for other systemd distributions |
+| `diskx-<v>-source.tar.gz` | The source at the tag |
+| `diskx-<v>-THIRD-PARTY-NOTICES.md` | Every third-party Rust crate and JavaScript package in the binaries and dashboard, with its licence and licence texts |
+| `diskx-<v>-*.cdx.json` | CycloneDX SBOMs: one per Rust binary crate, one for the dashboard |
 | `SHA256SUMS` | SHA-256 of every file above |
 | `SHA256SUMS.sigstore.json` | A Sigstore signature bundle for `SHA256SUMS` |
 
@@ -26,11 +26,11 @@ use `~`, so `1.0.0~rc.1` sorts before `1.0.0`.
 sha256sum --ignore-missing -c SHA256SUMS
 
 cosign verify-blob --bundle SHA256SUMS.sigstore.json \
-  --certificate-identity "https://github.com/Layfate/diskora/.github/workflows/release.yml@refs/tags/v1.0.0" \
+  --certificate-identity "https://github.com/Layfate/DiskX/.github/workflows/release.yml@refs/tags/v1.0.0" \
   --certificate-oidc-issuer https://token.actions.githubusercontent.com \
   SHA256SUMS
 
-gh attestation verify diskora_1.0.0_amd64.deb --repo Layfate/diskora
+gh attestation verify diskx_1.0.0_amd64.deb --repo Layfate/DiskX
 ```
 
 The signature proves that `SHA256SUMS` was produced by this repository's
@@ -40,7 +40,7 @@ or rotate.
 
 ## Cutting a release
 
-The release gates ([plan](../Diskora_IMPLEMENTATION_PLAN.md#production-release))
+The release gates ([plan](../DiskX_IMPLEMENTATION_PLAN.md#production-release))
 come first. A tag is not a way to skip them.
 
 1. On `main`, with CI green:
@@ -53,7 +53,7 @@ come first. A tag is not a way to skip them.
 2. Create a **signed, annotated** tag and push it:
 
    ```sh
-   git tag -s vX.Y.Z -m "Diskora X.Y.Z"
+   git tag -s vX.Y.Z -m "DiskX X.Y.Z"
    git push origin vX.Y.Z
    ```
 

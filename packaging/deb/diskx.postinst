@@ -1,0 +1,80 @@
+#!/bin/sh
+# diskx postinst. A fresh install creates the service account, a
+# loopback-only configuration with boot disabled, a bootstrap token, and
+# starts diskx-server. An upgrade keeps every file under /etc/diskx and
+# restarts the services that were running; diskx-server copies the
+# catalog before it migrates it (docs/upgrade.md).
+set -e
+
+ETC=/etc/diskx
+STATE=/var/lib/diskx
+DEFAULTS=/usr/share/diskx/default
+
+if [ "$1" = configure ]; then
+    systemd-sysusers diskx.conf
+    uid=$(id -u diskx)
+    gid=$(getent group diskx | cut -d: -f3)
+
+    install -d -m 0750 -o root -g diskx "$ETC"
+    install -d -m 0750 -o diskx -g diskx "$STATE"
+    # Image sources the helper (root) reads; exports and backups the helper
+    # writes and the server reads back.
+    install -d -m 0755 -o root -g root "$STATE/import" "$STATE/tftp"
+    install -d -m 0770 -o root -g diskx "$STATE/export" "$STATE/backups"
+
+    if [ ! -e "$ETC/diskx.toml" ]; then
+        install -m 0640 -o root -g diskx "$DEFAULTS/diskx.toml" "$ETC/diskx.toml"
+    fi
+    if [ ! -e "$ETC/helper.toml" ]; then
+        sed -e "s/^allowed_uids = \[998\]/allowed_uids = [$uid]/" \
+            -e "s/^socket_gid = 998/socket_gid = $gid/" \
+            "$DEFAULTS/helper.toml" > "$ETC/helper.toml.new"
+        chmod 0644 "$ETC/helper.toml.new"
+        mv "$ETC/helper.toml.new" "$ETC/helper.toml"
+    fi
+    if [ ! -e "$ETC/admin.token" ]; then
+        old=$(umask)
+        umask 0077
+        head -c 32 /dev/urandom | base64 > "$ETC/admin.token.new"
+        umask "$old"
+        chown diskx:diskx "$ETC/admin.token.new"
+        mv "$ETC/admin.token.new" "$ETC/admin.token"
+    fi
+
+    for unit in diskx-server.service diskx-helper.service diskx-dnsmasq.service; do
+        deb-systemd-helper unmask "$unit" > /dev/null || true
+    done
+    if [ -d /run/systemd/system ]; then
+        systemctl --system daemon-reload > /dev/null || true
+    fi
+    # Enabled on first install only: the server (loopback, boot disabled).
+    # The helper and dnsmasq need configuration and an explicit enable.
+    if [ -z "$2" ]; then
+        deb-systemd-helper enable diskx-server.service > /dev/null || true
+    else
+        deb-systemd-helper update-state diskx-server.service > /dev/null || true
+    fi
+    deb-systemd-helper update-state diskx-helper.service > /dev/null || true
+    deb-systemd-helper update-state diskx-dnsmasq.service > /dev/null || true
+
+    if [ -d /run/systemd/system ]; then
+        # The helper first: the server reconciles storage against it.
+        if [ -n "$2" ]; then
+            deb-systemd-invoke try-restart diskx-helper.service || true
+        fi
+        if [ -z "$2" ] || deb-systemd-helper is-enabled diskx-server.service; then
+            # A server that exits at once (a catalog from a newer DiskX,
+            # a bad configuration) is "activating" again two seconds later.
+            if ! deb-systemd-invoke restart diskx-server.service \
+                || ! { sleep 2; systemctl is-active --quiet diskx-server.service; }; then
+                echo "diskx: diskx-server did not start; see journalctl -u diskx-server" >&2
+                echo "diskx: after a downgrade, roll the catalog back first (docs/upgrade.md)" >&2
+            fi
+        fi
+        if [ -n "$2" ]; then
+            deb-systemd-invoke try-restart diskx-dnsmasq.service || true
+        fi
+    fi
+fi
+
+exit 0

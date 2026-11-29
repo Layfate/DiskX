@@ -29,7 +29,7 @@ jobs:
         run: |
           sudo apt-get install -y --no-install-recommends gcc-mingw-w64-x86-64
           rustup target add x86_64-pc-windows-gnu
-          cargo check -p diskora-agent --locked --target x86_64-pc-windows-gnu
+          cargo check -p diskx-agent --locked --target x86_64-pc-windows-gnu
 
   supply-chain:
     name: supply chain (cargo-deny, pnpm audit, SBOM)
@@ -59,7 +59,7 @@ jobs:
           mkdir -p sbom
           find apps crates -name '*.cdx.json' -exec cp {} sbom/ \;
           npx --yes @cyclonedx/cdxgen@12 -t js --required-only --no-recurse \
-            -o sbom/diskora-web.cdx.json web
+            -o sbom/diskx-web.cdx.json web
           ls -l sbom
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         with:
@@ -88,7 +88,7 @@ jobs:
       - run: pnpm test
       - run: pnpm build
       - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2
-      - run: cargo build -p diskora-server --example devserver --locked
+      - run: cargo build -p diskx-server --example devserver --locked
         working-directory: .
       - run: pnpm exec playwright install --with-deps chromium
       - run: pnpm e2e
@@ -128,7 +128,7 @@ jobs:
       - run: pnpm --dir desktop tauri build --bundles deb
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         with:
-          name: diskora-desktop-deb
+          name: diskx-desktop-deb
           path: desktop/src-tauri/target/release/bundle/deb/*.deb
 
   scripts:
@@ -138,7 +138,7 @@ jobs:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
       - run: sudo apt-get update && sudo apt-get install -y busybox-static shellcheck
       - run: shellcheck boot/diagnostic/build.sh tests/boot/run.sh tests/iscsi/rehearse.sh tests/physical/record.sh tests/storage/rehearse.sh benchmarks/run-fio.sh packaging/deb/build.sh packaging/release.sh tests/package/lifecycle.sh
-      - run: shellcheck --shell=sh boot/diagnostic/init packaging/deb/diskora.postinst packaging/deb/diskora.prerm packaging/deb/diskora.postrm packaging/deb/diskora-agent.postinst packaging/deb/diskora-agent.prerm packaging/deb/diskora-agent.postrm
+      - run: shellcheck --shell=sh boot/diagnostic/init packaging/deb/diskx.postinst packaging/deb/diskx.prerm packaging/deb/diskx.postrm packaging/deb/diskx-agent.postinst packaging/deb/diskx-agent.prerm packaging/deb/diskx-agent.postrm
       - name: systemd unit hardening (exposure ceilings)
         run: |
           # systemd-analyze scores exposure from 0.0 (confined) to 10.0;
@@ -149,10 +149,10 @@ jobs:
             systemd-analyze security --offline=true --no-pager --threshold="$2" "boot/systemd/$1" \
               | tail -n 1
           }
-          check diskora-server.service 25
-          check diskora-agent.service 45
-          check diskora-dnsmasq.service 45
-          check diskora-helper.service 60
+          check diskx-server.service 25
+          check diskx-agent.service 45
+          check diskx-dnsmasq.service 45
+          check diskx-helper.service 60
       - run: python3 tests/boot/test_pcap_dhcp.py -v
       - run: python3 tests/iscsi/test_lab_tools.py -v
       - run: python3 tests/physical/test_artifacts_served.py -v
@@ -191,6 +191,15 @@ jobs:
       - name: Build the previous release
         run: |
           git worktree add /tmp/previous "$PREVIOUS_COMMIT"
+          # That commit predates the rename from Diskora to DiskX. Apply the
+          # same rename so its binaries, units and paths match the packaging.
+          cd /tmp/previous
+          git grep -lzI -i diskora -- ':!docs/lab/evidence' \
+            | xargs -0 sed -i 's/Diskora/DiskX/g; s/DISKORA/DISKX/g; s/diskora/diskx/g'
+          git ls-files | grep -i diskora | grep -v '^docs/lab/evidence/' | while read -r f; do
+            git mv "$f" "$(printf '%s' "$f" | sed 's/Diskora/DiskX/g; s/diskora/diskx/g')"
+          done
+          cd "$GITHUB_WORKSPACE"
           CARGO_TARGET_DIR=/tmp/previous-target cargo build --release --locked \
             --manifest-path /tmp/previous/Cargo.toml
       - name: Build packages
@@ -204,13 +213,13 @@ jobs:
             --ui web/dist --out dist/again
           (cd dist/new && sha256sum ./*.deb) > dist/new.sha256
           (cd dist/again && sha256sum ./*.deb) | diff dist/new.sha256 -
-          dpkg-deb -I dist/new/diskora_*.deb
-          dpkg-deb -c dist/new/diskora_*.deb
+          dpkg-deb -I dist/new/diskx_*.deb
+          dpkg-deb -c dist/new/diskx_*.deb
       - name: Release assembly (dry run, unsigned)
         run: |
           packaging/release.sh --version "0.1.0-ci.$(git rev-parse --short HEAD)" --out dist/release
           (cd dist/release && sha256sum -c SHA256SUMS)
-          tar -tzf dist/release/diskora-*-x86_64-linux.tar.gz | head -n 40
+          tar -tzf dist/release/diskx-*-x86_64-linux.tar.gz | head -n 40
           # Assembling a release leaves the tree clean.
           git status --porcelain
           test -z "$(git status --porcelain)"
@@ -223,7 +232,7 @@ jobs:
       - name: Lifecycle
         run: |
           sudo env EVIDENCE_DIR="$PWD/evidence/package" tests/package/lifecycle.sh \
-            dist/old/diskora_*.deb dist/new/diskora_*.deb dist/new/diskora-agent_*.deb
+            dist/old/diskx_*.deb dist/new/diskx_*.deb dist/new/diskx-agent_*.deb
       - name: Show results
         if: always()
         run: |
@@ -239,7 +248,7 @@ jobs:
           retention-days: 30
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         with:
-          name: diskora-deb
+          name: diskx-deb
           path: dist/new/*.deb
 
   boot-harness:
@@ -287,7 +296,7 @@ jobs:
       - name: Run harness
         run: |
           sudo env DIAG_DIR="$PWD/out/diagnostic" EVIDENCE_DIR="$PWD/evidence/${{ matrix.scenario }}" \
-            DISKORA_BIN_DIR="$PWD/target/release" SB_SHIM="${SB_SHIM:-}" SB_GRUB="${SB_GRUB:-}" \
+            DISKX_BIN_DIR="$PWD/target/release" SB_SHIM="${SB_SHIM:-}" SB_GRUB="${SB_GRUB:-}" \
             tests/boot/run.sh "${{ matrix.scenario }}"
       - name: Show results
         if: always()
@@ -367,7 +376,7 @@ jobs:
       - run: cargo build --release --locked
       - name: Run rehearsal
         run: |
-          sudo env EVIDENCE_DIR="$PWD/evidence/storage" DISKORA_BIN_DIR="$PWD/target/release" \
+          sudo env EVIDENCE_DIR="$PWD/evidence/storage" DISKX_BIN_DIR="$PWD/target/release" \
             tests/storage/rehearse.sh
       - name: Show results
         if: always()

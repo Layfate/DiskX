@@ -133,6 +133,6 @@ jobs:
             found { print }
           ' CHANGELOG.md > notes.md
           [ -s notes.md ] || { echo "CHANGELOG.md has no section for [$VERSION]" >&2; exit 1; }
-          flags=(--draft --verify-tag --title "Diskora $VERSION" --notes-file notes.md)
+          flags=(--draft --verify-tag --title "DiskX $VERSION" --notes-file notes.md)
           [ "$PRERELEASE" = false ] || flags+=(--prerelease)
           gh release create "$TAG" "${flags[@]}" dist/*

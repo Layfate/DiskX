@@ -16,7 +16,7 @@ replace the physical runs.
 `tests/storage/rehearse.sh`, `boot-timing` scenario. One UEFI client boots
 five times cold, then five times warm, through the full path: ProxyDHCP,
 iPXE, the boot script, iSCSI sanboot, and GRUB from the LUN, until
-`DISKORA_SAN_READY`.
+`DISKX_SAN_READY`.
 
 - **Cold:** the server's page cache is dropped first (`echo 3 >
   /proc/sys/vm/drop_caches`). The pool, the base and the boot files then
@@ -72,7 +72,7 @@ appends one line to `soak.jsonl`, with:
 - the server's and helper's RSS, open descriptors and CPU time,
 - pool data and metadata usage,
 - the catalog's size, and
-- the count of Diskora volumes and of exports left behind.
+- the count of DiskX volumes and of exports left behind.
 
 `tests/soak/summarize.py` decides the result. Every cycle must succeed,
 and the warm-up cycles are left out of the following comparisons:
@@ -82,7 +82,7 @@ and the warm-up cycles are left out of the following comparisons:
 | Memory: median RSS of the last tenth against the first tenth | at most 64 MiB growth |
 | Open descriptors | at most 16 more |
 | Pool data | back to the first sample, within 1 point |
-| Diskora volumes | no more than at the start |
+| DiskX volumes | no more than at the start |
 | Exports left after detach | none, ever |
 
 Pass `--min-hours 168` for the gate run.

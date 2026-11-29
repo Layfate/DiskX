@@ -1,12 +1,12 @@
 //! v0.9.0 upgrade safety: a catalog from an older schema is copied before
-//! it is migrated, and a catalog from a newer Diskora is refused.
+//! it is migrated, and a catalog from a newer DiskX is refused.
 
 mod common;
 
 use std::path::{Path, PathBuf};
 
 use common::Lab;
-use diskora_server::db::{known_migrations, ClientStore, StoreError};
+use diskx_server::db::{known_migrations, ClientStore, StoreError};
 use sqlx::sqlite::SqliteConnectOptions;
 use sqlx::SqlitePool;
 
@@ -14,7 +14,7 @@ fn migrations_dir() -> PathBuf {
     Path::new(env!("CARGO_MANIFEST_DIR")).join("../../migrations")
 }
 
-/// A catalog exactly as an older Diskora left it: only the first `keep`
+/// A catalog exactly as an older DiskX left it: only the first `keep`
 /// migrations, applied by sqlx itself.
 async fn older_catalog(lab: &Lab, keep: usize) -> SqlitePool {
     let subset = lab.path("old-migrations");
@@ -144,7 +144,7 @@ async fn a_repeated_attempt_on_the_same_catalog_keeps_one_copy() {
 
 #[tokio::test]
 async fn upgrading_again_after_a_rollback_takes_a_fresh_copy() {
-    use diskora_server::upgrade::{copies, rollback};
+    use diskx_server::upgrade::{copies, rollback};
     let lab = Lab::new();
     let schema = known_migrations()[0];
     older_catalog(&lab, 1).await.close().await;
@@ -154,7 +154,7 @@ async fn upgrading_again_after_a_rollback_takes_a_fresh_copy() {
         .close()
         .await;
     rollback(&lab.catalog(), None).await.unwrap();
-    // The older Diskora runs again and records a client.
+    // The older DiskX runs again and records a client.
     let pool = older_catalog(&lab, 1).await;
     sqlx::query(
         "INSERT INTO clients (id, mac, state) VALUES ('00000000-0000-4000-8000-000000000902', '52:54:00:00:09:02', 'discovered')",
@@ -187,7 +187,7 @@ async fn upgrading_again_after_a_rollback_takes_a_fresh_copy() {
 }
 
 #[tokio::test]
-async fn a_catalog_from_a_newer_diskora_is_refused() {
+async fn a_catalog_from_a_newer_diskx_is_refused() {
     let lab = Lab::new();
     let store = ClientStore::open(&lab.catalog()).await.unwrap();
     sqlx::query(
@@ -236,7 +236,7 @@ async fn an_up_to_date_catalog_gets_no_copy() {
 
 #[tokio::test]
 async fn status_reports_the_schema_without_migrating() {
-    use diskora_server::upgrade::{status, SchemaState};
+    use diskx_server::upgrade::{status, SchemaState};
     let lab = Lab::new();
     assert_eq!(
         status(&lab.catalog()).await.unwrap().state,
@@ -264,7 +264,7 @@ async fn status_reports_the_schema_without_migrating() {
 
 #[tokio::test]
 async fn rollback_puts_the_newest_copy_back_and_sets_the_catalog_aside() {
-    use diskora_server::upgrade::{rollback, status, SchemaState};
+    use diskx_server::upgrade::{rollback, status, SchemaState};
     let lab = Lab::new();
     older_catalog(&lab, 1).await.close().await;
     ClientStore::open(&lab.catalog())
@@ -286,7 +286,7 @@ async fn rollback_puts_the_newest_copy_back_and_sets_the_catalog_aside() {
 
 #[tokio::test]
 async fn rollback_without_a_usable_copy_changes_nothing() {
-    use diskora_server::upgrade::{rollback, UpgradeError};
+    use diskx_server::upgrade::{rollback, UpgradeError};
     let lab = Lab::new();
     ClientStore::open(&lab.catalog())
         .await

@@ -144,11 +144,11 @@ pub fn power(kind: &str) -> Result<String, String> {
     let (program, args): (&str, Vec<&str>) = match kind {
         "reboot" => (
             "shutdown",
-            vec!["/r", "/t", "5", "/c", "Diskora: reboot requested"],
+            vec!["/r", "/t", "5", "/c", "DiskX: reboot requested"],
         ),
         "shutdown" => (
             "shutdown",
-            vec!["/s", "/t", "5", "/c", "Diskora: shutdown requested"],
+            vec!["/s", "/t", "5", "/c", "DiskX: shutdown requested"],
         ),
         other => return Err(format!("unsupported action {other:?}")),
     };

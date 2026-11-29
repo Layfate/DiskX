@@ -4,8 +4,8 @@ use std::os::unix::fs::{FileTypeExt, PermissionsExt};
 use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::Arc;
 
-use diskora_storage::protocol::{Frame, MAX_REQUEST_BYTES};
-use diskora_storage::{ErrorCode, Request};
+use diskx_storage::protocol::{Frame, MAX_REQUEST_BYTES};
+use diskx_storage::{ErrorCode, Request};
 use tokio::io::{AsyncBufReadExt, AsyncReadExt, AsyncWriteExt, BufReader};
 use tokio::net::{UnixListener, UnixStream};
 use tokio::sync::mpsc;

@@ -1,22 +1,22 @@
-//! Drives the real `diskora` binary against an in-process server on loopback.
+//! Drives the real `diskx` binary against an in-process server on loopback.
 
 use std::path::{Path, PathBuf};
 use std::process::Output;
 use std::time::Duration;
 
-use diskora_server::server::BoundServer;
-use diskora_server::ServerConfig;
+use diskx_server::server::BoundServer;
+use diskx_server::ServerConfig;
 use tokio::io::{AsyncReadExt, AsyncWriteExt};
 
 const TOKEN: &str = "cli-test-token-0123456789abcdefghijklmnopqrstuvwxyz";
 const MAC: &str = "52:54:00:de:ad:01";
 
-fn diskora(config: &Path, args: &[&str]) -> Output {
-    std::process::Command::new(env!("CARGO_BIN_EXE_diskora"))
+fn diskx(config: &Path, args: &[&str]) -> Output {
+    std::process::Command::new(env!("CARGO_BIN_EXE_diskx"))
         .arg("--config")
         .arg(config)
         .args(args)
-        .env_remove("DISKORA_CONFIG")
+        .env_remove("DISKX_CONFIG")
         .output()
         .unwrap()
 }
@@ -108,7 +108,7 @@ initrd = {{ path = {initrd:?}, sha256 = "{isum}" }}
         ksum = sha256_of(&kernel),
         isum = sha256_of(&initrd),
     );
-    let config = dir.path().join("diskora.toml");
+    let config = dir.path().join("diskx.toml");
     std::fs::write(&config, toml).unwrap();
     Fixture { _dir: dir, config }
 }
@@ -118,7 +118,7 @@ fn config_check_exit_codes() {
     let dir = tempfile::tempdir().unwrap();
     let good = dir.path().join("good.toml");
     std::fs::write(&good, "[catalog]\npath = \"c.db\"\n").unwrap();
-    let out = diskora(&good, &["config", "check"]);
+    let out = diskx(&good, &["config", "check"]);
     assert!(out.status.success(), "{out:?}");
     assert!(stdout(&out).contains("valid (boot mode: disabled)"));
 
@@ -128,12 +128,12 @@ fn config_check_exit_codes() {
         "[catalog]\npath = \"c.db\"\n[boot]\nmode = \"dedicated\"\ninterface = \"eth1\"\nsubnet = \"10.9.0.0/24\"\nboot_address = \"10.9.0.1\"\n",
     )
     .unwrap();
-    let out = diskora(&bad, &["config", "check"]);
+    let out = diskx(&bad, &["config", "check"]);
     assert!(!out.status.success());
     assert!(String::from_utf8_lossy(&out.stderr).contains("allow_dedicated_dhcp"));
 
     let missing = dir.path().join("missing.toml");
-    assert!(!diskora(&missing, &["config", "check"]).status.success());
+    assert!(!diskx(&missing, &["config", "check"]).status.success());
     assert!(
         !dir.path().join("c.db").exists(),
         "config check created state"
@@ -154,7 +154,7 @@ async fn operator_flow_discover_enroll_assign_boot() {
     let cli = f.config.clone();
     let run = move |args: &'static [&'static str]| {
         let cli = cli.clone();
-        tokio::task::spawn_blocking(move || diskora(&cli, args))
+        tokio::task::spawn_blocking(move || diskx(&cli, args))
     };
 
     let out = run(&["status"]).await.unwrap();
@@ -174,7 +174,7 @@ async fn operator_flow_discover_enroll_assign_boot() {
     let cli = f.config.clone();
     let id2 = id.clone();
     let assign_early = tokio::task::spawn_blocking(move || {
-        diskora(&cli, &["clients", "assign", &id2, "linux-diagnostic"])
+        diskx(&cli, &["clients", "assign", &id2, "linux-diagnostic"])
     })
     .await
     .unwrap();
@@ -184,8 +184,8 @@ async fn operator_flow_discover_enroll_assign_boot() {
     let cli = f.config.clone();
     let id2 = id.clone();
     let out = tokio::task::spawn_blocking(move || {
-        let enroll = diskora(&cli, &["clients", "enroll", &id2]);
-        let assign = diskora(&cli, &["clients", "assign", &id2, "linux-diagnostic"]);
+        let enroll = diskx(&cli, &["clients", "enroll", &id2]);
+        let assign = diskx(&cli, &["clients", "assign", &id2, "linux-diagnostic"]);
         (enroll, assign)
     })
     .await
@@ -216,7 +216,7 @@ async fn operator_flow_system_disk() {
         r#"
 [storage]
 portal = "127.0.0.1:3260"
-initiator_prefix = "iqn.2026-11.invalid.diskora"
+initiator_prefix = "iqn.2026-11.invalid.diskx"
 "#,
     );
     std::fs::write(&f.config, toml).unwrap();
@@ -226,7 +226,7 @@ initiator_prefix = "iqn.2026-11.invalid.diskora"
     let source = dir.join("win11.img");
     std::fs::write(&source, &image).unwrap();
 
-    let fake = std::sync::Arc::new(diskora_storage::fake::FakeStorage::new());
+    let fake = std::sync::Arc::new(diskx_storage::fake::FakeStorage::new());
     let config = ServerConfig::load_validated(&f.config).unwrap();
     let server = BoundServer::bind_with_storage(&config, Some(fake.clone()))
         .await
@@ -242,7 +242,7 @@ initiator_prefix = "iqn.2026-11.invalid.diskora"
         let cli = cli.clone();
         tokio::task::spawn_blocking(move || {
             let args: Vec<&str> = args.iter().map(String::as_str).collect();
-            diskora(&cli, &args)
+            diskx(&cli, &args)
         })
     };
     let ok = |out: Output| {
@@ -302,7 +302,7 @@ initiator_prefix = "iqn.2026-11.invalid.diskora"
 
     let script = http_get(boot_addr, &format!("/boot/v1/clients/{MAC}.ipxe")).await;
     assert!(
-        script.contains("sanboot --keep iscsi:127.0.0.1::::iqn.2026-11.invalid.diskora:dsk-c-"),
+        script.contains("sanboot --keep iscsi:127.0.0.1::::iqn.2026-11.invalid.diskx:dsk-c-"),
         "{script}"
     );
     let out = ok(run(vec!["clients".into(), "session".into(), id.clone()])
@@ -443,7 +443,7 @@ async fn tls_admin_and_bootstrap_rotation() {
     restrict(&token);
     let cert = dir.path().join("admin.crt");
     let key = dir.path().join("admin.key");
-    let config = dir.path().join("diskora.toml");
+    let config = dir.path().join("diskx.toml");
     let port = free_port();
     std::fs::write(
         &config,
@@ -456,7 +456,7 @@ async fn tls_admin_and_bootstrap_rotation() {
     )
     .unwrap();
 
-    let made = diskora(
+    let made = diskx(
         &config,
         &[
             "tls",
@@ -466,7 +466,7 @@ async fn tls_admin_and_bootstrap_rotation() {
             "--key",
             key.to_str().unwrap(),
             "--san",
-            "diskora.lan",
+            "diskx.lan",
         ],
     );
     assert!(
@@ -476,7 +476,7 @@ async fn tls_admin_and_bootstrap_rotation() {
     );
     assert!(stdout(&made).contains("127.0.0.1"));
     // Never overwrites.
-    let again = diskora(
+    let again = diskx(
         &config,
         &[
             "tls",
@@ -500,7 +500,7 @@ async fn tls_admin_and_bootstrap_rotation() {
 
     let status = tokio::task::spawn_blocking({
         let config = config.clone();
-        move || diskora(&config, &["status"])
+        move || diskx(&config, &["status"])
     })
     .await
     .unwrap();
@@ -511,7 +511,7 @@ async fn tls_admin_and_bootstrap_rotation() {
     );
     assert!(stdout(&status).contains("status:  ready"));
 
-    let rotated = diskora(&config, &["token", "rotate-bootstrap"]);
+    let rotated = diskx(&config, &["token", "rotate-bootstrap"]);
     assert!(
         rotated.status.success(),
         "{}",
@@ -524,7 +524,7 @@ async fn tls_admin_and_bootstrap_rotation() {
     tokio::time::sleep(Duration::from_secs(6)).await;
     let ok = tokio::task::spawn_blocking({
         let config = config.clone();
-        move || diskora(&config, &["clients", "list"])
+        move || diskx(&config, &["clients", "list"])
     })
     .await
     .unwrap();
@@ -540,13 +540,13 @@ async fn tls_admin_and_bootstrap_rotation() {
         let config = config.clone();
         let old = old_file.clone();
         move || {
-            std::process::Command::new(env!("CARGO_BIN_EXE_diskora"))
+            std::process::Command::new(env!("CARGO_BIN_EXE_diskx"))
                 .arg("--config")
                 .arg(&config)
                 .arg("--token-file")
                 .arg(&old)
                 .args(["clients", "list"])
-                .env_remove("DISKORA_CONFIG")
+                .env_remove("DISKX_CONFIG")
                 .output()
                 .unwrap()
         }

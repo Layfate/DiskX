@@ -1,17 +1,17 @@
 //! LVM thin volumes in the one approved volume group and thin pool.
 //!
-//! Diskora-owned volumes are thin volumes in that pool whose name parses as a
-//! [`VolumeName`] and that carry the `diskora` tag. Nothing else is listed,
+//! DiskX-owned volumes are thin volumes in that pool whose name parses as a
+//! [`VolumeName`] and that carry the `diskx` tag. Nothing else is listed,
 //! changed or removed.
 
-use diskora_storage::{CacheStatus, PoolStatus, VolumeInfo, VolumeName};
+use diskx_storage::{CacheStatus, PoolStatus, VolumeInfo, VolumeName};
 use serde::Deserialize;
 
 use crate::args;
 use crate::cmd::run;
 use crate::error::{HelperError, HelperResult};
 
-pub const OWNER_TAG: &str = "diskora";
+pub const OWNER_TAG: &str = "diskx";
 
 const CACHE_FIELDS: &str = "lv_name,lv_size,segtype,cache_mode,cache_total_blocks,\
     cache_used_blocks,cache_dirty_blocks,cache_read_hits,cache_read_misses,\
@@ -116,7 +116,7 @@ fn cache_from_rows(rows: &[LvRow], pool: &str, cache: Option<&str>) -> CacheStat
     status
 }
 
-/// Volumes from an `lvs` report that Diskora owns in `pool`.
+/// Volumes from an `lvs` report that DiskX owns in `pool`.
 fn owned_rows(rows: Vec<LvRow>, pool: &str) -> HelperResult<Vec<VolumeInfo>> {
     let mut out = Vec::new();
     for row in rows {
@@ -209,7 +209,7 @@ impl Lvm {
     pub fn create(&self, name: &VolumeName, size_bytes: u64) -> HelperResult<VolumeInfo> {
         if self.exists_at_all(name)? {
             return Err(HelperError::new(
-                diskora_storage::ErrorCode::Exists,
+                diskx_storage::ErrorCode::Exists,
                 format!("{} exists", self.qualified(name.as_str())),
             ));
         }
@@ -239,7 +239,7 @@ impl Lvm {
     pub fn snapshot(&self, source: &VolumeName, name: &VolumeName) -> HelperResult<VolumeInfo> {
         if self.exists_at_all(name)? {
             return Err(HelperError::new(
-                diskora_storage::ErrorCode::Exists,
+                diskx_storage::ErrorCode::Exists,
                 format!("{} exists", self.qualified(name.as_str())),
             ));
         }
@@ -361,11 +361,11 @@ mod tests {
         let json = r#"{
           "report": [{"lv": [
             {"lv_name":"pool","lv_uuid":"P","lv_size":"1073741824","origin":"","pool_lv":"","lv_attr":"twi-aotz--","lv_tags":""},
-            {"lv_name":"dsk-i-1","lv_uuid":"U1","lv_size":"16777216","origin":"","pool_lv":"pool","lv_attr":"Vri-a-tz--","lv_tags":"diskora"},
-            {"lv_name":"dsk-s-1","lv_uuid":"U2","lv_size":"16777216","origin":"dsk-i-1","pool_lv":"pool","lv_attr":"Vwi-aotz--","lv_tags":"diskora,other"},
+            {"lv_name":"dsk-i-1","lv_uuid":"U1","lv_size":"16777216","origin":"","pool_lv":"pool","lv_attr":"Vri-a-tz--","lv_tags":"diskx"},
+            {"lv_name":"dsk-s-1","lv_uuid":"U2","lv_size":"16777216","origin":"dsk-i-1","pool_lv":"pool","lv_attr":"Vwi-aotz--","lv_tags":"diskx,other"},
             {"lv_name":"dsk-x","lv_uuid":"U3","lv_size":"4096","origin":"","pool_lv":"pool","lv_attr":"Vwi-a-tz--","lv_tags":""},
-            {"lv_name":"dsk-y","lv_uuid":"U4","lv_size":"4096","origin":"","pool_lv":"otherpool","lv_attr":"Vwi-a-tz--","lv_tags":"diskora"},
-            {"lv_name":"home","lv_uuid":"U5","lv_size":"4096","origin":"","pool_lv":"pool","lv_attr":"Vwi-a-tz--","lv_tags":"diskora"}
+            {"lv_name":"dsk-y","lv_uuid":"U4","lv_size":"4096","origin":"","pool_lv":"otherpool","lv_attr":"Vwi-a-tz--","lv_tags":"diskx"},
+            {"lv_name":"home","lv_uuid":"U5","lv_size":"4096","origin":"","pool_lv":"pool","lv_attr":"Vwi-a-tz--","lv_tags":"diskx"}
           ]}]
         }"#;
         let vols = owned_rows(parse_report(json).unwrap(), "pool").unwrap();

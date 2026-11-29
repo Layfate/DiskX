@@ -9,18 +9,18 @@ use std::sync::{Arc, Mutex};
 
 use axum::http::{Method, StatusCode};
 use axum::Router;
-use diskora_server::alerts::{AlertService, Webhook};
-use diskora_server::api::{admin_router, AdminState, BootReadiness};
-use diskora_server::auth::AdminToken;
-use diskora_server::boot::{boot_router, BootService};
-use diskora_server::config::{BackupConfig, StorageConfig};
-use diskora_server::db::ClientStore;
-use diskora_server::doctor::{Check, Report, Status};
-use diskora_server::events::EventBus;
-use diskora_server::storage::backup::{restore_offline, Manifest, RestoreError};
-use diskora_server::storage::StorageService;
-use diskora_storage::fake::FakeStorage;
-use diskora_storage::IqnPrefix;
+use diskx_server::alerts::{AlertService, Webhook};
+use diskx_server::api::{admin_router, AdminState, BootReadiness};
+use diskx_server::auth::AdminToken;
+use diskx_server::boot::{boot_router, BootService};
+use diskx_server::config::{BackupConfig, StorageConfig};
+use diskx_server::db::ClientStore;
+use diskx_server::doctor::{Check, Report, Status};
+use diskx_server::events::EventBus;
+use diskx_server::storage::backup::{restore_offline, Manifest, RestoreError};
+use diskx_server::storage::StorageService;
+use diskx_storage::fake::FakeStorage;
+use diskx_storage::IqnPrefix;
 use serde_json::{json, Value};
 use tokio::sync::watch;
 use uuid::Uuid;
@@ -32,9 +32,9 @@ const MAC: &str = "52:54:00:aa:80:01";
 
 fn storage_config() -> StorageConfig {
     StorageConfig {
-        helper_socket: "/run/diskora/helper.sock".into(),
+        helper_socket: "/run/diskx/helper.sock".into(),
         portal: "192.0.2.10:3260".parse().unwrap(),
-        initiator_prefix: IqnPrefix::parse("iqn.2026-11.invalid.diskora").unwrap(),
+        initiator_prefix: IqnPrefix::parse("iqn.2026-11.invalid.diskx").unwrap(),
         max_data_percent: 85.0,
         max_metadata_percent: 75.0,
         snapshot_retention: 7,
@@ -264,7 +264,7 @@ async fn alerts_open_update_resolve_and_notify() {
         .collect();
     assert_eq!(events, ["opened", "resolved", "opened"]);
     assert_eq!(got[0]["alert"]["key"], "storage.pool.data");
-    assert_eq!(got[0]["source"], "diskora");
+    assert_eq!(got[0]["source"], "diskx");
 }
 
 #[tokio::test]
@@ -500,8 +500,8 @@ async fn backup_then_restore_onto_an_empty_server_boots_the_client_again() {
     let rerun = restored
         .service
         .jobs
-        .submit(diskora_server::storage::jobs::JobSpec {
-            kind: diskora_server::storage::ops::BACKUP_RESTORE,
+        .submit(diskx_server::storage::jobs::JobSpec {
+            kind: diskx_server::storage::ops::BACKUP_RESTORE,
             resource: "backup".into(),
             payload: json!({ "manifest": manifest_path }),
             actor: "test",
@@ -512,8 +512,8 @@ async fn backup_then_restore_onto_an_empty_server_boots_the_client_again() {
         .await
         .unwrap();
     let id = match rerun {
-        diskora_server::storage::jobs::Submitted::Created(j)
-        | diskora_server::storage::jobs::Submitted::Replayed(j) => j.id,
+        diskx_server::storage::jobs::Submitted::Created(j)
+        | diskx_server::storage::jobs::Submitted::Replayed(j) => j.id,
     };
     let job = restored.wait(&id.to_string()).await;
     assert_eq!(job["state"], "succeeded", "{job}");

@@ -291,7 +291,7 @@ async fn known_client(state: &AdminState, id: Uuid) -> Result<(), ApiError> {
 
 #[derive(Debug, Serialize, Deserialize)]
 pub struct StorageStatus {
-    pub pool: diskora_storage::PoolStatus,
+    pub pool: diskx_storage::PoolStatus,
     pub max_data_percent: f64,
     pub max_metadata_percent: f64,
     /// False once either threshold is reached: new sessions, imports and
@@ -338,7 +338,7 @@ async fn reconcile(
 
 #[derive(Debug, Serialize, Deserialize)]
 pub struct OrphanList {
-    pub volumes: Vec<diskora_storage::VolumeInfo>,
+    pub volumes: Vec<diskx_storage::VolumeInfo>,
 }
 
 async fn orphans(State(state): State<AdminState>) -> Result<Json<OrphanList>, ApiError> {
@@ -355,7 +355,7 @@ pub struct StorageMetrics {
     pub bootstorm: super::bootstorm::BootstormStatus,
     pub prepare_ms: super::bootstorm::Percentiles,
     pub live_sessions: usize,
-    pub pool: Option<diskora_storage::PoolStatus>,
+    pub pool: Option<diskx_storage::PoolStatus>,
     pub cache: Option<CacheView>,
 }
 
@@ -363,12 +363,12 @@ pub struct StorageMetrics {
 #[derive(Debug, Serialize, Deserialize)]
 pub struct CacheView {
     #[serde(flatten)]
-    pub status: diskora_storage::CacheStatus,
+    pub status: diskx_storage::CacheStatus,
     pub read_hit_ratio: Option<f64>,
 }
 
-impl From<diskora_storage::CacheStatus> for CacheView {
-    fn from(status: diskora_storage::CacheStatus) -> Self {
+impl From<diskx_storage::CacheStatus> for CacheView {
+    fn from(status: diskx_storage::CacheStatus) -> Self {
         Self {
             read_hit_ratio: status.read_hit_ratio(),
             status,
@@ -960,7 +960,7 @@ async fn client_session(
         Some(s) => match s.target() {
             Ok(target) => match service.storage.target_sessions(&target).await {
                 Ok(list) => Some(list.iter().map(ToString::to_string).collect()),
-                Err(err) if err.is(diskora_storage::ErrorCode::NotFound) => Some(Vec::new()),
+                Err(err) if err.is(diskx_storage::ErrorCode::NotFound) => Some(Vec::new()),
                 Err(_) => None,
             },
             Err(_) => None,
@@ -1253,10 +1253,10 @@ async fn assign_game(
         request,
         r#"{"lun":1,"writeback":"disposable|persistent|maintenance","version":<optional>}"#,
     )?;
-    if r.lun == 0 || r.lun > diskora_storage::MAX_LUN {
+    if r.lun == 0 || r.lun > diskx_storage::MAX_LUN {
         return Err(bad_request(format!(
             "lun must be 1 to {} (LUN 0 is the system disk)",
-            diskora_storage::MAX_LUN
+            diskx_storage::MAX_LUN
         )));
     }
     let image = service.game_image(&game).await?;

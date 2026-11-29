@@ -1,4 +1,4 @@
-# Read-only workload for a Diskora system disk, run on the client against
+# Read-only workload for a DiskX system disk, run on the client against
 # its iSCSI disk (or on a host initiator logged in with the client's
 # identity). `readonly` makes fio refuse to issue any write.
 #

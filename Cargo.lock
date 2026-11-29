@@ -498,13 +498,13 @@ dependencies = [
 ]
 
 [[package]]
-name = "diskora-agent"
+name = "diskx-agent"
 version = "0.1.0"
 dependencies = [
  "axum",
  "clap",
- "diskora-server",
- "diskora-storage",
+ "diskx-server",
+ "diskx-storage",
  "reqwest",
  "serde",
  "serde_json",
@@ -518,12 +518,12 @@ dependencies = [
 ]
 
 [[package]]
-name = "diskora-cli"
+name = "diskx-cli"
 version = "0.1.0"
 dependencies = [
  "clap",
- "diskora-server",
- "diskora-storage",
+ "diskx-server",
+ "diskx-storage",
  "reqwest",
  "serde",
  "serde_json",
@@ -534,12 +534,12 @@ dependencies = [
 ]
 
 [[package]]
-name = "diskora-helper"
+name = "diskx-helper"
 version = "0.1.0"
 dependencies = [
  "blake3",
  "clap",
- "diskora-storage",
+ "diskx-storage",
  "getrandom 0.2.17",
  "libc",
  "serde",
@@ -553,14 +553,14 @@ dependencies = [
 ]
 
 [[package]]
-name = "diskora-server"
+name = "diskx-server"
 version = "0.1.0"
 dependencies = [
  "axum",
  "blake3",
  "bytes",
  "clap",
- "diskora-storage",
+ "diskx-storage",
  "futures-util",
  "getrandom 0.2.17",
  "http-body-util",
@@ -590,7 +590,7 @@ dependencies = [
 ]
 
 [[package]]
-name = "diskora-storage"
+name = "diskx-storage"
 version = "0.1.0"
 dependencies = [
  "blake3",

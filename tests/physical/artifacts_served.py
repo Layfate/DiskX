@@ -4,7 +4,7 @@
   artifacts_served.py PCAP_CHECK JOURNAL KERNEL INITRD
 
 PCAP_CHECK is the output of `pcap_dhcp.py boot`; its first line is JSON with
-the client's leases. JOURNAL holds diskora-server's `boot request` lines:
+the client's leases. JOURNAL holds diskx-server's `boot request` lines:
 
   ... boot request peer=192.168.50.123:49152 path=/boot/v1/artifacts/linux-diagnostic/kernel status=200 bytes=14454144
 

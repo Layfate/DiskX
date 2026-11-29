@@ -10,7 +10,7 @@ serial numbers, asset tags, and license keys out of this file.
 | --- | --- |
 | Date (UTC) | |
 | Operator | |
-| Diskora commit | `git rev-parse HEAD` on the server |
+| DiskX commit | `git rev-parse HEAD` on the server |
 | Run directory | `tests/physical/record.sh env <dir>` |
 | Profile under test | `linux-diagnostic` / `windows-11-iscsi` |
 

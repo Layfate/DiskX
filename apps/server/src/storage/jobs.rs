@@ -477,7 +477,7 @@ impl Jobs {
     pub async fn fail_interrupted(&self) -> Result<Vec<Job>, StoreError> {
         sqlx::query(sqlx::AssertSqlSafe(format!(
             "UPDATE jobs SET state = 'failed', error_code = 'interrupted', \
-                             error_message = 'diskora-server stopped while this job was running; \
+                             error_message = 'diskx-server stopped while this job was running; \
                                               its resources were reconciled at the next start', \
                              finished_at = {NOW} \
              WHERE state = 'running' RETURNING {JOB_COLUMNS}"

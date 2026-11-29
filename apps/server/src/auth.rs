@@ -65,7 +65,7 @@ impl fmt::Debug for AdminToken {
 const RELOAD_CHECK: Duration = Duration::from_secs(5);
 
 /// The bootstrap token, re-read when its file changes, so it can be rotated
-/// without a restart (`diskora token rotate-bootstrap`). A replacement that
+/// without a restart (`diskx token rotate-bootstrap`). A replacement that
 /// fails the permission or strength checks is refused and logged, and the
 /// previous token stays valid.
 pub struct BootstrapToken {

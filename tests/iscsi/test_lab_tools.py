@@ -36,8 +36,8 @@ class PortalAndNames(unittest.TestCase):
         self.assertEqual(lio_lab.check_name("win11-a"), "win11-a")
         for bad in ("", "Win11", "../x", "a" * 33, "-x"):
             exits(lio_lab.check_name, bad)
-        self.assertEqual(lio_lab.target_iqn("x"), "iqn.2026-11.invalid.diskora:lab-x")
-        self.assertEqual(lio_lab.backstore_name("x"), "diskora-lab-x")
+        self.assertEqual(lio_lab.target_iqn("x"), "iqn.2026-11.invalid.diskx:lab-x")
+        self.assertEqual(lio_lab.backstore_name("x"), "diskx-lab-x")
 
     def test_iqn_shape(self):
         lio_lab.check_iqn("iqn.1991-05.com.microsoft:desktop-abc")
@@ -74,17 +74,17 @@ class Chap(unittest.TestCase):
 
 class IpxeScripts(unittest.TestCase):
     def test_sanboot_script(self):
-        s = lio_lab.ipxe_script("win11", ("192.168.80.1", 3260), "iqn.2026-11.invalid.diskora:c1",
+        s = lio_lab.ipxe_script("win11", ("192.168.80.1", 3260), "iqn.2026-11.invalid.diskx:c1",
                                 ("lab", "abcdefghijkl"), "sanboot")
         self.assertTrue(s.startswith("#!ipxe\n"))
-        self.assertIn("set initiator-iqn iqn.2026-11.invalid.diskora:c1\n", s)
+        self.assertIn("set initiator-iqn iqn.2026-11.invalid.diskx:c1\n", s)
         self.assertIn("set username lab\nset password abcdefghijkl\n", s)
-        self.assertIn("sanboot --keep iscsi:192.168.80.1::::iqn.2026-11.invalid.diskora:lab-win11 || goto failed", s)
+        self.assertIn("sanboot --keep iscsi:192.168.80.1::::iqn.2026-11.invalid.diskx:lab-win11 || goto failed", s)
         self.assertNotIn("--no-describe", s)  # Windows needs the iBFT
 
     def test_attach_script_keeps_drive_for_next_boot_device(self):
-        s = lio_lab.ipxe_script("win11", ("10.0.0.1", 3261), "iqn.2026-11.invalid.diskora:c1", None, "attach")
-        self.assertIn("sanhook --drive 0x80 iscsi:10.0.0.1::3261::iqn.2026-11.invalid.diskora:lab-win11", s)
+        s = lio_lab.ipxe_script("win11", ("10.0.0.1", 3261), "iqn.2026-11.invalid.diskx:c1", None, "attach")
+        self.assertIn("sanhook --drive 0x80 iscsi:10.0.0.1::3261::iqn.2026-11.invalid.diskx:lab-win11", s)
         self.assertIn("set keep-san 1\nexit\n", s)
         self.assertNotIn("username", s)
 
@@ -97,7 +97,7 @@ class BootSector(unittest.TestCase):
         self.assertIn(mkscratch.HANDOFF.rstrip(b"\0"), sector)
         self.assertIn(mkscratch.FAILED.rstrip(b"\0"), sector)
         # The ready marker must come only from the post-handoff read.
-        self.assertNotIn(b"DISKORA_SAN_READY", sector)
+        self.assertNotIn(b"DISKX_SAN_READY", sector)
         self.assertTrue(all(b == 0 for b in sector[446:510]), "partition table area must be empty")
 
     def test_disk_address_packet_reads_lba1_to_buffer(self):

@@ -1,19 +1,26 @@
 # Changelog
 
-All notable changes to Diskora. Versions follow [Semantic Versioning](https://semver.org/).
+All notable changes to DiskX. Versions follow [Semantic Versioning](https://semver.org/).
 Each release records the evidence behind its gate. Untested paths are not claimed.
 
 ## [Unreleased] (toward 0.1.0)
 
 ### Added
 
+- **Renamed from Diskora to DiskX.** Binaries, crates, Debian packages,
+  systemd units, the service user, `/etc/diskx` and `/var/lib/diskx` paths,
+  `DISKX_*` environment variables and boot markers, and the desktop
+  identifier (`org.diskx.desktop`) all use the new name, with a new logo and
+  app icons. Nothing had been released under the old name, so there is no
+  migration path. The archived logs in `docs/lab/evidence/` were captured
+  before the rename and keep the old `diskora`/`DISKORA_*` names.
 - **Task 1: service and validated configuration.** Typed TOML config, with boot
   disabled by default. Validation rejects: a blank or invalid interface; an
   out-of-subnet or reserved boot address; dedicated DHCP without
   `allow_dedicated_dhcp = true`; an out-of-subnet, reversed, or overlapping
   lease range; a lease range outside dedicated mode; a non-loopback admin
-  listener; and unknown keys. `diskora config check` validates without
-  starting anything. `diskora-server` validates before binding and shuts down
+  listener; and unknown keys. `diskx config check` validates without
+  starting anything. `diskx-server` validates before binding and shuts down
   cleanly on SIGINT or SIGTERM.
 - **Task 2: enrollment and operator access.** SQLite catalog
   (`migrations/0001_clients.sql`) with a unique normalized MAC and CHECK
@@ -26,10 +33,10 @@ Each release records the evidence behind its gate. Untested paths are not claime
   and initramfs are pinned by SHA-256 and served from verified in-memory
   bytes. A checksum mismatch keeps the boot listener down and makes
   readiness return `503`. `boot/diagnostic/build.sh` builds a reproducible
-  busybox initramfs that prints `DISKORA_DIAG_READY`.
+  busybox initramfs that prints `DISKX_DIAG_READY`.
 
 - **Task 4: isolated UEFI and Legacy PXE.**
-  - `diskora boot dnsmasq-config` renders a read-only preview of a
+  - `diskx boot dnsmasq-config` renders a read-only preview of a
     self-contained dnsmasq config. It covers ProxyDHCP via `pxe-service`, or
     dedicated DHCP via `dhcp-boot`. iPXE is tagged by option 175 or user class
     `iPXE`, and every bootstrap rule is `tag:!ipxe`. It binds to one
@@ -37,7 +44,7 @@ Each release records the evidence behind its gate. Untested paths are not claime
   - New `[boot]` keys: `tftp_root`, `lease_file`, and
     `bootstrap.{bios,efi_x86_64}`.
   - `GET /boot/v1/entry.ipxe` chains by `${netX/mac}`.
-  - systemd units for `diskora-server` and a separate `diskora-dnsmasq`
+  - systemd units for `diskx-server` and a separate `diskx-dnsmasq`
     instance.
   - `docs/lab/network-boot.md` covers install, capture points, expected
     responses, and uninstall.
@@ -71,7 +78,7 @@ Each release records the evidence behind its gate. Untested paths are not claime
 - **Toward 0.2.0 and 0.3.0: system-disk storage.** Implemented and tested
   against an in-memory backend only. Nothing here is LVM, LIO, VM or physical
   evidence. See [docs/lab/storage.md](docs/lab/storage.md).
-  - `diskora-helper`, the only process that runs as root. It takes one typed
+  - `diskx-helper`, the only process that runs as root. It takes one typed
     JSON request per connection on a Unix socket, from root or UIDs in its own
     `helper.toml` allowlist. It acts only on `dsk-*` thin volumes in one
     approved pool and `dsk-*` LIO targets on one approved portal. Mutations
@@ -104,17 +111,17 @@ Each release records the evidence behind its gate. Untested paths are not claime
     at `max_data_percent` or `max_metadata_percent` of the thin pool.
   - Reconciliation at startup and on demand. Interrupted jobs fail. Sessions,
     snapshots and drafts are settled against what the helper lists. Anything
-    not provably Diskora's is left in place as `unknown`, for operator
+    not provably DiskX's is left in place as `unknown`, for operator
     `adopt` or `forget`.
   - CLI: `images`, `storage`, `jobs`, `audit`, and `clients
     assign … system-disk|session|reset|snapshot|snapshots|delete-snapshot|restore|promote`.
-  - `boot/systemd/diskora-helper.service`, `config/helper.example.toml`, and
-    a `[storage]` block in `config/diskora.example.toml`.
+  - `boot/systemd/diskx-helper.service`, `config/helper.example.toml`, and
+    a `[storage]` block in `config/diskx.example.toml`.
   - Boot may be enabled with `[storage]` alone; a `linux-diagnostic` profile
     is no longer required then. Reconciliation also finishes removing the
     volumes of retired versions whose cleanup could not reach the helper.
-  - `tests/storage/rehearse.sh`: `diskora-server` (unprivileged) and
-    `diskora-helper` (root) on a loop-device LVM thin pool and LIO, with
+  - `tests/storage/rehearse.sh`: `diskx-server` (unprivileged) and
+    `diskx-helper` (root) on a loop-device LVM thin pool and LIO, with
     QEMU clients booting through the server's own sanboot scripts. It runs in
     CI.
 
@@ -222,7 +229,7 @@ Each release records the evidence behind its gate. Untested paths are not claime
     - Actions expire when uncollected, and can be cancelled while queued.
     - The listener has no TLS yet, so `allow_plaintext = true` is required.
     - A systemd unit and Windows Task Scheduler steps are included.
-  - Diskora Doctor (`GET /api/v1/doctor`, `diskora doctor [--bundle]`):
+  - DiskX Doctor (`GET /api/v1/doctor`, `diskx doctor [--bundle]`):
     - Catalog integrity, boot, helper, pool thresholds, cache mode and
       dirty blocks, unknown and orphan storage, failed and long-running
       jobs, silent agents, and expiring tokens. Each check comes with a
@@ -240,15 +247,15 @@ Each release records the evidence behind its gate. Untested paths are not claime
   and [docs/support-matrix.md](docs/support-matrix.md).
   - HTTPS for the admin and agent listeners (rustls, `ring`), with
     certificates re-read when they change. The admin API listens beyond
-    loopback only with TLS. `diskora tls self-signed` makes a certificate.
-  - Credential rotation: the bootstrap token is re-read, and `diskora
+    loopback only with TLS. `diskx tls self-signed` makes a certificate.
+  - Credential rotation: the bootstrap token is re-read, and `diskx
     token rotate-bootstrap` replaces it. Operator and agent tokens rotate
     and expire.
   - Request limits: a failed-authentication lockout per address, rate
     limits on the boot and agent listeners, and a cap on clients waiting in
     `discovered`.
   - Secure Boot: GRUB scripts (`/boot/v1/clients/{mac}.grub`) for clients
-    that boot the signed shim and GRUB, and `diskora boot grub-config`.
+    that boot the signed shim and GRUB, and `diskx boot grub-config`.
   - Boot connections get aggressive TCP keepalive and `TCP_USER_TIMEOUT`.
     GRUB reuses one 4-tuple and leaves data unacknowledged, and stale
     connections blocked the next boot. The boot listener sends title-case
@@ -265,10 +272,10 @@ Each release records the evidence behind its gate. Untested paths are not claime
     and has its own boot listener. dnsmasq renders every segment with its
     own tag.
   - Health alerts: the periodic Doctor run opens, updates and resolves
-    alerts (one open per check), with events, acknowledgement (`diskora
+    alerts (one open per check), with events, acknowledgement (`diskx
     alerts ack`) and an optional webhook (`migrations/0005_alerts_backups.sql`).
   - Backup sets: a job writes a consistent catalog copy, every bootable
-    image version (digest-checked) and a manifest. `diskora-server restore
+    image version (digest-checked) and a manifest. `diskx-server restore
     --from` verifies the set, installs the catalog on an empty server, and
     queues a job that re-imports the bases. Doctor checks the backup's age.
   - Dashboard pages for alerts and backups.
@@ -280,17 +287,17 @@ Each release records the evidence behind its gate. Untested paths are not claime
   - The server copies the catalog to `catalog.db.pre-migration-<schema>`
     before it migrates it. When the catalog changed since an earlier copy
     of the same schema, it keeps that earlier copy too, up to two. It
-    refuses a catalog from a newer Diskora.
-  - `diskora-server catalog status|rollback` reports the schema, or puts a
+    refuses a catalog from a newer DiskX.
+  - `diskx-server catalog status|rollback` reports the schema, or puts a
     copy back and moves the current catalog aside. `migrations/CHECKSUMS`
     locks released migrations.
-  - Debian packages (`packaging/deb/build.sh`): `diskora` and
-    `diskora-agent`, reproducible.
+  - Debian packages (`packaging/deb/build.sh`): `diskx` and
+    `diskx-agent`, reproducible.
     - The packages create a `sysusers` account, a loopback-only
       configuration with boot disabled, a `helper.toml` with the account's
       real UID/GID, and a bootstrap token.
-    - Only the server is enabled. An upgrade never touches `/etc/diskora`.
-      Purge keeps `/var/lib/diskora`.
+    - Only the server is enabled. An upgrade never touches `/etc/diskx`.
+      Purge keeps `/var/lib/diskx`.
   - The server unit is `Type=notify`: `READY=1` once every listener is
     bound, so a server that exits at startup fails the start.
   - Every catalog transaction starts with `BEGIN IMMEDIATE`. A read-first
@@ -350,8 +357,8 @@ Each release records the evidence behind its gate. Untested paths are not claime
 - **System-disk rehearsal on real LVM and LIO, all passing, VMs only**
   ([evidence](docs/lab/evidence/storage-rehearsal-2026-11-28/)): CI run
   46167517306 on GitHub Ubuntu 24.04 with KVM, using kernel 7.0.0-1020-azure,
-  LVM 2.03.16, QEMU 8.2.2 and open-iscsi 2.1.9. `diskora-server` ran
-  unprivileged and `diskora-helper` as root, on a loop-device thin pool.
+  LVM 2.03.16, QEMU 8.2.2 and open-iscsi 2.1.9. `diskx-server` ran
+  unprivileged and `diskx-helper` as root, on a loop-device thin pool.
   The clients booted scratch disks, not an operating system.
 
   | Scenario | Result |
@@ -427,7 +434,7 @@ Each release records the evidence behind its gate. Untested paths are not claime
   first come first served, a refused boot freeing its slot, and the read
   cache's attach, counters and detach. The BootStorm scheduler has its own
   unit tests on a paused clock. A CLI end-to-end test drives the storage
-  flow through the real `diskora` binary.
+  flow through the real `diskx` binary.
   A mutation check broke eight storage rules on purpose: verified detach,
   draft cleanup, disposable replacement, pool thresholds, `unknown` session
   handling, retention, version pinning, and retire references. The matching
@@ -451,10 +458,10 @@ Each release records the evidence behind its gate. Untested paths are not claime
 
   | Scenario | Result |
   | --- | --- |
-  | Proxy, UEFI (client-arch 7) | Bounded failure with boot disabled: upstream offered, the client was never cataloged, and Diskora sent nothing. Discovery returned the exit script. Enrolled and assigned through the CLI. 3/3 cold boots reached `DISKORA_DIAG_READY` in 20 s each. One `ipxe.efi` bootstrap per boot (tsize probe + download), and none after iPXE started. |
+  | Proxy, UEFI (client-arch 7) | Bounded failure with boot disabled: upstream offered, the client was never cataloged, and DiskX sent nothing. Discovery returned the exit script. Enrolled and assigned through the CLI. 3/3 cold boots reached `DISKX_DIAG_READY` in 20 s each. One `ipxe.efi` bootstrap per boot (tsize probe + download), and none after iPXE started. |
   | Proxy, Legacy (client-arch 0) | Same steps. 3/3 cold boots, 10–11 s each. |
-  | Dedicated, UEFI + Legacy | Leases came only from Diskora, inside `lease_range`. Boots took 18 s and 10 s. Segments A and B stayed silent. |
-  | Competing segment B | Every lease came from B's own DHCP server. Diskora's interface on B sent no DHCP, TFTP or HTTP. The stranger client was never cataloged. |
+  | Dedicated, UEFI + Legacy | Leases came only from DiskX, inside `lease_range`. Boots took 18 s and 10 s. Segments A and B stayed silent. |
+  | Competing segment B | Every lease came from B's own DHCP server. DiskX's interface on B sent no DHCP, TFTP or HTTP. The stranger client was never cataloged. |
 
 - **iSCSI sanboot rehearsal, all passing**
   ([evidence](docs/lab/evidence/iscsi-rehearsal-2026-11-27/)): CI run
@@ -466,7 +473,7 @@ Each release records the evidence behind its gate. Untested paths are not claime
   | --- | --- |
   | ACL denial | An initiator not in the ACL was refused ("not authorized to access iSCSI target portal group"). There was no session and no handoff. |
   | CHAP denial | The right IQN with a wrong secret got "Login negotiation failed". There was no session and no handoff. |
-  | Legacy sanboot | MBR from the LUN, then an INT 13h read of LBA 1 after the handoff printed `DISKORA_SAN_READY` in 13 s. The session was still logged in afterwards. |
+  | Legacy sanboot | MBR from the LUN, then an INT 13h read of LBA 1 after the handoff printed `DISKX_SAN_READY` in 13 s. The session was still logged in afterwards. |
   | UEFI sanboot | Firmware PXE → `ipxe.efi` → `sanboot`. GRUB from the LUN's ESP read the marker file in 20 s. The session was still logged in afterwards. |
 
 - **Observed protocol detail:** in proxy mode, both firmware and iPXE get

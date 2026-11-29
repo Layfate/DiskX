@@ -20,7 +20,7 @@ const exe = path.join(root, "target", "debug", "examples", process.platform === 
 let built = false;
 function build() {
   if (built) return;
-  const r = spawnSync("cargo", ["build", "-q", "-p", "diskora-server", "--example", "devserver"], {
+  const r = spawnSync("cargo", ["build", "-q", "-p", "diskx-server", "--example", "devserver"], {
     cwd: root,
     stdio: "inherit",
   });
@@ -32,7 +32,7 @@ function build() {
 export class DevServer {
   private child: ChildProcess | null = null;
   info!: DevInfo;
-  readonly stateDir = mkdtempSync(path.join(tmpdir(), "diskora-e2e-"));
+  readonly stateDir = mkdtempSync(path.join(tmpdir(), "diskx-e2e-"));
 
   async start(): Promise<DevInfo> {
     build();

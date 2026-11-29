@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Builds the linux-diagnostic payload: a kernel plus a busybox initramfs whose
-# /init prints DISKORA_DIAG_READY.
+# /init prints DISKX_DIAG_READY.
 #
 # Runs on the Linux build host. Output is byte-reproducible for a fixed kernel,
 # busybox binary, and SOURCE_DATE_EPOCH.

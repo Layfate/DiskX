@@ -1,4 +1,4 @@
-//! `diskora` operator CLI. Talks to the loopback admin API; the token is read
+//! `diskx` operator CLI. Talks to the loopback admin API; the token is read
 //! from the configured token file and never taken from arguments.
 
 use std::path::PathBuf;
@@ -6,34 +6,34 @@ use std::process::ExitCode;
 use std::time::Duration;
 
 use clap::{Args, Parser, Subcommand, ValueEnum};
-use diskora_server::api::{
+use diskx_server::api::{
     ActionList, AgentCredential, AlertList, BackupList, ClientList, FleetList, IssuedOperator,
     OperatorList, Readiness,
 };
-use diskora_server::auth::AdminToken;
-use diskora_server::db::{Client, Profile, Writeback};
-use diskora_server::doctor::Status as DoctorStatus;
-use diskora_server::fleet::Action;
-use diskora_server::storage::api::{
+use diskx_server::auth::AdminToken;
+use diskx_server::db::{Client, Profile, Writeback};
+use diskx_server::doctor::Status as DoctorStatus;
+use diskx_server::fleet::Action;
+use diskx_server::storage::api::{
     AuditList, ClientGames, ImageList, ImageView, JobList, OrphanList, SessionList, SessionView,
     SnapshotList, StorageStatus,
 };
-use diskora_server::storage::catalog::Session;
-use diskora_server::storage::jobs::Job;
-use diskora_server::ServerConfig;
+use diskx_server::storage::catalog::Session;
+use diskx_server::storage::jobs::Job;
+use diskx_server::ServerConfig;
 use serde::de::DeserializeOwned;
 use serde_json::{json, Value};
 use uuid::Uuid;
 
 #[derive(Debug, Parser)]
-#[command(name = "diskora", version, about = "Diskora operator CLI")]
+#[command(name = "diskx", version, about = "DiskX operator CLI")]
 struct Cli {
     /// Path to the server configuration file.
     #[arg(
         long,
         global = true,
-        env = "DISKORA_CONFIG",
-        default_value = "/etc/diskora/diskora.toml"
+        env = "DISKX_CONFIG",
+        default_value = "/etc/diskx/diskx.toml"
     )]
     config: PathBuf,
 
@@ -43,7 +43,7 @@ struct Cli {
 
     /// Token file to authenticate with instead of the bootstrap token in
     /// admin.token_file (for example an operator token, mode 0600).
-    #[arg(long, global = true, env = "DISKORA_TOKEN_FILE")]
+    #[arg(long, global = true, env = "DISKX_TOKEN_FILE")]
     token_file: Option<PathBuf>,
 
     #[command(subcommand)]
@@ -89,7 +89,7 @@ enum Command {
         #[command(subcommand)]
         command: JobsCommand,
     },
-    /// Run Diskora Doctor's read-only checks.
+    /// Run DiskX Doctor's read-only checks.
     Doctor {
         /// Also save a support bundle (no secrets) to this new file.
         #[arg(long)]
@@ -658,10 +658,10 @@ async fn run(cli: Cli) -> Result<ExitCode, String> {
     {
         let config = ServerConfig::load_validated(&cli.config).map_err(|e| e.to_string())?;
         let path = &config.admin.token_file;
-        diskora_server::auth::write_token_file(path, &diskora_server::auth::generate_token())
+        diskx_server::auth::write_token_file(path, &diskx_server::auth::generate_token())
             .map_err(|e| format!("cannot write {}: {e}", path.display()))?;
         println!(
-            "bootstrap token in {} replaced; diskora-server uses it within seconds",
+            "bootstrap token in {} replaced; diskx-server uses it within seconds",
             path.display()
         );
         return Ok(ExitCode::SUCCESS);
@@ -675,7 +675,7 @@ async fn run(cli: Cli) -> Result<ExitCode, String> {
             .enabled_boot()
             .map_err(|e| e.to_string())?
             .ok_or("boot.mode is \"disabled\"; there is no GRUB configuration to render")?;
-        print!("{}", diskora_server::boot::grub_cfg(&boot));
+        print!("{}", diskx_server::boot::grub_cfg(&boot));
         return Ok(ExitCode::SUCCESS);
     }
     if let Command::Boot {
@@ -691,7 +691,7 @@ async fn run(cli: Cli) -> Result<ExitCode, String> {
         }
         print!(
             "{}",
-            diskora_server::dnsmasq::render_segments(&segments, &cli.config.display().to_string())
+            diskx_server::dnsmasq::render_segments(&segments, &cli.config.display().to_string())
         );
         return Ok(ExitCode::SUCCESS);
     }
@@ -773,7 +773,7 @@ async fn run(cli: Cli) -> Result<ExitCode, String> {
                 Ok(ExitCode::SUCCESS)
             }
             AlertsCommand::Ack { id } => {
-                let alert: diskora_server::alerts::Alert = api
+                let alert: diskx_server::alerts::Alert = api
                     .send(api.http.post(api.url(&format!("/api/v1/alerts/{id}/ack"))))
                     .await?;
                 if json {
@@ -883,7 +883,7 @@ fn tls_self_signed(
     if !all.iter().any(|s| s == "127.0.0.1") {
         all.push("127.0.0.1".into());
     }
-    let (cert_pem, key_pem) = diskora_server::tls::self_signed(&all, days)?;
+    let (cert_pem, key_pem) = diskx_server::tls::self_signed(&all, days)?;
     write_secret(key, key_pem.trim_end())?;
     std::fs::write(cert, cert_pem).map_err(|e| format!("cannot write {}: {e}", cert.display()))?;
     println!(
@@ -915,11 +915,11 @@ fn write_secret(path: &std::path::Path, secret: &str) -> Result<(), String> {
 }
 
 async fn doctor(api: &Api, bundle: Option<PathBuf>, json: bool) -> Result<ExitCode, String> {
-    let report: diskora_server::doctor::Report = api.get("/api/v1/doctor").await?;
+    let report: diskx_server::doctor::Report = api.get("/api/v1/doctor").await?;
     if json {
         print_json(&report);
     } else {
-        println!("diskora-server {}: {:?}", report.version, report.status);
+        println!("diskx-server {}: {:?}", report.version, report.status);
         for c in &report.checks {
             let mark = match c.status {
                 DoctorStatus::Ok => "ok  ",
@@ -1027,7 +1027,7 @@ async fn operators(api: &Api, command: OperatorsCommand, json: bool) -> Result<E
             }
         }
         OperatorsCommand::Revoke { id } => {
-            let operator: diskora_server::access::Operator = api
+            let operator: diskx_server::access::Operator = api
                 .send(
                     api.http
                         .post(api.url(&format!("/api/v1/operators/{id}/revoke"))),
@@ -1805,7 +1805,7 @@ impl Api {
             .bearer_auth(self.token.expose())
             .send()
             .await
-            .map_err(|e| format!("cannot reach diskora-server at {}: {e}", self.base))?;
+            .map_err(|e| format!("cannot reach diskx-server at {}: {e}", self.base))?;
         let status = response.status();
         if status.is_success() {
             return response.json().await.map_err(|e| e.to_string());
@@ -1819,7 +1819,7 @@ impl Api {
             .bearer_auth(self.token.expose())
             .send()
             .await
-            .map_err(|e| format!("cannot reach diskora-server at {}: {e}", self.base))?;
+            .map_err(|e| format!("cannot reach diskx-server at {}: {e}", self.base))?;
         let status = response.status();
         if status.is_success() {
             return Ok(());
@@ -1838,7 +1838,7 @@ impl Api {
             .bearer_auth(self.token.expose())
             .send()
             .await
-            .map_err(|e| format!("cannot reach diskora-server at {}: {e}", self.base))?;
+            .map_err(|e| format!("cannot reach diskx-server at {}: {e}", self.base))?;
         let status = response.status();
         if status.is_success() || status == reqwest::StatusCode::SERVICE_UNAVAILABLE {
             let body = response.json().await.map_err(|e| e.to_string())?;
@@ -1948,7 +1948,7 @@ fn print_cache(c: &Value) {
 }
 
 fn job_exit(job: &Job) -> ExitCode {
-    use diskora_server::storage::jobs::JobState;
+    use diskx_server::storage::jobs::JobState;
     match job.state {
         JobState::Succeeded | JobState::Queued | JobState::Running => ExitCode::SUCCESS,
         JobState::Failed | JobState::Cancelled => ExitCode::FAILURE,
@@ -2069,8 +2069,8 @@ fn print_clients(clients: &[Client]) {
     println!("{:<36}  {:<17}  {:<10}  PROFILE", "ID", "MAC", "STATE");
     for c in clients {
         let state = match c.state {
-            diskora_server::db::ClientState::Discovered => "discovered",
-            diskora_server::db::ClientState::Enrolled => "enrolled",
+            diskx_server::db::ClientState::Discovered => "discovered",
+            diskx_server::db::ClientState::Enrolled => "enrolled",
         };
         let profile = match (c.profile, c.writeback) {
             (None, _) => "-".to_owned(),

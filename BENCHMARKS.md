@@ -1,6 +1,6 @@
-# Diskora benchmarks
+# DiskX benchmarks
 
-This file records how Diskora is measured and what has been measured. A
+This file records how DiskX is measured and what has been measured. A
 number belongs here only with its raw runs, its exact setup, and its
 conditions. VM results are labeled as VM results; they show that the
 mechanism works and are not performance claims.
@@ -22,16 +22,16 @@ verified. The harness below is ready; the runs are not done.
 
 From the implementation plan, "Benchmark method":
 
-- **Record everything.** Diskora commit, server distribution and kernel, LVM
+- **Record everything.** DiskX commit, server distribution and kernel, LVM
   and kernel module versions, CPU, RAM, the pool's disks and the cache
   device, NIC and link speed, switch, client hardware and firmware, client
-  OS build, image version and digest, and every Diskora setting that
+  OS build, image version and digest, and every DiskX setting that
   differs from the defaults. `run-fio.sh` writes `environment.txt` for the
   client side; add the server side by hand to the result directory.
-- **Same durability on both sides.** Diskora's cache is writethrough only,
+- **Same durability on both sides.** DiskX's cache is writethrough only,
   so a comparison against another product must use a mode that acknowledges
   writes only once they are on stable storage.
-- **Cold and warm separately.** *Cold*: cache detached (`diskora storage
+- **Cold and warm separately.** *Cold*: cache detached (`diskx storage
   cache detach`) or freshly attached (empty), the client freshly booted,
   and the server's page cache dropped (`sync; echo 3 >
   /proc/sys/vm/drop_caches`). *Warm*: the same workload run again with the
@@ -46,24 +46,24 @@ From the implementation plan, "Benchmark method":
 
 ## Running the read workload
 
-On a client booted from Diskora (Linux shown; on Windows use DiskSpd with the
+On a client booted from DiskX (Linux shown; on Windows use DiskSpd with the
 same block sizes and queue depths), or on a host initiator logged in with a
 client's identity as `tests/storage/rehearse.sh` does:
 
 ```sh
 # baseline: no cache
-diskora storage cache detach                      # on the server
+diskx storage cache detach                      # on the server
 sudo benchmarks/run-fio.sh --device /dev/sdX --label cache-off --runs 5
 
 # cold cache: freshly attached, empty
-diskora storage cache attach
+diskx storage cache attach
 sudo benchmarks/run-fio.sh --device /dev/sdX --label cache-cold --runs 1
 
 # warm cache: the same reads again
 sudo benchmarks/run-fio.sh --device /dev/sdX --label cache-warm --runs 5
 
 benchmarks/summarize.py --compare benchmarks/results/cache-off/<ts> benchmarks/results/cache-warm/<ts>
-diskora storage cache status                      # hit ratio and blocks used
+diskx storage cache status                      # hit ratio and blocks used
 ```
 
 dm-cache promotes blocks by how often they are read, not on first read, so
@@ -76,10 +76,10 @@ cached result.
 With N clients assigned `system-disk` and powered off:
 
 1. Set `[storage.bootstorm] max_booting = N` (no admission), restart
-   `diskora-server`, power all N on together, and record when each reaches
+   `diskx-server`, power all N on together, and record when each reaches
    its desktop or ready marker. Repeat five times.
 2. Repeat with `max_booting` at N/2, N/4, … .
-3. With each run, save `diskora --json storage metrics` (admission counts,
+3. With each run, save `diskx --json storage metrics` (admission counts,
    wait and prepare percentiles) and the pool and cache status.
 
 Compare the time until the last client is ready, and the median and p95

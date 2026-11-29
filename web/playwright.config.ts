@@ -1,6 +1,6 @@
 import { defineConfig, devices } from "@playwright/test";
 
-// The tests start their own diskora devserver (in-memory storage) per test
+// The tests start their own diskx devserver (in-memory storage) per test
 // file; see e2e/devserver.ts.
 export default defineConfig({
   testDir: "e2e",

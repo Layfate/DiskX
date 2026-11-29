@@ -14,13 +14,13 @@ reasonable time to release a fix before disclosing it.
 
 ## Supported versions
 
-Diskora is pre-release. Only the latest commit on `main` receives security
+DiskX is pre-release. Only the latest commit on `main` receives security
 fixes. Once 1.0.0 ships, the latest minor release of the current major
 version is supported.
 
 ## Scope and trust boundaries
 
-What Diskora defends, and what it relies on the network for:
+What DiskX defends, and what it relies on the network for:
 
 - **Admin API.** Loopback only, unless `[admin.tls]` is configured. Every
   request needs a bearer token: the bootstrap token from a mode-0600 file,
@@ -39,8 +39,8 @@ What Diskora defends, and what it relies on the network for:
   ([docs/security.md](docs/security.md)).
 - **iSCSI.** Per-session CHAP and explicit initiator ACLs authenticate
   logins. CHAP does not encrypt, so the storage segment must be isolated.
-- **diskora-helper.** The only root process. It accepts typed requests from
-  allowed UIDs over a Unix socket, and acts only on Diskora-owned objects in
+- **diskx-helper.** The only root process. It accepts typed requests from
+  allowed UIDs over a Unix socket, and acts only on DiskX-owned objects in
   one pool and on one portal.
 
 Out of scope: physical access to the server, a compromised operator

@@ -10,17 +10,17 @@ use std::sync::Arc;
 
 use axum::http::{Method, StatusCode};
 use axum::Router;
-use diskora_server::api::{admin_router, AdminState, BootReadiness};
-use diskora_server::auth::AdminToken;
-use diskora_server::boot::{boot_router, BootService};
-use diskora_server::config::StorageConfig;
-use diskora_server::db::ClientStore;
-use diskora_server::mac::MacAddress;
-use diskora_server::storage::catalog::{SessionState, VersionState};
-use diskora_server::storage::games::GameDisk;
-use diskora_server::storage::StorageService;
-use diskora_storage::fake::FakeStorage;
-use diskora_storage::{IqnPrefix, StorageClient, TargetName, VolumeName};
+use diskx_server::api::{admin_router, AdminState, BootReadiness};
+use diskx_server::auth::AdminToken;
+use diskx_server::boot::{boot_router, BootService};
+use diskx_server::config::StorageConfig;
+use diskx_server::db::ClientStore;
+use diskx_server::mac::MacAddress;
+use diskx_server::storage::catalog::{SessionState, VersionState};
+use diskx_server::storage::games::GameDisk;
+use diskx_server::storage::StorageService;
+use diskx_storage::fake::FakeStorage;
+use diskx_storage::{IqnPrefix, StorageClient, TargetName, VolumeName};
 use serde_json::{json, Value};
 use tokio::sync::watch;
 use uuid::Uuid;
@@ -46,9 +46,9 @@ struct Rig {
 
 fn storage_config() -> StorageConfig {
     StorageConfig {
-        helper_socket: "/run/diskora/helper.sock".into(),
+        helper_socket: "/run/diskx/helper.sock".into(),
         portal: "192.0.2.10:3260".parse().unwrap(),
-        initiator_prefix: IqnPrefix::parse("iqn.2026-11.invalid.diskora").unwrap(),
+        initiator_prefix: IqnPrefix::parse("iqn.2026-11.invalid.diskx").unwrap(),
         max_data_percent: 85.0,
         max_metadata_percent: 75.0,
         snapshot_retention: 7,
@@ -459,7 +459,7 @@ async fn incremental_update_writes_only_what_changed() {
     assert_eq!(r["parent_number"], 1);
     assert_eq!(r["written_bytes"], BLOCK);
     assert_eq!(r["compared_bytes"], GAME_BYTES);
-    assert_eq!(r["blake3"], diskora_storage::blake3_hex(&v2));
+    assert_eq!(r["blake3"], diskx_storage::blake3_hex(&v2));
 
     let base1 = rig.version_volume("steam", 1).await;
     let base2 = rig.version_volume("steam", 2).await;
@@ -506,7 +506,7 @@ async fn incremental_update_writes_only_what_changed() {
     assert_eq!(job["error_code"], "invalid_request");
     assert!(job["error_message"].as_str().unwrap().contains("size"));
     rig.fake
-        .fail_next("volume_sync", diskora_storage::ErrorCode::Backend);
+        .fail_next("volume_sync", diskx_storage::ErrorCode::Backend);
     let job = rig
         .job(
             Method::POST,
@@ -822,7 +822,7 @@ async fn reset_and_reconcile_cover_game_disks() {
     assert!(rig.disks(a).await.is_empty());
     assert!(!rig.fake.volume_names().contains(&volume(&disk)));
 
-    // A game disk that vanished behind Diskora's back is flagged, skipped at
+    // A game disk that vanished behind DiskX's back is flagged, skipped at
     // boot (the system disk still boots), and recovered by an operator.
     rig.boot(MAC_A).await;
     let disk = rig.disk(a).await;

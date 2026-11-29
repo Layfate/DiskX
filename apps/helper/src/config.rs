@@ -7,7 +7,7 @@
 use std::net::{Ipv4Addr, SocketAddrV4};
 use std::path::{Path, PathBuf};
 
-use diskora_storage::IqnPrefix;
+use diskx_storage::IqnPrefix;
 use serde::Deserialize;
 
 #[derive(Debug, Clone, Deserialize)]
@@ -96,7 +96,7 @@ impl HelperConfig {
         if let Some(cache) = &self.cache_volume {
             if !lvm_name_ok(cache)
                 || cache == &self.thin_pool
-                || cache.starts_with(diskora_storage::names::OWNED_PREFIX)
+                || cache.starts_with(diskx_storage::names::OWNED_PREFIX)
             {
                 return Err(ConfigError::CacheVolume);
             }
@@ -132,7 +132,7 @@ fn lvm_name_ok(s: &str) -> bool {
 }
 
 fn default_socket() -> PathBuf {
-    PathBuf::from("/run/diskora/helper.sock")
+    PathBuf::from("/run/diskx/helper.sock")
 }
 
 fn default_configfs() -> PathBuf {
@@ -149,12 +149,12 @@ mod tests {
 
     const BASE: &str = r#"
 allowed_uids = [998]
-volume_group = "diskora"
+volume_group = "diskx"
 thin_pool = "pool"
 portal = "192.168.80.1:3260"
-iqn_prefix = "iqn.2026-11.invalid.diskora"
-import_dirs = ["/var/lib/diskora/import"]
-export_dirs = ["/var/lib/diskora/export"]
+iqn_prefix = "iqn.2026-11.invalid.diskx"
+import_dirs = ["/var/lib/diskx/import"]
+export_dirs = ["/var/lib/diskx/export"]
 "#;
 
     fn parse(text: &str) -> Result<HelperConfig, ConfigError> {
@@ -167,10 +167,10 @@ export_dirs = ["/var/lib/diskora/export"]
     #[test]
     fn accepts_base() {
         let c = parse(BASE).unwrap();
-        assert_eq!(c.socket, PathBuf::from("/run/diskora/helper.sock"));
+        assert_eq!(c.socket, PathBuf::from("/run/diskx/helper.sock"));
         assert_eq!(
             c.device_path("dsk-i-1"),
-            PathBuf::from("/dev/diskora/dsk-i-1")
+            PathBuf::from("/dev/diskx/dsk-i-1")
         );
     }
 
@@ -178,19 +178,19 @@ export_dirs = ["/var/lib/diskora/export"]
     fn example_config_is_valid() {
         let text = include_str!("../../../config/helper.example.toml");
         let c = parse(text).unwrap();
-        assert_eq!(c.volume_group, "diskora");
-        assert_eq!(c.socket, PathBuf::from("/run/diskora/helper.sock"));
+        assert_eq!(c.volume_group, "diskx");
+        assert_eq!(c.socket, PathBuf::from("/run/diskx/helper.sock"));
     }
 
     #[test]
     fn rejects_unsafe() {
         for (from, to) in [
-            ("volume_group = \"diskora\"", "volume_group = \"../x\""),
+            ("volume_group = \"diskx\"", "volume_group = \"../x\""),
             ("thin_pool = \"pool\"", "thin_pool = \"-pool\""),
             ("192.168.80.1:3260", "0.0.0.0:3260"),
             ("allowed_uids = [998]", "allowed_uids = []"),
-            ("\"/var/lib/diskora/import\"", "\"relative/import\""),
-            ("iqn.2026-11.invalid.diskora", "iqn.bad"),
+            ("\"/var/lib/diskx/import\"", "\"relative/import\""),
+            ("iqn.2026-11.invalid.diskx", "iqn.bad"),
             (
                 "thin_pool = \"pool\"",
                 "thin_pool = \"pool\"\ncache_volume = \"pool\"",

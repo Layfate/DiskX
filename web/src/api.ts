@@ -1,4 +1,4 @@
-// Typed client for the Diskora admin API (/api/v1). The token is held in
+// Typed client for the DiskX admin API (/api/v1). The token is held in
 // sessionStorage only and sent as a bearer header; it is never put in a URL.
 
 export type Role = "viewer" | "operator" | "admin";
@@ -234,10 +234,10 @@ export class ApiError extends Error {
   }
 }
 
-const TOKEN_KEY = "diskora.token";
-const SERVER_KEY = "diskora.server";
+const TOKEN_KEY = "diskx.token";
+const SERVER_KEY = "diskx.server";
 
-/** The server's base URL: same origin when served by diskora-server, or
+/** The server's base URL: same origin when served by diskx-server, or
  * the address configured in the desktop app. */
 export function serverBase(): string {
   return (localStorage.getItem(SERVER_KEY) ?? "").replace(/\/+$/, "");

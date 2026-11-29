@@ -1,13 +1,13 @@
-# Diskora agent configuration (the client side; see docs/management.md).
-# Linux: /etc/diskora/agent.toml   Windows: C:\ProgramData\Diskora\agent.toml
+# DiskX agent configuration (the client side; see docs/management.md).
+# Linux: /etc/diskx/agent.toml   Windows: C:\ProgramData\DiskX\agent.toml
 
 # The server's [agents] listener.
 server = "http://192.168.50.10:7481"
-# One line: the dska_... token from `diskora clients agent-credential`.
+# One line: the dska_... token from `diskx clients agent-credential`.
 # Readable by the agent's account only.
-token_file = "/etc/diskora/agent.token"
+token_file = "/etc/diskx/agent.token"
 # Carry out reboot and shutdown. false reports them as failed instead, for a
 # first rollout that only collects telemetry.
 execute = true
 # For an https:// server: the certificate (or CA) to trust; nothing else is.
-# ca_file = "/etc/diskora/agents.crt"
+# ca_file = "/etc/diskx/agents.crt"

@@ -1,12 +1,12 @@
 //! System-disk storage: images, private client volumes, snapshots and jobs,
-//! carried out through the restricted `diskora-helper`.
+//! carried out through the restricted `diskx-helper`.
 //!
 //! The catalog records intent first: every backend object's name is chosen
 //! and stored before the helper is asked to create it, and its LVM UUID is
 //! stored as soon as the helper reports it. When the outcome of a backend
 //! call is not known (a crash, a lost connection), [`StorageService::reconcile_session`]
 //! compares the catalog with what the helper actually lists, and anything it
-//! cannot prove is Diskora's is left in place and marked `unknown`.
+//! cannot prove is DiskX's is left in place and marked `unknown`.
 
 pub mod api;
 pub mod backup;
@@ -25,7 +25,7 @@ use serde::Serialize;
 use tokio::sync::{watch, OwnedMutexGuard};
 use uuid::Uuid;
 
-use diskora_storage::{
+use diskx_storage::{
     ChapCredentials, ErrorCode, Iqn, IqnPrefix, Storage, StorageClient, StorageError, TargetInfo,
     VolumeInfo, VolumeName,
 };

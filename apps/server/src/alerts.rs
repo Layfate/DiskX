@@ -1,6 +1,6 @@
 //! Health alerts.
 //!
-//! The server runs Diskora Doctor every `alerts.interval_seconds`. A check
+//! The server runs DiskX Doctor every `alerts.interval_seconds`. A check
 //! that turns `warn` or `fail` opens an alert, keyed by the check's ID; the
 //! alert stays open (with its latest summary and severity) until the check
 //! passes again, when it is resolved. Operators can acknowledge an alert,
@@ -88,7 +88,7 @@ impl Webhook {
     pub fn new(url: &str, ca_file: Option<&std::path::Path>) -> Result<Self, String> {
         let mut builder = reqwest::Client::builder()
             .timeout(Duration::from_secs(5))
-            .user_agent(concat!("diskora/", env!("CARGO_PKG_VERSION")));
+            .user_agent(concat!("diskx/", env!("CARGO_PKG_VERSION")));
         if let Some(ca) = ca_file {
             let pem = std::fs::read(ca).map_err(|e| format!("{}: {e}", ca.display()))?;
             for cert in reqwest::Certificate::from_pem_bundle(&pem).map_err(|e| e.to_string())? {
@@ -138,7 +138,7 @@ impl AlertService {
         if let Some(webhook) = &self.webhook {
             let webhook = webhook.clone();
             let body = serde_json::json!({
-                "source": "diskora",
+                "source": "diskx",
                 "event": event,
                 "alert": alert,
             });

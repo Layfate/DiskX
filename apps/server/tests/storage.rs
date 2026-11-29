@@ -9,16 +9,16 @@ use std::sync::Arc;
 
 use axum::http::{Method, StatusCode};
 use axum::Router;
-use diskora_server::api::{admin_router, AdminState, BootReadiness};
-use diskora_server::auth::AdminToken;
-use diskora_server::boot::{boot_router, BootService};
-use diskora_server::config::StorageConfig;
-use diskora_server::db::ClientStore;
-use diskora_server::mac::MacAddress;
-use diskora_server::storage::catalog::{SessionState, VersionState};
-use diskora_server::storage::StorageService;
-use diskora_storage::fake::FakeStorage;
-use diskora_storage::{blake3_hex, ErrorCode, IqnPrefix, StorageClient, TargetName, VolumeName};
+use diskx_server::api::{admin_router, AdminState, BootReadiness};
+use diskx_server::auth::AdminToken;
+use diskx_server::boot::{boot_router, BootService};
+use diskx_server::config::StorageConfig;
+use diskx_server::db::ClientStore;
+use diskx_server::mac::MacAddress;
+use diskx_server::storage::catalog::{SessionState, VersionState};
+use diskx_server::storage::StorageService;
+use diskx_storage::fake::FakeStorage;
+use diskx_storage::{blake3_hex, ErrorCode, IqnPrefix, StorageClient, TargetName, VolumeName};
 use serde_json::{json, Value};
 use tokio::sync::watch;
 use uuid::Uuid;
@@ -40,9 +40,9 @@ struct Rig {
 
 fn storage_config(retention: u32) -> StorageConfig {
     StorageConfig {
-        helper_socket: "/run/diskora/helper.sock".into(),
+        helper_socket: "/run/diskx/helper.sock".into(),
         portal: "192.0.2.10:3260".parse().unwrap(),
-        initiator_prefix: IqnPrefix::parse("iqn.2026-11.invalid.diskora").unwrap(),
+        initiator_prefix: IqnPrefix::parse("iqn.2026-11.invalid.diskx").unwrap(),
         max_data_percent: 85.0,
         max_metadata_percent: 75.0,
         snapshot_retention: retention,
@@ -214,7 +214,7 @@ impl Rig {
         get(&self.boot, &format!("/boot/v1/clients/{mac}.ipxe"), None).await
     }
 
-    async fn session(&self, client: Uuid) -> Option<diskora_server::storage::catalog::Session> {
+    async fn session(&self, client: Uuid) -> Option<diskx_server::storage::catalog::Session> {
         self.service.catalog.live_session(client).await.unwrap()
     }
 
@@ -245,11 +245,11 @@ impl Rig {
     }
 }
 
-fn target_of(session: &diskora_server::storage::catalog::Session) -> TargetName {
+fn target_of(session: &diskx_server::storage::catalog::Session) -> TargetName {
     TargetName::parse(&session.target_name).unwrap()
 }
 
-fn volume_of(session: &diskora_server::storage::catalog::Session) -> VolumeName {
+fn volume_of(session: &diskx_server::storage::catalog::Session) -> VolumeName {
     VolumeName::parse(&session.volume_name).unwrap()
 }
 
@@ -443,7 +443,7 @@ async fn persistent_system_disk_boots_and_keeps_writes() {
     let session = rig.session(client).await.unwrap();
     let target_iqn = session.target_iqn.clone().unwrap();
     assert!(
-        script.contains("set initiator-iqn iqn.2026-11.invalid.diskora:client-525400aa0001"),
+        script.contains("set initiator-iqn iqn.2026-11.invalid.diskx:client-525400aa0001"),
         "{script}"
     );
     assert!(
@@ -847,7 +847,7 @@ async fn reconciliation_settles_interrupted_work() {
     assert_eq!(rig.boot(MAC_A).await.status, StatusCode::OK);
     let session = rig.session(client).await.unwrap();
 
-    // The private volume disappears behind Diskora's back: unknown, never
+    // The private volume disappears behind DiskX's back: unknown, never
     // silently re-created.
     rig.fake.set_logged_in(&target_of(&session), false);
     rig.client()
@@ -887,7 +887,7 @@ async fn reconciliation_settles_interrupted_work() {
         .catalog
         .insert_draft(
             image.id,
-            diskora_server::storage::catalog::SourceKind::Raw,
+            diskx_server::storage::catalog::SourceKind::Raw,
             None,
             None,
             None,

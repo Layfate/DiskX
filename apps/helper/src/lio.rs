@@ -1,6 +1,6 @@
 //! LIO iSCSI exports through the kernel's configfs interface.
 //!
-//! Every Diskora export is one target with a single TPG, one explicit ACL with
+//! Every DiskX export is one target with a single TPG, one explicit ACL with
 //! one-way CHAP, and one portal. LUN 0 is the system disk; LUNs 1 and up are
 //! game disks. Each LUN has its own iblock backstore. Names:
 //!
@@ -8,18 +8,18 @@
 //!              <configfs>/core/iblock_7480/<volume name>   (LUNs 1 and up)
 //!   target     <configfs>/iscsi/<iqn prefix>:<target name>
 //!
-//! Nothing is written to the saved targetcli configuration; Diskora's catalog
+//! Nothing is written to the saved targetcli configuration; DiskX's catalog
 //! is the record, and exports are recreated from it.
 
 use std::fs;
 use std::net::SocketAddrV4;
 use std::path::{Path, PathBuf};
 
-use diskora_storage::{ChapCredentials, Iqn, IqnPrefix, TargetInfo, TargetName, VolumeName};
+use diskx_storage::{ChapCredentials, Iqn, IqnPrefix, TargetInfo, TargetName, VolumeName};
 
 use crate::error::{HelperError, HelperResult};
 
-/// HBA directory holding Diskora backstores.
+/// HBA directory holding DiskX backstores.
 pub const HBA: &str = "iblock_7480";
 const TPG: &str = "tpgt_1";
 const LUN: &str = "lun_0";
@@ -179,7 +179,7 @@ impl Lio {
         mkdir(&self.root.join("core").join(HBA))
     }
 
-    /// Volume names of every Diskora backstore, for "is it exported" checks.
+    /// Volume names of every DiskX backstore, for "is it exported" checks.
     pub fn exported_devices(&self) -> Vec<String> {
         let hba = self.root.join("core").join(HBA);
         subdirs(&hba)
@@ -201,7 +201,7 @@ impl Lio {
             let current = read_attr(&dir.join("udev_path"))?;
             if current != dev {
                 return Err(HelperError::new(
-                    diskora_storage::ErrorCode::Exists,
+                    diskx_storage::ErrorCode::Exists,
                     format!("backstore {name} already exports {current}"),
                 ));
             }
@@ -404,7 +404,7 @@ impl Lio {
             .collect())
     }
 
-    /// Verified detach and removal. See [`diskora_storage::Request::TargetRemove`].
+    /// Verified detach and removal. See [`diskx_storage::Request::TargetRemove`].
     pub fn remove(&self, name: &TargetName) -> HelperResult<()> {
         let iqn = self.iqn(name)?;
         let tpg = self.tpg_dir(&iqn);
@@ -486,7 +486,7 @@ impl Lio {
         let luns = self
             .extra_luns(&iqn)
             .into_iter()
-            .map(|(lun, backstore)| diskora_storage::LunInfo {
+            .map(|(lun, backstore)| diskx_storage::LunInfo {
                 lun,
                 volume: read_attr(
                     &self
@@ -560,10 +560,10 @@ mod tests {
     #[test]
     fn session_detection_is_conservative() {
         assert!(!info_has_session(
-            "No active iSCSI Session for Initiator Endpoint: iqn.2026-11.invalid.diskora:client-1\n"
+            "No active iSCSI Session for Initiator Endpoint: iqn.2026-11.invalid.diskx:client-1\n"
         ));
         assert!(info_has_session(
-            "InitiatorName: iqn.2026-11.invalid.diskora:client-1\nSession State: TARG_SESS_STATE_LOGGED_IN\n"
+            "InitiatorName: iqn.2026-11.invalid.diskx:client-1\nSession State: TARG_SESS_STATE_LOGGED_IN\n"
         ));
         assert!(info_has_session(""));
     }

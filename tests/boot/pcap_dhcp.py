@@ -8,7 +8,7 @@ Standard library only. Reads classic libpcap files with Ethernet framing
   pcap_dhcp.py silent   CAP --ip IP [--mac MAC] no DHCP/TFTP/HTTP from host
   pcap_dhcp.py answered CAP --server-ip IP --client-mac MAC [--only]
                         server offered the client an address (OFFER or ACK)
-  pcap_dhcp.py boot     CAP --diskora-ip IP --client-mac MAC --mode proxy|dedicated
+  pcap_dhcp.py boot     CAP --diskx-ip IP --client-mac MAC --mode proxy|dedicated
                         [--upstream-ip IP] [--range START END]
                         [--bootstrap FILE ...] [--entry-url URL] [--diag]
 
@@ -237,7 +237,7 @@ def cmd_boot(args):
     fw_reqs = [e for e in client_reqs if e["xid"] not in ipxe_xids]
     ipxe_reqs = [e for e in client_reqs if e["xid"] in ipxe_xids]
     replies = [e for e in dhcp if e["op"] == "reply" and e["chaddr"] == mac]
-    diskora_replies = [e for e in replies if e["src_ip"] == args.diskora_ip]
+    diskx_replies = [e for e in replies if e["src_ip"] == args.diskx_ip]
     allocs = allocations(replies)
     leases = [e for e in allocs if e["msg"] == "ACK"]
     client_ips = {e["yiaddr"] for e in leases}
@@ -247,26 +247,26 @@ def cmd_boot(args):
         failures.append(f"{mac} never received a lease")
     if args.mode == "proxy":
         for e in allocs:
-            if e["src_ip"] == args.diskora_ip:
-                failures.append(f"Diskora assigned {e['yiaddr']} in proxy mode ({e['msg']} t={e['t']})")
+            if e["src_ip"] == args.diskx_ip:
+                failures.append(f"DiskX assigned {e['yiaddr']} in proxy mode ({e['msg']} t={e['t']})")
         if args.upstream_ip:
             bad = {e["src_ip"] for e in leases} - {args.upstream_ip}
             if bad:
                 failures.append(f"leases issued by {sorted(bad)}, expected only upstream {args.upstream_ip}")
     else:
-        bad = {e["src_ip"] for e in leases} - {args.diskora_ip}
+        bad = {e["src_ip"] for e in leases} - {args.diskx_ip}
         if bad:
-            failures.append(f"leases issued by {sorted(bad)}, expected only Diskora {args.diskora_ip}")
+            failures.append(f"leases issued by {sorted(bad)}, expected only DiskX {args.diskx_ip}")
         if args.range:
             lo, hi = (ipaddress.IPv4Address(a) for a in args.range)
             for ip in client_ips:
                 if not lo <= ipaddress.IPv4Address(ip) <= hi:
                     failures.append(f"lease {ip} outside configured range {args.range}")
-    if not diskora_replies:
-        failures.append(f"Diskora ({args.diskora_ip}) sent no DHCP replies to {mac}")
+    if not diskx_replies:
+        failures.append(f"DiskX ({args.diskx_ip}) sent no DHCP replies to {mac}")
 
     # Boot files offered per phase.
-    for e in diskora_replies:
+    for e in diskx_replies:
         if e["xid"] in ipxe_xids and e["bootfile"] and e["bootfile"] in args.bootstrap:
             failures.append(f"bootstrap {e['bootfile']} offered to an iPXE request (xid {e['xid']}): loop risk")
         if e["xid"] not in ipxe_xids and e["bootfile"].startswith("http"):
@@ -288,7 +288,7 @@ def cmd_boot(args):
     elif args.diag:
         failures.append("no iPXE DHCP request seen (option 175 / user class iPXE)")
 
-    gets = [e["path"] for e in evs if e["kind"] == "http_get" and e["dst_ip"] == args.diskora_ip]
+    gets = [e["path"] for e in evs if e["kind"] == "http_get" and e["dst_ip"] == args.diskx_ip]
     if args.diag:
         want = [f"/boot/v1/clients/{mac}.ipxe",
                 "/boot/v1/artifacts/linux-diagnostic/kernel",
@@ -304,8 +304,8 @@ def cmd_boot(args):
         "firmware_vendor_class": sorted({e["vendor_class"] for e in fw_reqs if e["vendor_class"]}),
         "ipxe_vendor_class": sorted({e["vendor_class"] for e in ipxe_reqs if e["vendor_class"]}),
         "leases": sorted({(e["yiaddr"], e["src_ip"]) for e in leases}),
-        "diskora_bootfiles": sorted({(("ipxe" if e["xid"] in ipxe_xids else "firmware"), e["msg"], e["sport"], e["bootfile"])
-                                     for e in diskora_replies}),
+        "diskx_bootfiles": sorted({(("ipxe" if e["xid"] in ipxe_xids else "firmware"), e["msg"], e["sport"], e["bootfile"])
+                                     for e in diskx_replies}),
         "bootstrap_rrq": len(rrqs),
         "bootstrap_rrq_with_options": sum(1 for e in rrqs if e["options"]),
         "http_gets": gets,
@@ -343,7 +343,7 @@ def main():
     s.set_defaults(fn=cmd_answered)
     s = sub.add_parser("boot")
     s.add_argument("pcap")
-    s.add_argument("--diskora-ip", required=True)
+    s.add_argument("--diskx-ip", required=True)
     s.add_argument("--client-mac", required=True)
     s.add_argument("--mode", choices=["proxy", "dedicated"], required=True)
     s.add_argument("--upstream-ip")

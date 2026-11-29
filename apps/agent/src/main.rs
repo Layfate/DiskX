@@ -1,4 +1,4 @@
-//! `diskora-agent --config <agent.toml>`: report to the server and carry out
+//! `diskx-agent --config <agent.toml>`: report to the server and carry out
 //! authorized reboot and shutdown requests. `--once` sends one heartbeat
 //! and exits, for checking an installation.
 
@@ -6,12 +6,12 @@ use std::path::PathBuf;
 use std::process::ExitCode;
 
 use clap::Parser;
-use diskora_agent::{Agent, AgentConfig, SystemExecutor};
+use diskx_agent::{Agent, AgentConfig, SystemExecutor};
 
 #[derive(Debug, Parser)]
-#[command(name = "diskora-agent", version, about = "Diskora client agent")]
+#[command(name = "diskx-agent", version, about = "DiskX client agent")]
 struct Cli {
-    #[arg(long, env = "DISKORA_AGENT_CONFIG", default_value = default_config())]
+    #[arg(long, env = "DISKX_AGENT_CONFIG", default_value = default_config())]
     config: PathBuf,
     /// Send one heartbeat, handle what it returns, and exit.
     #[arg(long)]
@@ -20,9 +20,9 @@ struct Cli {
 
 const fn default_config() -> &'static str {
     if cfg!(windows) {
-        r"C:\ProgramData\Diskora\agent.toml"
+        r"C:\ProgramData\DiskX\agent.toml"
     } else {
-        "/etc/diskora/agent.toml"
+        "/etc/diskx/agent.toml"
     }
 }
 

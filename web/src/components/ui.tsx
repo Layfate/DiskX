@@ -133,7 +133,7 @@ export function SecretOnce(props: { label: string; value: string; onDone: () => 
   return (
     <div className="panel secret" role="region" aria-labelledby={id}>
       <h3 id={id}>{props.label}</h3>
-      <p>Shown once. Store it on the machine that needs it; Diskora keeps only a digest.</p>
+      <p>Shown once. Store it on the machine that needs it; DiskX keeps only a digest.</p>
       <input
         aria-label={props.label}
         className="mono"

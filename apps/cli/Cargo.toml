@@ -1,6 +1,6 @@
 [package]
-name = "diskora-cli"
-description = "Diskora operator command-line interface"
+name = "diskx-cli"
+description = "DiskX operator command-line interface"
 version.workspace = true
 edition.workspace = true
 license.workspace = true
@@ -8,12 +8,12 @@ rust-version.workspace = true
 publish.workspace = true
 
 [[bin]]
-name = "diskora"
+name = "diskx"
 path = "src/main.rs"
 
 [dependencies]
 clap.workspace = true
-diskora-server = { path = "../server" }
+diskx-server = { path = "../server" }
 reqwest.workspace = true
 serde.workspace = true
 serde_json.workspace = true
@@ -21,7 +21,7 @@ tokio.workspace = true
 uuid.workspace = true
 
 [dev-dependencies]
-diskora-storage.workspace = true
+diskx-storage.workspace = true
 sha2.workspace = true
 tempfile.workspace = true
 

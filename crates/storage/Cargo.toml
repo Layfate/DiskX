@@ -1,6 +1,6 @@
 [package]
-name = "diskora-storage"
-description = "Diskora storage helper protocol, client, and in-memory test backend"
+name = "diskx-storage"
+description = "DiskX storage helper protocol, client, and in-memory test backend"
 version.workspace = true
 edition.workspace = true
 license.workspace = true
