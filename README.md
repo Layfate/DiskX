@@ -1,108 +1,172 @@
-<p align="center"><img src="docs/assets/diskx-logo.png" alt="DiskX logo" width="200"></p>
+<a id="readme-top"></a>
+
+<div align="center">
+
+<img src="docs/assets/diskx-logo.png" alt="DiskX logo" width="180">
 
 # DiskX
 
-Free, open-source diskless boot and network storage for gaming cafés, schools,
-labs, and other managed fleets. Local-first: no account, subscription, cloud
-dependency, or client cap.
+**Free, open-source diskless boot and network storage for managed fleets.**
 
-> **Status: pre-release (working toward 0.1.0).** This release covers the Rust
-> service, CLI, enrollment, and boot policy for one Linux diagnostic profile.
-> The PXE → iPXE → HTTP boot chain is verified in VMs (UEFI and Legacy, with
-> ProxyDHCP and dedicated DHCP) but not yet on physical hardware.
->
-> These are implemented:
->
-> - system-disk storage: images, private client volumes, writeback modes,
->   snapshots, durable jobs, and the restricted storage helper
-> - BootStorm boot admission
-> - an optional writethrough NVMe read cache
-> - GameDisk and GameSync: shared game bases served as extra LUNs with
->   private writes per client, staged incremental updates, scheduled
->   promotion, and rollback
-> - management: a web dashboard and Tauri desktop app, scoped operator
->   roles, optional Windows/Linux agents with authorized reboot, shutdown and
->   Wake-on-LAN, and DiskX Doctor ([docs/management.md](docs/management.md))
-> - hardening: TLS listeners, credential rotation, request limits, a
->   Secure Boot path, unit sandboxing and supply-chain checks
->   ([docs/security.md](docs/security.md))
-> - operations: several boot segments and VLANs, health alerts, and backup
->   sets with offline restore ([docs/operations.md](docs/operations.md))
-> - Debian packages with install, upgrade-safe catalog migration, rollback
->   and uninstall ([docs/upgrade.md](docs/upgrade.md)). Fault, timing and
->   soak harnesses ([docs/qualification.md](docs/qualification.md)), and a
->   pilot guide ([docs/pilot.md](docs/pilot.md))
-> - the release path: a frozen admin API ([docs/api/v1.md](docs/api/v1.md)),
->   a compatibility policy ([docs/compatibility.md](docs/compatibility.md)),
->   and signed, checksummed releases with SBOMs and third-party notices
->   ([docs/release.md](docs/release.md))
->
-> They are tested against an in-memory backend, and in CI against a real LVM
-> thin pool and LIO with QEMU clients (`tests/storage/rehearse.sh`). No
-> physical client has booted an operating system from them yet. No game title,
-> launcher or anti-cheat has been tested, and no performance result is
-> claimed ([BENCHMARKS.md](BENCHMARKS.md)). See
-> [the implementation plan](DiskX_IMPLEMENTATION_PLAN.md) for the roadmap and
-> [CHANGELOG.md](CHANGELOG.md) for what each gate has actually proven.
+Boot whole rooms of PCs (gaming cafés, schools, labs) from one server.
+Local-first: no account, no subscription, no cloud dependency, no client cap.
 
-## How it fits together
+[![CI](https://github.com/Layfate/DiskX/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/Layfate/DiskX/actions/workflows/ci.yml)
+[![License: Apache-2.0](https://img.shields.io/badge/license-Apache--2.0-blue.svg)](LICENSE)
+[![Rust 1.100](https://img.shields.io/badge/rust-1.100-orange.svg?logo=rust)](rust-toolchain.toml)
+[![Status: pre-release](https://img.shields.io/badge/status-pre--release-yellow.svg)](#project-status)
+[![Server: Ubuntu 24.04](https://img.shields.io/badge/server-Ubuntu%2024.04-E95420.svg?logo=ubuntu&logoColor=white)](docs/support-matrix.md)
 
+[Getting started](#getting-started) ·
+[Documentation](#documentation) ·
+[Changelog](CHANGELOG.md) ·
+[Report a bug](https://github.com/Layfate/DiskX/issues) ·
+[Security](SECURITY.md)
+
+</div>
+
+---
+
+<details>
+<summary><b>Table of contents</b></summary>
+
+- [About](#about)
+- [Features](#features)
+- [How it works](#how-it-works)
+- [Built with](#built-with)
+- [Getting started](#getting-started)
+  - [Prerequisites](#prerequisites)
+  - [Install from a package](#install-from-a-package)
+  - [Build from source](#build-from-source)
+  - [Try it locally](#try-it-locally)
+- [Usage](#usage)
+  - [System disks](#system-disks)
+  - [GameDisk](#gamedisk)
+  - [Management](#management)
+- [Admin API](#admin-api)
+- [Project status](#project-status)
+- [Documentation](#documentation)
+- [Project layout](#project-layout)
+- [Contributing](#contributing)
+- [Security](#security)
+- [License](#license)
+
+</details>
+
+## About
+
+DiskX turns one Linux server into the boot drive for a fleet of PCs. Clients
+network-boot (PXE → iPXE → iSCSI) into a shared, versioned system image, and
+each one writes to its own private thin volume. You update an image once and
+every client picks it up on the next boot. A client that misbehaves is reset
+in seconds by discarding its writes.
+
+It is built for places that run many identical machines: gaming cafés,
+school labs, training rooms and kiosks. Everything runs on your own hardware
+and network, with nothing phoning home.
+
+<p align="right">(<a href="#readme-top">back to top</a>)</p>
+
+## Features
+
+| Feature | Description |
+| --- | --- |
+| **Network boot** | PXE → iPXE → HTTP chain for UEFI and Legacy BIOS, with ProxyDHCP next to your existing DHCP or a dedicated DHCP server. Boot is **off by default**. |
+| **System disks** | Images (RAW, VHD, VHDX, WIM), private per-client volumes, `disposable` / `persistent` / `maintenance` writeback, snapshots and restore, durable jobs. |
+| **BootStorm admission** | Paces boots so a room powering on at once doesn't flatten the storage. |
+| **NVMe read cache** | Optional writethrough cache in front of the thin pool. |
+| **GameDisk & GameSync** | Shared game libraries served as extra LUNs with private writes per client, changed-block updates, scheduled promotion and one-command rollback. |
+| **Management** | Web dashboard and Tauri desktop app, scoped roles (`viewer` / `operator` / `admin`), Windows and Linux agents with reboot, shutdown and Wake-on-LAN. |
+| **DiskX Doctor** | Read-only health checks with remedies, plus a secret-free support bundle. |
+| **Hardened** | One small root helper with a closed request set, TLS listeners, credential rotation, request limits, a Secure Boot path, sandboxed units and supply-chain checks. |
+| **Operations** | Multiple boot segments and VLANs, health alerts, backup sets with offline restore. |
+| **Packaged** | Debian packages with upgrade-safe catalog migration, rollback and uninstall, plus signed, checksummed releases with SBOMs. |
+
+<p align="right">(<a href="#readme-top">back to top</a>)</p>
+
+## How it works
+
+```mermaid
+flowchart LR
+    FW["Client firmware<br/>(PXE)"] -- "ProxyDHCP / TFTP<br/>(dnsmasq)" --> IPXE[iPXE]
+    IPXE -- HTTP --> BOOT["diskx-server<br/>boot listener"]
+    OP["Operator<br/>diskx CLI · dashboard"] --> ADMIN["admin API<br/>(loopback / TLS)"]
+    BOOT --> DB[("SQLite catalog<br/>jobs · audit")]
+    ADMIN --> DB
+    DB -- "Unix socket<br/>peer UID checked" --> HELPER["diskx-helper (root)<br/>LVM thin pool + LIO"]
+    IPXE -- "iSCSI sanboot" --> VOL[["Client's private<br/>thin volume"]]
+    HELPER --> VOL
 ```
-firmware PXE ──ProxyDHCP/TFTP (dnsmasq)──▶ iPXE ──HTTP──▶ diskx-server boot listener
-                                            │              │  GET /boot/v1/clients/{mac}.ipxe
-operator ──diskx CLI──▶ admin API (127.0.0.1 only) ──────┤
-                                            │              ▼
-                                            │        SQLite catalog ── jobs, audit
-                                            │              │ Unix socket, peer UID checked
-                                            │              ▼
-                                            │        diskx-helper (root): LVM thin pool + LIO
-                                            └──iSCSI sanboot──▶ client's private thin volume
-```
 
-- **diskx-server** runs two listeners:
-  - **admin** (loopback only): `GET /healthz`, plus the bearer-token API under `/api/v1`.
-  - **boot** (on `boot.boot_address`, only when boot is enabled): iPXE scripts and checksum-pinned diagnostic artifacts. It has no admin routes.
-- A client is **discovered** the first time it requests a script. It gets a script that exits back to firmware until an operator **enrolls** it and **assigns** it `linux-diagnostic` or `system-disk`.
-- **diskx-helper** is the only process that runs as root. It accepts a closed set of typed requests, from allowed UIDs only, and acts only on `dsk-*` volumes in one approved thin pool and `dsk-*` exports on one approved portal. See [docs/lab/storage.md](docs/lab/storage.md).
-- Boot is **disabled by default**. Proxy mode needs an explicit interface and subnet. Dedicated DHCP also needs `allow_dedicated_dhcp = true` and a lease range.
+- **`diskx-server`** runs two listeners. The **admin** listener serves
+  `/healthz` and the bearer-token API under `/api/v1`. The **boot** listener
+  (on `boot.boot_address`, only when boot is enabled) serves iPXE scripts and
+  checksum-pinned artifacts, and has no admin routes.
+- A client is **discovered** the first time it asks for a script. Until an
+  operator **enrolls** it and **assigns** it a profile (`linux-diagnostic` or
+  `system-disk`), it gets a script that exits back to firmware.
+- **`diskx-helper`** is the only process running as root. It accepts a closed
+  set of typed requests from allowed UIDs only, and touches only `dsk-*`
+  volumes in one approved thin pool and `dsk-*` exports on one approved
+  portal ([docs/lab/storage.md](docs/lab/storage.md)).
+- Proxy mode needs an explicit interface and subnet. Dedicated DHCP also needs
+  `allow_dedicated_dhcp = true` and a lease range.
 
-`diskx boot dnsmasq-config` renders the dnsmasq configuration for the boot
-segment as a read-only preview. See [docs/lab/network-boot.md](docs/lab/network-boot.md)
-for install, packet-capture diagnostics, and uninstall. `tests/boot/run.sh` boots
-OVMF and SeaBIOS VMs through the whole chain in an isolated namespace lab, and
-CI runs it on every push.
+<p align="right">(<a href="#readme-top">back to top</a>)</p>
 
-The remaining v0.1.0 gate is physical. [docs/lab/physical-boot.md](docs/lab/physical-boot.md)
-covers the Linux cold-boot runs and the Windows 11 iSCSI feasibility experiment.
-`tests/physical/record.sh` records and checks each physical boot.
-`tests/iscsi/lio_lab.py` creates disposable LIO targets, and
-`tests/iscsi/rehearse.sh` rehearses their iSCSI sanboot in VMs on every push.
+## Built with
 
-## Build and test
+[![Rust](https://img.shields.io/badge/Rust-000000?logo=rust&logoColor=white)](https://www.rust-lang.org/)
+[![SQLite](https://img.shields.io/badge/SQLite-003B57?logo=sqlite&logoColor=white)](https://www.sqlite.org/)
+[![React](https://img.shields.io/badge/React-20232A?logo=react&logoColor=61DAFB)](https://react.dev/)
+[![TypeScript](https://img.shields.io/badge/TypeScript-3178C6?logo=typescript&logoColor=white)](https://www.typescriptlang.org/)
+[![Vite](https://img.shields.io/badge/Vite-646CFF?logo=vite&logoColor=white)](https://vite.dev/)
+[![Tauri](https://img.shields.io/badge/Tauri-24C8D8?logo=tauri&logoColor=white)](https://tauri.app/)
+[![iPXE](https://img.shields.io/badge/iPXE-network%20boot-555)](https://ipxe.org/)
+[![LVM + LIO](https://img.shields.io/badge/LVM%20%2B%20LIO-iSCSI-555)](docs/lab/storage.md)
 
-Requires the Rust toolchain pinned in `rust-toolchain.toml`. SQLite is bundled.
+<p align="right">(<a href="#readme-top">back to top</a>)</p>
 
-```sh
-cargo fmt --all -- --check
-cargo clippy --workspace --all-targets --all-features -- -D warnings
-cargo test --workspace --locked
-```
+## Getting started
 
-## Install
+### Prerequisites
 
-On Ubuntu 24.04 LTS, install the package built by `packaging/deb/build.sh`
-(or from a release):
+- **Server:** Ubuntu 24.04 LTS (see the [support matrix](docs/support-matrix.md))
+- **For system disks:** an LVM thin pool and LIO (`targetcli`)
+- **To build:** the Rust toolchain pinned in [`rust-toolchain.toml`](rust-toolchain.toml)
+  (SQLite is bundled), and Node.js with pnpm for the dashboard
+
+### Install from a package
+
+Install the package built by `packaging/deb/build.sh`, or one from a release:
 
 ```sh
 sudo apt install ./diskx_<version>_amd64.deb
 diskx status
 ```
 
-It starts only the server, on loopback, with boot disabled. Upgrades copy
-the catalog before migrating it. [docs/upgrade.md](docs/upgrade.md) covers
+It starts only the server, on loopback, with boot disabled. Upgrades copy the
+catalog before migrating it. [docs/upgrade.md](docs/upgrade.md) covers
 install, upgrade, rollback and uninstall.
 
-## Try it locally
+### Build from source
+
+```sh
+git clone https://github.com/Layfate/DiskX.git
+cd DiskX
+cargo build --release --locked
+
+# Checks CI runs on every push
+cargo fmt --all -- --check
+cargo clippy --workspace --all-targets --all-features -- -D warnings
+cargo test --workspace --locked
+
+# Dashboard
+pnpm --dir web install --frozen-lockfile
+pnpm --dir web build
+```
+
+### Try it locally
 
 ```sh
 mkdir -p /etc/diskx /var/lib/diskx
@@ -118,23 +182,33 @@ diskx clients enroll <client-id>
 diskx clients assign <client-id> linux-diagnostic
 ```
 
-Both binaries read `--config`, or `DISKX_CONFIG`, and default to
-`/etc/diskx/diskx.toml`. The CLI reads the admin token from
-`admin.token_file`. It is never accepted as an argument. Add `--json` for
-machine-readable output. Set the server log level with `DISKX_LOG`, for
-example `DISKX_LOG=debug`.
+> [!TIP]
+> Both binaries read `--config` or `DISKX_CONFIG`, and default to
+> `/etc/diskx/diskx.toml`. The CLI reads the admin token from
+> `admin.token_file` and never accepts it as an argument. Add `--json` for
+> machine-readable output, and set the server's log level with `DISKX_LOG`
+> (for example `DISKX_LOG=debug`).
 
-To enable boot, build the diagnostic payload on a Linux host, then paste the
-profile block it prints into the config:
+To enable boot, build the diagnostic payload on a Linux host and paste the
+profile block it prints into the config. Its `/init` prints
+`DISKX_DIAG_READY` to every active console.
 
 ```sh
 KERNEL=/boot/vmlinuz-$(uname -r) boot/diagnostic/build.sh out/diagnostic
+diskx boot dnsmasq-config --config /etc/diskx/diskx.toml   # read-only preview
 ```
 
-The payload's `/init` prints `DISKX_DIAG_READY` to every active console.
+[docs/lab/network-boot.md](docs/lab/network-boot.md) covers installing
+dnsmasq, packet-capture diagnostics and uninstalling.
 
-To boot system disks, set up the helper and a thin pool
-([docs/lab/storage.md](docs/lab/storage.md)), uncomment `[storage]`, then:
+<p align="right">(<a href="#readme-top">back to top</a>)</p>
+
+## Usage
+
+### System disks
+
+Set up the helper and a thin pool ([docs/lab/storage.md](docs/lab/storage.md)),
+uncomment `[storage]` in the config, then:
 
 ```sh
 diskx images create win11
@@ -142,8 +216,14 @@ diskx images import win11 /var/lib/diskx/import/win11.raw
 diskx images publish win11 1
 diskx clients assign <client-id> system-disk --image win11 --writeback persistent
 diskx clients reset <client-id>          # verified detach, then discard its writes
+```
 
-# GameDisk: a game library as LUN 1 of the client's export, private writes per client
+### GameDisk
+
+A game library served as LUN 1 of the client's export, with private writes
+per client ([docs/lab/gamedisk.md](docs/lab/gamedisk.md)):
+
+```sh
 diskx images create steam --kind game
 diskx images import steam /var/lib/diskx/import/steam.img
 diskx images publish steam 1
@@ -153,16 +233,13 @@ diskx images publish steam 2 --at 2026-12-01T05:00:00+08:00           # schedule
 diskx images rollback steam
 ```
 
-See [docs/lab/gamedisk.md](docs/lab/gamedisk.md).
+### Management
 
-## Management
-
-The dashboard is served at `/ui/` on the admin listener when
-`admin.ui_dir` is set, and the same build runs in the Tauri desktop app
-(`desktop/`). Operators sign in with a scoped token (`viewer`, `operator` or
-`admin`). Agents on client OSes report telemetry and carry out
-operator-requested reboot and shutdown. `diskx doctor` and the Doctor page
-run read-only checks with remedies. See [docs/management.md](docs/management.md).
+The dashboard is served at `/ui/` on the admin listener when `admin.ui_dir`
+is set, and the same build runs in the Tauri desktop app (`desktop/`).
+Operators sign in with a scoped token. Agents on client OSes report telemetry
+and carry out operator-requested reboot and shutdown
+([docs/management.md](docs/management.md)).
 
 ```sh
 diskx operators create alice --role operator --token-out alice.token
@@ -171,84 +248,80 @@ diskx clients action <client-id> reboot
 diskx doctor --bundle support.json
 ```
 
-## Admin API (v0.1.0)
+<p align="right">(<a href="#readme-top">back to top</a>)</p>
 
-The complete reference, with every route and its role, is
-[docs/api/v1.md](docs/api/v1.md). The tables below show how the API grew.
+## Admin API
 
-| Method and path | Auth | Result |
-| --- | --- | --- |
-| `GET /healthz` | none | `{"status":"ok"}` |
-| `GET /api/v1/health` | bearer | `200` ready, or `503` when the catalog or required boot config fails |
-| `GET /api/v1/clients` | bearer | `{"clients":[{"id","mac","state","profile"}]}` |
-| `POST /api/v1/clients/{id}/enroll` | bearer | Idempotent. Preserves an existing assignment |
-| `PUT /api/v1/clients/{id}/assignment` | bearer | Body `{"profile":"linux-diagnostic"}`. Returns `409 client_not_enrolled` before enrollment |
+The admin API is frozen at **v1**. [docs/api/v1.md](docs/api/v1.md) is the
+complete reference, with every route and the role it needs.
 
-Errors look like `{"error":{"code":"…","message":"…"}}`. Codes are stable.
-
-### Storage routes (with `[storage]`)
-
-All need the bearer token and answer `503 storage_disabled` without
-`[storage]`. Routes marked *job* record a durable job and answer `202` with
-it; follow it with `GET /api/v1/jobs/{id}?wait=<seconds>`. A job request may
-carry `Idempotency-Key`: a repeat returns the original job, a different
-request with the same key gets `409 idempotency_conflict`. Responses echo
-`X-Correlation-Id`.
-
-| Method and path | Result |
+| Area | Routes (examples) |
 | --- | --- |
-| `PUT /api/v1/clients/{id}/assignment` | Also accepts `{"profile":"system-disk","image":"<name>","writeback":"disposable\|persistent\|maintenance"}`, optional `"version": <n>` |
-| `GET /api/v1/storage` | Thin pool usage, thresholds, whether new allocations are admitted |
-| `GET /api/v1/storage/metrics` | BootStorm admission (booting, waiting, totals, wait percentiles), boot preparation latency, pool and cache |
-| `GET /api/v1/storage/cache`, `POST …/cache/attach`, `POST …/cache/detach` | Writethrough read cache status; *job* attach and detach |
-| `GET /api/v1/images`, `POST /api/v1/images`, `GET /api/v1/images/{image}` | List, create (`{"name","kind":"system\|game"}`), show with versions and publication history |
-| `POST /api/v1/images/import` | *job* `{"image","path","format":"raw\|vhd\|vhdx\|wim"}` (+ `wim_index`, `size_bytes` for WIM; no WIM for games) |
-| `POST /api/v1/images/{image}/publish` | *job* `{"version": <n>}`, optional `"at"` to schedule it |
-| `POST /api/v1/images/{image}/update` | *job* `{"path"}`, optional `"from_version"`: a new version from a same-size RAW file, changed blocks only |
-| `POST /api/v1/images/{image}/rollback` | *job*, optional `{"version": <n>}`: back to the version that was live before |
-| `GET /api/v1/clients/{id}/games`, `PUT`/`DELETE …/games/{game}` | Game assignments (`{"lun":1-7,"writeback","version"}`) and live game disks |
-| `POST /api/v1/clients/{id}/games/{game}/reset`, `…/promote` | *job*: discard one game disk; turn a detached maintenance game disk into a new version |
-| `POST /api/v1/game-disks/{id}/recover` | Recover an `unknown` game disk (`{"action":"adopt\|forget"}`) |
-| `POST /api/v1/images/{image}/versions/{n}/retire` | *job*; `409 version_in_use` while referenced |
-| `POST /api/v1/images/{image}/versions/{n}/export` | *job* `{"path"}` |
-| `GET /api/v1/clients/{id}/session`, `GET /api/v1/sessions` | Live sessions (never the CHAP secret) |
-| `POST /api/v1/clients/{id}/reset` | *job*: verified detach, then remove the private volume |
-| `GET`/`POST /api/v1/clients/{id}/snapshots`, `DELETE …/snapshots/{sid}` | List; *job* create (`{"label","keep"}`); *job* delete |
-| `POST /api/v1/clients/{id}/restore` | *job* `{"snapshot"}` |
-| `POST /api/v1/clients/{id}/promote` | *job*: a detached maintenance session becomes a new validated version |
-| `GET /api/v1/jobs`, `GET /api/v1/jobs/{id}`, `POST /api/v1/jobs/{id}/cancel` | Jobs |
-| `GET /api/v1/events` | Server-sent events for job, image, version, session and snapshot changes |
-| `POST /api/v1/storage/reconcile`, `GET /api/v1/storage/orphans`, `POST /api/v1/sessions/{id}/recover` | Reconciliation and recovery (`{"action":"adopt\|forget"}`) |
-| `GET /api/v1/audit` | Audit log, newest first (`?correlation_id=`) |
+| Health | `GET /healthz`, `GET /api/v1/health` |
+| Clients | `GET /api/v1/clients`, `POST …/{id}/enroll`, `PUT …/{id}/assignment` |
+| Images | `GET`/`POST /api/v1/images`, `POST …/import`, `…/{image}/publish`, `…/update`, `…/rollback` |
+| Sessions & snapshots | `GET /api/v1/sessions`, `GET`/`POST /api/v1/clients/{id}/snapshots`, `POST …/restore` |
+| Games | `GET /api/v1/clients/{id}/games`, `PUT`/`DELETE …/games/{game}` |
+| Jobs & events | `GET /api/v1/jobs/{id}?wait=<seconds>`, `GET /api/v1/events` (server-sent events) |
+| Fleet | `GET /api/v1/fleet`, `POST /api/v1/clients/{id}/actions` (`reboot` / `shutdown` / `wake`) |
+| Operators & audit | `GET`/`POST /api/v1/operators`, `GET /api/v1/audit`, `GET /api/v1/doctor` |
 
-### Management routes (v0.6.0)
+Errors look like `{"error":{"code":"…","message":"…"}}`, and the codes are
+stable. Long-running work returns `202` with a durable job, and job requests
+accept an `Idempotency-Key`.
 
-Every admin route has a required role (`viewer`, `operator` or `admin`; see
-[docs/management.md](docs/management.md#roles)). The bootstrap token is
-`admin`.
+<p align="right">(<a href="#readme-top">back to top</a>)</p>
 
-| Method and path | Role | Result |
-| --- | --- | --- |
-| `GET /api/v1/whoami` | viewer | The caller's name and role |
-| `GET /api/v1/events` | viewer | Server-sent events; `Last-Event-ID` replays missed events or sends `resync` |
-| `GET /api/v1/doctor`, `GET /api/v1/doctor/bundle` | viewer, operator | Doctor checks; a support bundle without secrets |
-| `GET`/`POST /api/v1/operators`, `POST …/{id}/rotate`, `POST …/{id}/revoke` | admin | Operator accounts; tokens are shown once |
-| `GET /api/v1/fleet` | viewer | Every client's agent credential and observed runtime |
-| `POST`/`DELETE /api/v1/clients/{id}/agent-credential` | admin | Issue (token shown once) or revoke |
-| `GET`/`POST /api/v1/clients/{id}/actions`, `POST /api/v1/actions/{id}/cancel` | viewer, operator | Fleet actions `{"kind":"reboot\|shutdown\|wake"}` |
+## Project status
 
-Agent listener (`[agents]`, agent token): `POST /agent/v1/heartbeat` and
-`POST /agent/v1/actions/{id}/result`.
+> [!WARNING]
+> **DiskX is pre-release (working toward 0.1.0).** Don't run it in
+> production yet.
 
-Boot listener: `GET /boot/v1/entry.ipxe` (chains by `${netX/mac}`),
-`GET /boot/v1/clients/{mac}.ipxe` (a `sanboot` script with the session's
-initiator name and CHAP credentials for `system-disk`), and
-`GET /boot/v1/artifacts/linux-diagnostic/{kernel,initrd}`. A malformed MAC
-returns `400` without a catalog write. Every response sets
-`Cache-Control: no-store`. Each request is logged as `boot request` with the
-peer address, path, status, and bytes sent.
+**What is proven:**
 
-## Layout
+- The PXE → iPXE → HTTP boot chain boots OVMF (UEFI) and SeaBIOS (Legacy)
+  VMs with ProxyDHCP and with dedicated DHCP. CI runs it on every push
+  (`tests/boot/run.sh`).
+- System disks, GameDisk, snapshots and recovery pass against an in-memory
+  backend, and in CI against a real LVM thin pool and LIO with QEMU clients
+  (`tests/storage/rehearse.sh`).
+- Debian packages install, upgrade, roll back and uninstall under systemd
+  in CI (`tests/package/lifecycle.sh`).
+
+**What is not proven yet:**
+
+- No physical client has booted an operating system from DiskX. This is
+  the open v0.1.0 gate ([docs/lab/physical-boot.md](docs/lab/physical-boot.md)),
+  so no line of the [support matrix](docs/support-matrix.md) is marked supported.
+- No game title, launcher or anti-cheat has been tested.
+- No performance result is claimed ([BENCHMARKS.md](BENCHMARKS.md)).
+
+The [implementation plan](DiskX_IMPLEMENTATION_PLAN.md) has the roadmap, and
+the [changelog](CHANGELOG.md) records what each gate has actually proven.
+
+<p align="right">(<a href="#readme-top">back to top</a>)</p>
+
+## Documentation
+
+| Guide | What's in it |
+| --- | --- |
+| [Management](docs/management.md) | Dashboard, desktop app, roles, agents, Doctor |
+| [Security](docs/security.md) | TLS, credential rotation, request limits, Secure Boot, process isolation, supply chain |
+| [Operations](docs/operations.md) | Boot segments and VLANs, alerts, backups and restore |
+| [Upgrade](docs/upgrade.md) · [Recovery](docs/recovery.md) | Install, upgrade, rollback, uninstall, disaster recovery |
+| [Qualification](docs/qualification.md) · [Pilot](docs/pilot.md) | Fault, timing and soak harnesses; running a pilot |
+| [Release](docs/release.md) · [Compatibility](docs/compatibility.md) | Verifying signed releases; what stays stable |
+| [Support matrix](docs/support-matrix.md) | What has been tested on what |
+| [API v1](docs/api/v1.md) | Every admin, agent and boot route |
+| [Lab guides](docs/lab/) | Network boot, storage, GameDisk, physical boot, archived evidence |
+
+<p align="right">(<a href="#readme-top">back to top</a>)</p>
+
+## Project layout
+
+<details>
+<summary>Show the repository layout</summary>
 
 | Path | Contents |
 | --- | --- |
@@ -256,25 +329,51 @@ peer address, path, status, and bytes sent.
 | `apps/cli` | `diskx` operator CLI |
 | `apps/helper` | `diskx-helper`: the restricted root helper (LVM thin volumes, LIO targets, import/export) |
 | `apps/agent` | `diskx-agent`: the optional client agent (Windows and Linux) |
-| `web/` | The React/TypeScript dashboard, its unit tests and Playwright end-to-end tests |
-| `desktop/` | The Tauri desktop app around the dashboard |
-| `crates/storage` | Helper protocol, validated names, socket client, and the in-memory test backend |
+| `web/` | React/TypeScript dashboard, its unit tests and Playwright end-to-end tests |
+| `desktop/` | Tauri desktop app around the dashboard |
+| `crates/storage` | Helper protocol, validated names, socket client and the in-memory test backend |
 | `migrations/` | SQLite schema; `CHECKSUMS` locks released migrations |
-| `boot/diagnostic/` | Diagnostic initramfs `/init` and reproducible build script |
+| `boot/diagnostic/` | Diagnostic initramfs `/init` and its reproducible build script |
 | `boot/systemd/` | `diskx-server`, `diskx-helper`, `diskx-dnsmasq` and `diskx-agent` units |
 | `tests/boot/` | Namespace/QEMU boot harness and packet-capture analyzer |
-| `tests/iscsi/` | Disposable LIO lab targets, scratch LUN builder, and the iSCSI sanboot rehearsal |
+| `tests/iscsi/` | Disposable LIO lab targets, scratch LUN builder and the iSCSI sanboot rehearsal |
 | `tests/physical/` | Evidence recorder for physical boot runs |
-| `tests/storage/` | System-disk rehearsal: server and helper on a real LVM thin pool and LIO, with QEMU clients; fault scenarios and soak mode |
+| `tests/storage/` | System-disk rehearsal on a real LVM thin pool and LIO with QEMU clients; fault scenarios and soak mode |
 | `tests/package/` | Package lifecycle test: install, upgrade, rollback, uninstall under systemd |
 | `tests/soak/` | Soak summarizer and its tests |
 | `packaging/` | Debian package build, release assembly, third-party notices |
 | `benchmarks/` | fio workload, run driver and summarizer; method and results in `BENCHMARKS.md` |
-| `docs/` | Management, security, operations, upgrade, qualification, pilot, release and compatibility guides; the API reference (`docs/api/`) |
-| `docs/lab/` | Network-boot, storage, GameDisk and physical-boot lab guides, record templates, and archived evidence |
+| `docs/` | Guides and the API reference |
 | `config/` | Example server and helper configuration |
+
+</details>
+
+<p align="right">(<a href="#readme-top">back to top</a>)</p>
+
+## Contributing
+
+Contributions are welcome, and physical boot reports are the most useful kind
+right now.
+
+1. Fork the repository and create a branch (`git checkout -b my-change`).
+2. Make your change, and run `cargo fmt`, `cargo clippy` and `cargo test`
+   (plus `pnpm --dir web test` for dashboard changes).
+3. Open a pull request that describes what you changed and how you tested it.
+
+To report a physical boot run, fill in
+[the hardware record template](docs/lab/templates/hardware-record.md) and
+attach it to an issue.
+
+## Security
+
+Please don't open public issues for vulnerabilities. Report them privately
+through the **Report a vulnerability** button on the
+[Security tab](https://github.com/Layfate/DiskX/security). See
+[SECURITY.md](SECURITY.md) for details.
 
 ## License
 
-Apache-2.0. See [LICENSE](LICENSE). Operators supply appropriately licensed
-Windows, WinPE, and game media.
+DiskX is licensed under the [Apache License 2.0](LICENSE). Operators supply
+appropriately licensed Windows, WinPE and game media.
+
+<p align="right">(<a href="#readme-top">back to top</a>)</p>
