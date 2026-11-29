@@ -25,6 +25,10 @@ pub struct AgentConfig {
     /// failed with "execution disabled" (useful for a first rollout).
     #[serde(default = "yes")]
     pub execute: bool,
+    /// For an `https://` server: the PEM certificate (or CA) to trust. The
+    /// agent trusts nothing else; there is no system store fallback.
+    #[serde(default)]
+    pub ca_file: Option<PathBuf>,
 }
 
 fn yes() -> bool {
@@ -56,6 +60,11 @@ impl AgentConfig {
         if !(config.server.starts_with("http://") || config.server.starts_with("https://")) {
             return Err(AgentError::Config(
                 "server must start with http:// or https://".into(),
+            ));
+        }
+        if config.server.starts_with("https://") && config.ca_file.is_none() {
+            return Err(AgentError::Config(
+                "an https:// server needs ca_file: the certificate to trust".into(),
             ));
         }
         Ok(config)
@@ -130,9 +139,22 @@ pub struct Agent<E: Executor> {
 
 impl<E: Executor> Agent<E> {
     pub fn new(config: &AgentConfig, executor: E) -> Result<Self, AgentError> {
-        let http = reqwest::Client::builder()
+        let mut builder = reqwest::Client::builder()
             .no_proxy()
-            .timeout(Duration::from_secs(15))
+            .timeout(Duration::from_secs(15));
+        if let Some(ca) = &config.ca_file {
+            let pem = std::fs::read(ca).map_err(|source| AgentError::Read {
+                path: ca.clone(),
+                source,
+            })?;
+            let certs = reqwest::Certificate::from_pem_bundle(&pem)
+                .map_err(|e| AgentError::Config(format!("{}: {e}", ca.display())))?;
+            for cert in certs {
+                builder = builder.add_root_certificate(cert);
+            }
+            builder = builder.tls_built_in_root_certs(false);
+        }
+        let http = builder
             .build()
             .map_err(|e| AgentError::Http(e.to_string()))?;
         Ok(Self {

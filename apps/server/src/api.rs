@@ -18,7 +18,7 @@ use tokio::sync::broadcast::error::RecvError;
 use uuid::Uuid;
 
 use crate::access::{self, OperatorError, OperatorStore, Principal, Role};
-use crate::auth::AdminToken;
+use crate::auth::{AdminToken, BootstrapToken};
 use crate::db::{Assignment, Client, ClientStore, Profile, StoreError, Writeback};
 use crate::events::EventBus;
 use crate::fleet::{Action, ActionKind, FleetEntry, FleetError, FleetService, FleetSettings};
@@ -40,7 +40,9 @@ pub enum BootReadiness {
 pub struct AdminState {
     pub store: ClientStore,
     /// The bootstrap token from the restricted token file (role `admin`).
-    pub token: Arc<AdminToken>,
+    pub token: Arc<BootstrapToken>,
+    /// Failed authentication attempts per peer address.
+    pub auth_failures: Arc<crate::limits::Limiter>,
     pub boot: Arc<BootReadiness>,
     /// Present when `[storage]` is configured.
     pub storage: Option<Arc<StorageService>>,
@@ -72,7 +74,8 @@ impl AdminState {
         Self {
             operators: OperatorStore::new(store.pool().clone()),
             store,
-            token: Arc::new(token),
+            token: Arc::new(BootstrapToken::fixed(token)),
+            auth_failures: Arc::new(default_auth_limiter()),
             boot: Arc::new(boot),
             storage,
             fleet,
@@ -80,6 +83,11 @@ impl AdminState {
             config_summary: Arc::new(serde_json::Value::Null),
         }
     }
+}
+
+/// Ten failed attempts per address, then one more every six seconds.
+pub fn default_auth_limiter() -> crate::limits::Limiter {
+    crate::limits::Limiter::new(1.0 / 6.0, 10)
 }
 
 pub fn admin_router(state: AdminState) -> Router {
@@ -155,10 +163,19 @@ pub async fn resolve(
 /// Authenticates the caller, then checks the route's required role.
 async fn authorize(State(state): State<AdminState>, mut request: Request, next: Next) -> Response {
     let path = request.uri().path().to_owned();
+    let peer = crate::limits::peer(&request);
+    // An address that keeps failing is refused before its token is checked.
+    if let Some(retry) = peer.and_then(|ip| state.auth_failures.exhausted(ip)) {
+        tracing::warn!(?peer, path = %path, "refused admin request: too many failed attempts");
+        return crate::limits::too_many(retry);
+    }
     let principal = match resolve(&state, request.headers()).await {
         Ok(Some(p)) => p,
         Ok(None) => {
-            tracing::warn!(path = %path, "rejected unauthenticated admin request");
+            tracing::warn!(?peer, path = %path, "rejected unauthenticated admin request");
+            if let Some(ip) = peer {
+                let _ = state.auth_failures.take(ip);
+            }
             return unauthorized();
         }
         Err(err) => return ApiError::from(err).into_response(),

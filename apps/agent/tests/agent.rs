@@ -62,6 +62,7 @@ async fn lab(execute: bool) -> Lab {
             server: format!("http://{addr}"),
             token_file,
             execute,
+            ca_file: None,
         },
         _dir: dir,
         fleet,
@@ -130,6 +131,7 @@ fn malformed_tokens_are_refused_before_any_request() {
         server: "http://127.0.0.1:1".into(),
         token_file,
         execute: true,
+        ca_file: None,
     };
     assert!(Agent::new(&config, Recorder::default()).is_err());
 }

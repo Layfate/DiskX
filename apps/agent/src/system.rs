@@ -22,6 +22,7 @@ fn clean(s: &str) -> String {
         .collect()
 }
 
+#[cfg_attr(target_os = "linux", allow(dead_code))] // Linux reads /proc and /sys instead.
 fn output(program: &str, args: &[&str]) -> Option<String> {
     let out = Command::new(program).args(args).output().ok()?;
     out.status

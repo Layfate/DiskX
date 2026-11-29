@@ -101,6 +101,16 @@ enum Command {
     },
     /// Agents and observed runtime of every client.
     Fleet,
+    /// TLS certificates for the admin and agent listeners.
+    Tls {
+        #[command(subcommand)]
+        command: TlsCommand,
+    },
+    /// The bootstrap token in admin.token_file.
+    Token {
+        #[command(subcommand)]
+        command: TokenCommand,
+    },
     /// Security-relevant actions, newest first.
     Audit {
         /// Only the trail of one request.
@@ -179,6 +189,34 @@ enum BootCommand {
     /// Print the dnsmasq configuration for the boot segment (read-only
     /// preview; nothing is written or restarted).
     DnsmasqConfig,
+    /// Print the static grub/grub.cfg for a Secure Boot segment, where
+    /// clients start through a signed shim and GRUB (read-only preview).
+    GrubConfig,
+}
+
+#[derive(Debug, Subcommand)]
+enum TlsCommand {
+    /// Write a new self-signed certificate and key (mode 0600). Refuses to
+    /// overwrite either file.
+    SelfSigned {
+        #[arg(long)]
+        cert: PathBuf,
+        #[arg(long)]
+        key: PathBuf,
+        /// IP addresses or DNS names the certificate is for. 127.0.0.1 is
+        /// always included so the local CLI can connect.
+        #[arg(long = "san", required = true)]
+        sans: Vec<String>,
+        #[arg(long, default_value_t = 397)]
+        days: u32,
+    },
+}
+
+#[derive(Debug, Subcommand)]
+enum TokenCommand {
+    /// Replace the bootstrap token with a new random one, atomically. The
+    /// server picks it up within seconds; the old token stops working.
+    RotateBootstrap,
 }
 
 #[derive(Debug, Subcommand)]
@@ -570,6 +608,44 @@ async fn run(cli: Cli) -> Result<ExitCode, String> {
     {
         return Ok(config_check(&cli.config));
     }
+    if let Command::Tls {
+        command:
+            TlsCommand::SelfSigned {
+                cert,
+                key,
+                sans,
+                days,
+            },
+    } = &cli.command
+    {
+        return tls_self_signed(cert, key, sans, *days);
+    }
+    if let Command::Token {
+        command: TokenCommand::RotateBootstrap,
+    } = cli.command
+    {
+        let config = ServerConfig::load_validated(&cli.config).map_err(|e| e.to_string())?;
+        let path = &config.admin.token_file;
+        diskora_server::auth::write_token_file(path, &diskora_server::auth::generate_token())
+            .map_err(|e| format!("cannot write {}: {e}", path.display()))?;
+        println!(
+            "bootstrap token in {} replaced; diskora-server uses it within seconds",
+            path.display()
+        );
+        return Ok(ExitCode::SUCCESS);
+    }
+    if let Command::Boot {
+        command: BootCommand::GrubConfig,
+    } = cli.command
+    {
+        let config = ServerConfig::load_validated(&cli.config).map_err(|e| e.to_string())?;
+        let boot = config
+            .enabled_boot()
+            .map_err(|e| e.to_string())?
+            .ok_or("boot.mode is \"disabled\"; there is no GRUB configuration to render")?;
+        print!("{}", diskora_server::boot::grub_cfg(&boot));
+        return Ok(ExitCode::SUCCESS);
+    }
     if let Command::Boot {
         command: BootCommand::DnsmasqConfig,
     } = cli.command
@@ -591,7 +667,10 @@ async fn run(cli: Cli) -> Result<ExitCode, String> {
     let json = cli.json;
 
     match cli.command {
-        Command::Config { .. } | Command::Boot { .. } => unreachable!("handled above"),
+        Command::Config { .. }
+        | Command::Boot { .. }
+        | Command::Tls { .. }
+        | Command::Token { .. } => unreachable!("handled above"),
         Command::Status => {
             let (ok, readiness): (bool, Readiness) =
                 api.get_allow_unavailable("/api/v1/health").await?;
@@ -678,6 +757,36 @@ async fn run(cli: Cli) -> Result<ExitCode, String> {
             Ok(ExitCode::SUCCESS)
         }
     }
+}
+
+fn tls_self_signed(
+    cert: &std::path::Path,
+    key: &std::path::Path,
+    sans: &[String],
+    days: u32,
+) -> Result<ExitCode, String> {
+    if !(1..=3650).contains(&days) {
+        return Err("--days must be 1 to 3650".into());
+    }
+    for path in [cert, key] {
+        if path.exists() {
+            return Err(format!("{} already exists", path.display()));
+        }
+    }
+    let mut all: Vec<String> = sans.to_vec();
+    if !all.iter().any(|s| s == "127.0.0.1") {
+        all.push("127.0.0.1".into());
+    }
+    let (cert_pem, key_pem) = diskora_server::tls::self_signed(&all, days)?;
+    write_secret(key, key_pem.trim_end())?;
+    std::fs::write(cert, cert_pem).map_err(|e| format!("cannot write {}: {e}", cert.display()))?;
+    println!(
+        "self-signed certificate for {} (valid {days} days) written to {} and {}",
+        all.join(", "),
+        cert.display(),
+        key.display()
+    );
+    Ok(ExitCode::SUCCESS)
 }
 
 /// Writes a secret to a new file that only its owner can read. Refuses to
@@ -1542,14 +1651,34 @@ impl Api {
     fn new(config: &ServerConfig, token_file: Option<&std::path::Path>) -> Result<Self, String> {
         let token = AdminToken::load(token_file.unwrap_or(&config.admin.token_file))
             .map_err(|e| e.to_string())?;
-        let http = reqwest::Client::builder()
+        let mut builder = reqwest::Client::builder()
             .no_proxy()
-            .timeout(Duration::from_secs(10))
-            .build()
-            .map_err(|e| e.to_string())?;
+            .timeout(Duration::from_secs(10));
+        // An unspecified listen address is reached on loopback.
+        let mut addr = config.admin.listen;
+        if addr.ip().is_unspecified() {
+            addr.set_ip(std::net::Ipv4Addr::LOCALHOST.into());
+        }
+        let scheme = match &config.admin.tls {
+            None => "http",
+            Some(tls) => {
+                // Trust exactly the server's own certificate (or the CA in
+                // that file), not the system store.
+                let pem = std::fs::read(&tls.cert_file)
+                    .map_err(|e| format!("cannot read {}: {e}", tls.cert_file.display()))?;
+                for cert in
+                    reqwest::Certificate::from_pem_bundle(&pem).map_err(|e| e.to_string())?
+                {
+                    builder = builder.add_root_certificate(cert);
+                }
+                builder = builder.tls_built_in_root_certs(false).https_only(true);
+                "https"
+            }
+        };
+        let http = builder.build().map_err(|e| e.to_string())?;
         Ok(Self {
             http,
-            base: format!("http://{}", config.admin.listen),
+            base: format!("{scheme}://{addr}"),
             token,
         })
     }

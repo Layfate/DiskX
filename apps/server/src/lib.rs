@@ -16,9 +16,11 @@ pub mod dnsmasq;
 pub mod doctor;
 pub mod events;
 pub mod fleet;
+pub mod limits;
 pub mod mac;
 pub mod server;
 pub mod storage;
+pub mod tls;
 
 pub use config::{ConfigError, ServerConfig};
 pub use mac::MacAddress;

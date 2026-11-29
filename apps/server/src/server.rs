@@ -8,7 +8,7 @@ use tokio::net::TcpListener;
 use tokio::sync::watch;
 
 use crate::api::{admin_router, AdminState, BootReadiness};
-use crate::auth::{AdminToken, TokenError};
+use crate::auth::{BootstrapToken, TokenError};
 use crate::boot::{boot_router, BootService};
 use crate::config::{ConfigError, ServerConfig};
 use crate::db::{ClientStore, StoreError};
@@ -39,6 +39,68 @@ pub enum StartupError {
     },
     #[error("[storage] needs Linux: the storage helper is reached over a Unix socket")]
     StorageUnsupported,
+    #[error("{listener} TLS: {source}")]
+    Tls {
+        listener: &'static str,
+        source: crate::tls::TlsError,
+    },
+}
+
+/// A bound listener, plain or TLS.
+pub enum Bound {
+    Plain(TcpListener),
+    Tls(crate::tls::TlsListener),
+}
+
+impl Bound {
+    fn local_addr(&self) -> std::io::Result<SocketAddr> {
+        match self {
+            Self::Plain(l) => l.local_addr(),
+            Self::Tls(l) => axum::serve::Listener::local_addr(l),
+        }
+    }
+
+    /// Serves `router` with the peer address available as
+    /// `ConnectInfo<SocketAddr>`.
+    fn spawn(
+        self,
+        router: axum::Router,
+        shutdown: impl Future<Output = ()> + Send + 'static,
+    ) -> tokio::task::JoinHandle<std::io::Result<()>> {
+        use axum::serve::ListenerExt;
+        let service = router.into_make_service_with_connect_info::<SocketAddr>();
+        match self {
+            Self::Plain(l) => tokio::spawn(
+                axum::serve(l, service)
+                    .with_graceful_shutdown(shutdown)
+                    .into_future(),
+            ),
+            Self::Tls(l) => tokio::spawn(
+                axum::serve(l.tap_io(|_| {}), service)
+                    .with_graceful_shutdown(shutdown)
+                    .into_future(),
+            ),
+        }
+    }
+}
+
+async fn bind_maybe_tls(
+    listener: &'static str,
+    addr: SocketAddr,
+    tls: Option<&crate::config::TlsConfig>,
+) -> Result<Bound, StartupError> {
+    let tcp = bind(listener, addr).await?;
+    match tls {
+        None => Ok(Bound::Plain(tcp)),
+        Some(tls) => {
+            let resolver = crate::tls::ReloadingResolver::new(&tls.cert_file, &tls.key_file)
+                .map_err(|source| StartupError::Tls { listener, source })?;
+            let config = crate::tls::server_config(resolver);
+            crate::tls::TlsListener::new(tcp, config)
+                .map(Bound::Tls)
+                .map_err(|source| StartupError::Serve { listener, source })
+        }
+    }
 }
 
 /// How long shutdown waits for job workers before leaving their jobs to the
@@ -50,9 +112,9 @@ pub struct BoundServer {
     store: ClientStore,
     storage: Option<Arc<StorageService>>,
     events: Arc<EventBus>,
-    admin: (TcpListener, axum::Router),
+    admin: (Bound, axum::Router),
     boot: Option<(TcpListener, axum::Router)>,
-    agents: Option<(TcpListener, axum::Router)>,
+    agents: Option<(Bound, axum::Router)>,
     admin_addr: SocketAddr,
     boot_addr: Option<SocketAddr>,
     agents_addr: Option<SocketAddr>,
@@ -84,7 +146,7 @@ impl BoundServer {
     ) -> Result<Self, StartupError> {
         config.validate()?;
         let enabled = config.enabled_boot()?;
-        let token = AdminToken::load(&config.admin.token_file)?;
+        let token = BootstrapToken::load(&config.admin.token_file)?;
         if let Some(parent) = config.catalog.path.parent() {
             if !parent.as_os_str().is_empty() && !parent.exists() {
                 return Err(StartupError::CatalogDir(parent.to_path_buf()));
@@ -143,6 +205,7 @@ impl BoundServer {
             operators: crate::access::OperatorStore::new(store.pool().clone()),
             store: store.clone(),
             token: Arc::new(token),
+            auth_failures: Arc::new(crate::api::default_auth_limiter()),
             boot: Arc::new(readiness),
             storage: storage.clone(),
             fleet: fleet.clone(),
@@ -150,8 +213,14 @@ impl BoundServer {
             config_summary: Arc::new(crate::api::config_summary(config)),
         };
         let admin_router = crate::api::with_ui(admin_router(state), &config.admin);
-        let admin_listener = bind("admin", config.admin.listen).await?;
-        let admin_addr = local_addr("admin", &admin_listener)?;
+        let admin_listener =
+            bind_maybe_tls("admin", config.admin.listen, config.admin.tls.as_ref()).await?;
+        let admin_addr = admin_listener
+            .local_addr()
+            .map_err(|source| StartupError::Serve {
+                listener: "admin",
+                source,
+            })?;
 
         let boot = match (enabled, boot_service) {
             (Some(net), Some(service)) => {
@@ -161,7 +230,7 @@ impl BoundServer {
                     interface = %net.interface,
                     "boot listener enabled"
                 );
-                Some((listener, boot_router(service)))
+                Some((listener, crate::boot::limited(boot_router(service))))
             }
             _ => None,
         };
@@ -173,16 +242,22 @@ impl BoundServer {
         let agents = match &config.agents {
             None => None,
             Some(agents) => {
-                let listener = bind("agent", agents.listen).await?;
-                tracing::warn!(addr = %agents.listen,
-                    "agent listener enabled without TLS; keep it on an isolated management segment");
+                let listener = bind_maybe_tls("agent", agents.listen, agents.tls.as_ref()).await?;
+                if agents.tls.is_none() {
+                    tracing::warn!(addr = %agents.listen,
+                        "agent listener enabled without TLS; keep it on an isolated management segment");
+                }
                 Some((listener, crate::agent_api::agent_router(fleet)))
             }
         };
         let agents_addr = agents
             .as_ref()
-            .map(|(l, _)| local_addr("agent", l))
-            .transpose()?;
+            .map(|(l, _)| l.local_addr())
+            .transpose()
+            .map_err(|source| StartupError::Serve {
+                listener: "agent",
+                source,
+            })?;
 
         Ok(Self {
             store,
@@ -222,26 +297,15 @@ impl BoundServer {
 
         tracing::info!(addr = %self.admin_addr, "admin listener ready");
         let (admin_listener, admin_router) = self.admin;
-        let admin = tokio::spawn(
-            axum::serve(admin_listener, admin_router)
-                .with_graceful_shutdown(wait(rx.clone()))
-                .into_future(),
-        );
+        let admin = admin_listener.spawn(admin_router, wait(rx.clone()));
         let workers = self
             .storage
             .as_ref()
             .map(|s| s.spawn_workers(rx.clone()))
             .unwrap_or_default();
-        let agents = self.agents.map(|(listener, router)| {
-            tokio::spawn(
-                axum::serve(
-                    listener,
-                    router.into_make_service_with_connect_info::<SocketAddr>(),
-                )
-                .with_graceful_shutdown(wait(rx.clone()))
-                .into_future(),
-            )
-        });
+        let agents = self
+            .agents
+            .map(|(listener, router)| listener.spawn(router, wait(rx.clone())));
         let boot = self.boot.map(|(listener, router)| {
             tokio::spawn(
                 axum::serve(

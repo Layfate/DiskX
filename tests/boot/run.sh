@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Diskora isolated network-boot harness (implementation plan, Task 4).
 #
-#   sudo DIAG_DIR=out/diagnostic tests/boot/run.sh uefi|legacy|dedicated|all
+#   sudo DIAG_DIR=out/diagnostic tests/boot/run.sh uefi|legacy|dedicated|secureboot|all
 #
 # Everything runs inside private network namespaces; the host's interfaces,
 # routes, and DHCP are never touched. Topology:
@@ -34,6 +34,16 @@
 #   OVMF_CODE/OVMF_VARS  (default Ubuntu 24.04 ovmf 4M images)
 #   EVIDENCE_DIR     output (default tests/boot/evidence/<UTC timestamp>)
 #   DIAG_BOOTS       cold diagnostic boots per proxy scenario (default 3)
+#   SB_CODE/SB_VARS  Secure Boot OVMF images with Microsoft keys enrolled
+#                    (default Ubuntu 24.04 OVMF_CODE_4M.secboot + OVMF_VARS_4M.ms)
+#   SB_SHIM          Microsoft-signed shim (secureboot scenario)
+#   SB_GRUB          Canonical-signed network GRUB, grubnetx64.efi.signed
+#
+# The secureboot scenario runs on the isolated segment C with Secure Boot
+# enforced: unsigned iPXE must be refused by the firmware; the signed chain
+# shim -> GRUB -> the runner's signed kernel must reach DISKORA_DIAG_READY
+# through Diskora's GRUB script; and the same kernel with its signature
+# removed must be refused.
 
 set -Eeuo pipefail
 
@@ -46,6 +56,10 @@ OVMF_CODE=${OVMF_CODE:-/usr/share/OVMF/OVMF_CODE_4M.fd}
 OVMF_VARS=${OVMF_VARS:-/usr/share/OVMF/OVMF_VARS_4M.fd}
 EVIDENCE=${EVIDENCE_DIR:-$REPO/tests/boot/evidence/$(date -u +%Y%m%dT%H%M%SZ)}
 DIAG_BOOTS=${DIAG_BOOTS:-3}
+SB_CODE=${SB_CODE:-/usr/share/OVMF/OVMF_CODE_4M.secboot.fd}
+SB_VARS=${SB_VARS:-/usr/share/OVMF/OVMF_VARS_4M.ms.fd}
+SB_SHIM=${SB_SHIM:-/usr/lib/shim/shimx64.efi.signed.latest}
+SB_GRUB=${SB_GRUB:-/usr/lib/grub/x86_64-efi-signed/grubnetx64.efi.signed}
 
 BIOS_BOOTSTRAP=undionly.kpxe
 EFI_BOOTSTRAP=ipxe.efi
@@ -235,9 +249,9 @@ build_lab() {
 write_config() { # path mode catalog [interface subnet-prefix extra...]
     local path=$1 mode=$2 catalog=$3 iface=${4:-} prefix=${5:-}
     shift 5 2>/dev/null || shift $#
-    local ksum isum
-    ksum=$(sha256sum "$W/payload/vmlinuz" | cut -d' ' -f1)
-    isum=$(sha256sum "$W/payload/initrd" | cut -d' ' -f1)
+    local ksum isum payload=${PAYLOAD_DIR:-$W/payload}
+    ksum=$(sha256sum "$payload/vmlinuz" | cut -d' ' -f1)
+    isum=$(sha256sum "$payload/initrd" | cut -d' ' -f1)
     {
         echo "[admin]"
         echo "listen = \"127.0.0.1:7480\""
@@ -258,8 +272,8 @@ write_config() { # path mode catalog [interface subnet-prefix extra...]
             for line in "$@"; do echo "$line"; done
         fi
         echo "[profiles.linux-diagnostic]"
-        echo "kernel = { path = \"$W/payload/vmlinuz\", sha256 = \"$ksum\" }"
-        echo "initrd = { path = \"$W/payload/initrd\", sha256 = \"$isum\" }"
+        echo "kernel = { path = \"$payload/vmlinuz\", sha256 = \"$ksum\" }"
+        echo "initrd = { path = \"$payload/initrd\", sha256 = \"$isum\" }"
         echo "cmdline = \"console=tty0 console=ttyS0,115200n8\""
     } > "$path"
 }
@@ -337,6 +351,15 @@ vm_start() { # name firmware segment mac console
             install -m 0644 "$OVMF_VARS" "$W/$name.vars"
             args+=(-machine q35
                 -drive "if=pflash,format=raw,unit=0,readonly=on,file=$OVMF_CODE"
+                -drive "if=pflash,format=raw,unit=1,file=$W/$name.vars"
+                -device "virtio-net-pci,netdev=n0,mac=$mac,romfile=,bootindex=1")
+            ;;
+        uefi-sb)
+            # Secure Boot enforced: SMM-protected variable store with the
+            # Microsoft keys enrolled.
+            install -m 0644 "$SB_VARS" "$W/$name.vars"
+            args+=(-machine q35,smm=on -global driver=cfi.pflash01,property=secure,value=on
+                -drive "if=pflash,format=raw,unit=0,readonly=on,file=$SB_CODE"
                 -drive "if=pflash,format=raw,unit=1,file=$W/$name.vars"
                 -device "virtio-net-pci,netdev=n0,mac=$mac,romfile=,bootindex=1")
             ;;
@@ -525,11 +548,119 @@ scenario_dedicated() {
     stop_dnsmasq
 }
 
+scenario_secureboot() {
+    local sc=secureboot out="$EVIDENCE/secureboot"
+    mkdir -p "$out/ipxe" "$out/shim"
+    local f
+    for f in "$SB_CODE" "$SB_VARS" "$SB_SHIM" "$SB_GRUB"; do
+        [ -f "$f" ] || die "missing $f (Secure Boot OVMF, shim-signed, grub-efi-amd64-signed)"
+    done
+    command -v sbverify >/dev/null && command -v sbattach >/dev/null || die "sbsigntool is required"
+    install -m 0644 "$SB_SHIM" "$W/tftp/shimx64.efi"
+    install -m 0644 "$SB_GRUB" "$W/tftp/grubx64.efi"
+    mkdir -p "$W/tftp/grub"
+    chmod 0755 "$W/tftp/grub"
+    {
+        for f in "$W/tftp/shimx64.efi" "$W/tftp/grubx64.efi" "$W/payload/vmlinuz" "$W/tftp/$EFI_BOOTSTRAP"; do
+            echo "== $(basename "$f")"
+            sha256sum "$f"
+            sbverify --list "$f" 2>&1 || true
+        done
+        sha256sum "$SB_CODE" "$SB_VARS"
+        dpkg-query -W ovmf shim-signed grub-efi-amd64-signed 2>/dev/null || true
+    } > "$out/signatures.txt"
+    grep -A3 "== vmlinuz" "$out/signatures.txt" | grep -q "signature 1" \
+        || die "the diagnostic kernel is not signed; build the payload from a distribution-signed kernel"
+
+    local mac=52:54:00:d5:00:21 catalog="$W/secureboot.db"
+    local cfg_ipxe="$out/diskora-ipxe.toml" cfg="$out/diskora-shim.toml" cfg_bad="$out/diskora-unsigned-kernel.toml"
+    local dhcp=("allow_dedicated_dhcp = true" 'lease_range = { start = "192.168.70.100", end = "192.168.70.150" }')
+    write_config "$cfg_ipxe" dedicated "$catalog" iso0 192.168.70 "${dhcp[@]}"
+    write_config "$cfg" dedicated "$catalog" iso0 192.168.70 "${dhcp[@]}" \
+        'bootstrap = { efi_x86_64 = "shimx64.efi" }'
+    log "=== $sc (segment C, Secure Boot enforced, accel $ACCEL)"
+
+    # 1. Unsigned iPXE: the firmware downloads it and refuses to run it.
+    start_dnsmasq "$cfg_ipxe" "$out/ipxe"
+    start_server "$cfg_ipxe" "$out/server-ipxe.log"
+    cap_start ipxe-c c "$out"
+    vm_start sb-ipxe uefi-sb c "$mac" "$out/sb-ipxe.console.log"
+    wait_for "$BOOT_TIMEOUT" grep -q "$EFI_BOOTSTRAP" "$out/ipxe/dnsmasq.log" \
+        || die "firmware never fetched $EFI_BOOTSTRAP"
+    sleep "$QUIET_WINDOW"
+    vm_stop sb-ipxe
+    cap_stop ipxe-c
+    grep -q "boot request" "$out/server-ipxe.log" && die "unsigned iPXE ran under Secure Boot and reached the boot listener"
+    [ "$(catalog_count "$cfg_ipxe")" -eq 0 ] || die "a client was cataloged through unsigned iPXE"
+    local denied=false
+    grep -qiE "access denied|security violation" "$out/sb-ipxe.console.log" && denied=true
+    result "$sc" unsigned-ipxe-refused passed "{\"fetched\":true,\"boot_listener_requests\":0,\"firmware_message\":$denied}"
+    stop_server
+    stop_dnsmasq
+
+    # 2. Signed chain: shim -> GRUB -> Diskora's GRUB script (discovery).
+    cli "$cfg" boot grub-config > "$W/tftp/grub/grub.cfg" || die "cannot render grub.cfg"
+    cp "$W/tftp/grub/grub.cfg" "$out/grub.cfg"
+    start_dnsmasq "$cfg" "$out/shim"
+    start_server "$cfg" "$out/server-shim.log"
+    cap_start shim-discovery-c c "$out"
+    vm_start sb-1 uefi-sb c "$mac" "$out/sb-discovery.console.log"
+    wait_for "$BOOT_TIMEOUT" client_field "$cfg" "$mac" state || die "client never reached Diskora through shim and GRUB"
+    wait_for 20 grep -q "$mac.grub" "$out/server-shim.log" || die "no GRUB script request in the access log"
+    sleep 3
+    vm_stop sb-1
+    cap_stop shim-discovery-c
+    grep -q "shimx64.efi" "$out/shim/dnsmasq.log" && grep -q "grubx64.efi" "$out/shim/dnsmasq.log" \
+        || die "dnsmasq did not serve shim and GRUB"
+    result "$sc" signed-chain-discovery passed "{\"seconds\":$((SECONDS - VM_STARTED_AT))}"
+
+    local id
+    id=$(client_field "$cfg" "$mac" id)
+    cli "$cfg" clients enroll "$id" >> "$out/cli.log" 2>&1 || die "enroll failed"
+    cli "$cfg" clients assign "$id" linux-diagnostic >> "$out/cli.log" 2>&1 || die "assign failed"
+
+    # 3. The signed kernel boots: DIAG_BOOTS cold boots.
+    local i
+    for i in $(seq "$DIAG_BOOTS"); do
+        vm_start "sb-d$i" uefi-sb c "$mac" "$out/sb-diag-$i.console.log"
+        if ! wait_for "$BOOT_TIMEOUT" grep -q DISKORA_DIAG_READY "$out/sb-diag-$i.console.log"; then
+            vm_stop "sb-d$i"
+            die "Secure Boot cold boot $i did not reach DISKORA_DIAG_READY within ${BOOT_TIMEOUT}s"
+        fi
+        local secs=$((SECONDS - VM_STARTED_AT))
+        sleep 2
+        vm_stop "sb-d$i"
+        result "$sc" "signed-diag-boot-$i" passed "{\"seconds_to_ready\":$secs}"
+    done
+    stop_server
+
+    # 4. The same kernel without its signature is refused.
+    mkdir -p "$W/payload-unsigned"
+    install -m 0644 "$W/payload/vmlinuz" "$W/payload/initrd" "$W/payload-unsigned/"
+    sbattach --remove "$W/payload-unsigned/vmlinuz" >> "$out/harness-sbattach.log" 2>&1 \
+        || die "cannot remove the kernel signature"
+    sbverify --list "$W/payload-unsigned/vmlinuz" > "$out/unsigned-kernel.txt" 2>&1 || true
+    PAYLOAD_DIR="$W/payload-unsigned" write_config "$cfg_bad" dedicated "$catalog" iso0 192.168.70 \
+        "${dhcp[@]}" 'bootstrap = { efi_x86_64 = "shimx64.efi" }'
+    start_server "$cfg_bad" "$out/server-unsigned.log"
+    vm_start sb-bad uefi-sb c "$mac" "$out/sb-unsigned.console.log"
+    wait_for "$BOOT_TIMEOUT" grep -q "artifacts/linux-diagnostic/kernel" "$out/server-unsigned.log" \
+        || die "GRUB never fetched the unsigned kernel"
+    sleep "$QUIET_WINDOW"
+    vm_stop sb-bad
+    grep -q DISKORA_DIAG_READY "$out/sb-unsigned.console.log" && die "an unsigned kernel booted under Secure Boot"
+    local verdict=false
+    grep -qiE "bad shim signature|invalid signature|security violation|load the kernel first" "$out/sb-unsigned.console.log" && verdict=true
+    result "$sc" unsigned-kernel-refused passed "{\"fetched\":true,\"refusal_message\":$verdict}"
+    stop_server
+    stop_dnsmasq
+}
+
 # ---------------------------------------------------------------- main
 
 main() {
     [ $# -eq 1 ] || usage
-    case "$1" in uefi | legacy | dedicated | all) ;; *) usage ;; esac
+    case "$1" in uefi | legacy | dedicated | secureboot | all) ;; *) usage ;; esac
     mkdir -p "$EVIDENCE"
     : > "$EVIDENCE/results.jsonl"
     trap cleanup EXIT
@@ -541,6 +672,7 @@ main() {
     case "$1" in
         uefi | legacy) scenario_proxy "$1" ;;
         dedicated) scenario_dedicated ;;
+        secureboot) scenario_secureboot ;;
         all)
             scenario_proxy uefi
             scenario_proxy legacy

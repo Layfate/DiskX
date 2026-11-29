@@ -33,6 +33,15 @@ pub fn agent_router(fleet: Arc<FleetService>) -> Router {
         .route_layer(middleware::from_fn_with_state(fleet.clone(), authenticate))
         .layer(DefaultBodyLimit::max(MAX_AGENT_BODY))
         .with_state(fleet)
+        .layer(middleware::from_fn_with_state(
+            // Ten requests per second per address, bursts of twenty.
+            Arc::new(crate::limits::Limiter::new(10.0, 20)),
+            crate::limits::per_peer,
+        ))
+        .layer(tower_http::timeout::TimeoutLayer::with_status_code(
+            axum::http::StatusCode::REQUEST_TIMEOUT,
+            std::time::Duration::from_secs(15),
+        ))
 }
 
 async fn authenticate(

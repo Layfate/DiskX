@@ -431,3 +431,135 @@ fn utc_in(secs: u64) -> String {
         rem % 60
     )
 }
+
+/// The CLI against a TLS admin listener: it trusts the server's own
+/// certificate from the config, and the bootstrap token can be rotated
+/// while the server runs.
+#[tokio::test(flavor = "multi_thread")]
+async fn tls_admin_and_bootstrap_rotation() {
+    let dir = tempfile::tempdir().unwrap();
+    let token = dir.path().join("admin.token");
+    std::fs::write(&token, TOKEN).unwrap();
+    restrict(&token);
+    let cert = dir.path().join("admin.crt");
+    let key = dir.path().join("admin.key");
+    let config = dir.path().join("diskora.toml");
+    let port = free_port();
+    std::fs::write(
+        &config,
+        format!(
+            "[admin]\nlisten = \"127.0.0.1:{port}\"\ntoken_file = {token:?}\n\
+             tls = {{ cert_file = {cert:?}, key_file = {key:?} }}\n\
+             [catalog]\npath = {:?}\n",
+            dir.path().join("catalog.db")
+        ),
+    )
+    .unwrap();
+
+    let made = diskora(
+        &config,
+        &[
+            "tls",
+            "self-signed",
+            "--cert",
+            cert.to_str().unwrap(),
+            "--key",
+            key.to_str().unwrap(),
+            "--san",
+            "diskora.lan",
+        ],
+    );
+    assert!(
+        made.status.success(),
+        "{}",
+        String::from_utf8_lossy(&made.stderr)
+    );
+    assert!(stdout(&made).contains("127.0.0.1"));
+    // Never overwrites.
+    let again = diskora(
+        &config,
+        &[
+            "tls",
+            "self-signed",
+            "--cert",
+            cert.to_str().unwrap(),
+            "--key",
+            key.to_str().unwrap(),
+            "--san",
+            "x",
+        ],
+    );
+    assert!(!again.status.success());
+
+    let server_config = ServerConfig::load_validated(&config).unwrap();
+    let server = BoundServer::bind(&server_config).await.unwrap();
+    let (tx, rx) = tokio::sync::oneshot::channel::<()>();
+    let task = tokio::spawn(server.serve(async {
+        let _ = rx.await;
+    }));
+
+    let status = tokio::task::spawn_blocking({
+        let config = config.clone();
+        move || diskora(&config, &["status"])
+    })
+    .await
+    .unwrap();
+    assert!(
+        status.status.success(),
+        "{}",
+        String::from_utf8_lossy(&status.stderr)
+    );
+    assert!(stdout(&status).contains("status:  ready"));
+
+    let rotated = diskora(&config, &["token", "rotate-bootstrap"]);
+    assert!(
+        rotated.status.success(),
+        "{}",
+        String::from_utf8_lossy(&rotated.stderr)
+    );
+    let new_token = std::fs::read_to_string(&token).unwrap().trim().to_owned();
+    assert_ne!(new_token, TOKEN);
+    // Within the server's reload interval the new token works and the old
+    // one does not.
+    tokio::time::sleep(Duration::from_secs(6)).await;
+    let ok = tokio::task::spawn_blocking({
+        let config = config.clone();
+        move || diskora(&config, &["clients", "list"])
+    })
+    .await
+    .unwrap();
+    assert!(
+        ok.status.success(),
+        "{}",
+        String::from_utf8_lossy(&ok.stderr)
+    );
+    let old_file = dir.path().join("old.token");
+    std::fs::write(&old_file, TOKEN).unwrap();
+    restrict(&old_file);
+    let refused = tokio::task::spawn_blocking({
+        let config = config.clone();
+        let old = old_file.clone();
+        move || {
+            std::process::Command::new(env!("CARGO_BIN_EXE_diskora"))
+                .arg("--config")
+                .arg(&config)
+                .arg("--token-file")
+                .arg(&old)
+                .args(["clients", "list"])
+                .env_remove("DISKORA_CONFIG")
+                .output()
+                .unwrap()
+        }
+    })
+    .await
+    .unwrap();
+    assert!(!refused.status.success());
+    assert!(
+        String::from_utf8_lossy(&refused.stderr).contains("401"),
+        "{}",
+        String::from_utf8_lossy(&refused.stderr)
+    );
+
+    tx.send(()).unwrap();
+    task.await.unwrap().unwrap();
+}

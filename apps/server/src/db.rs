@@ -237,20 +237,35 @@ impl ClientStore {
     /// Like [`Self::discover`], also saying whether this call recorded the
     /// client for the first time.
     pub async fn discover_new(&self, mac: MacAddress) -> Result<(Client, bool), StoreError> {
+        self.discover_capped(mac, None)
+            .await?
+            .ok_or_else(|| StoreError::Corrupt("uncapped discovery returned nothing".into()))
+    }
+
+    /// Like [`Self::discover_new`], but a new address is recorded only while
+    /// fewer than `cap` clients wait in `discovered`. Known clients are
+    /// always found. `None`: the cap is reached and nothing was written.
+    pub async fn discover_capped(
+        &self,
+        mac: MacAddress,
+        cap: Option<u32>,
+    ) -> Result<Option<(Client, bool)>, StoreError> {
         let candidate = Uuid::new_v4();
+        // One statement: the count and the insert see the same snapshot.
+        // The WHERE clause also keeps SQLite from reading ON CONFLICT as
+        // part of the SELECT.
         let row = sqlx::query(&format!(
-            "INSERT INTO clients (id, mac) VALUES (?1, ?2) \
-             ON CONFLICT (mac) DO UPDATE \
-               SET last_seen_at = strftime('%Y-%m-%dT%H:%M:%fZ', 'now') \
-             RETURNING {CLIENT_COLUMNS}"
+            "INSERT INTO clients (id, mac)              SELECT ?1, ?2 WHERE ?3 IS NULL                OR (SELECT count(*) FROM clients WHERE state = 'discovered') < ?3                OR EXISTS (SELECT 1 FROM clients WHERE mac = ?2)              ON CONFLICT (mac) DO UPDATE                SET last_seen_at = strftime('%Y-%m-%dT%H:%M:%fZ', 'now')              RETURNING {CLIENT_COLUMNS}"
         ))
         .bind(candidate.to_string())
         .bind(mac.to_string())
-        .fetch_one(&self.pool)
+        .bind(cap.map(i64::from))
+        .fetch_optional(&self.pool)
         .await?;
+        let Some(row) = row else { return Ok(None) };
         let client = client_from_row(&row)?;
         let new = client.id == candidate;
-        Ok((client, new))
+        Ok(Some((client, new)))
     }
 
     pub async fn get(&self, id: Uuid) -> Result<Option<Client>, StoreError> {

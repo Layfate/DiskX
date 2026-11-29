@@ -20,6 +20,8 @@ bytes.workspace = true
 clap.workspace = true
 diskora-storage.workspace = true
 futures-util.workspace = true
+rcgen.workspace = true
+rustls-pki-types.workspace = true
 getrandom.workspace = true
 ipnet.workspace = true
 serde.workspace = true
@@ -30,12 +32,14 @@ subtle.workspace = true
 thiserror.workspace = true
 tokio.workspace = true
 toml.workspace = true
+tokio-rustls.workspace = true
 tower-http.workspace = true
 tracing.workspace = true
 tracing-subscriber.workspace = true
 uuid.workspace = true
 
 [dev-dependencies]
+reqwest.workspace = true
 http-body-util.workspace = true
 tokio = { workspace = true, features = ["test-util"] }
 tempfile.workspace = true

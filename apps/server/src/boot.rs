@@ -119,6 +119,7 @@ pub struct BootService {
     diagnostic: Option<DiagnosticPayload>,
     storage: Option<Arc<StorageService>>,
     events: Option<Arc<crate::events::EventBus>>,
+    max_discovered: Option<u32>,
 }
 
 /// A script and the status it is served with.
@@ -150,6 +151,7 @@ impl BootService {
             diagnostic,
             storage: None,
             events: None,
+            max_discovered: None,
         }
     }
 
@@ -160,6 +162,12 @@ impl BootService {
             self.events = Some(storage.events.clone());
         }
         self.storage = Some(storage);
+        self
+    }
+
+    /// Records new clients only while fewer than `cap` wait for enrollment.
+    pub fn with_discovery_cap(mut self, cap: u32) -> Self {
+        self.max_discovered = Some(cap);
         self
     }
 
@@ -186,7 +194,8 @@ impl BootService {
             (None, Some(_)) => None,
             (None, None) => return Err(BootError::ProfileUnavailable),
         };
-        let service = Self::new(store, boot.base_url(), diagnostic);
+        let mut service = Self::new(store, boot.base_url(), diagnostic);
+        service.max_discovered = Some(config.boot.max_discovered);
         Ok(match storage {
             Some(storage) => service.with_storage(storage),
             None => service,
@@ -200,9 +209,15 @@ impl BootService {
         Ok(self.respond(mac).await?.body)
     }
 
-    /// Like [`Self::script_for`], with the HTTP status to serve it with.
-    pub async fn respond(&self, mac: MacAddress) -> Result<Script, BootError> {
-        let (client, new) = self.store.discover_new(mac).await?;
+    /// Finds or records the client for `mac`, auditing first sight. `None`
+    /// when the discovery cap refused a new client.
+    async fn discover(&self, mac: MacAddress) -> Result<Option<crate::db::Client>, BootError> {
+        let Some((client, new)) = self.store.discover_capped(mac, self.max_discovered).await?
+        else {
+            tracing::warn!(%mac, cap = ?self.max_discovered,
+                "not recording a new client: too many clients are waiting for enrollment");
+            return Ok(None);
+        };
         if new {
             tracing::info!(client.id = %client.id, %mac, "client discovered");
             if let Some(events) = &self.events {
@@ -220,6 +235,71 @@ impl BootService {
                 )
                 .await;
         }
+        Ok(Some(client))
+    }
+
+    /// The GRUB script for `mac`, for UEFI Secure Boot clients that reach
+    /// Diskora through a signed shim and GRUB instead of iPXE. Only the
+    /// Linux diagnostic profile can boot this way: GRUB has no iSCSI, so a
+    /// system-disk client is told why and sent back to firmware.
+    pub async fn respond_grub(&self, mac: MacAddress) -> Result<Script, BootError> {
+        let Some(client) = self.discover(mac).await? else {
+            return Ok(Script::ok(grub_exit(&format!(
+                "{mac} not recorded; too many clients await enrollment"
+            ))));
+        };
+        match (client.state, client.profile) {
+            (ClientState::Enrolled, Some(Profile::LinuxDiagnostic)) => {
+                let Some(payload) = self.diagnostic.as_ref() else {
+                    return Ok(Script::ok(grub_exit(&format!(
+                        "{mac} has no boot assignment"
+                    ))));
+                };
+                tracing::info!(client.id = %client.id, %mac, "serving linux-diagnostic GRUB script");
+                let host = self.base_url.trim_start_matches("http://");
+                let cmdline = if payload.cmdline.is_empty() {
+                    String::new()
+                } else {
+                    format!(" {}", payload.cmdline)
+                };
+                Ok(Script::ok(format!(
+                    "echo \"Diskora: booting linux-diagnostic for {mac}\"\n\
+                     # kernel sha256 {ksum}\n\
+                     # initrd sha256 {isum}\n\
+                     linux (http,{host})/boot/v1/artifacts/linux-diagnostic/kernel{cmdline}\n\
+                     initrd (http,{host})/boot/v1/artifacts/linux-diagnostic/initrd\n\
+                     boot\n",
+                    ksum = payload.kernel.sha256,
+                    isum = payload.initrd.sha256,
+                )))
+            }
+            (ClientState::Enrolled, Some(Profile::SystemDisk)) => {
+                tracing::warn!(client.id = %client.id, %mac,
+                    "system-disk client reached the GRUB path; it needs iPXE");
+                Ok(Script::ok(grub_exit(&format!(
+                    "{mac} is assigned a system disk, which boots through iPXE; this segment \
+                     serves the Secure Boot (shim and GRUB) path"
+                ))))
+            }
+            (state, _) => {
+                tracing::info!(client.id = %client.id, %mac, ?state, "client not assigned; serving GRUB exit");
+                Ok(Script::ok(grub_exit(&format!(
+                    "{mac} has no boot assignment"
+                ))))
+            }
+        }
+    }
+
+    /// Like [`Self::script_for`], with the HTTP status to serve it with.
+    pub async fn respond(&self, mac: MacAddress) -> Result<Script, BootError> {
+        let Some(client) = self.discover(mac).await? else {
+            return Ok(Script::ok(format!(
+                "#!ipxe
+echo Diskora: {mac} not recorded; too many clients await enrollment
+exit
+"
+            )));
+        };
         match (client.state, client.profile) {
             (ClientState::Enrolled, Some(Profile::LinuxDiagnostic)) => {
                 let Some(payload) = self.diagnostic.as_ref() else {
@@ -323,6 +403,31 @@ impl BootService {
             _ => None,
         }
     }
+}
+
+/// GRUB: say why, then return to firmware.
+fn grub_exit(why: &str) -> String {
+    let why: String = why
+        .chars()
+        .filter(|c| !matches!(c, '"' | '\\' | '$'))
+        .collect();
+    format!("echo \"Diskora: {why}\"\nsleep 3\nexit\n")
+}
+
+/// The static `grub/grub.cfg` for the TFTP root of a Secure Boot segment.
+/// Signed GRUB fetches it after shim, and it hands over to the boot
+/// listener's per-client GRUB script.
+pub fn grub_cfg(boot: &crate::config::EnabledBoot) -> String {
+    format!(
+        "# Diskora: rendered by `diskora boot grub-config`. Place at <tftp_root>/grub/grub.cfg.\n\
+         set timeout=0\n\
+         insmod http\n\
+         source (http,{}:{})/boot/v1/clients/${{net_default_mac}}.grub\n\
+         echo \"Diskora: no boot script from the server\"\n\
+         sleep 3\n\
+         exit\n",
+        boot.boot_address, boot.http_port
+    )
 }
 
 fn exit_script(mac: MacAddress) -> String {
@@ -438,14 +543,21 @@ async fn client_script(
     State(service): State<Arc<BootService>>,
     Path(file): Path<String>,
 ) -> Response {
-    let Some(raw_mac) = file.strip_suffix(".ipxe") else {
-        return script_response(StatusCode::NOT_FOUND, "#!ipxe\nexit\n".to_owned());
+    let (raw_mac, grub) = match (file.strip_suffix(".ipxe"), file.strip_suffix(".grub")) {
+        (Some(mac), _) => (mac, false),
+        (None, Some(mac)) => (mac, true),
+        (None, None) => return script_response(StatusCode::NOT_FOUND, "#!ipxe\nexit\n".to_owned()),
     };
     let Ok(mac) = MacAddress::parse(raw_mac) else {
         tracing::warn!(request = %file.escape_debug(), "rejected malformed MAC on boot listener");
         return script_response(StatusCode::BAD_REQUEST, "#!ipxe\nexit\n".to_owned());
     };
-    match service.respond(mac).await {
+    let reply = if grub {
+        service.respond_grub(mac).await
+    } else {
+        service.respond(mac).await
+    };
+    match reply {
         Ok(script) => script_response(script.status, script.body),
         Err(err) => {
             tracing::error!(%mac, error = %err, "cannot build boot script");
@@ -489,4 +601,21 @@ fn hex(bytes: &[u8]) -> String {
             let _ = write!(s, "{b:02x}");
             s
         })
+}
+
+/// The boot router with request limits: per-address rate limiting (so a
+/// flood of boot requests cannot become a flood of catalog writes) and a
+/// request deadline.
+pub fn limited(router: axum::Router) -> axum::Router {
+    router
+        .layer(axum::middleware::from_fn_with_state(
+            // Twenty requests per second per address, bursts of forty: a
+            // booting client makes a handful.
+            Arc::new(crate::limits::Limiter::new(20.0, 40)),
+            crate::limits::per_peer,
+        ))
+        .layer(tower_http::timeout::TimeoutLayer::with_status_code(
+            axum::http::StatusCode::REQUEST_TIMEOUT,
+            std::time::Duration::from_secs(30),
+        ))
 }

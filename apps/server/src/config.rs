@@ -43,10 +43,21 @@ pub struct AgentsConfig {
     /// An action nobody collects within this time expires.
     #[serde(default = "default_action_ttl_seconds")]
     pub action_ttl_seconds: u32,
-    /// Agent tokens cross the network in clear text on this listener. Must
-    /// be set to `true`, on an isolated management segment only.
+    /// Without `tls`, agent tokens cross the network in clear text. Must
+    /// then be set to `true`, on an isolated management segment only.
     #[serde(default)]
     pub allow_plaintext: bool,
+    #[serde(default)]
+    pub tls: Option<TlsConfig>,
+}
+
+/// A PEM certificate chain and its private key (mode 0600). Both are
+/// re-read when they change.
+#[derive(Debug, Clone, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct TlsConfig {
+    pub cert_file: PathBuf,
+    pub key_file: PathBuf,
 }
 
 #[derive(Debug, Clone, Deserialize)]
@@ -90,6 +101,10 @@ pub struct AdminConfig {
     /// desktop app's `tauri://localhost` and `http://tauri.localhost`.
     #[serde(default)]
     pub allowed_origins: Vec<String>,
+    /// HTTPS for the admin listener. Required to listen anywhere but
+    /// loopback.
+    #[serde(default)]
+    pub tls: Option<TlsConfig>,
 }
 
 impl Default for AdminConfig {
@@ -99,6 +114,7 @@ impl Default for AdminConfig {
             token_file: default_token_file(),
             ui_dir: None,
             allowed_origins: Vec::new(),
+            tls: None,
         }
     }
 }
@@ -155,6 +171,10 @@ pub struct BootConfig {
     pub lease_file: PathBuf,
     #[serde(default)]
     pub bootstrap: BootstrapConfig,
+    /// New clients are recorded only while fewer than this many wait for
+    /// enrollment, so spoofed boot requests cannot fill the catalog.
+    #[serde(default = "default_max_discovered")]
+    pub max_discovered: u32,
 }
 
 /// iPXE bootstrap filenames inside `tftp_root`, by firmware type.
@@ -192,6 +212,7 @@ impl Default for BootConfig {
             tftp_root: default_tftp_root(),
             lease_file: default_lease_file(),
             bootstrap: BootstrapConfig::default(),
+            max_discovered: default_max_discovered(),
         }
     }
 }
@@ -269,7 +290,9 @@ pub enum ConfigError {
     },
     #[error("cannot parse configuration: {0}")]
     Parse(String),
-    #[error("admin.listen must be a loopback address in this release, got {0}")]
+    #[error(
+        "admin.listen {0} is not a loopback address; remote management needs [admin.tls]          (cert_file and key_file)"
+    )]
     AdminNotLoopback(SocketAddr),
     #[error("catalog.path must not be empty")]
     EmptyCatalogPath,
@@ -291,6 +314,8 @@ pub enum ConfigError {
     GatewayOutsideSubnet { address: Ipv4Addr, subnet: Ipv4Net },
     #[error("boot.http_port must not be 0")]
     ZeroHttpPort,
+    #[error("boot.max_discovered must be 1 to 1000000")]
+    InvalidMaxDiscovered,
     #[error(
         "boot.mode = \"dedicated\" runs a DHCP server; set boot.allow_dedicated_dhcp = true \
          only on an approved isolated subnet"
@@ -350,7 +375,7 @@ pub enum ConfigError {
     #[error("agents.action_ttl_seconds must be 60 to 86400 and at least two heartbeats")]
     InvalidActionTtl,
     #[error(
-        "the agent listener has no TLS in this release, so agent tokens travel in clear text;          set agents.allow_plaintext = true only on an isolated management segment"
+        "without [agents.tls], agent tokens travel in clear text; configure [agents.tls], or          set agents.allow_plaintext = true only on an isolated management segment"
     )]
     AgentPlaintextNotAllowed,
 }
@@ -377,7 +402,7 @@ impl ServerConfig {
     }
 
     pub fn validate(&self) -> Result<(), ConfigError> {
-        if !self.admin.listen.ip().is_loopback() {
+        if !self.admin.listen.ip().is_loopback() && self.admin.tls.is_none() {
             return Err(ConfigError::AdminNotLoopback(self.admin.listen));
         }
         if self.catalog.path.as_os_str().is_empty() {
@@ -416,7 +441,7 @@ impl ServerConfig {
         {
             return Err(ConfigError::InvalidActionTtl);
         }
-        if !agents.allow_plaintext {
+        if agents.tls.is_none() && !agents.allow_plaintext {
             return Err(ConfigError::AgentPlaintextNotAllowed);
         }
         Ok(())
@@ -480,6 +505,9 @@ impl ServerConfig {
 
         if boot.http_port == 0 {
             return Err(ConfigError::ZeroHttpPort);
+        }
+        if !(1..=1_000_000).contains(&boot.max_discovered) {
+            return Err(ConfigError::InvalidMaxDiscovered);
         }
 
         match boot.mode {
@@ -710,6 +738,10 @@ fn default_snapshot_retention() -> u32 {
 
 fn default_job_workers() -> usize {
     2
+}
+
+fn default_max_discovered() -> u32 {
+    1024
 }
 
 fn default_heartbeat_seconds() -> u32 {

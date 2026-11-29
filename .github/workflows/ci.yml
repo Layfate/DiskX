@@ -121,7 +121,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        scenario: [uefi, legacy, dedicated]
+        scenario: [uefi, legacy, dedicated, secureboot]
     steps:
       - uses: actions/checkout@v4
       - name: Enable KVM
@@ -137,6 +137,19 @@ jobs:
           sudo apt-get install -y --no-install-recommends \
             qemu-system-x86 ovmf ipxe ipxe-qemu seabios dnsmasq-base tcpdump busybox-static cpio
           ls -l /usr/lib/ipxe/ | head -50
+      - name: Signed shim and GRUB (extracted, not installed)
+        if: matrix.scenario == 'secureboot'
+        run: |
+          sudo apt-get install -y --no-install-recommends sbsigntool
+          mkdir -p /tmp/sb && cd /tmp/sb
+          apt-get download shim-signed grub-efi-amd64-signed
+          for d in *.deb; do dpkg-deb -x "$d" root; done
+          find root -name 'shimx64.efi.signed*' -o -name 'grubnetx64.efi.signed' | sort
+          shim=$(find root -name 'shimx64.efi.signed.latest' | head -1)
+          [ -n "$shim" ] || shim=$(find root -name 'shimx64.efi.signed' | head -1)
+          echo "SB_SHIM=$PWD/$shim" >> "$GITHUB_ENV"
+          echo "SB_GRUB=$PWD/$(find root -name grubnetx64.efi.signed | head -1)" >> "$GITHUB_ENV"
+          ls -l /usr/share/OVMF/
       - uses: Swatinem/rust-cache@v2
       - run: cargo build --release --locked
       - name: Build diagnostic payload from the runner kernel
@@ -146,7 +159,8 @@ jobs:
       - name: Run harness
         run: |
           sudo env DIAG_DIR="$PWD/out/diagnostic" EVIDENCE_DIR="$PWD/evidence/${{ matrix.scenario }}" \
-            DISKORA_BIN_DIR="$PWD/target/release" tests/boot/run.sh "${{ matrix.scenario }}"
+            DISKORA_BIN_DIR="$PWD/target/release" SB_SHIM="${SB_SHIM:-}" SB_GRUB="${SB_GRUB:-}" \
+            tests/boot/run.sh "${{ matrix.scenario }}"
       - name: Show results
         if: always()
         run: |
