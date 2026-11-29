@@ -36,7 +36,7 @@ die() {
 }
 on_exit() {
     journalctl -u diskora-server --no-pager -o short-iso > "$EVIDENCE/journal-server.txt" 2>&1 || true
-    [ "$FAILED" -eq 0 ] && log "LIFECYCLE PASSED" || log "LIFECYCLE FAILED"
+    if [ "$FAILED" -eq 0 ]; then log "LIFECYCLE PASSED"; else log "LIFECYCLE FAILED"; fi
 }
 trap on_exit EXIT
 trap 'log "error: line $LINENO: $BASH_COMMAND"; FAILED=1' ERR
@@ -62,7 +62,9 @@ make_operator() { # name
     diskora operators create "$1" --role viewer --token-out "/root/$1.token" > /dev/null \
         || die "cannot create operator $1"
 }
-catalog_status() { sudo -u diskora diskora-server --config /etc/diskora/diskora.toml catalog status; }
+# As the service user; the root shell writes the redirected output.
+as_service() { setpriv --reuid diskora --regid diskora --init-groups "$@"; }
+catalog_status() { as_service diskora-server --config /etc/diskora/diskora.toml catalog status; }
 jfield() { python3 -c "import json,sys; d=json.load(sys.stdin); print($1)"; }
 config_sums() { sha256sum /etc/diskora/diskora.toml /etc/diskora/helper.toml /etc/diskora/admin.token; }
 
@@ -152,16 +154,17 @@ scenario_refused_downgrade() {
     # Back to the candidate: nothing was lost.
     apt_install "$NEW" reupgrade
     wait_ready 30 || die "the server did not start after re-upgrading"
-    has_operator before-upgrade && has_operator after-upgrade || die "operators lost after the refused downgrade"
+    has_operator before-upgrade || die "operator before-upgrade lost after the refused downgrade"
+    has_operator after-upgrade || die "operator after-upgrade lost after the refused downgrade"
     result downgrade recovered-by-reupgrade passed
 }
 
 scenario_rollback() {
     log "=== rollback: catalog first, then the older package"
     systemctl stop diskora-server.service
-    sudo -u diskora diskora-server --config /etc/diskora/diskora.toml catalog rollback \
+    as_service diskora-server --config /etc/diskora/diskora.toml catalog rollback \
         > "$EVIDENCE/rollback-no-yes.txt" 2>&1 && die "rollback ran without --yes"
-    sudo -u diskora diskora-server --config /etc/diskora/diskora.toml catalog rollback --yes \
+    as_service diskora-server --config /etc/diskora/diskora.toml catalog rollback --yes \
         > "$EVIDENCE/rollback.json" 2> "$EVIDENCE/rollback.log" \
         || die "catalog rollback failed: $(tail -n 5 "$EVIDENCE/rollback.log")"
     local aside
@@ -195,7 +198,8 @@ scenario_remove_reinstall_purge() {
     ! systemctl is-active diskora-server.service > /dev/null 2>&1 || die "the server still runs after remove"
     [ ! -e /usr/bin/diskora-server ] || die "binaries left after remove"
     [ ! -e /usr/lib/systemd/system/diskora-server.service ] || die "unit left after remove"
-    [ -f /etc/diskora/diskora.toml ] && [ -f "$CATALOG" ] || die "remove deleted configuration or the catalog"
+    [ -f /etc/diskora/diskora.toml ] || die "remove deleted the configuration"
+    [ -f "$CATALOG" ] || die "remove deleted the catalog"
     result uninstall remove-keeps-config-and-data passed
 
     apt_install "$NEW" reinstall
@@ -205,8 +209,8 @@ scenario_remove_reinstall_purge() {
 
     DEBIAN_FRONTEND=noninteractive apt-get purge -y diskora > "$EVIDENCE/apt-purge.txt" 2>&1 \
         || die "purge failed"
-    [ ! -e /etc/diskora/diskora.toml ] && [ ! -e /etc/diskora/admin.token ] \
-        || die "purge left generated configuration"
+    [ ! -e /etc/diskora/diskora.toml ] || die "purge left diskora.toml"
+    [ ! -e /etc/diskora/admin.token ] || die "purge left admin.token"
     [ -f "$CATALOG" ] || die "purge deleted the catalog"
     grep -q "/var/lib/diskora .* was kept" "$EVIDENCE/apt-purge.txt" || die "purge did not say the data was kept"
     [ -z "$(systemctl list-unit-files 'diskora-*' --no-legend 2>/dev/null)" ] || die "unit files left after purge"

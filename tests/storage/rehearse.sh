@@ -24,6 +24,8 @@
 #   detach     reset refused while logged in (volume and export kept), then
 #              accepted once the session is gone (volume and export removed)
 #   uefi       OVMF client, persistent: same boot check
+#   boot-timing five cold boots (server page cache dropped first) and five
+#              warm boots of the UEFI client, with the seconds to ready
 #   degraded   the UEFI client boots again with netem on the server's
 #              interface (20 ms + 1% loss, then 50 ms + 2% loss), with times
 #              recorded against the clean baseline
@@ -55,13 +57,33 @@
 #              removed, a tampered copy of the set is refused, the set is
 #              restored offline, the restore job re-imports the bases (equal
 #              to their sources), and a restored client boots
+#   link-loss  the host initiator's iSCSI traffic is dropped for 20 s while a
+#              write is pending: the write completes after the outage, the
+#              session is the same one, and both writes are on the volume
+#   client-power-loss
+#              the client vanishes without a logout: the target ends the
+#              session, flushed data is on the volume, and the next boot
+#              gets the same persistent volume with the data
+#   power-loss the pool's PV switches to dm-flakey drop_writes right after a
+#              flushed write (unflushed writes still in flight), the server
+#              and helper are killed and LIO is torn down; after "power
+#              returns", thin_check passes, the pool activates, the flushed
+#              write is there, the base is unchanged, and the client boots
+#              onto its data again
 #   exhaustion two clients write until the thin pool's data is full: the
 #              writer that runs out gets an I/O error, the other client's
 #              data and the base are unchanged, new boots are refused; after
 #              a reset frees space, writes and boots work again
 #
+# Soak mode: with SOAK_MINUTES set, only helper and images run, then boot
+# cycles repeat for that long (a disposable UEFI and Legacy client in VMs,
+# and a persistent host-initiator client that writes and flushes each
+# cycle), sampling server and helper memory, descriptors and CPU, pool
+# usage, volumes and exports into soak.jsonl; tests/soak/summarize.py
+# decides the result.
+#
 # Inputs (environment): DISKORA_BIN_DIR (default target/release), IPXE_DIR,
-# OVMF_CODE, OVMF_VARS, EVIDENCE_DIR.
+# OVMF_CODE, OVMF_VARS, EVIDENCE_DIR, SOAK_MINUTES.
 
 set -Eeuo pipefail
 
@@ -79,6 +101,8 @@ PORTAL=$SRV:3260
 HTTP_PORT=8080
 ADMIN=127.0.0.1:7481
 VG=dskrh
+PV_DM=dskrh-pv
+PV_SECTORS=0
 PREFIX=iqn.2026-11.invalid.diskora
 SVC=dsk-rehearse
 IFACE=dsk-host
@@ -93,6 +117,7 @@ LOOP=""
 LOOP2=""
 FAILED=0
 TAPS=0
+UEFI_BASELINE=0
 SVC_UID=""
 SVC_GID=""
 
@@ -153,17 +178,44 @@ jget() {
 }
 
 lio_cleanup() {
-    python3 - "$PREFIX" <<'EOF' 2>/dev/null || true
+    # One failure must not stop the rest; errors go to the evidence.
+    python3 - "$PREFIX" <<'EOF' 2>> "${EVIDENCE:-/tmp}/lio-cleanup.log" || true
 import sys
 import rtslib_fb as r
 root = r.RTSRoot()
 for t in list(root.targets):
     if t.wwn.startswith(sys.argv[1] + ":dsk-"):
-        t.delete()
+        try:
+            t.delete()
+        except Exception as err:
+            print(f"target {t.wwn}: {err}", file=sys.stderr)
 for so in list(root.storage_objects):
     if so.name.startswith("dsk-"):
-        so.delete()
+        try:
+            so.delete()
+        except Exception as err:
+            print(f"storage object {so.name}: {err}", file=sys.stderr)
 EOF
+}
+
+remove_lv() { # name: lvremove, waiting for the kernel to release it
+    local tries
+    for tries in $(seq 15); do
+        lvm lvremove -y "$VG/$1" > "$EVIDENCE/lvremove.txt" 2>&1 && return 0
+        [ "$tries" -ne 5 ] || lio_cleanup
+        sleep 1
+    done
+    {
+        echo "--- dmsetup info"
+        dmsetup info -c
+        echo "--- holders of $1"
+        ls -l "/sys/block/$(basename "$(readlink -f "/dev/$VG/$1")")/holders" 2>&1
+        echo "--- LIO backstores"
+        find /sys/kernel/config/target/core -maxdepth 2 -name 'dsk-*' 2>&1
+        echo "--- open by"
+        fuser -vm "/dev/$VG/$1" 2>&1
+    } >> "$EVIDENCE/lvremove.txt"
+    return 1
 }
 
 cleanup() {
@@ -190,6 +242,12 @@ cleanup() {
         lvm lvremove -y "$VG" >/dev/null 2>&1
         lvm vgremove -y "$VG" >/dev/null 2>&1
     fi
+    iptables -w -D INPUT -i lo -p tcp --dport 3260 -j DROP 2>/dev/null
+    iptables -w -D OUTPUT -o lo -p tcp --sport 3260 -j DROP 2>/dev/null
+    if dmsetup info "$PV_DM" >/dev/null 2>&1; then
+        lvm pvremove -y "/dev/mapper/$PV_DM" >/dev/null 2>&1
+        dmsetup remove "$PV_DM" >/dev/null 2>&1
+    fi
     local dev
     for dev in "$LOOP" "$LOOP2"; do
         [ -n "$dev" ] || continue
@@ -210,7 +268,7 @@ preflight() {
     [ "$(id -u)" -eq 0 ] || die "run as root (LVM, LIO, namespaces, taps, dnsmasq)"
     local tool
     for tool in ip qemu-system-x86_64 dnsmasq python3 lvm losetup iscsiadm curl setpriv \
-        grub-mkstandalone mkfs.vfat mmd mcopy sfdisk blkdiscard blockdev cmp; do
+        grub-mkstandalone mkfs.vfat mmd mcopy sfdisk blkdiscard blockdev cmp dmsetup iptables thin_check; do
         command -v "$tool" >/dev/null || die "missing tool: $tool"
     done
     local f
@@ -221,7 +279,7 @@ preflight() {
     local m
     # The confined helper cannot load modules (ProtectKernelModules), as in its
     # unit, where ExecStartPre loads them first.
-    for m in target_core_mod target_core_iblock iscsi_target_mod dm_thin_pool dm_snapshot dm_cache; do
+    for m in target_core_mod target_core_iblock iscsi_target_mod dm_thin_pool dm_snapshot dm_cache dm_flakey; do
         modprobe "$m" || die "cannot load kernel module $m"
     done
     mountpoint -q /sys/kernel/config || mount -t configfs none /sys/kernel/config
@@ -266,9 +324,15 @@ build_pool() {
     log "creating a disposable thin pool on a loop device"
     truncate -s 6G "$W/pool.img"
     LOOP=$(losetup --find --show "$W/pool.img")
-    lvm pvcreate -y "$LOOP" > /dev/null
-    lvm vgcreate -y "$VG" "$LOOP" > /dev/null
-    lvm lvcreate -y --type thin-pool -L 4G --poolmetadatasize 64M -n pool "$VG" "$LOOP" > /dev/null
+    # The PV is a device-mapper layer over the loop device, so the power-loss
+    # scenario can switch it to drop every write. The 1 MiB offset keeps
+    # LVM from also seeing the PV label on the loop device itself.
+    PV_SECTORS=$(($(blockdev --getsz "$LOOP") - 2048))
+    dmsetup create "$PV_DM" --table "0 $PV_SECTORS linear $LOOP 2048"
+    local pv=/dev/mapper/$PV_DM
+    lvm pvcreate -y "$pv" > /dev/null
+    lvm vgcreate -y "$VG" "$pv" > /dev/null
+    lvm lvcreate -y --type thin-pool -L 4G --poolmetadatasize 64M -n pool "$VG" "$pv" > /dev/null
     # Fail writes at once when the pool is full instead of queueing them for
     # no_space_timeout, so the exhaustion scenario is deterministic.
     lvm lvchange -y --errorwhenfull y "$VG/pool" > /dev/null
@@ -621,6 +685,7 @@ scenario_uefi() {
     id=$(enroll_assign "$MAC_UEFI" uefi persistent)
     boot_check uefi uefi "$MAC_UEFI" "$id"
     result uefi sanboot passed "{\"seconds_to_ready\":$BOOT_SECONDS}"
+    UEFI_BASELINE=$BOOT_SECONDS
     vm_stop uefi
 }
 
@@ -678,15 +743,17 @@ host_logout() {
     iscsiadm -m node -T "$H_TIQN" -p "$PORTAL" -I "$IFACE" -o delete > /dev/null || true
 }
 
-# 4 KiB at 8 MiB: inside the 16 MiB legacy image, away from its boot code.
-write_marker() { # device text
+# 4 KiB at 8 MiB (block 2048) by default: inside the 16 MiB legacy image,
+# away from its boot code.
+write_marker() { # device text [4k-block]
+    local blk="$W/marker-${3:-2048}.blk"
     python3 -c "import sys; sys.stdout.buffer.write(sys.argv[1].encode().ljust(4096, b'\0'))" "$2" \
-        > "$W/marker.blk"
-    dd if="$W/marker.blk" of="$1" bs=4096 seek=2048 count=1 oflag=direct conv=notrunc,fsync status=none
+        > "$blk"
+    dd if="$blk" of="$1" bs=4096 seek="${3:-2048}" count=1 oflag=direct conv=notrunc,fsync status=none
 }
 
-read_marker() { # device
-    dd if="$1" bs=4096 skip=2048 count=1 iflag=direct status=none | tr -d '\0'
+read_marker() { # device [4k-block]
+    dd if="$1" bs=4096 skip="${2:-2048}" count=1 iflag=direct status=none | tr -d '\0'
 }
 
 scenario_write_and_snapshot() {
@@ -1020,6 +1087,153 @@ scenario_faults() {
     check_fault_outcome kill-server legacy
 }
 
+# The host initiator reaches the portal over lo; these rules cut only its
+# iSCSI traffic, not the VMs' (which arrive on $HOST_IF).
+cut_host_link() {
+    iptables -w -I INPUT -i lo -p tcp --dport 3260 -j DROP
+    iptables -w -I OUTPUT -o lo -p tcp --sport 3260 -j DROP
+}
+
+restore_host_link() {
+    iptables -w -D INPUT -i lo -p tcp --dport 3260 -j DROP
+    iptables -w -D OUTPUT -o lo -p tcp --sport 3260 -j DROP
+}
+
+initiator_cache_type() { # the write cache mode the initiator sees on $H_DEV
+    local disk
+    disk=$(basename "$(readlink -f "$H_DEV")")
+    cat /sys/block/"$disk"/device/scsi_disk/*/cache_type 2>/dev/null || echo unknown
+}
+
+scenario_link_loss() {
+    log "=== link loss: the client's iSCSI traffic is dropped for 20 s during a write"
+    local mac=52:54:00:d5:07:01 id session vol writer secs
+    id=$(enroll_assign "$mac" legacy persistent)
+    host_login "$mac"
+    session=$(session_field "$id" "d['session']['id']")
+    vol=$(session_field "$id" "d['session']['volume_name']")
+    write_marker "$H_DEV" DISKORA_BEFORE_LINK_LOSS
+    cut_host_link
+    local t0=$SECONDS
+    # Issued while the link is down: it waits in the initiator, and must
+    # complete (and be flushed) once the link is back.
+    write_marker "$H_DEV" DISKORA_DURING_LINK_LOSS 2050 &
+    writer=$!
+    sleep 20
+    restore_host_link
+    if ! wait_for 150 sh -c "! kill -0 $writer"; then
+        kill "$writer" 2>/dev/null || true
+        die "link-loss: the write issued during the outage never completed"
+    fi
+    wait "$writer" || die "link-loss: the write issued during the outage failed"
+    secs=$((SECONDS - t0))
+    [ "$(session_field "$id" "d['session']['id']")" = "$session" ] \
+        || die "link-loss: the outage replaced the client's session"
+    logged_in "$id" || die "link-loss: the client is not logged in after the outage"
+    iscsiadm -m session -P 1 > "$EVIDENCE/link-loss-session.txt" 2>&1 || true
+    host_logout
+    [ "$(read_marker "/dev/$VG/$vol")" = DISKORA_BEFORE_LINK_LOSS ] || die "link-loss: data from before the outage is gone"
+    [ "$(read_marker "/dev/$VG/$vol" 2050)" = DISKORA_DURING_LINK_LOSS ] || die "link-loss: the delayed write is not on the volume"
+    result link-loss session-recovers passed "{\"outage_seconds\":20,\"write_completed_after_seconds\":$secs}"
+    wait_detached "$id"
+}
+
+scenario_client_power_loss() {
+    log "=== client power loss: the client vanishes mid-session, without a logout"
+    local mac=52:54:00:d5:07:02 id vol secs
+    id=$(enroll_assign "$mac" legacy persistent)
+    host_login "$mac"
+    vol=$(session_field "$id" "d['session']['volume_name']")
+    write_marker "$H_DEV" DISKORA_BEFORE_CLIENT_POWER_LOSS
+    cut_host_link
+    local t0=$SECONDS
+    wait_detached "$id"
+    secs=$((SECONDS - t0))
+    # The client "reboots": its old session is gone with it.
+    timeout 90 iscsiadm -m node -T "$H_TIQN" -p "$PORTAL" -I "$IFACE" --logout > /dev/null 2>&1 || true
+    iscsiadm -m node -T "$H_TIQN" -p "$PORTAL" -I "$IFACE" -o delete > /dev/null 2>&1 || true
+    restore_host_link
+    [ "$(read_marker "/dev/$VG/$vol")" = DISKORA_BEFORE_CLIENT_POWER_LOSS ] \
+        || die "client-power-loss: flushed data is not on the volume"
+    host_login "$mac"
+    [ "$(session_field "$id" "d['session']['volume_name']")" = "$vol" ] \
+        || die "client-power-loss: a persistent client got a new volume"
+    [ "$(read_marker "$H_DEV")" = DISKORA_BEFORE_CLIENT_POWER_LOSS ] \
+        || die "client-power-loss: the next boot does not see the flushed data"
+    host_logout
+    result client-power-loss detach-and-reboot passed "{\"seconds_to_detach\":$secs}"
+    wait_detached "$id"
+}
+
+dm_switch() { # table: swap the PV's device-mapper table in place
+    dmsetup load "$PV_DM" --table "$1"
+    dmsetup suspend --noflush "$PV_DM"
+    dmsetup resume "$PV_DM"
+}
+
+scenario_power_loss() {
+    log "=== server power loss: every write after a flush point is lost"
+    modprobe dm_flakey || die "dm_flakey is not available"
+    local mac=52:54:00:d5:07:03 id vol base_vol cache writer
+    id=$(enroll_assign "$mac" legacy persistent)
+    host_login "$mac"
+    vol=$(session_field "$id" "d['session']['volume_name']")
+    base_vol=$(version_field legacy 1 "v['volume_name']")
+    cache=$(initiator_cache_type)
+    write_marker "$H_DEV" DISKORA_FLUSHED_BEFORE_POWER_LOSS
+    # Unflushed writes are in flight when the power goes (10 to 14 MiB).
+    dd if=/dev/urandom of="$H_DEV" bs=64k seek=160 count=64 oflag=direct status=none 2>/dev/null &
+    writer=$!
+    sleep 0.2
+    # The cut: from here on, the server's disk acknowledges writes and keeps
+    # none of them, as if the machine lost power at this instant.
+    dm_switch "0 $PV_SECTORS flakey $LOOP 2048 0 1 1 drop_writes"
+    stop_bg server KILL
+    stop_helper KILL
+    wait "$writer" 2>/dev/null || true
+    host_logout
+    # Kernel target state does not survive a reboot; nor do active LVs.
+    lio_cleanup
+    lvm vgchange -an "$VG" > "$EVIDENCE/powerloss-deactivate.txt" 2>&1 || {
+        dmsetup info -c >> "$EVIDENCE/powerloss-deactivate.txt" 2>&1
+        die "cannot deactivate $VG after the cut: $(tail -n 3 "$EVIDENCE/powerloss-deactivate.txt")"
+    }
+
+    # Power comes back.
+    dm_switch "0 $PV_SECTORS linear $LOOP 2048"
+    echo 3 > /proc/sys/vm/drop_caches
+    if lvm lvchange -ay -y "$VG/pool_tmeta" > "$EVIDENCE/powerloss-tmeta.txt" 2>&1; then
+        thin_check "/dev/$VG/pool_tmeta" > "$EVIDENCE/powerloss-thin-check.txt" 2>&1 \
+            || die "thin_check found damage after the power loss: $(tail -n 5 "$EVIDENCE/powerloss-thin-check.txt")"
+        lvm lvchange -an "$VG/pool_tmeta" >> "$EVIDENCE/powerloss-tmeta.txt" 2>&1
+        result power-loss thin-metadata-consistent passed
+    else
+        result power-loss thin-metadata-consistent skipped '{"reason":"component activation of pool_tmeta failed"}'
+    fi
+    # Boot-time activation; LVM runs thin_check on the pool itself here.
+    lvm vgchange -aay "$VG" > "$EVIDENCE/powerloss-activate.txt" 2>&1 \
+        || die "the pool does not activate after the power loss: $(tail -n 5 "$EVIDENCE/powerloss-activate.txt")"
+    lvm lvs -a -o lv_name,lv_attr,data_percent,metadata_percent,lv_health_status "$VG" \
+        > "$EVIDENCE/powerloss-lvs.txt"
+    [ "$(read_marker "/dev/$VG/$vol")" = DISKORA_FLUSHED_BEFORE_POWER_LOSS ] \
+        || die "power-loss: flushed data was lost (initiator cache: $cache)"
+    cmp -n "$(stat -c %s "$W/import/legacy.img")" "/dev/$VG/$base_vol" "$W/import/legacy.img" \
+        || die "power-loss: the base changed"
+    result power-loss flushed-data-survives passed "{\"initiator_cache\":\"$cache\"}"
+
+    # The services start as after a reboot and settle the dead session.
+    start_helper
+    start_server
+    wait_for 60 detached "$id" || die "power-loss: the dead session was not settled after the restart"
+    host_login "$mac"
+    [ "$(read_marker "$H_DEV")" = DISKORA_FLUSHED_BEFORE_POWER_LOSS ] \
+        || die "power-loss: the client does not see its flushed data after the restart"
+    host_logout
+    dsk --json storage orphans > "$EVIDENCE/powerloss-orphans.json" 2>&1 || true
+    result power-loss service-recovers passed
+    wait_detached "$id"
+}
+
 pool_data_percent() {
     lvm lvs --noheadings -o data_percent "$VG/pool" | tr -d ' '
 }
@@ -1084,9 +1298,38 @@ scenario_exhaustion() {
     result exhaustion recovered-after-reset passed "{\"pool_data_percent\":\"$(pool_data_percent)\"}"
 }
 
+scenario_boot_timing() {
+    log "=== boot timing: five cold and five warm UEFI boots"
+    local id runs=${TIMING_RUNS:-5} mode i
+    id=$(client_id "$MAC_UEFI")
+    wait_detached "$id"
+    for mode in cold warm; do
+        local times=()
+        for ((i = 1; i <= runs; i++)); do
+            if [ "$mode" = cold ]; then
+                # Nothing of the pool, the base or the boot files in the
+                # server's page cache.
+                sync
+                echo 3 > /proc/sys/vm/drop_caches
+            fi
+            boot_check "timing-$mode-$i" uefi "$MAC_UEFI" "$id"
+            times+=("$BOOT_SECONDS")
+            vm_stop "timing-$mode-$i"
+            wait_detached "$id"
+            result boot-timing "$mode-$i" passed "{\"mode\":\"$mode\",\"seconds_to_ready\":$BOOT_SECONDS}"
+        done
+        local summary
+        summary=$(printf '%s\n' "${times[@]}" | python3 -c '
+import json, statistics, sys
+v = [int(x) for x in sys.stdin.read().split()]
+print(json.dumps({"runs": len(v), "median": statistics.median(v), "min": min(v), "max": max(v), "seconds": v}))')
+        result boot-timing "$mode-summary" passed "$summary"
+    done
+}
+
 scenario_degraded() {
     log "=== degraded link: delay and loss on the server's boot/storage interface"
-    local id baseline=$BOOT_SECONDS
+    local id baseline=$UEFI_BASELINE
     id=$(client_id "$MAC_UEFI")
     wait_detached "$id"
     local profile
@@ -1126,7 +1369,7 @@ scenario_backup_restore() {
     lio_cleanup
     local lv
     for lv in $(lvm lvs --noheadings -o lv_name -S 'lv_tags=diskora' "$VG"); do
-        lvm lvremove -y "$VG/$lv" > /dev/null || die "cannot remove $lv"
+        remove_lv "$lv" || die "cannot remove $lv: $(head -n 3 "$EVIDENCE/lvremove.txt")"
     done
     [ -z "$(lvm lvs --noheadings -o lv_name -S 'lv_tags=diskora' "$VG")" ] || die "Diskora volumes are left"
     install -d -m 0750 -o "$SVC" -g "$SVC" "$W/state-old"
@@ -1178,6 +1421,89 @@ scenario_backup_restore() {
     wait_detached "$id"
 }
 
+# ---------------------------------------------------------------- soak
+
+proc_sample() { # pid: {"rss_kb":…,"fds":…,"cpu_ticks":…} or null
+    local pid=$1
+    if [ -z "$pid" ] || [ ! -d "/proc/$pid" ]; then
+        echo null
+        return
+    fi
+    local rss fds ticks
+    rss=$(awk '/^VmRSS:/ {print $2}' "/proc/$pid/status" 2>/dev/null)
+    fds=$(find "/proc/$pid/fd" -mindepth 1 -maxdepth 1 2>/dev/null | wc -l)
+    # utime + stime: fields 14 and 15, after the parenthesized command name.
+    ticks=$(sed 's/^.*) //' "/proc/$pid/stat" 2>/dev/null | awk '{print $12 + $13}')
+    printf '{"rss_kb":%s,"fds":%s,"cpu_ticks":%s}' "${rss:-null}" "${fds:-null}" "${ticks:-null}"
+}
+
+helper_pid() {
+    if [ "${HELPER_SANDBOXED:-0}" = 1 ]; then
+        systemctl show -p MainPID --value dsk-helper.service 2>/dev/null
+    else
+        echo "${PID[helper]:-}"
+    fi
+}
+
+# The server's own PID: setpriv execs into env, which execs the server.
+server_pid() {
+    echo "${PID[server]:-}"
+}
+
+scenario_soak() {
+    local minutes=$SOAK_MINUTES
+    log "=== soak: boot cycles for $minutes minutes"
+    local u l p
+    u=$(enroll_assign "$MAC_UEFI" uefi disposable)
+    l=$(enroll_assign "$MAC_LEGACY" legacy disposable)
+    p=$(enroll_assign "$MAC_HOST" legacy persistent)
+    local start=$SECONDS end=$((SECONDS + minutes * 60)) cycle=0 failed=0
+    : > "$EVIDENCE/soak.jsonl"
+    while [ "$SECONDS" -lt "$end" ]; do
+        cycle=$((cycle + 1))
+        local failures=() t0=$SECONDS bu=null bl=null
+        vm_start soak-uefi uefi "$MAC_UEFI" "$EVIDENCE/soak-uefi.console.log"
+        vm_start soak-legacy legacy "$MAC_LEGACY" "$EVIDENCE/soak-legacy.console.log"
+        local deadline=$((SECONDS + BOOT_TIMEOUT))
+        while [ "$SECONDS" -lt "$deadline" ] && { [ "$bu" = null ] || [ "$bl" = null ]; }; do
+            [ "$bu" != null ] || ! grep -q DISKORA_SAN_READY "$EVIDENCE/soak-uefi.console.log" || bu=$((SECONDS - t0))
+            [ "$bl" != null ] || ! grep -q DISKORA_SAN_READY "$EVIDENCE/soak-legacy.console.log" || bl=$((SECONDS - t0))
+            sleep 1
+        done
+        [ "$bu" != null ] || failures+=("uefi: no DISKORA_SAN_READY")
+        [ "$bl" != null ] || failures+=("legacy: no DISKORA_SAN_READY")
+        # A persistent client writes and flushes a new marker every cycle.
+        host_login "$MAC_HOST"
+        write_marker "$H_DEV" "DISKORA_SOAK_$cycle"
+        host_logout
+        local vol
+        vol=$(session_field "$p" "d['session']['volume_name']")
+        [ "$(read_marker "/dev/$VG/$vol")" = "DISKORA_SOAK_$cycle" ] || failures+=("persistent: marker $cycle missing")
+        vm_stop soak-uefi
+        vm_stop soak-legacy
+        wait_for 150 detached "$u" || failures+=("uefi: session did not end")
+        wait_for 150 detached "$l" || failures+=("legacy: session did not end")
+        wait_for 150 detached "$p" || failures+=("persistent: session did not end")
+
+        local ok=true fjson
+        [ "${#failures[@]}" -eq 0 ] || { ok=false; failed=$((failed + 1)); }
+        fjson=$(printf '%s\n' "${failures[@]}" | python3 -c 'import json,sys; print(json.dumps([l for l in sys.stdin.read().splitlines() if l]))')
+        local data meta lvs targets catalog
+        read -r data meta < <(lvm lvs --noheadings -o data_percent,metadata_percent "$VG/pool")
+        lvs=$(lvm lvs --noheadings -o lv_name -S 'lv_tags=diskora' "$VG" | wc -l)
+        targets=$(find /sys/kernel/config/target/iscsi -maxdepth 1 -name "$PREFIX:dsk-*" | wc -l)
+        catalog=$(du -cb "$W/state"/catalog.db* | tail -n 1 | cut -f1)
+        printf '{"cycle":%d,"t":%d,"ok":%s,"failures":%s,"boot_seconds":{"uefi":%s,"legacy":%s},"server":%s,"helper":%s,"pool":{"data_percent":%s,"metadata_percent":%s},"catalog_bytes":%s,"diskora_lvs":%s,"lio_targets":%s}\n' \
+            "$cycle" "$((SECONDS - start))" "$ok" "$fjson" "$bu" "$bl" \
+            "$(proc_sample "$(server_pid)")" "$(proc_sample "$(helper_pid)")" \
+            "$data" "$meta" "$catalog" "$lvs" "$targets" >> "$EVIDENCE/soak.jsonl"
+        log "soak cycle $cycle: ok=$ok uefi=${bu}s legacy=${bl}s"
+    done
+    python3 "$REPO/tests/soak/summarize.py" "$EVIDENCE/soak.jsonl" > "$EVIDENCE/soak-summary.json" \
+        || die "soak checks failed: $(cat "$EVIDENCE/soak-summary.json")"
+    result soak "${minutes}-minutes" passed "$(python3 -c 'import json,sys; d=json.load(open(sys.argv[1])); print(json.dumps({k: d[k] for k in ("cycles","hours","boot_seconds","cpu")}))' "$EVIDENCE/soak-summary.json")"
+}
+
 main() {
     [ $# -eq 0 ] || { sed -n '2,6p' "$0" >&2; exit 2; }
     mkdir -p "$EVIDENCE"
@@ -1201,8 +1527,13 @@ main() {
     build_service
     scenario_helper
     scenario_images
+    if [ -n "${SOAK_MINUTES:-}" ]; then
+        scenario_soak
+        return
+    fi
     scenario_legacy_and_detach
     scenario_uefi
+    scenario_boot_timing
     scenario_degraded
     scenario_disposable
     scenario_cache_attach
@@ -1212,6 +1543,9 @@ main() {
     scenario_storm
     scenario_admission
     scenario_faults
+    scenario_link_loss
+    scenario_client_power_loss
+    scenario_power_loss
     scenario_exhaustion
     scenario_backup_restore
     dsk audit --limit 200 > "$EVIDENCE/audit.txt" 2>&1 || true

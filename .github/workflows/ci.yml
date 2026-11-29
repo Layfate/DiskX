@@ -157,6 +157,7 @@ jobs:
       - run: python3 tests/iscsi/test_lab_tools.py -v
       - run: python3 tests/physical/test_artifacts_served.py -v
       - run: python3 benchmarks/test_summarize.py -v
+      - run: python3 tests/soak/test_summarize.py -v
       - name: Build payload twice and compare digests
         run: |
           echo fake-kernel > /tmp/vmlinuz
@@ -349,8 +350,9 @@ jobs:
           sudo apt-get install -y --no-install-recommends \
             lvm2 thin-provisioning-tools open-iscsi python3-rtslib-fb \
             qemu-system-x86 ovmf ipxe ipxe-qemu seabios dnsmasq-base \
-            grub-efi-amd64-bin grub-common mtools dosfstools
-          sudo modprobe iscsi_target_mod 2>/dev/null \
+            grub-efi-amd64-bin grub-common mtools dosfstools iptables
+          # LIO and dm-flakey ship in linux-modules-extra on some runner kernels.
+          { sudo modprobe iscsi_target_mod && sudo modprobe dm_flakey; } 2>/dev/null \
             || sudo apt-get install -y --no-install-recommends "linux-modules-extra-$(uname -r)"
       - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2
       - run: cargo build --release --locked

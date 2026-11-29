@@ -1,0 +1,62 @@
+name: soak
+
+# Manual only: boot cycles against real LVM thin and LIO in VMs for a set
+# time (tests/storage/rehearse.sh with SOAK_MINUTES). A GitHub-hosted job
+# stops at 6 hours, so the 168-hour soak of the v0.9.0 gate runs on lab
+# hardware with the same script (docs/qualification.md).
+
+on:
+  workflow_dispatch:
+    inputs:
+      minutes:
+        description: Soak duration in minutes (at most 300 on hosted runners)
+        required: true
+        default: "120"
+
+permissions:
+  contents: read
+
+jobs:
+  soak:
+    name: soak (${{ inputs.minutes }} minutes)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 360
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+      - name: Enable KVM
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' \
+            | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+      - name: Install lab packages
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends \
+            lvm2 thin-provisioning-tools open-iscsi python3-rtslib-fb \
+            qemu-system-x86 ovmf ipxe ipxe-qemu seabios dnsmasq-base \
+            grub-efi-amd64-bin grub-common mtools dosfstools iptables
+          { sudo modprobe iscsi_target_mod && sudo modprobe dm_flakey; } 2>/dev/null \
+            || sudo apt-get install -y --no-install-recommends "linux-modules-extra-$(uname -r)"
+      - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2
+      - run: cargo build --release --locked
+      - name: Soak
+        env:
+          MINUTES: ${{ inputs.minutes }}
+        run: |
+          case "$MINUTES" in ''|*[!0-9]*) echo "minutes must be a number" >&2; exit 2 ;; esac
+          [ "$MINUTES" -le 300 ] || { echo "at most 300 minutes on a hosted runner" >&2; exit 2; }
+          sudo env EVIDENCE_DIR="$PWD/evidence/soak" DISKORA_BIN_DIR="$PWD/target/release" \
+            SOAK_MINUTES="$MINUTES" tests/storage/rehearse.sh
+      - name: Show results
+        if: always()
+        run: |
+          sudo chown -R "$(id -u)" evidence || true
+          cat evidence/soak/soak-summary.json 2>/dev/null || true
+          tail -n 40 evidence/soak/harness.log 2>/dev/null || true
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        if: always()
+        with:
+          name: soak-evidence
+          path: evidence/
+          retention-days: 30

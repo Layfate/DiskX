@@ -99,91 +99,100 @@ pub fn actor() -> String {
         .unwrap_or_else(|_| "unattributed".to_owned())
 }
 
+/// Every admin API route under `/api/v1`, with the role it needs. This is
+/// the stable API surface: `docs/api/v1.md` lists the same table, and
+/// `tests/api_surface.rs` keeps the two, and the router, in step. `GET`
+/// also allows `HEAD`.
+pub const POLICY: &[(&str, &str, Role)] = &[
+    // Service and identity.
+    ("GET", "/health", Role::Viewer),
+    ("GET", "/whoami", Role::Viewer),
+    ("GET", "/events", Role::Viewer),
+    ("GET", "/doctor", Role::Viewer),
+    ("GET", "/doctor/bundle", Role::Operator),
+    ("GET", "/operators", Role::Admin),
+    ("POST", "/operators", Role::Admin),
+    ("POST", "/operators/{id}/revoke", Role::Admin),
+    ("POST", "/operators/{id}/rotate", Role::Admin),
+    // Clients.
+    ("GET", "/clients", Role::Viewer),
+    ("GET", "/clients/{id}/session", Role::Viewer),
+    ("GET", "/clients/{id}/snapshots", Role::Viewer),
+    ("GET", "/clients/{id}/games", Role::Viewer),
+    ("GET", "/clients/{id}/actions", Role::Viewer),
+    ("POST", "/clients/{id}/enroll", Role::Operator),
+    ("POST", "/clients/{id}/reset", Role::Operator),
+    ("POST", "/clients/{id}/snapshots", Role::Operator),
+    ("POST", "/clients/{id}/restore", Role::Operator),
+    ("POST", "/clients/{id}/promote", Role::Operator),
+    ("POST", "/clients/{id}/games/{game}/reset", Role::Operator),
+    ("POST", "/clients/{id}/games/{game}/promote", Role::Operator),
+    ("POST", "/clients/{id}/actions", Role::Operator),
+    ("POST", "/actions/{id}/cancel", Role::Operator),
+    ("PUT", "/clients/{id}/assignment", Role::Operator),
+    ("PUT", "/clients/{id}/games/{game}", Role::Operator),
+    ("DELETE", "/clients/{id}/games/{game}", Role::Operator),
+    (
+        "DELETE",
+        "/clients/{id}/snapshots/{snapshot}",
+        Role::Operator,
+    ),
+    ("POST", "/clients/{id}/agent-credential", Role::Admin),
+    ("DELETE", "/clients/{id}/agent-credential", Role::Admin),
+    ("GET", "/fleet", Role::Viewer),
+    ("GET", "/alerts", Role::Viewer),
+    ("POST", "/alerts/{id}/ack", Role::Operator),
+    ("GET", "/backups", Role::Viewer),
+    ("POST", "/backups", Role::Admin),
+    // Images.
+    ("GET", "/images", Role::Viewer),
+    ("GET", "/images/{image}", Role::Viewer),
+    ("POST", "/images", Role::Operator),
+    ("POST", "/images/import", Role::Operator),
+    ("POST", "/images/{image}/publish", Role::Operator),
+    ("POST", "/images/{image}/rollback", Role::Operator),
+    ("POST", "/images/{image}/update", Role::Operator),
+    (
+        "POST",
+        "/images/{image}/versions/{number}/retire",
+        Role::Operator,
+    ),
+    (
+        "POST",
+        "/images/{image}/versions/{number}/export",
+        Role::Operator,
+    ),
+    // Storage.
+    ("GET", "/storage", Role::Viewer),
+    ("GET", "/storage/orphans", Role::Viewer),
+    ("GET", "/storage/metrics", Role::Viewer),
+    ("GET", "/storage/cache", Role::Viewer),
+    ("GET", "/sessions", Role::Viewer),
+    ("POST", "/storage/reconcile", Role::Admin),
+    ("POST", "/storage/cache/attach", Role::Admin),
+    ("POST", "/storage/cache/detach", Role::Admin),
+    ("POST", "/sessions/{id}/recover", Role::Admin),
+    ("POST", "/game-disks/{id}/recover", Role::Admin),
+    // Jobs and audit.
+    ("GET", "/jobs", Role::Viewer),
+    ("GET", "/jobs/{id}", Role::Viewer),
+    ("GET", "/audit", Role::Viewer),
+    ("POST", "/jobs/{id}/cancel", Role::Operator),
+];
+
 /// The role a route needs. `route` is the matched path pattern under
 /// `/api/v1`, for example `/clients/{id}/reset`. `None`: the route has no
 /// policy and is refused.
 pub fn required_role(method: &Method, route: &str) -> Option<Role> {
-    use Role::{Admin, Operator, Viewer};
-    let get = method == Method::GET || method == Method::HEAD;
-    let post = method == Method::POST;
-    let put = method == Method::PUT;
-    let delete = method == Method::DELETE;
-    let role = match route {
-        // Service and identity.
-        "/health" | "/whoami" | "/events" | "/doctor" if get => Viewer,
-        "/doctor/bundle" if get => Operator,
-        "/operators" if get || post => Admin,
-        "/operators/{id}/revoke" | "/operators/{id}/rotate" if post => Admin,
-
-        // Clients.
-        "/clients"
-        | "/clients/{id}/session"
-        | "/clients/{id}/snapshots"
-        | "/clients/{id}/games"
-        | "/clients/{id}/actions"
-            if get =>
-        {
-            Viewer
-        }
-        "/clients/{id}/enroll"
-        | "/clients/{id}/reset"
-        | "/clients/{id}/snapshots"
-        | "/clients/{id}/restore"
-        | "/clients/{id}/promote"
-        | "/clients/{id}/games/{game}/reset"
-        | "/clients/{id}/games/{game}/promote"
-        | "/clients/{id}/actions"
-        | "/actions/{id}/cancel"
-            if post =>
-        {
-            Operator
-        }
-        "/clients/{id}/assignment" if put => Operator,
-        "/clients/{id}/games/{game}" if put || delete => Operator,
-        "/clients/{id}/snapshots/{snapshot}" if delete => Operator,
-        "/clients/{id}/agent-credential" if post || delete => Admin,
-        "/fleet" if get => Viewer,
-        "/alerts" | "/backups" if get => Viewer,
-        "/alerts/{id}/ack" if post => Operator,
-        "/backups" if post => Admin,
-
-        // Images.
-        "/images" | "/images/{image}" if get => Viewer,
-        "/images"
-        | "/images/import"
-        | "/images/{image}/publish"
-        | "/images/{image}/rollback"
-        | "/images/{image}/update"
-        | "/images/{image}/versions/{number}/retire"
-        | "/images/{image}/versions/{number}/export"
-            if post =>
-        {
-            Operator
-        }
-
-        // Storage.
-        "/storage" | "/storage/orphans" | "/storage/metrics" | "/storage/cache" | "/sessions"
-            if get =>
-        {
-            Viewer
-        }
-        "/storage/reconcile"
-        | "/storage/cache/attach"
-        | "/storage/cache/detach"
-        | "/sessions/{id}/recover"
-        | "/game-disks/{id}/recover"
-            if post =>
-        {
-            Admin
-        }
-
-        // Jobs and audit.
-        "/jobs" | "/jobs/{id}" | "/audit" if get => Viewer,
-        "/jobs/{id}/cancel" if post => Operator,
-
-        _ => return None,
+    let method = if method == Method::HEAD {
+        "GET"
+    } else {
+        method.as_str()
     };
-    Some(role)
+    POLICY
+        .iter()
+        .find(|(m, r, _)| *m == method && *r == route)
+        .map(|(_, _, role)| *role)
 }
 
 /// Lowercase hex SHA-256 of a presented token.
