@@ -236,6 +236,90 @@ Each release records the evidence behind its gate. Untested paths are not claime
     build, Playwright with axe-core), a Tauri Linux bundle, and a Windows
     `cargo check` of the agent.
 
+- **Toward 0.7.0: security hardening.** See [docs/security.md](docs/security.md)
+  and [docs/support-matrix.md](docs/support-matrix.md).
+  - HTTPS for the admin and agent listeners (rustls, `ring`), with
+    certificates re-read when they change. The admin API listens beyond
+    loopback only with TLS. `diskora tls self-signed` makes a certificate.
+  - Credential rotation: the bootstrap token is re-read, and `diskora
+    token rotate-bootstrap` replaces it. Operator and agent tokens rotate
+    and expire.
+  - Request limits: a failed-authentication lockout per address, rate
+    limits on the boot and agent listeners, and a cap on clients waiting in
+    `discovered`.
+  - Secure Boot: GRUB scripts (`/boot/v1/clients/{mac}.grub`) for clients
+    that boot the signed shim and GRUB, and `diskora boot grub-config`.
+  - Boot connections get aggressive TCP keepalive and `TCP_USER_TIMEOUT`.
+    GRUB reuses one 4-tuple and leaves data unacknowledged, and stale
+    connections blocked the next boot. The boot listener sends title-case
+    headers, because GRUB matches `Content-Length` case-sensitively.
+  - Unit sandboxing for the server, helper, dnsmasq and agent, held to
+    `systemd-analyze security` exposure ceilings in CI. The storage
+    rehearsal runs the helper under its unit's own directives.
+  - Supply chain: `cargo deny` (licences, advisories, bans, sources), `pnpm
+    audit`, CycloneDX SBOMs, Actions pinned to commit SHAs, Dependabot, and
+    `SECURITY.md`. sqlx 0.9 with SQLite 3.54 (RUSTSEC-2026-0459).
+- **Toward 0.8.0: operations.** See [docs/operations.md](docs/operations.md).
+  - `[[boot.segments]]`: further boot segments on other NICs or VLAN
+    interfaces. Each is validated like the primary and against the others,
+    and has its own boot listener. dnsmasq renders every segment with its
+    own tag.
+  - Health alerts: the periodic Doctor run opens, updates and resolves
+    alerts (one open per check), with events, acknowledgement (`diskora
+    alerts ack`) and an optional webhook (`migrations/0005_alerts_backups.sql`).
+  - Backup sets: a job writes a consistent catalog copy, every bootable
+    image version (digest-checked) and a manifest. `diskora-server restore
+    --from` verifies the set, installs the catalog on an empty server, and
+    queues a job that re-imports the bases. Doctor checks the backup's age.
+  - Dashboard pages for alerts and backups.
+  - QoS: per-client limits are not implemented. Boots over degraded links
+    are measured in VMs.
+- **Toward 0.9.0: upgrades, packaging, faults, soak.** See
+  [docs/upgrade.md](docs/upgrade.md), [docs/qualification.md](docs/qualification.md)
+  and [docs/pilot.md](docs/pilot.md).
+  - The server copies the catalog to `catalog.db.pre-migration-<schema>`
+    before it migrates it. When the catalog changed since an earlier copy
+    of the same schema, it keeps that earlier copy too, up to two. It
+    refuses a catalog from a newer Diskora.
+  - `diskora-server catalog status|rollback` reports the schema, or puts a
+    copy back and moves the current catalog aside. `migrations/CHECKSUMS`
+    locks released migrations.
+  - Debian packages (`packaging/deb/build.sh`): `diskora` and
+    `diskora-agent`, reproducible.
+    - The packages create a `sysusers` account, a loopback-only
+      configuration with boot disabled, a `helper.toml` with the account's
+      real UID/GID, and a bootstrap token.
+    - Only the server is enabled. An upgrade never touches `/etc/diskora`.
+      Purge keeps `/var/lib/diskora`.
+  - The server unit is `Type=notify`: `READY=1` once every listener is
+    bound, so a server that exits at startup fails the start.
+  - Every catalog transaction starts with `BEGIN IMMEDIATE`. A read-first
+    transaction could fail with `SQLITE_BUSY` at once when another writer
+    committed, and the BootStorm test hit this as `catalog_unavailable`.
+  - Storage rehearsal scenarios:
+    - power loss: dm-flakey drops every write after a flush point,
+    - link loss, and client power loss, and
+    - five cold and five warm boots, timed.
+  - Soak harness: `SOAK_MINUTES` runs boot cycles only.
+    `tests/soak/summarize.py` judges memory, descriptors, pool, volumes and
+    exports, and a manual workflow runs it in CI.
+  - Pilot guide and report template.
+- **Toward 1.0.0: stable interfaces and signed releases.**
+  - The admin API's route policy is one table, and
+    [docs/api/v1.md](docs/api/v1.md) documents it. `tests/api_surface.rs`
+    keeps the doc, the table and the router in step.
+    [docs/compatibility.md](docs/compatibility.md) is the API,
+    configuration and catalog migration policy.
+  - `packaging/release.sh` assembles a release: packages, a binary tarball,
+    the source archive, third-party notices (`packaging/notices.py`, failing
+    on any component without a licence or licence text), SBOMs, and
+    `SHA256SUMS`. CI runs it on every change.
+  - `.github/workflows/release.yml`:
+    - It needs a signed annotated tag that matches the workspace version.
+    - It signs `SHA256SUMS` with Sigstore (keyless), attests SLSA
+      provenance, and opens a draft release ([docs/release.md](docs/release.md)).
+    - It refuses to sign from a private repository.
+
 ### Evidence
 
 - **System-disk rehearsal on real LVM and LIO, all passing, VMs only**
@@ -401,6 +485,66 @@ Each release records the evidence behind its gate. Untested paths are not claime
   - The Tauri desktop app builds on Windows (release, 4.4 MB), but has not
     been driven against a server.
 
+### 1.0.0 beta, RC and stable gates: not passed
+
+The software side of the release path is in place:
+
+- the API reference and its freeze test,
+- the compatibility policy,
+- reproducible packages,
+- the release assembly with notices, SBOMs and checksums,
+- Sigstore signing and provenance in the release workflow, and
+- the administrator, upgrade, recovery and pilot guides.
+
+Outstanding:
+
+- **Beta entry:**
+  - documented reference hardware and game support (needs physical runs),
+  - a physical restore, and
+  - pilot sites.
+- **RC entry:**
+  - representative pilot workloads,
+  - the 168-hour soak on lab hardware, and
+  - a review of fault artifacts from physical runs.
+- **Stable:**
+  - a support matrix with **supported** lines (all are VM-tested or
+    experimental today),
+  - a review of the project name's availability and the distribution
+    permissions,
+  - a public repository, so that releases can be signed (see
+    docs/release.md), and
+  - the first signed tag.
+- Everything that keeps v0.1.0 to v0.9.0 open.
+
+### v0.9.0 gate: not passed
+
+Outstanding:
+
+- The 168-hour soak, on lab hardware (CI runs are capped at 6 hours).
+- Cold and warm boot results on physical reference hardware with a real
+  OS image. The VM timings are scratch images.
+- Power loss of a physical server during client writes.
+- Install, upgrade, rollback and uninstall on a physical server (the VM
+  runs pass).
+- Release-blocking defects: none open that are known, but the physical
+  gates above have not run.
+
+### v0.8.0 gate: not passed
+
+Outstanding:
+
+- Restore onto separate physical hardware, and boot a restored client
+  there.
+- Capacity results beyond three simultaneous VM clients, and degraded-link
+  results on real links.
+
+### v0.7.0 gate: not passed
+
+Outstanding:
+
+- Real firmware trust: Secure Boot with the vendor's own keys, TPM state,
+  and a published hardware matrix with **supported** lines.
+
 ### v0.6.0 gate: not passed
 
 Outstanding:
@@ -409,8 +553,8 @@ Outstanding:
   updated, diagnosed and reset through the dashboard, with an agent on its
   real OS.
 - Wake-on-LAN on real NICs.
-- The desktop app against a remote server. That needs the TLS admin
-  listener (v0.7.0).
+- The desktop app against a remote server, now possible with the TLS
+  admin listener.
 - Everything that keeps v0.1.0 to v0.5.0 open.
 
 ### v0.5.0 gate: not passed

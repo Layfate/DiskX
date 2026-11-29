@@ -1202,6 +1202,11 @@ scenario_power_loss() {
     # Power comes back.
     dm_switch "0 $PV_SECTORS linear $LOOP 2048"
     echo 3 > /proc/sys/vm/drop_caches
+    # The table reload is a udev change event, and LVM autoactivates the VG
+    # on it. Undo that, so the metadata can be checked offline first.
+    udevadm settle
+    lvm vgchange -an "$VG" >> "$EVIDENCE/powerloss-deactivate.txt" 2>&1 || true
+    udevadm settle
     if lvm lvchange -ay -y "$VG/pool_tmeta" > "$EVIDENCE/powerloss-tmeta.txt" 2>&1; then
         thin_check "/dev/$VG/pool_tmeta" > "$EVIDENCE/powerloss-thin-check.txt" 2>&1 \
             || die "thin_check found damage after the power loss: $(tail -n 5 "$EVIDENCE/powerloss-thin-check.txt")"
@@ -1359,8 +1364,12 @@ scenario_backup_restore() {
     cp "$manifest" "$EVIDENCE/backup-manifest.json"
     versions=$(jget "len(d['versions'])" < "$manifest")
     [ "$versions" -ge 2 ] || die "the backup holds only $versions versions"
-    ls -l "$W/backup" > "$EVIDENCE/backup-files.txt"
-    result backup create passed "{\"versions\":$versions}"
+    ls -ls "$W/backup" > "$EVIDENCE/backup-files.txt"
+    # Exports are sparse: zero chunks are holes.
+    local apparent allocated
+    apparent=$(du -sb --apparent-size "$W/backup" | cut -f1)
+    allocated=$(du -sB1 "$W/backup" | cut -f1)
+    result backup create passed "{\"versions\":$versions,\"apparent_bytes\":$apparent,\"allocated_bytes\":$allocated}"
 
     # The replacement server: services stopped, every Diskora volume and
     # export gone, and no catalog.
@@ -1377,9 +1386,13 @@ scenario_backup_restore() {
 
     # A tampered copy of the set is refused, and writes no catalog.
     install -d -m 0750 -o "$SVC" -g "$SVC" "$W/tampered"
-    cp -p "$W/backup"/* "$W/tampered/"
+    # Hard links, so the set is not stored twice; only the file that is
+    # altered is a real copy (the smallest version, to save space).
+    cp -pl "$W/backup"/* "$W/tampered/"
     local first
-    first=$(jget "d['versions'][0]['file']" < "$manifest")
+    first=$(jget "min(d['versions'], key=lambda v: v['size'])['file']" < "$manifest")
+    rm "$W/tampered/$first"
+    cp -p "$W/backup/$first" "$W/tampered/$first"
     printf 'X' | dd of="$W/tampered/$first" bs=1 seek=4096 conv=notrunc status=none
     if setpriv --reuid "$SVC_UID" --regid "$SVC_GID" --clear-groups "$BIN/diskora-server" \
         --config "$W/diskora.toml" restore --from "$W/tampered/$(basename "$manifest")" \

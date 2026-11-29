@@ -21,6 +21,19 @@ dependency, or client cap.
 > - management: a web dashboard and Tauri desktop app, scoped operator
 >   roles, optional Windows/Linux agents with authorized reboot, shutdown and
 >   Wake-on-LAN, and Diskora Doctor ([docs/management.md](docs/management.md))
+> - hardening: TLS listeners, credential rotation, request limits, a
+>   Secure Boot path, unit sandboxing and supply-chain checks
+>   ([docs/security.md](docs/security.md))
+> - operations: several boot segments and VLANs, health alerts, and backup
+>   sets with offline restore ([docs/operations.md](docs/operations.md))
+> - Debian packages with install, upgrade-safe catalog migration, rollback
+>   and uninstall ([docs/upgrade.md](docs/upgrade.md)). Fault, timing and
+>   soak harnesses ([docs/qualification.md](docs/qualification.md)), and a
+>   pilot guide ([docs/pilot.md](docs/pilot.md))
+> - the release path: a frozen admin API ([docs/api/v1.md](docs/api/v1.md)),
+>   a compatibility policy ([docs/compatibility.md](docs/compatibility.md)),
+>   and signed, checksummed releases with SBOMs and third-party notices
+>   ([docs/release.md](docs/release.md))
 >
 > They are tested against an in-memory backend, and in CI against a real LVM
 > thin pool and LIO with QEMU clients (`tests/storage/rehearse.sh`). No
@@ -72,6 +85,20 @@ cargo fmt --all -- --check
 cargo clippy --workspace --all-targets --all-features -- -D warnings
 cargo test --workspace --locked
 ```
+
+## Install
+
+On Ubuntu 24.04 LTS, install the package built by `packaging/deb/build.sh`
+(or from a release):
+
+```sh
+sudo apt install ./diskora_<version>_amd64.deb
+diskora status
+```
+
+It starts only the server, on loopback, with boot disabled. Upgrades copy
+the catalog before migrating it. [docs/upgrade.md](docs/upgrade.md) covers
+install, upgrade, rollback and uninstall.
 
 ## Try it locally
 
@@ -143,6 +170,9 @@ diskora doctor --bundle support.json
 ```
 
 ## Admin API (v0.1.0)
+
+The complete reference, with every route and its role, is
+[docs/api/v1.md](docs/api/v1.md). The tables below show how the API grew.
 
 | Method and path | Auth | Result |
 | --- | --- | --- |
@@ -227,14 +257,18 @@ peer address, path, status, and bytes sent.
 | `web/` | The React/TypeScript dashboard, its unit tests and Playwright end-to-end tests |
 | `desktop/` | The Tauri desktop app around the dashboard |
 | `crates/storage` | Helper protocol, validated names, socket client, and the in-memory test backend |
-| `migrations/` | SQLite schema |
+| `migrations/` | SQLite schema; `CHECKSUMS` locks released migrations |
 | `boot/diagnostic/` | Diagnostic initramfs `/init` and reproducible build script |
 | `boot/systemd/` | `diskora-server`, `diskora-helper`, `diskora-dnsmasq` and `diskora-agent` units |
 | `tests/boot/` | Namespace/QEMU boot harness and packet-capture analyzer |
 | `tests/iscsi/` | Disposable LIO lab targets, scratch LUN builder, and the iSCSI sanboot rehearsal |
 | `tests/physical/` | Evidence recorder for physical boot runs |
-| `tests/storage/` | System-disk rehearsal: server and helper on a real LVM thin pool and LIO, with QEMU clients |
+| `tests/storage/` | System-disk rehearsal: server and helper on a real LVM thin pool and LIO, with QEMU clients; fault scenarios and soak mode |
+| `tests/package/` | Package lifecycle test: install, upgrade, rollback, uninstall under systemd |
+| `tests/soak/` | Soak summarizer and its tests |
+| `packaging/` | Debian package build, release assembly, third-party notices |
 | `benchmarks/` | fio workload, run driver and summarizer; method and results in `BENCHMARKS.md` |
+| `docs/` | Management, security, operations, upgrade, qualification, pilot, release and compatibility guides; the API reference (`docs/api/`) |
 | `docs/lab/` | Network-boot, storage, GameDisk and physical-boot lab guides, record templates, and archived evidence |
 | `config/` | Example server and helper configuration |
 

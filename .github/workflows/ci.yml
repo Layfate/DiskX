@@ -137,7 +137,7 @@ jobs:
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
       - run: sudo apt-get update && sudo apt-get install -y busybox-static shellcheck
-      - run: shellcheck boot/diagnostic/build.sh tests/boot/run.sh tests/iscsi/rehearse.sh tests/physical/record.sh tests/storage/rehearse.sh benchmarks/run-fio.sh packaging/deb/build.sh tests/package/lifecycle.sh
+      - run: shellcheck boot/diagnostic/build.sh tests/boot/run.sh tests/iscsi/rehearse.sh tests/physical/record.sh tests/storage/rehearse.sh benchmarks/run-fio.sh packaging/deb/build.sh packaging/release.sh tests/package/lifecycle.sh
       - run: shellcheck --shell=sh boot/diagnostic/init packaging/deb/diskora.postinst packaging/deb/diskora.prerm packaging/deb/diskora.postrm packaging/deb/diskora-agent.postinst packaging/deb/diskora-agent.prerm packaging/deb/diskora-agent.postrm
       - name: systemd unit hardening (exposure ceilings)
         run: |
@@ -206,6 +206,14 @@ jobs:
           (cd dist/again && sha256sum ./*.deb) | diff dist/new.sha256 -
           dpkg-deb -I dist/new/diskora_*.deb
           dpkg-deb -c dist/new/diskora_*.deb
+      - name: Release assembly (dry run, unsigned)
+        run: |
+          packaging/release.sh --version "0.1.0-ci.$(git rev-parse --short HEAD)" --out dist/release
+          (cd dist/release && sha256sum -c SHA256SUMS)
+          tar -tzf dist/release/diskora-*-x86_64-linux.tar.gz | head -n 40
+          # Assembling a release leaves the tree clean.
+          git status --porcelain
+          test -z "$(git status --porcelain)"
       - name: Package lint
         run: |
           sudo apt-get update && sudo apt-get install -y --no-install-recommends lintian

@@ -1,0 +1,138 @@
+name: release
+
+# A signed tag vX.Y.Z (or vX.Y.Z-beta.N / -rc.N) builds the release:
+# Debian packages, a binary tarball, the source archive, third-party
+# notices, SBOMs and SHA256SUMS, signed with Sigstore (keyless, this
+# workflow's identity) and attested with SLSA build provenance, then opens
+# a draft GitHub release. docs/release.md has the procedure and how to
+# verify. A manual run is a dry run: everything but signing and the release.
+
+on:
+  push:
+    tags: ["v*"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  release:
+    name: build, sign, draft release
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    permissions:
+      contents: write # the draft release
+      id-token: write # Sigstore and attestation identity
+      attestations: write
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          fetch-depth: 0
+      - name: Version
+        id: version
+        env:
+          EVENT: ${{ github.event_name }}
+          REF_NAME: ${{ github.ref_name }}
+        run: |
+          workspace=$(sed -n 's/^version = "\(.*\)"$/\1/p' Cargo.toml | head -n 1)
+          if [ "$EVENT" = push ]; then
+            tag=$REF_NAME
+            [ "$tag" = "v$workspace" ] || { echo "tag $tag does not match the workspace version $workspace" >&2; exit 1; }
+            version=$workspace
+          else
+            tag=""
+            version="$workspace-dryrun.$(git rev-parse --short HEAD)"
+          fi
+          case "$version" in *-*) prerelease=true ;; *) prerelease=false ;; esac
+          {
+            echo "tag=$tag"
+            echo "version=$version"
+            echo "prerelease=$prerelease"
+          } >> "$GITHUB_OUTPUT"
+          echo "SOURCE_DATE_EPOCH=$(git log -1 --format=%ct)" >> "$GITHUB_ENV"
+      - name: The tag is signed
+        if: github.event_name == 'push'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ steps.version.outputs.tag }}
+        run: |
+          ref=$(gh api "repos/$GITHUB_REPOSITORY/git/ref/tags/$TAG")
+          type=$(jq -r .object.type <<< "$ref")
+          [ "$type" = tag ] || { echo "$TAG is a lightweight tag; releases need a signed annotated tag" >&2; exit 1; }
+          verified=$(gh api "repos/$GITHUB_REPOSITORY/git/tags/$(jq -r .object.sha <<< "$ref")" -q .verification.verified)
+          [ "$verified" = true ] || { echo "GitHub does not verify the signature on $TAG" >&2; exit 1; }
+      - uses: pnpm/action-setup@b906affcce14559ad1aafd4ab0e942779e9f58b1 # v4
+        with:
+          package_json_file: web/package.json
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
+        with:
+          node-version: 24
+          cache: pnpm
+          cache-dependency-path: web/pnpm-lock.yaml
+      - uses: taiki-e/install-action@073e1fd0bc889c9aee68dbaaa927cde1b5653a83 # v2
+        with:
+          tool: cargo-cyclonedx
+      - name: Gates
+        run: |
+          cargo fmt --all -- --check
+          cargo clippy --workspace --all-targets --all-features --locked -- -D warnings
+          cargo test --workspace --locked
+          pnpm --dir web install --frozen-lockfile
+          pnpm --dir web lint
+          pnpm --dir web typecheck
+          pnpm --dir web test
+      - name: Build and assemble
+        env:
+          VERSION: ${{ steps.version.outputs.version }}
+        run: |
+          pnpm --dir web build
+          cargo build --release --locked
+          packaging/release.sh --version "$VERSION" --out dist --sbom
+      - name: Signing is possible
+        id: signing
+        if: github.event_name == 'push'
+        env:
+          PRIVATE: ${{ github.event.repository.private }}
+        run: |
+          # Keyless signatures record this repository's identity in the
+          # public Sigstore transparency log; attestations need a public
+          # repository on this plan. A release is never published unsigned.
+          if [ "$PRIVATE" = true ]; then
+            echo "the repository is private: make it public before tagging a release (docs/release.md)" >&2
+            exit 1
+          fi
+      - uses: sigstore/cosign-installer@881c63bd87e38389154debd8331404ce7ca8a3ab # v4.1.4
+        if: github.event_name == 'push'
+      - name: Sign
+        if: github.event_name == 'push'
+        run: |
+          cd dist
+          cosign sign-blob --yes --bundle SHA256SUMS.sigstore.json SHA256SUMS
+          cosign verify-blob --bundle SHA256SUMS.sigstore.json \
+            --certificate-identity "https://github.com/$GITHUB_REPOSITORY/.github/workflows/release.yml@$GITHUB_REF" \
+            --certificate-oidc-issuer https://token.actions.githubusercontent.com SHA256SUMS
+      - uses: actions/attest-build-provenance@4d101475d8b20a2381f78447822ac1eab6504dd8 # v4.2.2
+        if: github.event_name == 'push'
+        with:
+          subject-path: dist/*
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: release-${{ steps.version.outputs.version }}
+          path: dist/
+      - name: Draft release
+        if: github.event_name == 'push'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ steps.version.outputs.tag }}
+          VERSION: ${{ steps.version.outputs.version }}
+          PRERELEASE: ${{ steps.version.outputs.prerelease }}
+        run: |
+          # The CHANGELOG section for this version is the release text.
+          awk -v v="$VERSION" '
+            /^## \[/ { if (found) exit; if (index($0, "[" v "]")) { found = 1; next } }
+            found { print }
+          ' CHANGELOG.md > notes.md
+          [ -s notes.md ] || { echo "CHANGELOG.md has no section for [$VERSION]" >&2; exit 1; }
+          flags=(--draft --verify-tag --title "Diskora $VERSION" --notes-file notes.md)
+          [ "$PRERELEASE" = false ] || flags+=(--prerelease)
+          gh release create "$TAG" "${flags[@]}" dist/*

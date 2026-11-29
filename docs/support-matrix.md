@@ -70,6 +70,15 @@ been recorded. That is the open v0.1.0 gate.
 | Agent on Windows 10/11 (Task Scheduler as SYSTEM) | experimental | Compiles; not run on a client |
 | TLS admin and agent listeners | VM-tested equivalent | Integration tests with self-signed certificates; CLI over HTTPS |
 
+## Packaging and lifecycle
+
+| Configuration | Status | Evidence |
+| --- | --- | --- |
+| `.deb` packages on Ubuntu 24.04 LTS x86-64: install, upgrade, rollback, remove, reinstall, purge | VM-tested | CI `package` job, `tests/package/lifecycle.sh` under the runner's systemd ([upgrade.md](upgrade.md#evidence)) |
+| Upgrade from the last v0.7.0 commit (catalog schema 4) to the current tree | VM-tested | Same job |
+| Binary tarball on other systemd distributions | experimental | Assembled by `packaging/release.sh`; not installed anywhere |
+| Downgrade without rolling the catalog back | unsupported | Refused by design: the older server does not start, and the catalog is unchanged |
+
 ## Security features on real hardware
 
 TPM measurements, DMA protection, IOMMU state, and the firmware's own

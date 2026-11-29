@@ -106,9 +106,16 @@ sudo apt install --allow-downgrades ./diskora_<older>_amd64.deb
 
 What a rollback loses: every catalog change made since the upgrade, such
 as enrollments, assignments, operators, image versions, jobs and audit
-entries. Image volumes created since then stay in the pool. Reconciliation
-shows them as `unknown`, for you to `adopt` or `forget`. If you need those
-changes, restore a backup set instead.
+entries. Volumes created since then stay in the pool:
+
+- `diskora storage orphans` lists those the catalog no longer knows.
+  Diskora never removes them, so check each one and `lvremove` it by hand.
+- A session that the older catalog records, but whose volume changed,
+  becomes `unknown`. Settle it with `diskora storage recover`
+  ([storage.md](lab/storage.md)).
+
+If you need the changes made since the upgrade, restore a backup set
+instead.
 
 If you already installed the older package, reinstall the newer one, then
 follow the steps above. Nothing was lost in between.
@@ -116,7 +123,7 @@ follow the steps above. Nothing was lost in between.
 ## Uninstall
 
 1. Detach clients first. Boot every client off Diskora, or wait until
-   `diskora storage status` shows no live sessions. Removing the package
+   `diskora storage sessions` shows none logged in. Removing the package
    stops the helper and the boot listener, but leaves LIO exports in the
    kernel.
 2. Remove the package:

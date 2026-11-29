@@ -340,10 +340,15 @@ pub fn export(
             "length {length} exceeds the volume ({size})"
         )));
     }
+    // Zero chunks become holes, so a mostly empty thin volume exports to a
+    // mostly sparse file. The digest is of the source; the re-read below
+    // checks the file, holes included.
     let result = hash_stream(&mut src, dev, length, progress, |chunk| {
-        dest.write_all(chunk).map_err(|e| io(dest_path, &e))
+        write_sparse(&mut dest, chunk).map_err(|e| io(dest_path, &e))
     })
     .and_then(|digest| {
+        // A trailing hole needs the length set explicitly.
+        dest.set_len(length).map_err(|e| io(dest_path, &e))?;
         dest.sync_all().map_err(|e| io(dest_path, &e))?;
         let mut check = File::open(dest_path).map_err(|e| io(dest_path, &e))?;
         let reread = hash_stream(&mut check, dest_path, length, &|_, _| true, |_| Ok(()))?;
@@ -359,6 +364,17 @@ pub fn export(
         let _ = std::fs::remove_file(dest_path);
     }
     result
+}
+
+/// Writes `chunk` at the current position, or skips over it (leaving a
+/// hole) when it is all zeros. The caller sets the final length.
+fn write_sparse(dest: &mut File, chunk: &[u8]) -> std::io::Result<()> {
+    if chunk.iter().all(|&b| b == 0) {
+        let len = i64::try_from(chunk.len()).map_err(std::io::Error::other)?;
+        dest.seek(SeekFrom::Current(len)).map(|_| ())
+    } else {
+        dest.write_all(chunk)
+    }
 }
 
 /// GPT for a UEFI Windows system disk: ESP, MSR, then the Windows partition.
@@ -513,6 +529,24 @@ mod tests {
     use std::io::Cursor;
 
     use super::*;
+
+    #[test]
+    fn sparse_export_reads_back_identical() {
+        let dir = tempfile::tempdir().unwrap();
+        let path = dir.path().join("export.raw");
+        let mut dest = File::create(&path).unwrap();
+        let data: Vec<u8> = (0..CHUNK).map(|i| (i % 251) as u8 | 1).collect();
+        let zeros = vec![0u8; CHUNK];
+        let mut expected = Vec::new();
+        // Data, a hole, data with a zero tail, then a trailing hole.
+        for chunk in [&data[..], &zeros[..], &data[..CHUNK / 2], &zeros[..]] {
+            write_sparse(&mut dest, chunk).unwrap();
+            expected.extend_from_slice(chunk);
+        }
+        dest.set_len(expected.len() as u64).unwrap();
+        drop(dest);
+        assert_eq!(std::fs::read(&path).unwrap(), expected);
+    }
 
     #[test]
     fn sync_writes_only_the_blocks_that_differ() {

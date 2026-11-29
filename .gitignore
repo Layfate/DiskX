@@ -6,3 +6,5 @@
 __pycache__/
 /tests/iscsi/evidence/
 /tests/storage/evidence/
+/dist/
+/THIRD-PARTY-NOTICES.md
