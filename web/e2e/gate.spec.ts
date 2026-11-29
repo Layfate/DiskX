@@ -249,4 +249,19 @@ test.describe("dashboard", () => {
     await dev.boot(MAC2);
     await expect(page.getByRole("link", { name: MAC2 })).toBeVisible();
   });
+
+  test("alerts and backups pages: an admin takes a backup", async ({ page }) => {
+    await signIn(page, dev, dev.info.token);
+    await nav(page, "Alerts").click();
+    await expect(page.getByRole("heading", { level: 1, name: "Alerts" })).toBeVisible();
+    await axe(page, "alerts");
+    await nav(page, "Backups").click();
+    await expect(page.getByText("No backups yet.")).toBeVisible();
+    await axe(page, "backups");
+    await page.getByRole("button", { name: "Create backup now" }).click();
+    await expect(page.getByRole("row", { name: /diskora-\d{8}T\d{6}Z/ })).toBeVisible();
+    // Doctor now sees a recent backup.
+    await nav(page, "Doctor").click();
+    await expect(page.getByRole("list", { name: "Checks" }).getByText(/newest backup is/)).toBeVisible();
+  });
 });

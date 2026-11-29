@@ -33,6 +33,46 @@ pub struct ServerConfig {
     pub storage: Option<StorageConfig>,
     /// Optional client agents. Absent: no agent listener.
     pub agents: Option<AgentsConfig>,
+    /// Backup sets (catalog and image versions). Needs `[storage]`.
+    pub backup: Option<BackupConfig>,
+    #[serde(default)]
+    pub alerts: AlertsConfig,
+}
+
+#[derive(Debug, Clone, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct BackupConfig {
+    /// Where backup sets are written. Must be in the helper's
+    /// `export_dirs` (and, on the server you restore to, `import_dirs`), and
+    /// writable by the server's user.
+    pub dir: PathBuf,
+    /// Doctor warns when the newest backup is older than this.
+    #[serde(default = "default_backup_max_age")]
+    pub max_age_hours: u32,
+}
+
+#[derive(Debug, Clone, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct AlertsConfig {
+    /// How often Doctor runs to open and resolve alerts.
+    #[serde(default = "default_alert_interval")]
+    pub interval_seconds: u32,
+    /// Notifications are POSTed here as JSON.
+    #[serde(default)]
+    pub webhook_url: Option<String>,
+    /// Trust only this certificate or CA for an https webhook.
+    #[serde(default)]
+    pub webhook_ca_file: Option<PathBuf>,
+}
+
+impl Default for AlertsConfig {
+    fn default() -> Self {
+        Self {
+            interval_seconds: default_alert_interval(),
+            webhook_url: None,
+            webhook_ca_file: None,
+        }
+    }
 }
 
 /// The listener client agents report to.
@@ -348,6 +388,16 @@ pub enum ConfigError {
     ZeroHttpPort,
     #[error("boot.max_discovered must be 1 to 1000000")]
     InvalidMaxDiscovered,
+    #[error("[backup] needs [storage]: image versions are exported through the helper")]
+    BackupWithoutStorage,
+    #[error("backup.dir must be an absolute path")]
+    RelativeBackupDir,
+    #[error("backup.max_age_hours must be 1 to 8760")]
+    InvalidBackupAge,
+    #[error("alerts.interval_seconds must be 10 to 3600")]
+    InvalidAlertInterval,
+    #[error("alerts.webhook_url must be an http:// or https:// URL")]
+    InvalidWebhook,
     #[error("[[boot.segments]] need the primary [boot] segment enabled")]
     SegmentsWithoutPrimary,
     #[error("boot segment name {0:?} must be 1-32 of a-z, 0-9, '-' and not \"primary\"")]
@@ -475,6 +525,25 @@ impl ServerConfig {
         }
         if let Some(agents) = &self.agents {
             self.validate_agents(agents)?;
+        }
+        if let Some(backup) = &self.backup {
+            if self.storage.is_none() {
+                return Err(ConfigError::BackupWithoutStorage);
+            }
+            if !is_absolute_unixlike(&backup.dir) {
+                return Err(ConfigError::RelativeBackupDir);
+            }
+            if !(1..=8760).contains(&backup.max_age_hours) {
+                return Err(ConfigError::InvalidBackupAge);
+            }
+        }
+        if !(10..=3600).contains(&self.alerts.interval_seconds) {
+            return Err(ConfigError::InvalidAlertInterval);
+        }
+        if let Some(url) = &self.alerts.webhook_url {
+            if !(url.starts_with("http://") || url.starts_with("https://")) || url.len() > 2048 {
+                return Err(ConfigError::InvalidWebhook);
+            }
         }
         Ok(())
     }
@@ -865,6 +934,14 @@ fn default_snapshot_retention() -> u32 {
 
 fn default_job_workers() -> usize {
     2
+}
+
+fn default_backup_max_age() -> u32 {
+    26
+}
+
+fn default_alert_interval() -> u32 {
+    60
 }
 
 fn default_max_discovered() -> u32 {

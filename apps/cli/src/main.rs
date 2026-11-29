@@ -7,7 +7,8 @@ use std::time::Duration;
 
 use clap::{Args, Parser, Subcommand, ValueEnum};
 use diskora_server::api::{
-    ActionList, AgentCredential, ClientList, FleetList, IssuedOperator, OperatorList, Readiness,
+    ActionList, AgentCredential, AlertList, BackupList, ClientList, FleetList, IssuedOperator,
+    OperatorList, Readiness,
 };
 use diskora_server::auth::AdminToken;
 use diskora_server::db::{Client, Profile, Writeback};
@@ -101,6 +102,16 @@ enum Command {
     },
     /// Agents and observed runtime of every client.
     Fleet,
+    /// Health alerts raised by the periodic Doctor run.
+    Alerts {
+        #[command(subcommand)]
+        command: AlertsCommand,
+    },
+    /// Backup sets of the catalog and image versions.
+    Backups {
+        #[command(subcommand)]
+        command: BackupsCommand,
+    },
     /// TLS certificates for the admin and agent listeners.
     Tls {
         #[command(subcommand)]
@@ -119,6 +130,27 @@ enum Command {
         #[arg(long, default_value_t = 50)]
         limit: u32,
     },
+}
+
+#[derive(Debug, Subcommand)]
+enum AlertsCommand {
+    /// Open alerts, or all with --all.
+    List {
+        #[arg(long)]
+        all: bool,
+    },
+    /// Record that you have seen an alert.
+    Ack { id: Uuid },
+}
+
+#[derive(Debug, Subcommand)]
+enum BackupsCommand {
+    /// Write a new backup set to backup.dir (admin).
+    Create {
+        #[command(flatten)]
+        options: JobOptions,
+    },
+    List,
 }
 
 #[derive(Debug, Subcommand)]
@@ -703,6 +735,78 @@ async fn run(cli: Cli) -> Result<ExitCode, String> {
         Command::Storage { command } => storage(&api, command, json).await,
         Command::Jobs { command } => jobs(&api, command, json).await,
         Command::Doctor { bundle } => doctor(&api, bundle, json).await,
+        Command::Alerts { command } => match command {
+            AlertsCommand::List { all } => {
+                let list: AlertList = api
+                    .get(if all {
+                        "/api/v1/alerts?all=true"
+                    } else {
+                        "/api/v1/alerts"
+                    })
+                    .await?;
+                if json {
+                    print_json(&list);
+                } else if list.alerts.is_empty() {
+                    println!("no alerts");
+                } else {
+                    for a in &list.alerts {
+                        println!(
+                            "{}  {:<4}  {:<22}  {:<10}  {}{}",
+                            a.id,
+                            a.severity,
+                            a.key,
+                            if a.resolved_at.is_some() {
+                                "resolved"
+                            } else if a.acknowledged_by.is_some() {
+                                "acked"
+                            } else {
+                                "open"
+                            },
+                            a.summary,
+                            a.remedy
+                                .as_deref()
+                                .map(|r| format!(" -> {r}"))
+                                .unwrap_or_default()
+                        );
+                    }
+                }
+                Ok(ExitCode::SUCCESS)
+            }
+            AlertsCommand::Ack { id } => {
+                let alert: diskora_server::alerts::Alert = api
+                    .send(api.http.post(api.url(&format!("/api/v1/alerts/{id}/ack"))))
+                    .await?;
+                if json {
+                    print_json(&alert);
+                } else {
+                    println!("alert {} acknowledged", alert.key);
+                }
+                Ok(ExitCode::SUCCESS)
+            }
+        },
+        Command::Backups { command } => match command {
+            BackupsCommand::Create { options } => {
+                api.job("/api/v1/backups", None, &options, json).await
+            }
+            BackupsCommand::List => {
+                let list: BackupList = api.get("/api/v1/backups").await?;
+                if json {
+                    print_json(&list);
+                } else {
+                    println!(
+                        "directory: {}",
+                        list.dir.as_deref().unwrap_or("(no [backup] configured)")
+                    );
+                    for b in &list.backups {
+                        println!(
+                            "{}  {}  {} versions  {} bytes  {}",
+                            b.created_at, b.prefix, b.versions, b.bytes, b.id
+                        );
+                    }
+                }
+                Ok(ExitCode::SUCCESS)
+            }
+        },
         Command::Operators { command } => operators(&api, command, json).await,
         Command::Fleet => {
             let list: FleetList = api.get("/api/v1/fleet").await?;

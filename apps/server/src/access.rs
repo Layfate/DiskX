@@ -143,6 +143,9 @@ pub fn required_role(method: &Method, route: &str) -> Option<Role> {
         "/clients/{id}/snapshots/{snapshot}" if delete => Operator,
         "/clients/{id}/agent-credential" if post || delete => Admin,
         "/fleet" if get => Viewer,
+        "/alerts" | "/backups" if get => Viewer,
+        "/alerts/{id}/ack" if post => Operator,
+        "/backups" if post => Admin,
 
         // Images.
         "/images" | "/images/{image}" if get => Viewer,

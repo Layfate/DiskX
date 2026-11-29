@@ -200,6 +200,30 @@ export interface Operator {
   revoked_at: string | null;
 }
 
+export interface AlertRecord {
+  id: string;
+  key: string;
+  severity: "warn" | "fail";
+  summary: string;
+  remedy: string | null;
+  opened_at: string;
+  last_seen_at: string;
+  resolved_at: string | null;
+  acknowledged_at: string | null;
+  acknowledged_by: string | null;
+}
+
+export interface BackupRecord {
+  id: string;
+  job_id: string | null;
+  dir: string;
+  prefix: string;
+  created_at: string;
+  catalog_sha256: string;
+  versions: number;
+  bytes: number;
+}
+
 export class ApiError extends Error {
   readonly status: number;
   readonly code: string;
@@ -319,6 +343,11 @@ export const api = {
   doctor: () => request<DoctorReport>("GET", "/api/v1/doctor"),
   bundle: () => request<unknown>("GET", "/api/v1/doctor/bundle"),
   audit: () => request<{ entries: AuditEntry[] }>("GET", "/api/v1/audit?limit=200"),
+  alerts: (all: boolean) => request<{ alerts: AlertRecord[] }>("GET", `/api/v1/alerts${all ? "?all=true" : ""}`),
+  ackAlert: (id: string) => request<AlertRecord>("POST", `/api/v1/alerts/${id}/ack`),
+  backups: () =>
+    request<{ dir: string | null; max_age_hours: number | null; backups: BackupRecord[] }>("GET", "/api/v1/backups"),
+  createBackup: () => request<Job>("POST", "/api/v1/backups"),
   operators: () => request<{ operators: Operator[] }>("GET", "/api/v1/operators"),
   createOperator: (name: string, role: Role, expires_at?: string) =>
     request<{ operator: Operator; token: string }>("POST", "/api/v1/operators", {

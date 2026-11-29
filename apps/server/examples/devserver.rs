@@ -88,6 +88,8 @@ async fn main() {
     let sources = root.join("sources");
     std::fs::create_dir_all(&sources).unwrap();
     let catalog = root.join("catalog.db");
+    let backups = root.join("backups");
+    std::fs::create_dir_all(&backups).unwrap();
     let ui = args
         .ui
         .as_ref()
@@ -114,6 +116,12 @@ http_port = {boot}
 [storage]
 portal = "127.0.0.1:3260"
 initiator_prefix = "iqn.2026-11.invalid.diskora"
+
+[backup]
+dir = {backups:?}
+
+[alerts]
+interval_seconds = 10
 
 [agents]
 listen = "127.0.0.1:{agent}"

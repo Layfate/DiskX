@@ -3,7 +3,7 @@
 //! touches a client's session, records intent before every backend call, and
 //! cleans up (or leaves the object for recovery) when a step fails.
 
-use std::path::PathBuf;
+use std::path::{Path, PathBuf};
 use std::sync::atomic::Ordering;
 use std::sync::Arc;
 
@@ -36,6 +36,10 @@ pub const SNAPSHOT_CREATE: &str = "snapshot.create";
 pub const SNAPSHOT_DELETE: &str = "snapshot.delete";
 pub const CACHE_ATTACH: &str = "cache.attach";
 pub const CACHE_DETACH: &str = "cache.detach";
+pub const BACKUP_CREATE: &str = "backup.create";
+pub const BACKUP_RESTORE: &str = "backup.restore";
+/// Backups and restores run one at a time.
+pub const BACKUP_RESOURCE: &str = "backup";
 
 /// Jobs on the thin pool as a whole (cache changes) run one at a time.
 pub const POOL_RESOURCE: &str = "pool";
@@ -188,6 +192,8 @@ pub(super) async fn run(service: &StorageService, job: &Job) -> OpResult<Value> 
         SNAPSHOT_CREATE => snapshot_create(&ctx, payload(job)?).await,
         SNAPSHOT_DELETE => snapshot_delete(&ctx, payload(job)?).await,
         CACHE_ATTACH | CACHE_DETACH => cache_change(&ctx, job.kind == CACHE_ATTACH).await,
+        BACKUP_CREATE => backup_create(&ctx, payload(job)?).await,
+        BACKUP_RESTORE => backup_restore(&ctx, payload(job)?).await,
         other => Err(OpError::invalid(format!("unknown job kind {other:?}"))),
     }
 }
@@ -1307,4 +1313,224 @@ pub(super) async fn retire_orphan_drafts(
         }
     }
     Ok(retired)
+}
+
+// ---- backup and restore ----
+
+#[derive(Debug, Clone, Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct BackupPayload {
+    pub dir: PathBuf,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct BackupRestorePayload {
+    pub manifest: PathBuf,
+}
+
+/// A backup set: catalog first (`VACUUM INTO`, consistent at one instant),
+/// then every validated or published version, exported and checked against
+/// its digest, then the manifest. A set without a manifest is incomplete.
+async fn backup_create(ctx: &Ctx<'_>, p: BackupPayload) -> OpResult<Value> {
+    use super::backup::{sha256_file, write_atomic, Manifest, ManifestVersion, MANIFEST_FORMAT};
+    let s = ctx.service;
+    let pool = s.catalog.pool();
+    let id = Uuid::new_v4();
+    let (stamp, created_at): (String, String) = sqlx::query_as(
+        "SELECT strftime('%Y%m%dT%H%M%SZ', 'now'), strftime('%Y-%m-%dT%H:%M:%fZ', 'now')",
+    )
+    .fetch_one(pool)
+    .await
+    .map_err(crate::db::StoreError::from)?;
+    let prefix = format!("diskora-{stamp}-{}", &id.simple().to_string()[..8]);
+    let catalog_name = format!("{prefix}.catalog.db");
+    let catalog_path = p.dir.join(&catalog_name);
+    sqlx::query("VACUUM INTO ?1")
+        .bind(catalog_path.to_string_lossy().into_owned())
+        .execute(pool)
+        .await
+        .map_err(|e| OpError::new("backup_failed", format!("cannot copy the catalog: {e}")))?;
+    let catalog_sha256 = {
+        let path = catalog_path.clone();
+        tokio::task::spawn_blocking(move || sha256_file(&path))
+            .await
+            .map_err(|e| OpError::new("backup_failed", e.to_string()))?
+            .map_err(|e| OpError::new("backup_failed", e.to_string()))?
+    };
+    ctx.checkpoint()?;
+
+    let mut versions = Vec::new();
+    for image in s.catalog.images().await? {
+        for v in s.catalog.versions(image.id).await? {
+            if !matches!(v.state, VersionState::Validated | VersionState::Published) {
+                continue;
+            }
+            ctx.checkpoint()?;
+            let (volume, size, expected) = verified_ref(&v)?;
+            let file = format!("{prefix}.{}.raw", v.id);
+            let path = p.dir.join(&file);
+            let digest = ctx
+                .long_call(|o| s.storage.volume_export(&volume, size, path.clone(), o))
+                .await?;
+            if digest != expected {
+                return Err(OpError::new(
+                    "digest_mismatch",
+                    format!(
+                        "{} v{} exported as {digest}, recorded {expected}",
+                        image.name, v.number
+                    ),
+                ));
+            }
+            versions.push(ManifestVersion {
+                id: v.id,
+                image_id: image.id,
+                image_name: image.name.clone(),
+                number: v.number,
+                state: v.state.as_str().to_owned(),
+                size,
+                blake3: digest,
+                file,
+            });
+        }
+    }
+    let bytes: u64 = versions.iter().map(|v| v.size).sum();
+    let manifest = Manifest {
+        format: MANIFEST_FORMAT,
+        diskora_version: env!("CARGO_PKG_VERSION").to_owned(),
+        backup_id: id,
+        created_at,
+        prefix: prefix.clone(),
+        catalog_file: catalog_name,
+        catalog_sha256: catalog_sha256.clone(),
+        versions,
+    };
+    let manifest_path = p.dir.join(format!("{prefix}.manifest.json"));
+    let text = serde_json::to_vec_pretty(&manifest).expect("manifest serializes");
+    write_atomic(&manifest_path, &text)
+        .map_err(|e| OpError::new("backup_failed", e.to_string()))?;
+    sqlx::query(
+        "INSERT INTO backups (id, job_id, dir, prefix, catalog_sha256, versions, bytes) \
+         VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7)",
+    )
+    .bind(id.to_string())
+    .bind(ctx.job.id.to_string())
+    .bind(p.dir.to_string_lossy().into_owned())
+    .bind(&prefix)
+    .bind(&catalog_sha256)
+    .bind(manifest.versions.len() as i64)
+    .bind(bytes as i64)
+    .execute(pool)
+    .await
+    .map_err(crate::db::StoreError::from)?;
+    ctx.audit(
+        "backup.create",
+        &format!("backup:{id}"),
+        "succeeded",
+        Some(&format!(
+            "{} versions, {bytes} bytes",
+            manifest.versions.len()
+        )),
+    )
+    .await;
+    s.emit("backup", id, "created", Some(prefix.clone()));
+    Ok(json!({
+        "backup_id": id,
+        "prefix": prefix,
+        "manifest": manifest_path,
+        "versions": manifest.versions.len(),
+        "bytes": bytes,
+    }))
+}
+
+/// Re-imports every version of a restored backup set, one fresh volume
+/// each, and checks it against the manifest's digest. A version whose
+/// volume already exists under its recorded identity, with the right
+/// digest, is left alone, so the job can run again after an interruption.
+async fn backup_restore(ctx: &Ctx<'_>, p: BackupRestorePayload) -> OpResult<Value> {
+    use super::backup::Manifest;
+    let s = ctx.service;
+    let manifest =
+        Manifest::load(&p.manifest).map_err(|e| OpError::new("restore_failed", e.to_string()))?;
+    let dir = p
+        .manifest
+        .parent()
+        .map(Path::to_path_buf)
+        .unwrap_or_default();
+    let existing = s.storage.volume_list().await?;
+    let mut restored = 0usize;
+    let mut kept = 0usize;
+    for mv in &manifest.versions {
+        ctx.checkpoint()?;
+        let version = s
+            .catalog
+            .version(mv.id)
+            .await?
+            .ok_or_else(|| OpError::not_found("version"))?;
+        let name = version.volume()?;
+        if let Some(found) = existing.iter().find(|v| v.name == name) {
+            if version.volume_uuid.as_deref() == Some(found.uuid.as_str()) {
+                let found_ref = found.reference();
+                let digest = ctx
+                    .long_call(|o| s.storage.volume_digest(&found_ref, mv.size, o))
+                    .await?;
+                if digest == mv.blake3 {
+                    kept += 1;
+                    continue;
+                }
+            }
+            return Err(OpError::new(
+                "restore_conflict",
+                format!(
+                    "{} v{}: a volume named {name} already exists and is not this version; \
+                     inspect it before restoring",
+                    mv.image_name, mv.number
+                ),
+            ));
+        }
+        s.admit(mv.size).await?;
+        let info = s.storage.volume_create(&name, mv.size).await?;
+        s.catalog.set_version_volume(version.id, &info.uuid).await?;
+        let volume = info.reference();
+        let imported = ctx
+            .long_call(|o| {
+                s.storage
+                    .volume_import(&volume, dir.join(&mv.file), SourceFormat::Raw, o)
+            })
+            .await?;
+        s.storage.volume_protect(&volume).await?;
+        let digest = ctx
+            .long_call(|o| s.storage.volume_digest(&volume, mv.size, o))
+            .await?;
+        if digest != mv.blake3 || imported.blake3 != mv.blake3 {
+            return Err(OpError::new(
+                "digest_mismatch",
+                format!(
+                    "{} v{} restored as {digest}, the backup recorded {}",
+                    mv.image_name, mv.number, mv.blake3
+                ),
+            ));
+        }
+        s.emit(
+            "version",
+            version.id,
+            "restored",
+            Some(mv.image_name.clone()),
+        );
+        restored += 1;
+    }
+    ctx.audit(
+        "backup.restore",
+        &format!("backup:{}", manifest.backup_id),
+        "succeeded",
+        Some(&format!(
+            "{restored} versions restored, {kept} already present"
+        )),
+    )
+    .await;
+    Ok(json!({
+        "backup_id": manifest.backup_id,
+        "restored": restored,
+        "already_present": kept,
+    }))
 }

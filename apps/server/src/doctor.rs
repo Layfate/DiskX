@@ -68,6 +68,7 @@ pub async fn run(state: &AdminState) -> Report {
     checks.extend(jobs(state).await);
     checks.push(agents(state).await);
     checks.push(operators(state).await);
+    checks.push(backup(state).await);
     let status = checks
         .iter()
         .map(|c| c.status)
@@ -422,6 +423,37 @@ async fn operators(state: &AdminState) -> Check {
             "access.operators",
             Status::Fail,
             format!("cannot read operators: {err}"),
+        ),
+    }
+}
+
+async fn backup(state: &AdminState) -> Check {
+    let Some(config) = &state.backup else {
+        return Check::new(
+            "backup.age",
+            Status::Skip,
+            "no [backup] section is configured",
+        );
+    };
+    let limit = f64::from(config.max_age_hours);
+    match crate::storage::backup::age_hours(state.store.pool()).await {
+        Err(err) => Check::new(
+            "backup.age",
+            Status::Fail,
+            format!("cannot read backups: {err}"),
+        ),
+        Ok(None) => Check::new("backup.age", Status::Warn, "no backup has been taken yet")
+            .remedy("run `diskora backups create`, and schedule it (for example a systemd timer)"),
+        Ok(Some(age)) if age > limit => Check::new(
+            "backup.age",
+            Status::Warn,
+            format!("the newest backup is {age:.0} hours old, over the {limit:.0}-hour limit"),
+        )
+        .remedy("run `diskora backups create`; check the job's error if a scheduled run failed"),
+        Ok(Some(age)) => Check::new(
+            "backup.age",
+            Status::Ok,
+            format!("the newest backup is {age:.1} hours old"),
         ),
     }
 }

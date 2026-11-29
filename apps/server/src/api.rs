@@ -51,6 +51,8 @@ pub struct AdminState {
     pub events: Arc<EventBus>,
     /// Non-secret facts about the configuration, for diagnostic bundles.
     pub config_summary: Arc<serde_json::Value>,
+    pub backup: Option<Arc<crate::config::BackupConfig>>,
+    pub alerts: Arc<crate::alerts::AlertService>,
 }
 
 impl AdminState {
@@ -65,6 +67,8 @@ impl AdminState {
         let events = storage
             .as_ref()
             .map_or_else(|| Arc::new(EventBus::new()), |s| s.events.clone());
+        let store_pool = store.pool().clone();
+        let events_for_alerts = events.clone();
         let fleet = FleetService::new(
             store.clone(),
             events.clone(),
@@ -81,6 +85,8 @@ impl AdminState {
             fleet,
             events,
             config_summary: Arc::new(serde_json::Value::Null),
+            backup: None,
+            alerts: crate::alerts::AlertService::new(store_pool, events_for_alerts, None),
         }
     }
 }
@@ -113,6 +119,9 @@ pub fn admin_router(state: AdminState) -> Router {
         )
         .route("/actions/{id}/cancel", post(cancel_action))
         .route("/fleet", get(fleet))
+        .route("/alerts", get(list_alerts))
+        .route("/alerts/{id}/ack", post(ack_alert))
+        .route("/backups", get(list_backups))
         .merge(crate::storage::api::routes())
         .route_layer(middleware::from_fn_with_state(state.clone(), authorize));
 
@@ -1100,4 +1109,72 @@ pub fn config_summary(config: &crate::config::ServerConfig) -> serde_json::Value
             "action_ttl_seconds": a.action_ttl_seconds,
         })),
     })
+}
+
+// ---- alerts and backups ----
+
+#[derive(Debug, Serialize, Deserialize)]
+pub struct AlertList {
+    pub alerts: Vec<crate::alerts::Alert>,
+}
+
+#[derive(Debug, Deserialize)]
+struct AlertQuery {
+    #[serde(default)]
+    all: bool,
+}
+
+async fn list_alerts(
+    State(state): State<AdminState>,
+    Query(q): Query<AlertQuery>,
+) -> Result<Json<AlertList>, ApiError> {
+    Ok(Json(AlertList {
+        alerts: state.alerts.list(!q.all).await?,
+    }))
+}
+
+async fn ack_alert(
+    State(state): State<AdminState>,
+    Extension(principal): Extension<Principal>,
+    Path(id): Path<String>,
+) -> Result<Json<crate::alerts::Alert>, ApiError> {
+    let id = parse_uuid(&id, "alert")?;
+    let alert = state
+        .alerts
+        .acknowledge(id, &principal.name)
+        .await
+        .map_err(|e| match e {
+            crate::alerts::AlertError::NotFound => {
+                ApiError::new(StatusCode::NOT_FOUND, "alert_not_found", "alert not found")
+            }
+            crate::alerts::AlertError::Store(s) => s.into(),
+        })?;
+    let _ = audit_store(&state)
+        .audit(
+            &principal.name,
+            "alert.acknowledge",
+            &format!("alert:{id}"),
+            "succeeded",
+            &Uuid::new_v4().to_string(),
+            None,
+            Some(&alert.key),
+        )
+        .await;
+    Ok(Json(alert))
+}
+
+#[derive(Debug, Serialize, Deserialize)]
+pub struct BackupList {
+    /// `backup.dir`, when backups are configured.
+    pub dir: Option<String>,
+    pub max_age_hours: Option<u32>,
+    pub backups: Vec<crate::storage::backup::BackupRecord>,
+}
+
+async fn list_backups(State(state): State<AdminState>) -> Result<Json<BackupList>, ApiError> {
+    Ok(Json(BackupList {
+        dir: state.backup.as_ref().map(|b| b.dir.display().to_string()),
+        max_age_hours: state.backup.as_ref().map(|b| b.max_age_hours),
+        backups: crate::storage::backup::list(state.store.pool()).await?,
+    }))
 }

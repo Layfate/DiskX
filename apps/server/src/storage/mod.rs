@@ -9,11 +9,12 @@
 //! cannot prove is Diskora's is left in place and marked `unknown`.
 
 pub mod api;
+pub mod backup;
 pub mod bootstorm;
 pub mod catalog;
 pub mod games;
 pub mod jobs;
-mod ops;
+pub mod ops;
 
 use std::collections::HashMap;
 use std::net::SocketAddrV4;

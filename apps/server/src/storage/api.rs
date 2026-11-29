@@ -85,6 +85,7 @@ pub fn routes() -> Router<AdminState> {
         .route("/jobs/{id}", get(show_job))
         .route("/jobs/{id}/cancel", post(cancel_job))
         .route("/audit", get(audit))
+        .route("/backups", post(create_backup))
 }
 
 impl From<OpError> for ApiError {
@@ -1534,4 +1535,31 @@ async fn audit(
             )
             .await?,
     }))
+}
+
+// ---- backups ----
+
+/// Starts a backup set in `backup.dir` (admin). Answers `202` with the job.
+async fn create_backup(
+    State(state): State<AdminState>,
+    headers: HeaderMap,
+) -> Result<Response, ApiError> {
+    let service = storage(&state)?;
+    let backup = state.backup.as_ref().ok_or_else(|| {
+        ApiError::new(
+            StatusCode::CONFLICT,
+            "backup_not_configured",
+            "no [backup] section is configured",
+        )
+    })?;
+    submit(
+        service,
+        &headers,
+        ops::BACKUP_CREATE,
+        ops::BACKUP_RESOURCE.to_owned(),
+        json!(ops::BackupPayload {
+            dir: backup.dir.clone()
+        }),
+    )
+    .await
 }

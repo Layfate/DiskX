@@ -39,6 +39,8 @@ pub enum StartupError {
     },
     #[error("[storage] needs Linux: the storage helper is reached over a Unix socket")]
     StorageUnsupported,
+    #[error("alerts.webhook_url: {0}")]
+    Webhook(String),
     #[error("{listener} TLS: {source}")]
     Tls {
         listener: &'static str,
@@ -112,6 +114,9 @@ pub struct BoundServer {
     store: ClientStore,
     storage: Option<Arc<StorageService>>,
     events: Arc<EventBus>,
+    /// For the periodic Doctor run that drives alerts.
+    alert_state: AdminState,
+    alert_interval: std::time::Duration,
     admin: (Bound, axum::Router),
     boot: Vec<(TcpListener, axum::Router)>,
     agents: Option<(Bound, axum::Router)>,
@@ -210,6 +215,15 @@ impl BoundServer {
             )) as Box<dyn WakeSender>
         });
         let fleet = FleetService::new(store.clone(), events.clone(), settings, wake);
+        let webhook = match &config.alerts.webhook_url {
+            None => None,
+            Some(url) => Some(
+                crate::alerts::Webhook::new(url, config.alerts.webhook_ca_file.as_deref())
+                    .map_err(StartupError::Webhook)?,
+            ),
+        };
+        let alerts =
+            crate::alerts::AlertService::new(store.pool().clone(), events.clone(), webhook);
         let state = AdminState {
             operators: crate::access::OperatorStore::new(store.pool().clone()),
             store: store.clone(),
@@ -220,7 +234,10 @@ impl BoundServer {
             fleet: fleet.clone(),
             events: events.clone(),
             config_summary: Arc::new(crate::api::config_summary(config)),
+            backup: config.backup.clone().map(Arc::new),
+            alerts,
         };
+        let alert_state = state.clone();
         let admin_router = crate::api::with_ui(admin_router(state), &config.admin);
         let admin_listener =
             bind_maybe_tls("admin", config.admin.listen, config.admin.tls.as_ref()).await?;
@@ -270,6 +287,10 @@ impl BoundServer {
             store,
             storage,
             events,
+            alert_state,
+            alert_interval: std::time::Duration::from_secs(u64::from(
+                config.alerts.interval_seconds,
+            )),
             admin: (admin_listener, admin_router),
             boot,
             agents,
@@ -325,8 +346,27 @@ impl BoundServer {
             .map(|(listener, router)| tokio::spawn(serve_boot(listener, router, wait(rx.clone()))))
             .collect();
 
+        let alerts = {
+            let state = self.alert_state.clone();
+            let interval = self.alert_interval;
+            let mut stop = rx.clone();
+            tokio::spawn(async move {
+                loop {
+                    tokio::select! {
+                        _ = stop.wait_for(|s| *s) => return,
+                        () = tokio::time::sleep(interval) => {}
+                    }
+                    let report = crate::doctor::run(&state).await;
+                    if let Err(err) = state.alerts.evaluate(&report).await {
+                        tracing::error!(error = %err, "cannot record alerts");
+                    }
+                }
+            })
+        };
+
         shutdown.await;
         tracing::info!("shutting down");
+        alerts.abort();
         let _ = tx.send(true);
         self.events.close();
         for worker in workers {

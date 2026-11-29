@@ -259,6 +259,15 @@ impl Service {
                     self.claim(&volume.name)?
                 };
                 let (real, file) = paths::create_export(&path, &self.config.export_dirs)?;
+                // Readable by the server's group (0640, whatever the umask),
+                // so backups can be verified and restored without root.
+                #[cfg(unix)]
+                if let Some(gid) = self.config.socket_gid {
+                    use std::os::unix::fs::PermissionsExt;
+                    std::os::unix::fs::fchown(&file, None, Some(gid))
+                        .and_then(|()| file.set_permissions(std::fs::Permissions::from_mode(0o640)))
+                        .map_err(|e| crate::error::HelperError::io(real.display(), &e))?;
+                }
                 Ok(Reply::Digest {
                     blake3: data::export(
                         &self.device(&volume.name),

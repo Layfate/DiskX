@@ -7,6 +7,7 @@
 
 pub mod access;
 pub mod agent_api;
+pub mod alerts;
 pub mod api;
 pub mod auth;
 pub mod boot;

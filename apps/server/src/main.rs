@@ -1,7 +1,7 @@
 use std::path::PathBuf;
 use std::process::ExitCode;
 
-use clap::Parser;
+use clap::{Parser, Subcommand};
 use diskora_server::server::{shutdown_signal, BoundServer};
 use diskora_server::ServerConfig;
 use tracing_subscriber::EnvFilter;
@@ -17,6 +17,22 @@ struct Args {
         default_value = "/etc/diskora/diskora.toml"
     )]
     config: PathBuf,
+
+    #[command(subcommand)]
+    command: Option<Command>,
+}
+
+#[derive(Debug, Subcommand)]
+enum Command {
+    /// Rebuild this server from a backup set, offline. The server must not
+    /// be running, and catalog.path must not exist yet. Every file in the
+    /// set is verified first; image versions are re-imported by a job when
+    /// the server next starts.
+    Restore {
+        /// The set's `.manifest.json`.
+        #[arg(long)]
+        from: PathBuf,
+    },
 }
 
 #[tokio::main]
@@ -37,6 +53,36 @@ async fn main() -> ExitCode {
             return ExitCode::FAILURE;
         }
     };
+    if let Some(Command::Restore { from }) = &args.command {
+        if let Err(err) = config.validate() {
+            tracing::error!("{err}");
+            return ExitCode::FAILURE;
+        }
+        return match diskora_server::storage::backup::restore_offline(from, &config.catalog.path)
+            .await
+        {
+            Ok(report) => {
+                println!(
+                    "{}",
+                    serde_json::to_string_pretty(&report).unwrap_or_default()
+                );
+                eprintln!(
+                    "restored the catalog of backup {} ({}). Start diskora-server: job {} \
+                     re-imports {} image versions. Client sessions, snapshots and game disks \
+                     were not in the backup and start fresh.",
+                    report.backup_id,
+                    report.created_at,
+                    report.restore_job,
+                    report.versions_verified
+                );
+                ExitCode::SUCCESS
+            }
+            Err(err) => {
+                tracing::error!("restore failed: {err}");
+                ExitCode::FAILURE
+            }
+        };
+    }
     let server = match BoundServer::bind(&config).await {
         Ok(server) => server,
         Err(err) => {

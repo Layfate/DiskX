@@ -11,6 +11,8 @@ import { Jobs } from "./pages/Jobs";
 import { Doctor } from "./pages/Doctor";
 import { Audit } from "./pages/Audit";
 import { Operators } from "./pages/Operators";
+import { Alerts } from "./pages/Alerts";
+import { Backups } from "./pages/Backups";
 
 function useHash(): string {
   const [hash, setHash] = useState(() => window.location.hash || "#/");
@@ -27,7 +29,9 @@ const NAV: { href: string; label: string; admin?: boolean }[] = [
   { href: "#/clients", label: "Clients" },
   { href: "#/images", label: "Images" },
   { href: "#/jobs", label: "Jobs" },
+  { href: "#/alerts", label: "Alerts" },
   { href: "#/doctor", label: "Doctor" },
+  { href: "#/backups", label: "Backups" },
   { href: "#/audit", label: "Audit" },
   { href: "#/operators", label: "Operators", admin: true },
 ];
@@ -50,6 +54,8 @@ function Shell() {
   else if (path === "/images") page = <Images />;
   else if (path === "/jobs") page = <Jobs />;
   else if (path === "/doctor") page = <Doctor />;
+  else if (path === "/alerts") page = <Alerts />;
+  else if (path === "/backups") page = <Backups />;
   else if (path === "/audit") page = <Audit />;
   else if (path === "/operators") page = <Operators />;
   else page = <Overview />;

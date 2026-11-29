@@ -24,6 +24,9 @@
 #   detach     reset refused while logged in (volume and export kept), then
 #              accepted once the session is gone (volume and export removed)
 #   uefi       OVMF client, persistent: same boot check
+#   degraded   the UEFI client boots again with netem on the server's
+#              interface (20 ms + 1% loss, then 50 ms + 2% loss), with times
+#              recorded against the clean baseline
 #   disposable two boots get two volumes; the first is removed
 #   write      a host-side initiator logs in with the client's identity,
 #              writes and flushes; the write is on the private volume, survives
@@ -47,6 +50,11 @@
 #   kill-helper / kill-server
 #              SIGKILL mid-import: the published pointer is unchanged, the
 #              draft is retired, and reconciliation removes its volume
+#   backup     a backup set (catalog + every bootable version) is written; the
+#              pool's Diskora volumes, the exports and the catalog are then
+#              removed, a tampered copy of the set is refused, the set is
+#              restored offline, the restore job re-imports the bases (equal
+#              to their sources), and a restored client boots
 #   exhaustion two clients write until the thin pool's data is full: the
 #              writer that runs out gets an I/O error, the other client's
 #              data and the base are unchanged, new boots are refused; after
@@ -328,8 +336,8 @@ volume_group = "$VG"
 thin_pool = "pool"
 portal = "$PORTAL"
 iqn_prefix = "$PREFIX"
-import_dirs = ["$W/import"]
-export_dirs = ["$W/export"]
+import_dirs = ["$W/import", "$W/backup"]
+export_dirs = ["$W/export", "$W/backup"]
 cache_volume = "nvme"
 EOF
     cat > "$W/diskora.toml" <<EOF
@@ -359,12 +367,18 @@ snapshot_retention = 3
 max_booting = ${2:-16}
 boot_window_seconds = 20
 retry_seconds = 5
+
+[backup]
+dir = "$W/backup"
 EOF
 }
 
 build_service() {
     install -d -m 0755 "$W/run" "$W/import" "$W/export"
     install -d -m 0750 -o "$SVC" -g "$SVC" "$W/state"
+    # Backups: the server writes the catalog copy and manifest, the helper
+    # (root) the image files, readable by the server's group.
+    install -d -m 0770 -o root -g "$SVC" "$W/backup"
     head -c 32 /dev/urandom | base64 > "$W/admin.token"
     chown "$SVC:$SVC" "$W/admin.token"
     chmod 0600 "$W/admin.token"
@@ -1070,6 +1084,100 @@ scenario_exhaustion() {
     result exhaustion recovered-after-reset passed "{\"pool_data_percent\":\"$(pool_data_percent)\"}"
 }
 
+scenario_degraded() {
+    log "=== degraded link: delay and loss on the server's boot/storage interface"
+    local id baseline=$BOOT_SECONDS
+    id=$(client_id "$MAC_UEFI")
+    wait_detached "$id"
+    local profile
+    for profile in "20ms 1%" "50ms 2%"; do
+        local delay=${profile% *} loss=${profile#* }
+        if ! tc qdisc add dev "$HOST_IF" root netem delay "$delay" loss "$loss" 2> "$EVIDENCE/netem.err"; then
+            result degraded "uefi-$delay-$loss" skipped "{\"reason\":\"netem unavailable\"}"
+            return
+        fi
+        boot_check "degraded-$delay" uefi "$MAC_UEFI" "$id"
+        local secs=$BOOT_SECONDS
+        tc qdisc del dev "$HOST_IF" root
+        vm_stop "degraded-$delay"
+        wait_detached "$id"
+        result degraded "uefi-$delay-$loss" passed \
+            "{\"delay\":\"$delay\",\"loss\":\"$loss\",\"seconds_to_ready\":$secs,\"baseline_seconds\":$baseline}"
+    done
+}
+
+scenario_backup_restore() {
+    log "=== backup, then restore onto an emptied pool and catalog"
+    dsk --json backups create > "$EVIDENCE/backup-job.json" 2>&1 \
+        || die "backup failed: $(tail -n 5 "$EVIDENCE/backup-job.json")"
+    local manifest versions
+    manifest=$(jget "d['result']['manifest']" < "$EVIDENCE/backup-job.json")
+    [ -f "$manifest" ] || die "backup manifest $manifest is missing"
+    cp "$manifest" "$EVIDENCE/backup-manifest.json"
+    versions=$(jget "len(d['versions'])" < "$manifest")
+    [ "$versions" -ge 2 ] || die "the backup holds only $versions versions"
+    ls -l "$W/backup" > "$EVIDENCE/backup-files.txt"
+    result backup create passed "{\"versions\":$versions}"
+
+    # The replacement server: services stopped, every Diskora volume and
+    # export gone, and no catalog.
+    stop_bg server
+    stop_helper
+    lio_cleanup
+    local lv
+    for lv in $(lvm lvs --noheadings -o lv_name -S 'lv_tags=diskora' "$VG"); do
+        lvm lvremove -y "$VG/$lv" > /dev/null || die "cannot remove $lv"
+    done
+    [ -z "$(lvm lvs --noheadings -o lv_name -S 'lv_tags=diskora' "$VG")" ] || die "Diskora volumes are left"
+    install -d -m 0750 -o "$SVC" -g "$SVC" "$W/state-old"
+    mv "$W/state"/catalog.db* "$W/state-old/"
+
+    # A tampered copy of the set is refused, and writes no catalog.
+    install -d -m 0750 -o "$SVC" -g "$SVC" "$W/tampered"
+    cp -p "$W/backup"/* "$W/tampered/"
+    local first
+    first=$(jget "d['versions'][0]['file']" < "$manifest")
+    printf 'X' | dd of="$W/tampered/$first" bs=1 seek=4096 conv=notrunc status=none
+    if setpriv --reuid "$SVC_UID" --regid "$SVC_GID" --clear-groups "$BIN/diskora-server" \
+        --config "$W/diskora.toml" restore --from "$W/tampered/$(basename "$manifest")" \
+        > /dev/null 2> "$EVIDENCE/restore-tampered.log"; then
+        die "a tampered backup was restored"
+    fi
+    grep -q BLAKE3 "$EVIDENCE/restore-tampered.log" || die "tampering refused for another reason"
+    [ -e "$W/state/catalog.db" ] && die "a refused restore wrote a catalog"
+    result restore tampered-refused passed
+
+    setpriv --reuid "$SVC_UID" --regid "$SVC_GID" --clear-groups "$BIN/diskora-server" \
+        --config "$W/diskora.toml" restore --from "$manifest" \
+        > "$EVIDENCE/restore.json" 2> "$EVIDENCE/restore.log" \
+        || die "restore failed: $(tail -n 5 "$EVIDENCE/restore.log")"
+    local job
+    job=$(jget "d['restore_job']" < "$EVIDENCE/restore.json")
+    start_helper
+    start_server
+    dsk --json jobs wait "$job" > "$EVIDENCE/restore-job.json" 2>&1 || true
+    [ "$(jget "d['state']" < "$EVIDENCE/restore-job.json")" = succeeded ] \
+        || die "restore job did not succeed: $(cat "$EVIDENCE/restore-job.json")"
+
+    # The published bases equal their original sources again.
+    local image vol
+    for image in legacy uefi; do
+        vol=$(version_field "$image" 1 "v['volume_name']")
+        cmp -n "$(stat -c %s "$W/import/$image.img")" "/dev/$VG/$vol" "$W/import/$image.img" \
+            || die "restored $image base differs from its source"
+    done
+    result restore bases-identical passed "{\"job\":\"$job\"}"
+
+    # A restored client boots: still enrolled and assigned, onto a fresh
+    # private volume over the restored base.
+    local id
+    id=$(client_id "$MAC_UEFI")
+    boot_check restored uefi "$MAC_UEFI" "$id"
+    result restore client-boot passed "{\"seconds_to_ready\":$BOOT_SECONDS}"
+    vm_stop restored
+    wait_detached "$id"
+}
+
 main() {
     [ $# -eq 0 ] || { sed -n '2,6p' "$0" >&2; exit 2; }
     mkdir -p "$EVIDENCE"
@@ -1095,6 +1203,7 @@ main() {
     scenario_images
     scenario_legacy_and_detach
     scenario_uefi
+    scenario_degraded
     scenario_disposable
     scenario_cache_attach
     scenario_write_and_snapshot
@@ -1104,6 +1213,7 @@ main() {
     scenario_admission
     scenario_faults
     scenario_exhaustion
+    scenario_backup_restore
     dsk audit --limit 200 > "$EVIDENCE/audit.txt" 2>&1 || true
     dsk --json jobs list --limit 100 > "$EVIDENCE/jobs.json" 2>&1 || true
 }
