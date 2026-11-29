@@ -991,10 +991,7 @@ async fn doctor_reports_problems_with_remedies_and_bundles_without_secrets() {
         .json();
     let helper = check(&report, "storage.helper");
     assert_eq!(helper["status"], "fail");
-    assert!(helper["remedy"]
-        .as_str()
-        .unwrap()
-        .contains("diskx-helper"));
+    assert!(helper["remedy"].as_str().unwrap().contains("diskx-helper"));
     rig.fake.set_available(true);
     rig.fake.set_usage(10.0, 10.0);
 

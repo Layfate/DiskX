@@ -11,11 +11,7 @@ use tracing_subscriber::EnvFilter;
 #[command(version)]
 struct Args {
     /// Path to the server configuration file.
-    #[arg(
-        long,
-        env = "DISKX_CONFIG",
-        default_value = "/etc/diskx/diskx.toml"
-    )]
+    #[arg(long, env = "DISKX_CONFIG", default_value = "/etc/diskx/diskx.toml")]
     config: PathBuf,
 
     #[command(subcommand)]

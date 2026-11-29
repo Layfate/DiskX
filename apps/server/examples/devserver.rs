@@ -142,9 +142,7 @@ allow_plaintext = true
     let server = BoundServer::bind_with_storage(&config, Some(fake.clone()))
         .await
         .expect("devserver binds");
-    let store = diskx_server::db::ClientStore::open(&catalog)
-        .await
-        .unwrap();
+    let store = diskx_server::db::ClientStore::open(&catalog).await.unwrap();
 
     let control = Router::new()
         .route("/dev/initiator/{mac}/{action}", post(initiator))

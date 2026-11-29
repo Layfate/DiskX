@@ -91,10 +91,7 @@ pub fn render(boot: &EnabledBoot, source: &str) -> String {
                 "pxe-service=tag:!ipxe,{BIOS_CSA},\"DiskX bootstrap\",{bios}"
             );
             for csa in EFI_CSAS {
-                let _ = writeln!(
-                    out,
-                    "pxe-service=tag:!ipxe,{csa},\"DiskX bootstrap\",{efi}"
-                );
+                let _ = writeln!(out, "pxe-service=tag:!ipxe,{csa},\"DiskX bootstrap\",{efi}");
             }
             for csa in std::iter::once(BIOS_CSA).chain(EFI_CSAS) {
                 let _ = writeln!(out, "pxe-service=tag:ipxe,{csa},\"DiskX\",{entry}");
