@@ -291,7 +291,7 @@ pub enum ConfigError {
     #[error("cannot parse configuration: {0}")]
     Parse(String),
     #[error(
-        "admin.listen {0} is not a loopback address; remote management needs [admin.tls]          (cert_file and key_file)"
+        "admin.listen {0} is not a loopback address; remote management needs [admin.tls] (cert_file and key_file)"
     )]
     AdminNotLoopback(SocketAddr),
     #[error("catalog.path must not be empty")]
@@ -375,7 +375,7 @@ pub enum ConfigError {
     #[error("agents.action_ttl_seconds must be 60 to 86400 and at least two heartbeats")]
     InvalidActionTtl,
     #[error(
-        "without [agents.tls], agent tokens travel in clear text; configure [agents.tls], or          set agents.allow_plaintext = true only on an isolated management segment"
+        "without [agents.tls], agent tokens travel in clear text; configure [agents.tls], or set agents.allow_plaintext = true only on an isolated management segment"
     )]
     AgentPlaintextNotAllowed,
 }

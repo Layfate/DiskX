@@ -13,8 +13,10 @@ Type=exec
 # acts only on dsk-* volumes in the configured thin pool and dsk-* exports on
 # the configured portal.
 User=root
-ExecStartPre=/usr/sbin/modprobe -q target_core_mod
-ExecStartPre=/usr/sbin/modprobe -q iscsi_target_mod
+# "+": module loading runs outside the sandbox below; the helper itself
+# cannot load modules.
+ExecStartPre=+/usr/sbin/modprobe -q target_core_mod
+ExecStartPre=+/usr/sbin/modprobe -q iscsi_target_mod
 ExecStart=/usr/bin/diskora-helper --config /etc/diskora/helper.toml
 Restart=on-failure
 RestartSec=2s
@@ -25,17 +27,35 @@ RuntimeDirectory=diskora
 RuntimeDirectoryMode=0755
 RuntimeDirectoryPreserve=no
 
-# LVM, configfs and block devices need most of the system; confine what can be.
+# LVM, configfs and block devices need most of the system; confine what can
+# be. tests/storage/rehearse.sh runs the helper under these same directives
+# (minus the path-scoped ones) against a real thin pool and LIO.
+# Not set, because they break the helper: PrivateDevices (device-mapper
+# nodes), ProtectKernelTunables (makes /sys/kernel/config read-only), and
+# PrivateNetwork (LIO portals are in the host network namespace).
 NoNewPrivileges=yes
 ProtectSystem=full
 ProtectHome=yes
 PrivateTmp=yes
 ProtectControlGroups=yes
+ProtectKernelModules=yes
+ProtectKernelLogs=yes
+ProtectClock=yes
+ProtectHostname=yes
 RestrictAddressFamilies=AF_UNIX AF_NETLINK
 RestrictNamespaces=yes
+RestrictRealtime=yes
+RestrictSUIDSGID=yes
 LockPersonality=yes
 MemoryDenyWriteExecute=yes
 SystemCallArchitectures=native
+SystemCallFilter=@system-service
+SystemCallFilter=~@clock @cpu-emulation @debug @module @obsolete @reboot @swap
+SystemCallErrorNumber=EPERM
+# Device-mapper and configfs administration, reading block devices, and
+# owning the socket.
+CapabilityBoundingSet=CAP_SYS_ADMIN CAP_SYS_RAWIO CAP_DAC_OVERRIDE CAP_DAC_READ_SEARCH CAP_FOWNER CAP_CHOWN CAP_MKNOD CAP_IPC_LOCK CAP_SYS_RESOURCE
+UMask=0077
 ReadOnlyPaths=/etc/diskora
 
 [Install]

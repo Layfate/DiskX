@@ -27,9 +27,21 @@ ProtectKernelModules=yes
 ProtectControlGroups=yes
 RestrictAddressFamilies=AF_INET AF_INET6 AF_UNIX
 RestrictNamespaces=yes
+RestrictRealtime=yes
+RestrictSUIDSGID=yes
+ProtectKernelLogs=yes
+ProtectClock=yes
+ProtectHostname=yes
 LockPersonality=yes
 MemoryDenyWriteExecute=yes
 SystemCallArchitectures=native
+SystemCallFilter=@system-service
+SystemCallFilter=~@privileged
+SystemCallErrorNumber=EPERM
+# Unprivileged: no capabilities at all. Ports below 1024 are not used.
+CapabilityBoundingSet=
+AmbientCapabilities=
+UMask=0027
 ReadOnlyPaths=/etc/diskora
 
 [Install]

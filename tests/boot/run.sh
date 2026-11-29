@@ -358,7 +358,7 @@ vm_start() { # name firmware segment mac console
             # Secure Boot enforced: SMM-protected variable store with the
             # Microsoft keys enrolled.
             install -m 0644 "$SB_VARS" "$W/$name.vars"
-            args+=(-machine q35,smm=on -global driver=cfi.pflash01,property=secure,value=on
+            args+=(-machine "q35,smm=on" -global "driver=cfi.pflash01,property=secure,value=on"
                 -drive "if=pflash,format=raw,unit=0,readonly=on,file=$SB_CODE"
                 -drive "if=pflash,format=raw,unit=1,file=$W/$name.vars"
                 -device "virtio-net-pci,netdev=n0,mac=$mac,romfile=,bootindex=1")
@@ -555,7 +555,9 @@ scenario_secureboot() {
     for f in "$SB_CODE" "$SB_VARS" "$SB_SHIM" "$SB_GRUB"; do
         [ -f "$f" ] || die "missing $f (Secure Boot OVMF, shim-signed, grub-efi-amd64-signed)"
     done
-    command -v sbverify >/dev/null && command -v sbattach >/dev/null || die "sbsigntool is required"
+    if ! command -v sbverify >/dev/null || ! command -v sbattach >/dev/null; then
+        die "sbsigntool is required"
+    fi
     install -m 0644 "$SB_SHIM" "$W/tftp/shimx64.efi"
     install -m 0644 "$SB_GRUB" "$W/tftp/grubx64.efi"
     mkdir -p "$W/tftp/grub"
@@ -610,8 +612,9 @@ scenario_secureboot() {
     sleep 3
     vm_stop sb-1
     cap_stop shim-discovery-c
-    grep -q "shimx64.efi" "$out/shim/dnsmasq.log" && grep -q "grubx64.efi" "$out/shim/dnsmasq.log" \
-        || die "dnsmasq did not serve shim and GRUB"
+    if ! grep -q "shimx64.efi" "$out/shim/dnsmasq.log" || ! grep -q "grubx64.efi" "$out/shim/dnsmasq.log"; then
+        die "dnsmasq did not serve shim and GRUB"
+    fi
     result "$sc" signed-chain-discovery passed "{\"seconds\":$((SECONDS - VM_STARTED_AT))}"
 
     local id

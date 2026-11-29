@@ -307,9 +307,10 @@ impl BoundServer {
             .agents
             .map(|(listener, router)| listener.spawn(router, wait(rx.clone())));
         let boot = self.boot.map(|(listener, router)| {
+            use axum::serve::ListenerExt;
             tokio::spawn(
                 axum::serve(
-                    listener,
+                    listener.tap_io(boot_keepalive),
                     router.into_make_service_with_connect_info::<SocketAddr>(),
                 )
                 .with_graceful_shutdown(wait(rx.clone()))
@@ -354,6 +355,25 @@ impl BoundServer {
             source,
         })?;
         Ok(())
+    }
+}
+
+/// Aggressive TCP keepalive on boot connections.
+///
+/// GRUB's TCP stack opens every boot from the same source port with the same
+/// small initial sequence number, and never closes its connections. A
+/// client that reboots therefore reuses the exact 4-tuple of a connection
+/// the server still holds open, and its SYN is answered with an ACK for the
+/// old connection instead of a SYN-ACK. Closing with FIN would not help:
+/// TIME_WAIT rejects the repeated low sequence number. When keepalive gives
+/// up, Linux resets the connection, freeing the 4-tuple within seconds.
+fn boot_keepalive(stream: &mut tokio::net::TcpStream) {
+    let keepalive = socket2::TcpKeepalive::new()
+        .with_time(std::time::Duration::from_secs(3))
+        .with_interval(std::time::Duration::from_secs(1))
+        .with_retries(2);
+    if let Err(err) = socket2::SockRef::from(&*stream).set_tcp_keepalive(&keepalive) {
+        tracing::debug!(error = %err, "cannot set keepalive on a boot connection");
     }
 }
 

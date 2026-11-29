@@ -18,17 +18,57 @@ jobs:
     name: fmt, clippy, test
     runs-on: ubuntu-24.04
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
       # rust-toolchain.toml pins the version; rustup installs it on first use.
       - run: rustup show active-toolchain
-      - uses: Swatinem/rust-cache@v2
+      - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2
       - run: cargo fmt --all -- --check
       - run: cargo clippy --workspace --all-targets --all-features --locked -- -D warnings
       - run: cargo test --workspace --locked
-      - name: Agent compiles for Windows (check only, no linker)
+      - name: Agent compiles for Windows (check, mingw for ring's C code)
         run: |
-          rustup target add x86_64-pc-windows-msvc
-          cargo check -p diskora-agent --locked --target x86_64-pc-windows-msvc
+          sudo apt-get install -y --no-install-recommends gcc-mingw-w64-x86-64
+          rustup target add x86_64-pc-windows-gnu
+          cargo check -p diskora-agent --locked --target x86_64-pc-windows-gnu
+
+  supply-chain:
+    name: supply chain (cargo-deny, pnpm audit, SBOM)
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+      - uses: EmbarkStudios/cargo-deny-action@bb119f768ea239e765aeaef5769558d4f21213aa # v2
+        with:
+          command: check
+          arguments: --all-features
+      - uses: EmbarkStudios/cargo-deny-action@bb119f768ea239e765aeaef5769558d4f21213aa # v2
+        with:
+          manifest-path: desktop/src-tauri/Cargo.toml
+          command: check
+      - uses: pnpm/action-setup@b906affcce14559ad1aafd4ab0e942779e9f58b1 # v4
+        with:
+          package_json_file: web/package.json
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
+        with:
+          node-version: 24
+      - name: pnpm audit (production dependencies)
+        run: |
+          pnpm --dir web install --frozen-lockfile
+          pnpm --dir web audit --prod --audit-level moderate
+          pnpm --dir desktop install --frozen-lockfile
+          pnpm --dir desktop audit --prod --audit-level moderate
+      - name: SBOMs (CycloneDX)
+        run: |
+          cargo install --locked cargo-cyclonedx --version 0.5.10
+          cargo cyclonedx --all-features --format json --spec-version 1.5
+          mkdir -p sbom
+          find apps crates -name '*.cdx.json' -exec cp {} sbom/ \;
+          npx --yes @cyclonedx/cdxgen@12 -t js --required-only --no-recurse \
+            -o sbom/diskora-web.cdx.json web
+          ls -l sbom
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: sbom
+          path: sbom/
 
   web:
     name: dashboard (lint, typecheck, unit, build, browser e2e)
@@ -37,11 +77,11 @@ jobs:
       run:
         working-directory: web
     steps:
-      - uses: actions/checkout@v4
-      - uses: pnpm/action-setup@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+      - uses: pnpm/action-setup@b906affcce14559ad1aafd4ab0e942779e9f58b1 # v4
         with:
           package_json_file: web/package.json
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
         with:
           node-version: 24
           cache: pnpm
@@ -51,14 +91,14 @@ jobs:
       - run: pnpm typecheck
       - run: pnpm test
       - run: pnpm build
-      - uses: Swatinem/rust-cache@v2
+      - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2
       - run: cargo build -p diskora-server --example devserver --locked
         working-directory: .
       - run: pnpm exec playwright install --with-deps chromium
       - run: pnpm e2e
         env:
           CI: "1"
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         if: failure()
         with:
           name: playwright-report
@@ -70,14 +110,14 @@ jobs:
     name: desktop app (Tauri, Linux bundle)
     runs-on: ubuntu-24.04
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
       - run: |
           sudo apt-get update
           sudo apt-get install -y libwebkit2gtk-4.1-dev librsvg2-dev libayatana-appindicator3-dev patchelf
-      - uses: pnpm/action-setup@v4
+      - uses: pnpm/action-setup@b906affcce14559ad1aafd4ab0e942779e9f58b1 # v4
         with:
           package_json_file: web/package.json
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
         with:
           node-version: 24
           cache: pnpm
@@ -86,11 +126,11 @@ jobs:
             desktop/pnpm-lock.yaml
       - run: pnpm --dir web install --frozen-lockfile
       - run: pnpm --dir desktop install --frozen-lockfile
-      - uses: Swatinem/rust-cache@v2
+      - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2
         with:
           workspaces: desktop/src-tauri
       - run: pnpm --dir desktop tauri build --bundles deb
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         with:
           name: diskora-desktop-deb
           path: desktop/src-tauri/target/release/bundle/deb/*.deb
@@ -99,10 +139,24 @@ jobs:
     name: shell scripts, payload reproducibility, pcap analyzer
     runs-on: ubuntu-24.04
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
       - run: sudo apt-get update && sudo apt-get install -y busybox-static shellcheck
       - run: shellcheck boot/diagnostic/build.sh tests/boot/run.sh tests/iscsi/rehearse.sh tests/physical/record.sh tests/storage/rehearse.sh benchmarks/run-fio.sh
       - run: shellcheck --shell=sh boot/diagnostic/init
+      - name: systemd unit hardening (exposure ceilings)
+        run: |
+          # systemd-analyze scores exposure from 0.0 (confined) to 10.0;
+          # --threshold takes ten times that. The helper is root with device
+          # access by design, so its ceiling is the highest.
+          check() {
+            echo "== $1 (ceiling $2)"
+            systemd-analyze security --offline=true --no-pager --threshold="$2" "boot/systemd/$1" \
+              | tail -n 1
+          }
+          check diskora-server.service 25
+          check diskora-agent.service 45
+          check diskora-dnsmasq.service 45
+          check diskora-helper.service 60
       - run: python3 tests/boot/test_pcap_dhcp.py -v
       - run: python3 tests/iscsi/test_lab_tools.py -v
       - run: python3 tests/physical/test_artifacts_served.py -v
@@ -123,7 +177,7 @@ jobs:
       matrix:
         scenario: [uefi, legacy, dedicated, secureboot]
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
       - name: Enable KVM
         run: |
           echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' \
@@ -150,7 +204,7 @@ jobs:
           echo "SB_SHIM=$PWD/$shim" >> "$GITHUB_ENV"
           echo "SB_GRUB=$PWD/$(find root -name grubnetx64.efi.signed | head -1)" >> "$GITHUB_ENV"
           ls -l /usr/share/OVMF/
-      - uses: Swatinem/rust-cache@v2
+      - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2
       - run: cargo build --release --locked
       - name: Build diagnostic payload from the runner kernel
         run: |
@@ -167,7 +221,7 @@ jobs:
           sudo chown -R "$(id -u)" evidence || true
           cat evidence/*/results.jsonl 2>/dev/null || true
           tail -n 60 evidence/*/harness.log 2>/dev/null || true
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         if: always()
         with:
           name: boot-evidence-${{ matrix.scenario }}
@@ -179,7 +233,7 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 30
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
       - name: Enable KVM
         run: |
           echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' \
@@ -205,7 +259,7 @@ jobs:
           cat evidence/iscsi/results.jsonl 2>/dev/null || true
           tail -n 60 evidence/iscsi/harness.log 2>/dev/null || true
           for f in evidence/iscsi/*.console.log; do echo "--- $f"; tr -d '\r' < "$f" | tail -n 30; done
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         if: always()
         with:
           name: iscsi-rehearsal-evidence
@@ -217,7 +271,7 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 45
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
       - name: Enable KVM
         run: |
           echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' \
@@ -234,7 +288,7 @@ jobs:
             grub-efi-amd64-bin grub-common mtools dosfstools
           sudo modprobe iscsi_target_mod 2>/dev/null \
             || sudo apt-get install -y --no-install-recommends "linux-modules-extra-$(uname -r)"
-      - uses: Swatinem/rust-cache@v2
+      - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2
       - run: cargo build --release --locked
       - name: Run rehearsal
         run: |
@@ -249,7 +303,7 @@ jobs:
           echo "--- server"; tail -n 60 evidence/storage/server.log 2>/dev/null || true
           echo "--- helper"; tail -n 60 evidence/storage/helper.log 2>/dev/null || true
           for f in evidence/storage/*.console.log; do echo "--- $f"; tr -d '\r' < "$f" | tail -n 20; done
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         if: always()
         with:
           name: storage-rehearsal-evidence

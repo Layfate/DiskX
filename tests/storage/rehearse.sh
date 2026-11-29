@@ -176,7 +176,7 @@ cleanup() {
     fi
     stop_bg server
     lio_cleanup
-    stop_bg helper
+    stop_helper
     stop_bg dnsmasq
     if lvm vgs "$VG" >/dev/null 2>&1; then
         lvm lvremove -y "$VG" >/dev/null 2>&1
@@ -373,11 +373,52 @@ build_service() {
     start_server
 }
 
+# The hardening directives of boot/systemd/diskora-helper.service, as
+# systemd-run properties. Path-scoped ones are left out: the lab keeps its
+# files under /tmp and its binaries under the checkout.
+helper_sandbox_props() {
+    local unit="$REPO/boot/systemd/diskora-helper.service" in_service=false line key
+    while IFS= read -r line; do
+        case "$line" in
+            '[Service]') in_service=true; continue ;;
+            '['*) in_service=false; continue ;;
+            '' | '#'*) continue ;;
+        esac
+        $in_service || continue
+        key=${line%%=*}
+        case "$key" in
+            Type | User | Group | Exec* | Restart* | RuntimeDirectory* | PrivateTmp | ProtectHome \
+                | ReadOnlyPaths | ReadWritePaths) continue ;;
+        esac
+        printf '%s\0' "-p" "$line"
+    done < "$unit"
+}
+
 start_helper() {
     # A killed helper leaves its socket behind; wait for the new one.
     rm -f "$W/run/helper.sock"
-    start_bg helper "$EVIDENCE/helper.log" "$BIN/diskora-helper" --config "$W/helper.toml"
-    wait_for 15 test -S "$W/run/helper.sock" || die "helper socket did not appear"
+    if [ "${HELPER_SANDBOX:-1}" = 1 ] && command -v systemd-run >/dev/null; then
+        local props=()
+        mapfile -d '' props < <(helper_sandbox_props)
+        printf '%s\n' "${props[@]}" | grep -v '^-p$' > "$EVIDENCE/helper-sandbox.txt"
+        systemctl reset-failed dsk-helper.service 2>/dev/null || true
+        start_bg helper "$EVIDENCE/helper.log" systemd-run --unit=dsk-helper --quiet --pipe --wait \
+            --collect "${props[@]}" "$BIN/diskora-helper" --config "$W/helper.toml"
+        HELPER_SANDBOXED=1
+    else
+        start_bg helper "$EVIDENCE/helper.log" "$BIN/diskora-helper" --config "$W/helper.toml"
+        HELPER_SANDBOXED=0
+    fi
+    wait_for 15 test -S "$W/run/helper.sock" || die "helper socket did not appear: $(tail -n 5 "$EVIDENCE/helper.log")"
+}
+
+stop_helper() { # [signal]
+    if [ "${HELPER_SANDBOXED:-0}" = 1 ]; then
+        systemctl kill --signal="${1:-TERM}" dsk-helper.service 2>/dev/null || true
+        wait_for 10 sh -c '! systemctl is-active --quiet dsk-helper.service' || true
+        systemctl stop dsk-helper.service 2>/dev/null || true
+    fi
+    stop_bg helper "${1:-TERM}"
 }
 
 start_server() {
@@ -952,7 +993,7 @@ scenario_faults() {
     chmod 0644 "$W/import/big.img"
 
     import_in_flight legacy
-    stop_bg helper KILL
+    stop_helper KILL
     dsk jobs wait "$JOB" > "$EVIDENCE/kill-helper-job.txt" 2>&1 && die "import succeeded without its helper"
     start_helper
     check_fault_outcome kill-helper legacy

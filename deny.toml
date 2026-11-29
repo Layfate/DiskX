@@ -1,0 +1,51 @@
+# cargo-deny: licenses, advisories, banned crates and sources.
+#   cargo deny check                                           (server workspace)
+#   cargo deny --manifest-path desktop/src-tauri/Cargo.toml check   (desktop app)
+
+[graph]
+all-features = true
+
+[advisories]
+# Every RustSec advisory fails the check unless it is listed here with a
+# reason and a review date.
+ignore = []
+
+[licenses]
+confidence-threshold = 0.9
+# Permissive licenses, plus MPL-2.0 (file-level copyleft; used unmodified by
+# the desktop app's WebView stack). Anything else fails until reviewed.
+allow = [
+    "Apache-2.0",
+    "Apache-2.0 WITH LLVM-exception",
+    "MIT",
+    "MIT-0",
+    "BSD-2-Clause",
+    "BSD-3-Clause",
+    "ISC",
+    "Zlib",
+    "BSL-1.0",
+    "CC0-1.0",
+    "0BSD",
+    "Unlicense",
+    "Unicode-3.0",
+    "MPL-2.0",
+]
+
+[licenses.private]
+ignore = true
+
+[bans]
+multiple-versions = "warn"
+wildcards = "deny"
+allow-wildcard-paths = true
+# The ring backend only: no second TLS or crypto stack.
+deny = [
+    { crate = "openssl", reason = "rustls with ring is the only TLS stack" },
+    { crate = "openssl-sys", reason = "rustls with ring is the only TLS stack" },
+    { crate = "native-tls", reason = "rustls with ring is the only TLS stack" },
+]
+
+[sources]
+unknown-registry = "deny"
+unknown-git = "deny"
+allow-registry = ["https://github.com/rust-lang/crates.io-index"]
