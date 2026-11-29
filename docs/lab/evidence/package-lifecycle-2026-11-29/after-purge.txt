@@ -1,0 +1,11 @@
+total 1000
+drwxr-x---  6 diskora diskora   4096 Nov 29 07:58 .
+drwxr-xr-x 71 root    root      4096 Nov 29 07:57 ..
+drwxrwx---  2 root    diskora   4096 Nov 29 07:57 backups
+-rw-r-----  1 diskora diskora 262144 Nov 29 07:57 catalog.db
+-rw-r-----  1 diskora diskora 237568 Nov 29 07:57 catalog.db.pre-migration-4
+-rw-r-----  1 diskora diskora 237568 Nov 29 07:57 catalog.db.pre-migration-4.1
+-rw-r-----  1 diskora diskora 262144 Nov 29 07:57 catalog.db.rolled-back-20261129T075745Z
+drwxrwx---  2 root    diskora   4096 Nov 29 07:57 export
+drwxr-xr-x  2 root    root      4096 Nov 29 07:57 import
+drwxr-xr-x  2 root    root      4096 Nov 29 07:57 tftp

@@ -1,0 +1,46 @@
+[    0.618127] device-mapper: ioctl: 4.50.0-ioctl (2025-04-28) initialised: dm-devel@lists.linux.dev
+[    0.644684] Demotion targets for Node 0: null
+[    1.362779] setup-dm-snapshot: early boot setup started
+[    1.363525] setup-dm-snapshot: ROOT raw value: UUID=575dac9d-f0e8-4a98-b1eb-7e3e88d67e3d
+[    1.364953] setup-dm-snapshot: resolved ROOT to /dev/nvme0n1p1
+[    1.367132] setup-dm-snapshot: root partition=/dev/nvme0n1p1 parent disk=/dev/nvme0n1
+[    1.370129] setup-dm-snapshot: candidate local SSD is /dev/nvme1n1
+[    1.434036] setup-dm-snapshot: growpart status=1: NOCHANGE: partition 1 is size 155187167. it cannot be grown
+[    1.458420] setup-dm-snapshot: created mapper /dev/mapper/cow-root
+[    1.458948] setup-dm-snapshot: ROOT switched to /dev/mapper/cow-root
+[    1.679513] EXT4-fs (dm-0): barriers disabled
+[    1.680196] EXT4-fs (dm-0): mounted filesystem 575dac9d-f0e8-4a98-b1eb-7e3e88d67e3d ro with writeback data mode. Quota mode: none.
+[    6.759569] systemd[1]: Queued start job for default target graphical.target.
+[    6.801203] systemd[1]: Reached target integritysetup.target - Local Integrity Protected Volumes.
+[    6.807228] systemd[1]: Reached target slices.target - Slice Units.
+[    6.809498] systemd[1]: Reached target snapd.mounts-pre.target - Mounting snaps.
+[    6.813199] systemd[1]: Reached target swap.target - Swaps.
+[    6.815249] systemd[1]: Reached target time-set.target - System Time Set.
+[    6.816946] systemd[1]: Reached target veritysetup.target - Local Verity Protected Volumes.
+[    6.820224] systemd[1]: Listening on dm-event.socket - Device-mapper event daemon FIFOs.
+[    7.058546] EXT4-fs (dm-0): re-mounted 575dac9d-f0e8-4a98-b1eb-7e3e88d67e3d r/w.
+[   89.146091] db_root: cannot open: /etc/target
+[  200.433665] Loading iSCSI transport class v2.0-870.
+[ 1319.758444] iscsi: registered transport (tcp)
+[ 1319.769921] scsi host0: iSCSI Initiator over TCP/IP
+[ 1320.964921] scsi host0: iSCSI Initiator over TCP/IP
+[ 1322.932998] scsi host0: iSCSI Initiator over TCP/IP
+[ 1325.473985] scsi host0: iSCSI Initiator over TCP/IP
+[ 1325.478964] sd 0:0:0:0: LUN assignments on this target have changed. The Linux SCSI layer does not automatically remap LUN assignments.
+[ 1327.181612] scsi host0: iSCSI Initiator over TCP/IP
+[ 1327.185764] sd 0:0:0:0: LUN assignments on this target have changed. The Linux SCSI layer does not automatically remap LUN assignments.
+[ 1329.306643] scsi host0: iSCSI Initiator over TCP/IP
+[ 1329.310927] sd 0:0:0:0: LUN assignments on this target have changed. The Linux SCSI layer does not automatically remap LUN assignments.
+[ 1330.854428] scsi host0: iSCSI Initiator over TCP/IP
+[ 1330.858965] sd 0:0:0:0: LUN assignments on this target have changed. The Linux SCSI layer does not automatically remap LUN assignments.
+[ 1391.175524] scsi host0: iSCSI Initiator over TCP/IP
+[ 1418.022451] scsi host0: iSCSI Initiator over TCP/IP
+[ 1464.195910] scsi host0: iSCSI Initiator over TCP/IP
+[ 1465.548507] scsi host0: iSCSI Initiator over TCP/IP
+[ 1469.748444] scsi host0: iSCSI Initiator over TCP/IP
+[ 1477.212041] scsi host0: iSCSI Initiator over TCP/IP
+[ 1498.561740] scsi host0: iSCSI Initiator over TCP/IP
+[ 1516.084808] device-mapper: thin: 252:4: reached low water mark for data device: sending event.
+[ 1517.414117] device-mapper: thin: 252:4: switching pool to out-of-data-space (error IO) mode
+[ 1519.274435] device-mapper: thin: 252:4: switching pool to write mode
+[ 1519.377621] scsi host0: iSCSI Initiator over TCP/IP

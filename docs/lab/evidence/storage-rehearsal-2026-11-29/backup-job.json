@@ -1,0 +1,28 @@
+{
+  "id": "d3ae198c-d8f2-4add-92fd-4a91448db321",
+  "kind": "backup.create",
+  "state": "succeeded",
+  "attempt": 1,
+  "progress_done": 67108864,
+  "progress_total": 67108864,
+  "error_code": null,
+  "error_message": null,
+  "actor": "bootstrap",
+  "correlation_id": "171754da-0e3f-4394-948f-04bac3813ef3",
+  "idempotency_key": null,
+  "resource": "backup",
+  "payload": {
+    "dir": "/tmp/diskora-storage.SphfuB/backup"
+  },
+  "result": {
+    "backup_id": "3747531a-9d18-4e94-9373-3fc16e434b8c",
+    "bytes": 3372220416,
+    "manifest": "/tmp/diskora-storage.SphfuB/backup/diskora-20261129T081602Z-3747531a.manifest.json",
+    "prefix": "diskora-20261129T081602Z-3747531a",
+    "versions": 5
+  },
+  "cancel_requested": false,
+  "created_at": "2026-11-29T08:16:02.996Z",
+  "started_at": "2026-11-29T08:16:02.998Z",
+  "finished_at": "2026-11-29T08:16:06.448Z"
+}

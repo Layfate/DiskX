@@ -1,0 +1,24 @@
+{
+  "id": "c6c8bbbc-6372-40c4-8138-856a65795556",
+  "kind": "image.publish",
+  "state": "queued",
+  "attempt": 1,
+  "progress_done": 0,
+  "progress_total": 0,
+  "error_code": null,
+  "error_message": null,
+  "actor": "bootstrap",
+  "correlation_id": "90854182-1292-46b8-80b9-ee85d11f704b",
+  "idempotency_key": null,
+  "resource": "image:105647b2-fb6f-4101-9154-226e4d82c3f5",
+  "payload": {
+    "image_id": "105647b2-fb6f-4101-9154-226e4d82c3f5",
+    "version_id": "518be0c3-2ae0-4b92-8f81-0aecbf2997b1"
+  },
+  "result": null,
+  "cancel_requested": false,
+  "not_before": "2026-11-29T08:13:00.000Z",
+  "created_at": "2026-11-29T08:12:54.455Z",
+  "started_at": null,
+  "finished_at": null
+}

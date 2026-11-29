@@ -1,0 +1,5 @@
+{
+  "installed_from": "/var/lib/diskora/catalog.db.pre-migration-4",
+  "schema": 4,
+  "set_aside": "/var/lib/diskora/catalog.db.rolled-back-20261129T075745Z"
+}

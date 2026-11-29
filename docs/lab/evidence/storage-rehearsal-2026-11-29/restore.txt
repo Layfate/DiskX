@@ -1,0 +1,4 @@
+job:      9c3ced7a-ae00-4251-a2be-89e2df13867a
+kind:     client.restore
+state:    succeeded
+result:   {"client_id":"eb8917f3-f8f2-4a71-a17b-7935033c72a2","session_id":"b4562ffa-05b7-4e47-8c9e-4c8e44d978ff","snapshot_id":"1c86f53d-ed1d-4268-a0cb-9db233495804","version_id":"a3152719-f16c-43c6-bfc4-4f3f8d50c5a4"}

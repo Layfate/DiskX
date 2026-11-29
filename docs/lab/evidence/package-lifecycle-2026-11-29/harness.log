@@ -1,0 +1,18 @@
+[07:57:10] === install 0.1.0~ci0.v07
+[07:57:16] install / fresh: passed
+[07:57:16] === upgrade to 0.1.0~ci1.88ed368
+[07:57:24] upgrade / in-place: passed
+[07:57:24] === downgrade without rolling the catalog back
+[07:57:37] downgrade / refused-and-unchanged: passed
+[07:57:45] downgrade / recovered-by-reupgrade: passed
+[07:57:45] === rollback: catalog first, then the older package
+[07:57:50] rollback / catalog-and-package: passed
+[07:57:50] === upgrade again after the rollback
+[07:57:56] upgrade / again-after-rollback: passed
+[07:57:56] === remove, reinstall, purge
+[07:57:58] uninstall / remove-keeps-config-and-data: passed
+[07:58:04] uninstall / reinstall-reuses-data: passed
+[07:58:08] uninstall / purge: passed
+[07:58:08] === agent package
+[07:58:13] agent / install-and-purge: passed
+[07:58:13] LIFECYCLE PASSED

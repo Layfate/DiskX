@@ -1,0 +1,200 @@
+2026-11-29T08:16:32.845Z  boot-listener   session.provision     succeeded  session:4fd6c80a-8d0d-447c-870d-68194f860a85  
+2026-11-29T08:16:32.657Z  boot-listener   session.provision     requested  session:4fd6c80a-8d0d-447c-870d-68194f860a85  
+2026-11-29T08:16:16.995Z  restore         backup.restore        succeeded  backup  
+2026-11-29T08:16:16.993Z  restore         backup.restore        succeeded  backup:3747531a-9d18-4e94-9373-3fc16e434b8c  5 versions restored, 0 already present
+2026-11-29T08:16:09.744Z  restore         backup.restore        requested  backup:3747531a-9d18-4e94-9373-3fc16e434b8c  5 versions verified; 9 sessions, 0 game disks, 1 snapshots settled
+2026-11-29T08:16:02.997Z  bootstrap       backup.create         requested  backup  
+2026-11-29T08:16:01.782Z  bootstrap       client.reset          succeeded  client:8f2d3538-f3ae-48ae-bee3-a105dcb04c9c  
+2026-11-29T08:16:01.780Z  bootstrap       session.discard       succeeded  session:5d3f45df-49f8-4635-9f99-bb8d215056b3  
+2026-11-29T08:16:01.703Z  bootstrap       client.reset          requested  client:8f2d3538-f3ae-48ae-bee3-a105dcb04c9c  
+2026-11-29T08:16:01.701Z  bootstrap       session.discard       requested  session:5d3f45df-49f8-4635-9f99-bb8d215056b3  reset by an operator
+2026-11-29T08:16:01.642Z  bootstrap       client.assign         succeeded  client:a3a52e5a-34a2-4ad8-b2ef-2260cbbfb47d  system-disk
+2026-11-29T08:16:01.637Z  bootstrap       client.enroll         succeeded  client:a3a52e5a-34a2-4ad8-b2ef-2260cbbfb47d  52:54:00:d5:05:03 enrolled
+2026-11-29T08:16:01.611Z  boot-listener   client.discover       succeeded  client:a3a52e5a-34a2-4ad8-b2ef-2260cbbfb47d  52:54:00:d5:05:03
+2026-11-29T08:15:41.004Z  boot-listener   session.provision     succeeded  session:5d3f45df-49f8-4635-9f99-bb8d215056b3  
+2026-11-29T08:15:40.838Z  boot-listener   session.provision     requested  session:5d3f45df-49f8-4635-9f99-bb8d215056b3  
+2026-11-29T08:15:19.648Z  boot-listener   session.provision     succeeded  session:fd25fc65-1147-471b-ae2c-e013323ce8e4  
+2026-11-29T08:15:19.490Z  boot-listener   session.provision     requested  session:fd25fc65-1147-471b-ae2c-e013323ce8e4  
+2026-11-29T08:15:19.463Z  bootstrap       client.assign         succeeded  client:8f2d3538-f3ae-48ae-bee3-a105dcb04c9c  system-disk
+2026-11-29T08:15:19.458Z  bootstrap       client.enroll         succeeded  client:8f2d3538-f3ae-48ae-bee3-a105dcb04c9c  52:54:00:d5:05:02 enrolled
+2026-11-29T08:15:19.433Z  boot-listener   client.discover       succeeded  client:8f2d3538-f3ae-48ae-bee3-a105dcb04c9c  52:54:00:d5:05:02
+2026-11-29T08:15:19.427Z  bootstrap       client.assign         succeeded  client:1812a028-89b9-4ad8-b812-b1b4fb70c921  system-disk
+2026-11-29T08:15:19.423Z  bootstrap       client.enroll         succeeded  client:1812a028-89b9-4ad8-b812-b1b4fb70c921  52:54:00:d5:05:01 enrolled
+2026-11-29T08:15:19.398Z  boot-listener   client.discover       succeeded  client:1812a028-89b9-4ad8-b812-b1b4fb70c921  52:54:00:d5:05:01
+2026-11-29T08:15:19.372Z  bootstrap       image.publish         succeeded  image:47bbcb0c-ca3a-4fb5-baee-ffeb39e7241e  
+2026-11-29T08:15:19.370Z  bootstrap       image.publish         succeeded  image:47bbcb0c-ca3a-4fb5-baee-ffeb39e7241e  version 1
+2026-11-29T08:15:18.070Z  bootstrap       image.publish         requested  image:47bbcb0c-ca3a-4fb5-baee-ffeb39e7241e  
+2026-11-29T08:15:18.064Z  bootstrap       image.import          succeeded  image:47bbcb0c-ca3a-4fb5-baee-ffeb39e7241e  
+2026-11-29T08:15:18.063Z  bootstrap       version.import        succeeded  version:c7d0f484-8b14-4701-8cdd-9504d81ff81d  
+2026-11-29T08:15:13.366Z  bootstrap       version.import        requested  version:c7d0f484-8b14-4701-8cdd-9504d81ff81d  
+2026-11-29T08:15:13.337Z  bootstrap       image.import          requested  image:47bbcb0c-ca3a-4fb5-baee-ffeb39e7241e  
+2026-11-29T08:15:13.332Z  bootstrap       image.create          succeeded  image:47bbcb0c-ca3a-4fb5-baee-ffeb39e7241e  fill (system)
+2026-11-29T08:15:07.989Z  boot-listener   session.provision     succeeded  session:98a103b8-90c4-4bce-bf7f-a1b7afabd3ee  
+2026-11-29T08:15:07.829Z  boot-listener   session.provision     requested  session:98a103b8-90c4-4bce-bf7f-a1b7afabd3ee  
+2026-11-29T08:15:07.800Z  bootstrap       client.assign         succeeded  client:03534611-f223-49b9-9268-1d9a831fbd6f  system-disk
+2026-11-29T08:15:07.796Z  bootstrap       client.enroll         succeeded  client:03534611-f223-49b9-9268-1d9a831fbd6f  52:54:00:d5:07:03 enrolled
+2026-11-29T08:15:07.771Z  boot-listener   client.discover       succeeded  client:03534611-f223-49b9-9268-1d9a831fbd6f  52:54:00:d5:07:03
+2026-11-29T08:14:20.456Z  boot-listener   session.provision     succeeded  session:a83f5583-e839-4621-b33d-34a0b1ce0b7b  
+2026-11-29T08:14:20.289Z  boot-listener   session.provision     requested  session:a83f5583-e839-4621-b33d-34a0b1ce0b7b  
+2026-11-29T08:14:20.263Z  bootstrap       client.assign         succeeded  client:64d7f348-a33d-4468-a07e-a4aecd7228b5  system-disk
+2026-11-29T08:14:20.258Z  bootstrap       client.enroll         succeeded  client:64d7f348-a33d-4468-a07e-a4aecd7228b5  52:54:00:d5:07:02 enrolled
+2026-11-29T08:14:20.233Z  boot-listener   client.discover       succeeded  client:64d7f348-a33d-4468-a07e-a4aecd7228b5  52:54:00:d5:07:02
+2026-11-29T08:13:53.611Z  boot-listener   session.provision     succeeded  session:c5c01f07-db8b-4e0f-90c0-2e18da68e8d5  
+2026-11-29T08:13:53.443Z  boot-listener   session.provision     requested  session:c5c01f07-db8b-4e0f-90c0-2e18da68e8d5  
+2026-11-29T08:13:53.414Z  bootstrap       client.assign         succeeded  client:27d874c5-255c-49fc-897a-ac80452b8a33  system-disk
+2026-11-29T08:13:53.409Z  bootstrap       client.enroll         succeeded  client:27d874c5-255c-49fc-897a-ac80452b8a33  52:54:00:d5:07:01 enrolled
+2026-11-29T08:13:53.384Z  boot-listener   client.discover       succeeded  client:27d874c5-255c-49fc-897a-ac80452b8a33  52:54:00:d5:07:01
+2026-11-29T08:13:53.326Z  bootstrap       storage.reconcile     succeeded  storage  {"drafts_retired":0,"game_disks_checked":0,"game_disks_unknown":[],"interrupted_jobs":[],"sessions_checked":5,"sessions_ready":5,"sessions_removed":0,"sessions_unknown":[],"snapshots_settled":0}
+2026-11-29T08:13:50.136Z  bootstrap       version.import        requested  version:8f2b3db9-a6d2-47da-b654-e78bd3b091de  
+2026-11-29T08:13:50.109Z  bootstrap       image.import          requested  image:309bf0f8-f4d5-4e85-9170-07a85cd0a4f5  
+2026-11-29T08:13:50.045Z  bootstrap       storage.reconcile     succeeded  storage  {"drafts_retired":0,"game_disks_checked":0,"game_disks_unknown":[],"interrupted_jobs":[],"sessions_checked":5,"sessions_ready":5,"sessions_removed":0,"sessions_unknown":[],"snapshots_settled":0}
+2026-11-29T08:13:46.033Z  bootstrap       image.import          failed     image:309bf0f8-f4d5-4e85-9170-07a85cd0a4f5  helper_unavailable: storage helper unavailable: volume_import: helper closed the connection
+2026-11-29T08:13:46.027Z  bootstrap       version.import        failed     version:94170cfe-6af9-4bf6-9204-967a32022e1a  helper_unavailable: storage helper unavailable: volume_import: helper closed the connection
+2026-11-29T08:13:45.271Z  bootstrap       version.import        requested  version:94170cfe-6af9-4bf6-9204-967a32022e1a  
+2026-11-29T08:13:44.774Z  bootstrap       image.import          requested  image:309bf0f8-f4d5-4e85-9170-07a85cd0a4f5  
+2026-11-29T08:13:40.687Z  bootstrap       client.reset          succeeded  client:eb8917f3-f8f2-4a71-a17b-7935033c72a2  
+2026-11-29T08:13:40.686Z  bootstrap       session.discard       succeeded  session:b4562ffa-05b7-4e47-8c9e-4c8e44d978ff  
+2026-11-29T08:13:40.591Z  bootstrap       session.discard       requested  session:b4562ffa-05b7-4e47-8c9e-4c8e44d978ff  reset by an operator
+2026-11-29T08:13:40.589Z  bootstrap       client.reset          requested  client:eb8917f3-f8f2-4a71-a17b-7935033c72a2  
+2026-11-29T08:13:37.637Z  boot-listener   session.provision     succeeded  session:c784830e-be14-4ae7-8c58-0add74ea7639  
+2026-11-29T08:13:37.425Z  boot-listener   session.provision     requested  session:c784830e-be14-4ae7-8c58-0add74ea7639  
+2026-11-29T08:13:15.847Z  boot-listener   session.provision     succeeded  session:eed687a0-bf17-4590-851b-a2252bf3aec7  
+2026-11-29T08:13:15.639Z  boot-listener   session.provision     succeeded  session:ff0391d9-8770-48a1-a076-886dbe377cea  
+2026-11-29T08:13:15.566Z  boot-listener   session.provision     requested  session:eed687a0-bf17-4590-851b-a2252bf3aec7  
+2026-11-29T08:13:15.370Z  boot-listener   session.provision     requested  session:ff0391d9-8770-48a1-a076-886dbe377cea  
+2026-11-29T08:13:02.331Z  bootstrap       client.assign         succeeded  client:2e72c7f0-83e2-41d2-908c-f42e4906fa8d  system-disk
+2026-11-29T08:13:02.327Z  bootstrap       client.enroll         succeeded  client:2e72c7f0-83e2-41d2-908c-f42e4906fa8d  52:54:00:d5:04:03 enrolled
+2026-11-29T08:13:02.303Z  boot-listener   client.discover       succeeded  client:2e72c7f0-83e2-41d2-908c-f42e4906fa8d  52:54:00:d5:04:03
+2026-11-29T08:13:02.297Z  bootstrap       client.assign         succeeded  client:a5b96f57-6ddc-4197-9202-a2bf70ec9dc0  system-disk
+2026-11-29T08:13:02.293Z  bootstrap       client.enroll         succeeded  client:a5b96f57-6ddc-4197-9202-a2bf70ec9dc0  52:54:00:d5:04:02 enrolled
+2026-11-29T08:13:02.268Z  boot-listener   client.discover       succeeded  client:a5b96f57-6ddc-4197-9202-a2bf70ec9dc0  52:54:00:d5:04:02
+2026-11-29T08:13:02.262Z  bootstrap       client.assign         succeeded  client:b05954c2-108d-4ef5-b8c2-bfc5afcb7b24  system-disk
+2026-11-29T08:13:02.257Z  bootstrap       client.enroll         succeeded  client:b05954c2-108d-4ef5-b8c2-bfc5afcb7b24  52:54:00:d5:04:01 enrolled
+2026-11-29T08:13:02.232Z  boot-listener   client.discover       succeeded  client:b05954c2-108d-4ef5-b8c2-bfc5afcb7b24  52:54:00:d5:04:01
+2026-11-29T08:13:01.040Z  bootstrap       client.reset          succeeded  client:d155fc89-8ff8-4a43-a26f-cb6b9ddb70d9  
+2026-11-29T08:13:01.039Z  bootstrap       game_disk.discard     succeeded  game-disk:a45d2c90-76a7-40e0-9845-0f1818b30d45  
+2026-11-29T08:13:00.975Z  bootstrap       game_disk.discard     requested  game-disk:a45d2c90-76a7-40e0-9845-0f1818b30d45  reset by an operator
+2026-11-29T08:13:00.974Z  bootstrap       session.discard       succeeded  session:40d90779-b713-4935-9d2f-9468428723f5  
+2026-11-29T08:13:00.869Z  bootstrap       client.reset          requested  client:d155fc89-8ff8-4a43-a26f-cb6b9ddb70d9  
+2026-11-29T08:13:00.869Z  bootstrap       session.discard       requested  session:40d90779-b713-4935-9d2f-9468428723f5  reset by an operator
+2026-11-29T08:13:00.863Z  bootstrap       client.reset          succeeded  client:24290062-aed2-40ee-887c-bccb5788699e  
+2026-11-29T08:13:00.863Z  bootstrap       game_disk.discard     succeeded  game-disk:3547550a-9263-42fb-8768-2f53809a2dfb  
+2026-11-29T08:13:00.804Z  bootstrap       game_disk.discard     requested  game-disk:3547550a-9263-42fb-8768-2f53809a2dfb  reset by an operator
+2026-11-29T08:13:00.803Z  bootstrap       session.discard       succeeded  session:c35588c3-081f-4288-8b0d-ba2ad4cf63d2  
+2026-11-29T08:13:00.696Z  bootstrap       client.reset          requested  client:24290062-aed2-40ee-887c-bccb5788699e  
+2026-11-29T08:13:00.695Z  bootstrap       session.discard       requested  session:c35588c3-081f-4288-8b0d-ba2ad4cf63d2  reset by an operator
+2026-11-29T08:13:00.504Z  bootstrap       image.publish         succeeded  image:105647b2-fb6f-4101-9154-226e4d82c3f5  
+2026-11-29T08:13:00.503Z  bootstrap       image.publish         succeeded  image:105647b2-fb6f-4101-9154-226e4d82c3f5  version 2
+2026-11-29T08:12:54.457Z  bootstrap       image.publish         requested  image:105647b2-fb6f-4101-9154-226e4d82c3f5  scheduled for 2026-11-29T08:13:00.000Z
+2026-11-29T08:12:53.265Z  boot-listener   game_disk.provision   succeeded  game-disk:3547550a-9263-42fb-8768-2f53809a2dfb  version 1
+2026-11-29T08:12:53.114Z  boot-listener   game_disk.provision   requested  game-disk:3547550a-9263-42fb-8768-2f53809a2dfb  
+2026-11-29T08:12:53.093Z  boot-listener   game_disk.discard     succeeded  game-disk:51825a40-1930-40e3-ab2a-0be6a87241e3  
+2026-11-29T08:12:53.040Z  boot-listener   game_disk.discard     requested  game-disk:51825a40-1930-40e3-ab2a-0be6a87241e3  replaced at boot
+2026-11-29T08:12:52.963Z  bootstrap       image.rollback        succeeded  image:105647b2-fb6f-4101-9154-226e4d82c3f5  
+2026-11-29T08:12:52.962Z  bootstrap       image.rollback        succeeded  image:105647b2-fb6f-4101-9154-226e4d82c3f5  version 1
+2026-11-29T08:12:52.922Z  bootstrap       image.rollback        requested  image:105647b2-fb6f-4101-9154-226e4d82c3f5  
+2026-11-29T08:12:51.720Z  boot-listener   game_disk.provision   succeeded  game-disk:51825a40-1930-40e3-ab2a-0be6a87241e3  version 2
+2026-11-29T08:12:51.554Z  boot-listener   game_disk.provision   requested  game-disk:51825a40-1930-40e3-ab2a-0be6a87241e3  
+2026-11-29T08:12:51.530Z  boot-listener   game_disk.discard     succeeded  game-disk:5a2591a9-7feb-453f-b2c1-e798e893a451  
+2026-11-29T08:12:51.477Z  boot-listener   game_disk.discard     requested  game-disk:5a2591a9-7feb-453f-b2c1-e798e893a451  replaced at boot
+2026-11-29T08:12:51.339Z  bootstrap       image.publish         succeeded  image:105647b2-fb6f-4101-9154-226e4d82c3f5  
+2026-11-29T08:12:51.338Z  bootstrap       image.publish         succeeded  image:105647b2-fb6f-4101-9154-226e4d82c3f5  version 2
+2026-11-29T08:12:51.295Z  bootstrap       image.publish         requested  image:105647b2-fb6f-4101-9154-226e4d82c3f5  
+2026-11-29T08:12:51.191Z  bootstrap       image.update          succeeded  image:105647b2-fb6f-4101-9154-226e4d82c3f5  
+2026-11-29T08:12:51.189Z  bootstrap       version.update        succeeded  version:518be0c3-2ae0-4b92-8f81-0aecbf2997b1  1048576 bytes written
+2026-11-29T08:12:50.752Z  bootstrap       version.update        requested  version:518be0c3-2ae0-4b92-8f81-0aecbf2997b1  from version 1
+2026-11-29T08:12:50.727Z  bootstrap       image.update          requested  image:105647b2-fb6f-4101-9154-226e4d82c3f5  
+2026-11-29T08:12:49.579Z  boot-listener   game_disk.provision   succeeded  game-disk:a45d2c90-76a7-40e0-9845-0f1818b30d45  version 1
+2026-11-29T08:12:49.404Z  boot-listener   game_disk.provision   requested  game-disk:a45d2c90-76a7-40e0-9845-0f1818b30d45  
+2026-11-29T08:12:49.382Z  boot-listener   session.provision     succeeded  session:40d90779-b713-4935-9d2f-9468428723f5  
+2026-11-29T08:12:49.209Z  boot-listener   session.provision     requested  session:40d90779-b713-4935-9d2f-9468428723f5  
+2026-11-29T08:12:47.874Z  boot-listener   game_disk.provision   succeeded  game-disk:5a2591a9-7feb-453f-b2c1-e798e893a451  version 1
+2026-11-29T08:12:47.703Z  boot-listener   game_disk.provision   requested  game-disk:5a2591a9-7feb-453f-b2c1-e798e893a451  
+2026-11-29T08:12:47.685Z  boot-listener   session.provision     succeeded  session:c35588c3-081f-4288-8b0d-ba2ad4cf63d2  
+2026-11-29T08:12:47.514Z  boot-listener   session.provision     requested  session:c35588c3-081f-4288-8b0d-ba2ad4cf63d2  
+2026-11-29T08:12:47.485Z  bootstrap       client.assign_game    succeeded  client:d155fc89-8ff8-4a43-a26f-cb6b9ddb70d9  game at LUN 1 (disposable)
+2026-11-29T08:12:47.481Z  bootstrap       client.assign_game    succeeded  client:24290062-aed2-40ee-887c-bccb5788699e  game at LUN 1 (disposable)
+2026-11-29T08:12:47.476Z  bootstrap       client.assign         succeeded  client:d155fc89-8ff8-4a43-a26f-cb6b9ddb70d9  system-disk
+2026-11-29T08:12:47.472Z  bootstrap       client.enroll         succeeded  client:d155fc89-8ff8-4a43-a26f-cb6b9ddb70d9  52:54:00:d5:06:02 enrolled
+2026-11-29T08:12:47.449Z  boot-listener   client.discover       succeeded  client:d155fc89-8ff8-4a43-a26f-cb6b9ddb70d9  52:54:00:d5:06:02
+2026-11-29T08:12:47.443Z  bootstrap       client.assign         succeeded  client:24290062-aed2-40ee-887c-bccb5788699e  system-disk
+2026-11-29T08:12:47.439Z  bootstrap       client.enroll         succeeded  client:24290062-aed2-40ee-887c-bccb5788699e  52:54:00:d5:06:01 enrolled
+2026-11-29T08:12:47.415Z  boot-listener   client.discover       succeeded  client:24290062-aed2-40ee-887c-bccb5788699e  52:54:00:d5:06:01
+2026-11-29T08:12:47.389Z  bootstrap       image.publish         succeeded  image:105647b2-fb6f-4101-9154-226e4d82c3f5  
+2026-11-29T08:12:47.389Z  bootstrap       image.publish         succeeded  image:105647b2-fb6f-4101-9154-226e4d82c3f5  version 1
+2026-11-29T08:12:47.350Z  bootstrap       image.publish         requested  image:105647b2-fb6f-4101-9154-226e4d82c3f5  
+2026-11-29T08:12:47.344Z  bootstrap       image.import          succeeded  image:105647b2-fb6f-4101-9154-226e4d82c3f5  
+2026-11-29T08:12:47.343Z  bootstrap       version.import        succeeded  version:2ab107c4-21a7-45b3-97dc-188cdf2d5dc9  
+2026-11-29T08:12:46.952Z  bootstrap       version.import        requested  version:2ab107c4-21a7-45b3-97dc-188cdf2d5dc9  
+2026-11-29T08:12:46.930Z  bootstrap       image.import          requested  image:105647b2-fb6f-4101-9154-226e4d82c3f5  
+2026-11-29T08:12:46.923Z  bootstrap       image.create          succeeded  image:105647b2-fb6f-4101-9154-226e4d82c3f5  game (game)
+2026-11-29T08:12:46.756Z  bootstrap       cache.detach          succeeded  pool  
+2026-11-29T08:12:46.755Z  bootstrap       cache.detach          succeeded  pool  nvme
+2026-11-29T08:12:46.508Z  bootstrap       cache.detach          requested  pool  
+2026-11-29T08:12:45.342Z  bootstrap       client.restore        succeeded  client:eb8917f3-f8f2-4a71-a17b-7935033c72a2  
+2026-11-29T08:12:45.341Z  bootstrap       session.provision     succeeded  session:b4562ffa-05b7-4e47-8c9e-4c8e44d978ff  
+2026-11-29T08:12:45.145Z  bootstrap       session.provision     requested  session:b4562ffa-05b7-4e47-8c9e-4c8e44d978ff  
+2026-11-29T08:12:45.126Z  bootstrap       session.discard       succeeded  session:b4b84155-668c-425a-9ed8-24310b5b9968  
+2026-11-29T08:12:44.987Z  bootstrap       client.restore        requested  client:eb8917f3-f8f2-4a71-a17b-7935033c72a2  
+2026-11-29T08:12:44.986Z  bootstrap       session.discard       requested  session:b4b84155-668c-425a-9ed8-24310b5b9968  replaced by a snapshot restore
+2026-11-29T08:12:44.917Z  bootstrap       snapshot.create       succeeded  client:eb8917f3-f8f2-4a71-a17b-7935033c72a2  
+2026-11-29T08:12:44.491Z  bootstrap       snapshot.create       requested  client:eb8917f3-f8f2-4a71-a17b-7935033c72a2  
+2026-11-29T08:12:42.165Z  boot-listener   session.provision     succeeded  session:b4b84155-668c-425a-9ed8-24310b5b9968  
+2026-11-29T08:12:41.965Z  boot-listener   session.provision     requested  session:b4b84155-668c-425a-9ed8-24310b5b9968  
+2026-11-29T08:12:41.937Z  bootstrap       client.assign         succeeded  client:eb8917f3-f8f2-4a71-a17b-7935033c72a2  system-disk
+2026-11-29T08:12:41.933Z  bootstrap       client.enroll         succeeded  client:eb8917f3-f8f2-4a71-a17b-7935033c72a2  52:54:00:d5:03:09 enrolled
+2026-11-29T08:12:41.908Z  boot-listener   client.discover       succeeded  client:eb8917f3-f8f2-4a71-a17b-7935033c72a2  52:54:00:d5:03:09
+2026-11-29T08:11:55.392Z  boot-listener   session.provision     succeeded  session:76afee8e-ed95-439b-9565-a6f47f3eda68  
+2026-11-29T08:11:55.181Z  boot-listener   session.provision     requested  session:76afee8e-ed95-439b-9565-a6f47f3eda68  
+2026-11-29T08:11:55.157Z  boot-listener   session.discard       succeeded  session:62f786fb-2311-41ce-9762-de5fde32d2c2  
+2026-11-29T08:11:55.009Z  boot-listener   session.discard       requested  session:62f786fb-2311-41ce-9762-de5fde32d2c2  disposable session replaced at boot
+2026-11-29T08:11:47.705Z  boot-listener   session.discard       failed     session:62f786fb-2311-41ce-9762-de5fde32d2c2  session_attached: the client is still logged in to session 62f786fb-2311-41ce-9762-de5fde32d2c2: storage helper refused target_remove: busy: iqn.2026-11.invalid.diskora:client-525400d50301 still logged in to dsk-c-62f786fb231141ce9762de5fde32d2c2
+2026-11-29T08:11:47.703Z  boot-listener   session.discard       requested  session:62f786fb-2311-41ce-9762-de5fde32d2c2  disposable session replaced at boot
+2026-11-29T08:11:40.405Z  boot-listener   session.discard       failed     session:62f786fb-2311-41ce-9762-de5fde32d2c2  session_attached: the client is still logged in to session 62f786fb-2311-41ce-9762-de5fde32d2c2: storage helper refused target_remove: busy: iqn.2026-11.invalid.diskora:client-525400d50301 still logged in to dsk-c-62f786fb231141ce9762de5fde32d2c2
+2026-11-29T08:11:40.396Z  boot-listener   session.discard       requested  session:62f786fb-2311-41ce-9762-de5fde32d2c2  disposable session replaced at boot
+2026-11-29T08:11:33.093Z  boot-listener   session.discard       failed     session:62f786fb-2311-41ce-9762-de5fde32d2c2  session_attached: the client is still logged in to session 62f786fb-2311-41ce-9762-de5fde32d2c2: storage helper refused target_remove: busy: iqn.2026-11.invalid.diskora:client-525400d50301 still logged in to dsk-c-62f786fb231141ce9762de5fde32d2c2
+2026-11-29T08:11:33.092Z  boot-listener   session.discard       requested  session:62f786fb-2311-41ce-9762-de5fde32d2c2  disposable session replaced at boot
+2026-11-29T08:11:25.787Z  boot-listener   session.discard       failed     session:62f786fb-2311-41ce-9762-de5fde32d2c2  session_attached: the client is still logged in to session 62f786fb-2311-41ce-9762-de5fde32d2c2: storage helper refused target_remove: busy: iqn.2026-11.invalid.diskora:client-525400d50301 still logged in to dsk-c-62f786fb231141ce9762de5fde32d2c2
+2026-11-29T08:11:25.785Z  boot-listener   session.discard       requested  session:62f786fb-2311-41ce-9762-de5fde32d2c2  disposable session replaced at boot
+2026-11-29T08:11:18.464Z  boot-listener   session.discard       failed     session:62f786fb-2311-41ce-9762-de5fde32d2c2  session_attached: the client is still logged in to session 62f786fb-2311-41ce-9762-de5fde32d2c2: storage helper refused target_remove: busy: iqn.2026-11.invalid.diskora:client-525400d50301 still logged in to dsk-c-62f786fb231141ce9762de5fde32d2c2
+2026-11-29T08:11:18.463Z  boot-listener   session.discard       requested  session:62f786fb-2311-41ce-9762-de5fde32d2c2  disposable session replaced at boot
+2026-11-29T08:11:10.550Z  bootstrap       cache.attach          succeeded  pool  
+2026-11-29T08:11:10.549Z  bootstrap       cache.attach          succeeded  pool  nvme
+2026-11-29T08:11:10.240Z  bootstrap       cache.attach          requested  pool  
+2026-11-29T08:11:04.032Z  boot-listener   session.provision     succeeded  session:62f786fb-2311-41ce-9762-de5fde32d2c2  
+2026-11-29T08:11:03.882Z  boot-listener   session.provision     requested  session:62f786fb-2311-41ce-9762-de5fde32d2c2  
+2026-11-29T08:11:03.856Z  boot-listener   session.discard       succeeded  session:873cd340-7b67-42d5-90e2-f98781b7ce31  
+2026-11-29T08:11:03.762Z  boot-listener   session.discard       requested  session:873cd340-7b67-42d5-90e2-f98781b7ce31  disposable session replaced at boot
+2026-11-29T08:10:09.940Z  boot-listener   session.provision     succeeded  session:873cd340-7b67-42d5-90e2-f98781b7ce31  
+2026-11-29T08:10:09.742Z  boot-listener   session.provision     requested  session:873cd340-7b67-42d5-90e2-f98781b7ce31  
+2026-11-29T08:10:01.914Z  bootstrap       client.assign         succeeded  client:68f418e6-35a1-49da-8d48-f9775f39045d  system-disk
+2026-11-29T07:55:18.525Z  boot-listener   session.provision     succeeded  session:53061764-7757-408c-b42d-129e6d00a383  
+2026-11-29T07:55:18.345Z  boot-listener   session.provision     requested  session:53061764-7757-408c-b42d-129e6d00a383  
+2026-11-29T07:55:02.914Z  bootstrap       client.assign         succeeded  client:ce98a2f6-291a-48fb-9743-8a624dd01a26  system-disk
+2026-11-29T07:55:02.910Z  bootstrap       client.enroll         succeeded  client:ce98a2f6-291a-48fb-9743-8a624dd01a26  52:54:00:d5:03:02 enrolled
+2026-11-29T07:55:02.885Z  boot-listener   client.discover       succeeded  client:ce98a2f6-291a-48fb-9743-8a624dd01a26  52:54:00:d5:03:02
+2026-11-29T07:55:02.853Z  bootstrap       client.reset          succeeded  client:68f418e6-35a1-49da-8d48-f9775f39045d  
+2026-11-29T07:55:02.851Z  bootstrap       session.discard       succeeded  session:e4179a2e-1b6e-4c89-aacc-4abf7b0a5376  
+2026-11-29T07:55:02.761Z  bootstrap       client.reset          requested  client:68f418e6-35a1-49da-8d48-f9775f39045d  
+2026-11-29T07:55:02.761Z  bootstrap       session.discard       requested  session:e4179a2e-1b6e-4c89-aacc-4abf7b0a5376  reset by an operator
+2026-11-29T07:54:22.742Z  bootstrap       client.reset          failed     client:68f418e6-35a1-49da-8d48-f9775f39045d  session_attached: the client is still logged in to session e4179a2e-1b6e-4c89-aacc-4abf7b0a5376: storage helper refused target_remove: busy: iqn.2026-11.invalid.diskora:client-525400d50301 still logged in to dsk-c-e4179a2e1b6e4c89aacc4abf7b0a5376
+2026-11-29T07:54:22.741Z  bootstrap       session.discard       failed     session:e4179a2e-1b6e-4c89-aacc-4abf7b0a5376  session_attached: the client is still logged in to session e4179a2e-1b6e-4c89-aacc-4abf7b0a5376: storage helper refused target_remove: busy: iqn.2026-11.invalid.diskora:client-525400d50301 still logged in to dsk-c-e4179a2e1b6e4c89aacc4abf7b0a5376
+2026-11-29T07:54:22.740Z  bootstrap       client.reset          requested  client:68f418e6-35a1-49da-8d48-f9775f39045d  
+2026-11-29T07:54:22.739Z  bootstrap       session.discard       requested  session:e4179a2e-1b6e-4c89-aacc-4abf7b0a5376  reset by an operator
+2026-11-29T07:54:16.626Z  boot-listener   session.provision     succeeded  session:e4179a2e-1b6e-4c89-aacc-4abf7b0a5376  
+2026-11-29T07:54:16.454Z  boot-listener   session.provision     requested  session:e4179a2e-1b6e-4c89-aacc-4abf7b0a5376  
+2026-11-29T07:54:08.639Z  bootstrap       client.assign         succeeded  client:68f418e6-35a1-49da-8d48-f9775f39045d  system-disk
+2026-11-29T07:54:08.635Z  bootstrap       client.enroll         succeeded  client:68f418e6-35a1-49da-8d48-f9775f39045d  52:54:00:d5:03:01 enrolled
+2026-11-29T07:54:08.610Z  boot-listener   client.discover       succeeded  client:68f418e6-35a1-49da-8d48-f9775f39045d  52:54:00:d5:03:01
+2026-11-29T07:54:08.503Z  bootstrap       image.publish         succeeded  image:5de8eea3-5a2e-4e99-8867-58bdd61b39d0  
+2026-11-29T07:54:08.503Z  bootstrap       image.publish         succeeded  image:5de8eea3-5a2e-4e99-8867-58bdd61b39d0  version 1
+2026-11-29T07:54:08.455Z  bootstrap       image.publish         requested  image:5de8eea3-5a2e-4e99-8867-58bdd61b39d0  
+2026-11-29T07:54:08.450Z  bootstrap       image.import          succeeded  image:5de8eea3-5a2e-4e99-8867-58bdd61b39d0  
+2026-11-29T07:54:08.448Z  bootstrap       version.import        succeeded  version:679b702c-a32b-4eef-855a-52a35b32d837  
+2026-11-29T07:54:08.088Z  bootstrap       version.import        requested  version:679b702c-a32b-4eef-855a-52a35b32d837  
+2026-11-29T07:54:08.067Z  bootstrap       image.import          requested  image:5de8eea3-5a2e-4e99-8867-58bdd61b39d0  
+2026-11-29T07:54:08.062Z  bootstrap       image.create          succeeded  image:5de8eea3-5a2e-4e99-8867-58bdd61b39d0  uefi (system)
+2026-11-29T07:54:07.980Z  bootstrap       image.publish         succeeded  image:309bf0f8-f4d5-4e85-9170-07a85cd0a4f5  
+2026-11-29T07:54:07.980Z  bootstrap       image.publish         succeeded  image:309bf0f8-f4d5-4e85-9170-07a85cd0a4f5  version 1
+2026-11-29T07:54:07.951Z  bootstrap       image.publish         requested  image:309bf0f8-f4d5-4e85-9170-07a85cd0a4f5  
+2026-11-29T07:54:07.945Z  bootstrap       image.import          succeeded  image:309bf0f8-f4d5-4e85-9170-07a85cd0a4f5  

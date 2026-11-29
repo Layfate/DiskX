@@ -1,0 +1,49 @@
+{
+  "bootstorm": {
+    "admitted_total": 3,
+    "boot_window_seconds": 20,
+    "booting": 1,
+    "deferred_total": 3,
+    "expired_waiters_total": 0,
+    "max_booting": 2,
+    "max_provisioning": 4,
+    "wait_ms": {
+      "count": 3,
+      "max": 21954,
+      "p50": 0,
+      "p95": 21954,
+      "p99": 21954
+    },
+    "waiting": []
+  },
+  "cache": {
+    "attached": false,
+    "cache_volume": "nvme",
+    "configured": true,
+    "dirty_blocks": null,
+    "mode": null,
+    "read_hit_ratio": null,
+    "read_hits": null,
+    "read_misses": null,
+    "size_bytes": 268435456,
+    "total_blocks": null,
+    "used_blocks": null,
+    "write_hits": null,
+    "write_misses": null
+  },
+  "live_sessions": 6,
+  "pool": {
+    "data_percent": 1.2,
+    "metadata_percent": 10.14,
+    "size_bytes": 4294967296,
+    "thin_pool": "pool",
+    "volume_group": "dskrh"
+  },
+  "prepare_ms": {
+    "count": 3,
+    "max": 530,
+    "p50": 497,
+    "p95": 530,
+    "p99": 530
+  }
+}

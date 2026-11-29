@@ -1,0 +1,4 @@
+#!ipxe
+echo Diskora: 52:54:00:d5:06:02 waits 7s: the client is logged in to session 40d90779-b713-4935-9d2f-9468428723f5; its game disks change after it logs out: storage helper refused target_ensure: busy: iq
+sleep 7
+chain --autofree --replace http://192.168.81.1:8080/boot/v1/clients/52:54:00:d5:06:02.ipxe || exit

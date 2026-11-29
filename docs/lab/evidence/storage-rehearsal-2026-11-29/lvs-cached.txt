@@ -1,0 +1,11 @@
+  LV                                     Type      CacheMode    Devices                   
+  dsk-c-530617647757408cb42d129e6d00a383 thin                                             
+  dsk-c-62f786fb231141ce9762de5fde32d2c2 thin                                             
+  dsk-v-679b702ca32b4eef855a52a35b32d837 thin                                             
+  dsk-v-a3152719f16c43c6bfc44f3f8d50c5a4 thin                                             
+  [lvol0_pmspare]                        linear                 /dev/mapper/dskrh-pv(0)   
+  [nvme_cvol]                            linear                 /dev/loop3(0)             
+  pool                                   thin-pool              pool_tdata(0)             
+  [pool_tdata]                           cache     writethrough pool_tdata_corig(0)       
+  [pool_tdata_corig]                     linear                 /dev/mapper/dskrh-pv(16)  
+  [pool_tmeta]                           linear                 /dev/mapper/dskrh-pv(1040)

@@ -1,0 +1,6 @@
+examining superblock
+TRANSACTION_ID=39
+METADATA_FREE_BLOCKS=16383
+examining devices tree
+examining mapping tree
+checking space map counts

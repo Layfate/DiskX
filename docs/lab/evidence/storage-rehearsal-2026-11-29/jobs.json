@@ -1,0 +1,747 @@
+{
+  "jobs": [
+    {
+      "id": "234be0d4-76df-4437-b1d7-411cc7dc15e6",
+      "kind": "backup.restore",
+      "state": "succeeded",
+      "attempt": 1,
+      "progress_done": 67108864,
+      "progress_total": 67108864,
+      "error_code": null,
+      "error_message": null,
+      "actor": "restore",
+      "correlation_id": "4c1a1a26-814a-459a-9f06-ec1074785724",
+      "idempotency_key": null,
+      "resource": "backup",
+      "payload": {
+        "manifest": "/tmp/diskora-storage.SphfuB/backup/diskora-20261129T081602Z-3747531a.manifest.json"
+      },
+      "result": {
+        "already_present": 0,
+        "backup_id": "3747531a-9d18-4e94-9373-3fc16e434b8c",
+        "restored": 5
+      },
+      "cancel_requested": false,
+      "created_at": "2026-11-29T08:16:09.744Z",
+      "started_at": "2026-11-29T08:16:10.810Z",
+      "finished_at": "2026-11-29T08:16:16.994Z"
+    },
+    {
+      "id": "d3ae198c-d8f2-4add-92fd-4a91448db321",
+      "kind": "backup.create",
+      "state": "failed",
+      "attempt": 1,
+      "progress_done": 0,
+      "progress_total": 0,
+      "error_code": "interrupted",
+      "error_message": "diskora-server stopped while this job was running; its resources were reconciled at the next start",
+      "actor": "bootstrap",
+      "correlation_id": "171754da-0e3f-4394-948f-04bac3813ef3",
+      "idempotency_key": null,
+      "resource": "backup",
+      "payload": {
+        "dir": "/tmp/diskora-storage.SphfuB/backup"
+      },
+      "result": null,
+      "cancel_requested": false,
+      "created_at": "2026-11-29T08:16:02.996Z",
+      "started_at": "2026-11-29T08:16:02.998Z",
+      "finished_at": "2026-11-29T08:16:10.785Z"
+    },
+    {
+      "id": "f9d27c4b-4e6e-4251-a0d6-03b70540368b",
+      "kind": "client.reset",
+      "state": "succeeded",
+      "attempt": 1,
+      "progress_done": 0,
+      "progress_total": 0,
+      "error_code": null,
+      "error_message": null,
+      "actor": "bootstrap",
+      "correlation_id": "9426fc35-5cd2-47b5-a61e-2a395beb2099",
+      "idempotency_key": null,
+      "resource": "client:8f2d3538-f3ae-48ae-bee3-a105dcb04c9c",
+      "payload": {
+        "client_id": "8f2d3538-f3ae-48ae-bee3-a105dcb04c9c"
+      },
+      "result": {
+        "client_id": "8f2d3538-f3ae-48ae-bee3-a105dcb04c9c",
+        "game_disks": [],
+        "reset": true,
+        "session_id": "5d3f45df-49f8-4635-9f99-bb8d215056b3"
+      },
+      "cancel_requested": false,
+      "created_at": "2026-11-29T08:16:01.699Z",
+      "started_at": "2026-11-29T08:16:01.700Z",
+      "finished_at": "2026-11-29T08:16:01.781Z"
+    },
+    {
+      "id": "cc18d313-ea3c-4369-acf3-c7bc209d8e1e",
+      "kind": "image.publish",
+      "state": "succeeded",
+      "attempt": 1,
+      "progress_done": 3221225472,
+      "progress_total": 3221225472,
+      "error_code": null,
+      "error_message": null,
+      "actor": "bootstrap",
+      "correlation_id": "bbc6fcda-e5bf-48d0-93e0-eb7242dca457",
+      "idempotency_key": null,
+      "resource": "image:47bbcb0c-ca3a-4fb5-baee-ffeb39e7241e",
+      "payload": {
+        "image_id": "47bbcb0c-ca3a-4fb5-baee-ffeb39e7241e",
+        "version_id": "c7d0f484-8b14-4701-8cdd-9504d81ff81d"
+      },
+      "result": {
+        "image_id": "47bbcb0c-ca3a-4fb5-baee-ffeb39e7241e",
+        "number": 1,
+        "previous_version_id": null,
+        "version_id": "c7d0f484-8b14-4701-8cdd-9504d81ff81d"
+      },
+      "cancel_requested": false,
+      "created_at": "2026-11-29T08:15:18.069Z",
+      "started_at": "2026-11-29T08:15:18.069Z",
+      "finished_at": "2026-11-29T08:15:19.370Z"
+    },
+    {
+      "id": "84ea54f4-afb8-4e6b-97cf-a7287b58361d",
+      "kind": "image.import",
+      "state": "succeeded",
+      "attempt": 1,
+      "progress_done": 3221225472,
+      "progress_total": 3221225472,
+      "error_code": null,
+      "error_message": null,
+      "actor": "bootstrap",
+      "correlation_id": "daebd1a5-a1d1-498c-925c-4180651dd41a",
+      "idempotency_key": null,
+      "resource": "image:47bbcb0c-ca3a-4fb5-baee-ffeb39e7241e",
+      "payload": {
+        "format": "raw",
+        "image_id": "47bbcb0c-ca3a-4fb5-baee-ffeb39e7241e",
+        "path": "/tmp/diskora-storage.SphfuB/import/fill.img"
+      },
+      "result": {
+        "blake3": "cbd1657052518c204c9a7de4d6203a4f3138f3b14a29500cc0ab95ccce50566f",
+        "image_id": "47bbcb0c-ca3a-4fb5-baee-ffeb39e7241e",
+        "number": 1,
+        "partition_layout": "none",
+        "version_id": "c7d0f484-8b14-4701-8cdd-9504d81ff81d",
+        "virtual_size": 3221225472
+      },
+      "cancel_requested": false,
+      "created_at": "2026-11-29T08:15:13.337Z",
+      "started_at": "2026-11-29T08:15:13.339Z",
+      "finished_at": "2026-11-29T08:15:18.063Z"
+    },
+    {
+      "id": "78841fb6-752a-489e-ad09-29ad778d4576",
+      "kind": "image.import",
+      "state": "failed",
+      "attempt": 1,
+      "progress_done": 4194304,
+      "progress_total": 1073741824,
+      "error_code": "interrupted",
+      "error_message": "diskora-server stopped while this job was running; its resources were reconciled at the next start",
+      "actor": "bootstrap",
+      "correlation_id": "d18d9606-4024-4107-91d5-c04ed61bf781",
+      "idempotency_key": null,
+      "resource": "image:309bf0f8-f4d5-4e85-9170-07a85cd0a4f5",
+      "payload": {
+        "format": "raw",
+        "image_id": "309bf0f8-f4d5-4e85-9170-07a85cd0a4f5",
+        "path": "/tmp/diskora-storage.SphfuB/import/big.img"
+      },
+      "result": {
+        "number": 3,
+        "version_id": "8f2b3db9-a6d2-47da-b654-e78bd3b091de"
+      },
+      "cancel_requested": false,
+      "created_at": "2026-11-29T08:13:50.108Z",
+      "started_at": "2026-11-29T08:13:50.108Z",
+      "finished_at": "2026-11-29T08:13:50.420Z"
+    },
+    {
+      "id": "52d945a0-f220-405c-b5f1-370b89cdab8a",
+      "kind": "image.import",
+      "state": "failed",
+      "attempt": 1,
+      "progress_done": 138412032,
+      "progress_total": 1073741824,
+      "error_code": "helper_unavailable",
+      "error_message": "storage helper unavailable: volume_import: helper closed the connection",
+      "actor": "bootstrap",
+      "correlation_id": "92546448-00fb-4b55-ab93-0e23cafc2d47",
+      "idempotency_key": null,
+      "resource": "image:309bf0f8-f4d5-4e85-9170-07a85cd0a4f5",
+      "payload": {
+        "format": "raw",
+        "image_id": "309bf0f8-f4d5-4e85-9170-07a85cd0a4f5",
+        "path": "/tmp/diskora-storage.SphfuB/import/big.img"
+      },
+      "result": {
+        "number": 2,
+        "version_id": "94170cfe-6af9-4bf6-9204-967a32022e1a"
+      },
+      "cancel_requested": false,
+      "created_at": "2026-11-29T08:13:44.475Z",
+      "started_at": "2026-11-29T08:13:44.905Z",
+      "finished_at": "2026-11-29T08:13:46.028Z"
+    },
+    {
+      "id": "fde4836d-0de1-471f-b7d6-ea6e0463e5f5",
+      "kind": "client.reset",
+      "state": "succeeded",
+      "attempt": 1,
+      "progress_done": 0,
+      "progress_total": 0,
+      "error_code": null,
+      "error_message": null,
+      "actor": "bootstrap",
+      "correlation_id": "9ca75350-6836-4f57-a37d-2fcf5d97bf8e",
+      "idempotency_key": null,
+      "resource": "client:eb8917f3-f8f2-4a71-a17b-7935033c72a2",
+      "payload": {
+        "client_id": "eb8917f3-f8f2-4a71-a17b-7935033c72a2"
+      },
+      "result": {
+        "client_id": "eb8917f3-f8f2-4a71-a17b-7935033c72a2",
+        "game_disks": [],
+        "reset": true,
+        "session_id": "b4562ffa-05b7-4e47-8c9e-4c8e44d978ff"
+      },
+      "cancel_requested": false,
+      "created_at": "2026-11-29T08:13:40.588Z",
+      "started_at": "2026-11-29T08:13:40.590Z",
+      "finished_at": "2026-11-29T08:13:40.687Z"
+    },
+    {
+      "id": "830254a0-a47c-41de-b1d3-b735966c232c",
+      "kind": "client.reset",
+      "state": "succeeded",
+      "attempt": 1,
+      "progress_done": 0,
+      "progress_total": 0,
+      "error_code": null,
+      "error_message": null,
+      "actor": "bootstrap",
+      "correlation_id": "5062e3e7-6fd5-4c85-86e7-392be4763231",
+      "idempotency_key": null,
+      "resource": "client:d155fc89-8ff8-4a43-a26f-cb6b9ddb70d9",
+      "payload": {
+        "client_id": "d155fc89-8ff8-4a43-a26f-cb6b9ddb70d9"
+      },
+      "result": {
+        "client_id": "d155fc89-8ff8-4a43-a26f-cb6b9ddb70d9",
+        "game_disks": [
+          "a45d2c90-76a7-40e0-9845-0f1818b30d45"
+        ],
+        "reset": true,
+        "session_id": "40d90779-b713-4935-9d2f-9468428723f5"
+      },
+      "cancel_requested": false,
+      "created_at": "2026-11-29T08:13:00.868Z",
+      "started_at": "2026-11-29T08:13:00.868Z",
+      "finished_at": "2026-11-29T08:13:01.039Z"
+    },
+    {
+      "id": "ac92a850-a183-4cfe-9714-f31655976a79",
+      "kind": "client.reset",
+      "state": "succeeded",
+      "attempt": 1,
+      "progress_done": 0,
+      "progress_total": 0,
+      "error_code": null,
+      "error_message": null,
+      "actor": "bootstrap",
+      "correlation_id": "9001b442-c959-4bf1-bd0f-79024a9e88f9",
+      "idempotency_key": null,
+      "resource": "client:24290062-aed2-40ee-887c-bccb5788699e",
+      "payload": {
+        "client_id": "24290062-aed2-40ee-887c-bccb5788699e"
+      },
+      "result": {
+        "client_id": "24290062-aed2-40ee-887c-bccb5788699e",
+        "game_disks": [
+          "3547550a-9263-42fb-8768-2f53809a2dfb"
+        ],
+        "reset": true,
+        "session_id": "c35588c3-081f-4288-8b0d-ba2ad4cf63d2"
+      },
+      "cancel_requested": false,
+      "created_at": "2026-11-29T08:13:00.694Z",
+      "started_at": "2026-11-29T08:13:00.695Z",
+      "finished_at": "2026-11-29T08:13:00.863Z"
+    },
+    {
+      "id": "c6c8bbbc-6372-40c4-8138-856a65795556",
+      "kind": "image.publish",
+      "state": "succeeded",
+      "attempt": 1,
+      "progress_done": 33554432,
+      "progress_total": 33554432,
+      "error_code": null,
+      "error_message": null,
+      "actor": "bootstrap",
+      "correlation_id": "90854182-1292-46b8-80b9-ee85d11f704b",
+      "idempotency_key": null,
+      "resource": "image:105647b2-fb6f-4101-9154-226e4d82c3f5",
+      "payload": {
+        "image_id": "105647b2-fb6f-4101-9154-226e4d82c3f5",
+        "version_id": "518be0c3-2ae0-4b92-8f81-0aecbf2997b1"
+      },
+      "result": {
+        "image_id": "105647b2-fb6f-4101-9154-226e4d82c3f5",
+        "number": 2,
+        "previous_version_id": "2ab107c4-21a7-45b3-97dc-188cdf2d5dc9",
+        "version_id": "518be0c3-2ae0-4b92-8f81-0aecbf2997b1"
+      },
+      "cancel_requested": false,
+      "not_before": "2026-11-29T08:13:00.000Z",
+      "created_at": "2026-11-29T08:12:54.455Z",
+      "started_at": "2026-11-29T08:13:00.463Z",
+      "finished_at": "2026-11-29T08:13:00.504Z"
+    },
+    {
+      "id": "7eb8a106-587d-4109-a9b7-8b6fd469fd5f",
+      "kind": "image.rollback",
+      "state": "succeeded",
+      "attempt": 1,
+      "progress_done": 33554432,
+      "progress_total": 33554432,
+      "error_code": null,
+      "error_message": null,
+      "actor": "bootstrap",
+      "correlation_id": "154baffd-032e-4752-829d-1701fa64d52e",
+      "idempotency_key": null,
+      "resource": "image:105647b2-fb6f-4101-9154-226e4d82c3f5",
+      "payload": {
+        "image_id": "105647b2-fb6f-4101-9154-226e4d82c3f5",
+        "version_id": "2ab107c4-21a7-45b3-97dc-188cdf2d5dc9"
+      },
+      "result": {
+        "image_id": "105647b2-fb6f-4101-9154-226e4d82c3f5",
+        "number": 1,
+        "previous_version_id": "518be0c3-2ae0-4b92-8f81-0aecbf2997b1",
+        "version_id": "2ab107c4-21a7-45b3-97dc-188cdf2d5dc9"
+      },
+      "cancel_requested": false,
+      "created_at": "2026-11-29T08:12:52.920Z",
+      "started_at": "2026-11-29T08:12:52.920Z",
+      "finished_at": "2026-11-29T08:12:52.962Z"
+    },
+    {
+      "id": "23871f3a-a545-4d47-9dd1-dffd3a40910b",
+      "kind": "image.publish",
+      "state": "succeeded",
+      "attempt": 1,
+      "progress_done": 33554432,
+      "progress_total": 33554432,
+      "error_code": null,
+      "error_message": null,
+      "actor": "bootstrap",
+      "correlation_id": "573eac57-cf4b-4c95-aafb-52cb402f167a",
+      "idempotency_key": null,
+      "resource": "image:105647b2-fb6f-4101-9154-226e4d82c3f5",
+      "payload": {
+        "image_id": "105647b2-fb6f-4101-9154-226e4d82c3f5",
+        "version_id": "518be0c3-2ae0-4b92-8f81-0aecbf2997b1"
+      },
+      "result": {
+        "image_id": "105647b2-fb6f-4101-9154-226e4d82c3f5",
+        "number": 2,
+        "previous_version_id": "2ab107c4-21a7-45b3-97dc-188cdf2d5dc9",
+        "version_id": "518be0c3-2ae0-4b92-8f81-0aecbf2997b1"
+      },
+      "cancel_requested": false,
+      "created_at": "2026-11-29T08:12:51.295Z",
+      "started_at": "2026-11-29T08:12:51.296Z",
+      "finished_at": "2026-11-29T08:12:51.339Z"
+    },
+    {
+      "id": "87dde700-d51a-4493-8dbe-fc73d96e2260",
+      "kind": "image.update",
+      "state": "succeeded",
+      "attempt": 1,
+      "progress_done": 33554432,
+      "progress_total": 33554432,
+      "error_code": null,
+      "error_message": null,
+      "actor": "bootstrap",
+      "correlation_id": "e301b06f-82f8-490c-a187-47da74547783",
+      "idempotency_key": null,
+      "resource": "image:105647b2-fb6f-4101-9154-226e4d82c3f5",
+      "payload": {
+        "image_id": "105647b2-fb6f-4101-9154-226e4d82c3f5",
+        "note": "rehearsal patch",
+        "parent_id": "2ab107c4-21a7-45b3-97dc-188cdf2d5dc9",
+        "path": "/tmp/diskora-storage.SphfuB/import/game-v2.img"
+      },
+      "result": {
+        "blake3": "bc060f22090a2efbd623ab3b1bc5295f55b1d4e41826a3c070c5f091d4afd180",
+        "compared_bytes": 33554432,
+        "image_id": "105647b2-fb6f-4101-9154-226e4d82c3f5",
+        "number": 2,
+        "parent_number": 1,
+        "parent_version_id": "2ab107c4-21a7-45b3-97dc-188cdf2d5dc9",
+        "version_id": "518be0c3-2ae0-4b92-8f81-0aecbf2997b1",
+        "virtual_size": 33554432,
+        "written_bytes": 1048576
+      },
+      "cancel_requested": false,
+      "created_at": "2026-11-29T08:12:50.727Z",
+      "started_at": "2026-11-29T08:12:50.729Z",
+      "finished_at": "2026-11-29T08:12:51.190Z"
+    },
+    {
+      "id": "393a50c0-3461-4b3c-9e9a-bc2ebd2cc958",
+      "kind": "image.publish",
+      "state": "succeeded",
+      "attempt": 1,
+      "progress_done": 33554432,
+      "progress_total": 33554432,
+      "error_code": null,
+      "error_message": null,
+      "actor": "bootstrap",
+      "correlation_id": "34151c2e-28ee-4c37-9cb6-d16fae0af802",
+      "idempotency_key": null,
+      "resource": "image:105647b2-fb6f-4101-9154-226e4d82c3f5",
+      "payload": {
+        "image_id": "105647b2-fb6f-4101-9154-226e4d82c3f5",
+        "version_id": "2ab107c4-21a7-45b3-97dc-188cdf2d5dc9"
+      },
+      "result": {
+        "image_id": "105647b2-fb6f-4101-9154-226e4d82c3f5",
+        "number": 1,
+        "previous_version_id": null,
+        "version_id": "2ab107c4-21a7-45b3-97dc-188cdf2d5dc9"
+      },
+      "cancel_requested": false,
+      "created_at": "2026-11-29T08:12:47.349Z",
+      "started_at": "2026-11-29T08:12:47.349Z",
+      "finished_at": "2026-11-29T08:12:47.389Z"
+    },
+    {
+      "id": "c796e8e8-ecec-49de-9716-4e554dab7db1",
+      "kind": "image.import",
+      "state": "succeeded",
+      "attempt": 1,
+      "progress_done": 33554432,
+      "progress_total": 33554432,
+      "error_code": null,
+      "error_message": null,
+      "actor": "bootstrap",
+      "correlation_id": "890eb948-45eb-4b5e-9748-f6baf0f8ba7b",
+      "idempotency_key": null,
+      "resource": "image:105647b2-fb6f-4101-9154-226e4d82c3f5",
+      "payload": {
+        "format": "raw",
+        "image_id": "105647b2-fb6f-4101-9154-226e4d82c3f5",
+        "path": "/tmp/diskora-storage.SphfuB/import/game-v1.img"
+      },
+      "result": {
+        "blake3": "fd17da9a7b8dc0beccb5a0e353c3073457abe52c1b6f7cc1056fa53f25b4d194",
+        "image_id": "105647b2-fb6f-4101-9154-226e4d82c3f5",
+        "number": 1,
+        "partition_layout": "none",
+        "version_id": "2ab107c4-21a7-45b3-97dc-188cdf2d5dc9",
+        "virtual_size": 33554432
+      },
+      "cancel_requested": false,
+      "created_at": "2026-11-29T08:12:46.928Z",
+      "started_at": "2026-11-29T08:12:46.928Z",
+      "finished_at": "2026-11-29T08:12:47.344Z"
+    },
+    {
+      "id": "fe8f7fc2-069d-4473-9c98-b3892fc2cbc6",
+      "kind": "cache.detach",
+      "state": "succeeded",
+      "attempt": 1,
+      "progress_done": 0,
+      "progress_total": 0,
+      "error_code": null,
+      "error_message": null,
+      "actor": "bootstrap",
+      "correlation_id": "ed8701aa-34db-482d-97d2-61fb07dc110d",
+      "idempotency_key": null,
+      "resource": "pool",
+      "payload": {},
+      "result": {
+        "attached": false,
+        "cache_volume": "nvme",
+        "configured": true,
+        "dirty_blocks": null,
+        "mode": null,
+        "read_hits": null,
+        "read_misses": null,
+        "size_bytes": 268435456,
+        "total_blocks": null,
+        "used_blocks": null,
+        "write_hits": null,
+        "write_misses": null
+      },
+      "cancel_requested": false,
+      "created_at": "2026-11-29T08:12:46.508Z",
+      "started_at": "2026-11-29T08:12:46.509Z",
+      "finished_at": "2026-11-29T08:12:46.755Z"
+    },
+    {
+      "id": "9c3ced7a-ae00-4251-a2be-89e2df13867a",
+      "kind": "client.restore",
+      "state": "succeeded",
+      "attempt": 1,
+      "progress_done": 0,
+      "progress_total": 0,
+      "error_code": null,
+      "error_message": null,
+      "actor": "bootstrap",
+      "correlation_id": "0cd01815-0ded-41ae-a5b0-fca921484db3",
+      "idempotency_key": null,
+      "resource": "client:eb8917f3-f8f2-4a71-a17b-7935033c72a2",
+      "payload": {
+        "client_id": "eb8917f3-f8f2-4a71-a17b-7935033c72a2",
+        "snapshot_id": "1c86f53d-ed1d-4268-a0cb-9db233495804"
+      },
+      "result": {
+        "client_id": "eb8917f3-f8f2-4a71-a17b-7935033c72a2",
+        "session_id": "b4562ffa-05b7-4e47-8c9e-4c8e44d978ff",
+        "snapshot_id": "1c86f53d-ed1d-4268-a0cb-9db233495804",
+        "version_id": "a3152719-f16c-43c6-bfc4-4f3f8d50c5a4"
+      },
+      "cancel_requested": false,
+      "created_at": "2026-11-29T08:12:44.985Z",
+      "started_at": "2026-11-29T08:12:44.986Z",
+      "finished_at": "2026-11-29T08:12:45.342Z"
+    },
+    {
+      "id": "d54765e9-06c1-43f7-a906-d31528bc3cd1",
+      "kind": "snapshot.create",
+      "state": "succeeded",
+      "attempt": 1,
+      "progress_done": 0,
+      "progress_total": 0,
+      "error_code": null,
+      "error_message": null,
+      "actor": "bootstrap",
+      "correlation_id": "b04451de-3c48-4cc4-8b81-ffad9b478a53",
+      "idempotency_key": null,
+      "resource": "client:eb8917f3-f8f2-4a71-a17b-7935033c72a2",
+      "payload": {
+        "client_id": "eb8917f3-f8f2-4a71-a17b-7935033c72a2",
+        "keep": true,
+        "label": "rehearsal"
+      },
+      "result": {
+        "client_id": "eb8917f3-f8f2-4a71-a17b-7935033c72a2",
+        "consistency": "crash-consistent",
+        "pruned": [],
+        "session_id": "b4b84155-668c-425a-9ed8-24310b5b9968",
+        "snapshot_id": "1c86f53d-ed1d-4268-a0cb-9db233495804"
+      },
+      "cancel_requested": false,
+      "created_at": "2026-11-29T08:12:44.490Z",
+      "started_at": "2026-11-29T08:12:44.490Z",
+      "finished_at": "2026-11-29T08:12:44.917Z"
+    },
+    {
+      "id": "48a8d1d7-5343-42d7-b87c-075aedb6d10b",
+      "kind": "cache.attach",
+      "state": "succeeded",
+      "attempt": 1,
+      "progress_done": 0,
+      "progress_total": 0,
+      "error_code": null,
+      "error_message": null,
+      "actor": "bootstrap",
+      "correlation_id": "83e0dc80-7984-4f61-b331-4530f47359c4",
+      "idempotency_key": null,
+      "resource": "pool",
+      "payload": {},
+      "result": {
+        "attached": true,
+        "cache_volume": "nvme",
+        "configured": true,
+        "dirty_blocks": 0,
+        "mode": "writethrough",
+        "read_hits": 0,
+        "read_misses": 0,
+        "size_bytes": 268435456,
+        "total_blocks": 3968,
+        "used_blocks": 0,
+        "write_hits": 0,
+        "write_misses": 0
+      },
+      "cancel_requested": false,
+      "created_at": "2026-11-29T08:11:10.238Z",
+      "started_at": "2026-11-29T08:11:10.238Z",
+      "finished_at": "2026-11-29T08:11:10.549Z"
+    },
+    {
+      "id": "88bd7cf9-220f-42af-a7d5-49e0993b3d9c",
+      "kind": "client.reset",
+      "state": "succeeded",
+      "attempt": 1,
+      "progress_done": 0,
+      "progress_total": 0,
+      "error_code": null,
+      "error_message": null,
+      "actor": "bootstrap",
+      "correlation_id": "c3fc2f7f-ce1d-496d-b828-11dfe46e0158",
+      "idempotency_key": null,
+      "resource": "client:68f418e6-35a1-49da-8d48-f9775f39045d",
+      "payload": {
+        "client_id": "68f418e6-35a1-49da-8d48-f9775f39045d"
+      },
+      "result": {
+        "client_id": "68f418e6-35a1-49da-8d48-f9775f39045d",
+        "game_disks": [],
+        "reset": true,
+        "session_id": "e4179a2e-1b6e-4c89-aacc-4abf7b0a5376"
+      },
+      "cancel_requested": false,
+      "created_at": "2026-11-29T07:55:02.760Z",
+      "started_at": "2026-11-29T07:55:02.760Z",
+      "finished_at": "2026-11-29T07:55:02.852Z"
+    },
+    {
+      "id": "e00305f2-4ac1-4cf9-97d3-8fc69f29f186",
+      "kind": "client.reset",
+      "state": "failed",
+      "attempt": 1,
+      "progress_done": 0,
+      "progress_total": 0,
+      "error_code": "session_attached",
+      "error_message": "the client is still logged in to session e4179a2e-1b6e-4c89-aacc-4abf7b0a5376: storage helper refused target_remove: busy: iqn.2026-11.invalid.diskora:client-525400d50301 still logged in to dsk-c-e4179a2e1b6e4c89aacc4abf7b0a5376",
+      "actor": "bootstrap",
+      "correlation_id": "04657795-818f-41a7-a952-b4a2b50eab55",
+      "idempotency_key": null,
+      "resource": "client:68f418e6-35a1-49da-8d48-f9775f39045d",
+      "payload": {
+        "client_id": "68f418e6-35a1-49da-8d48-f9775f39045d"
+      },
+      "result": null,
+      "cancel_requested": false,
+      "created_at": "2026-11-29T07:54:22.738Z",
+      "started_at": "2026-11-29T07:54:22.739Z",
+      "finished_at": "2026-11-29T07:54:22.741Z"
+    },
+    {
+      "id": "496d97e0-fe34-48b9-aa7b-461048eb03f4",
+      "kind": "image.publish",
+      "state": "succeeded",
+      "attempt": 1,
+      "progress_done": 67108864,
+      "progress_total": 67108864,
+      "error_code": null,
+      "error_message": null,
+      "actor": "bootstrap",
+      "correlation_id": "51fc5e2c-7a20-4d03-9283-8dbb5f83f999",
+      "idempotency_key": null,
+      "resource": "image:5de8eea3-5a2e-4e99-8867-58bdd61b39d0",
+      "payload": {
+        "image_id": "5de8eea3-5a2e-4e99-8867-58bdd61b39d0",
+        "version_id": "679b702c-a32b-4eef-855a-52a35b32d837"
+      },
+      "result": {
+        "image_id": "5de8eea3-5a2e-4e99-8867-58bdd61b39d0",
+        "number": 1,
+        "previous_version_id": null,
+        "version_id": "679b702c-a32b-4eef-855a-52a35b32d837"
+      },
+      "cancel_requested": false,
+      "created_at": "2026-11-29T07:54:08.454Z",
+      "started_at": "2026-11-29T07:54:08.454Z",
+      "finished_at": "2026-11-29T07:54:08.503Z"
+    },
+    {
+      "id": "21486e81-7637-4f32-b77a-aac058fb2217",
+      "kind": "image.import",
+      "state": "succeeded",
+      "attempt": 1,
+      "progress_done": 67108864,
+      "progress_total": 67108864,
+      "error_code": null,
+      "error_message": null,
+      "actor": "bootstrap",
+      "correlation_id": "46864022-1bdf-4a6e-9e9c-6fa8ea8b3cb1",
+      "idempotency_key": null,
+      "resource": "image:5de8eea3-5a2e-4e99-8867-58bdd61b39d0",
+      "payload": {
+        "format": "raw",
+        "image_id": "5de8eea3-5a2e-4e99-8867-58bdd61b39d0",
+        "path": "/tmp/diskora-storage.SphfuB/import/uefi.img"
+      },
+      "result": {
+        "blake3": "6df7192d23635d94fe9fe7ae193800f9ed4b97f0db9cfd007aa799a29bf6d5ec",
+        "image_id": "5de8eea3-5a2e-4e99-8867-58bdd61b39d0",
+        "number": 1,
+        "partition_layout": "gpt",
+        "version_id": "679b702c-a32b-4eef-855a-52a35b32d837",
+        "virtual_size": 67108864
+      },
+      "cancel_requested": false,
+      "created_at": "2026-11-29T07:54:08.066Z",
+      "started_at": "2026-11-29T07:54:08.068Z",
+      "finished_at": "2026-11-29T07:54:08.449Z"
+    },
+    {
+      "id": "ffb1ddd0-8ab2-4660-948a-668f29ada61e",
+      "kind": "image.publish",
+      "state": "succeeded",
+      "attempt": 1,
+      "progress_done": 16777216,
+      "progress_total": 16777216,
+      "error_code": null,
+      "error_message": null,
+      "actor": "bootstrap",
+      "correlation_id": "46dafd1d-eddf-4ede-b52e-f63b5398b178",
+      "idempotency_key": null,
+      "resource": "image:309bf0f8-f4d5-4e85-9170-07a85cd0a4f5",
+      "payload": {
+        "image_id": "309bf0f8-f4d5-4e85-9170-07a85cd0a4f5",
+        "version_id": "a3152719-f16c-43c6-bfc4-4f3f8d50c5a4"
+      },
+      "result": {
+        "image_id": "309bf0f8-f4d5-4e85-9170-07a85cd0a4f5",
+        "number": 1,
+        "previous_version_id": null,
+        "version_id": "a3152719-f16c-43c6-bfc4-4f3f8d50c5a4"
+      },
+      "cancel_requested": false,
+      "created_at": "2026-11-29T07:54:07.950Z",
+      "started_at": "2026-11-29T07:54:07.950Z",
+      "finished_at": "2026-11-29T07:54:07.980Z"
+    },
+    {
+      "id": "c27eacbf-e45f-44dc-aacb-a8fafd1c815e",
+      "kind": "image.import",
+      "state": "succeeded",
+      "attempt": 1,
+      "progress_done": 16777216,
+      "progress_total": 16777216,
+      "error_code": null,
+      "error_message": null,
+      "actor": "bootstrap",
+      "correlation_id": "fe0413ba-0c3c-4463-9af6-8c14f626fbeb",
+      "idempotency_key": null,
+      "resource": "image:309bf0f8-f4d5-4e85-9170-07a85cd0a4f5",
+      "payload": {
+        "format": "raw",
+        "image_id": "309bf0f8-f4d5-4e85-9170-07a85cd0a4f5",
+        "path": "/tmp/diskora-storage.SphfuB/import/legacy.img"
+      },
+      "result": {
+        "blake3": "96784f683ac89c2bcfc73700588ce6312ba23e0699a1bf0e837eaf8b8e9038ad",
+        "image_id": "309bf0f8-f4d5-4e85-9170-07a85cd0a4f5",
+        "number": 1,
+        "partition_layout": "mbr",
+        "version_id": "a3152719-f16c-43c6-bfc4-4f3f8d50c5a4",
+        "virtual_size": 16777216
+      },
+      "cancel_requested": false,
+      "created_at": "2026-11-29T07:54:07.514Z",
+      "started_at": "2026-11-29T07:54:07.516Z",
+      "finished_at": "2026-11-29T07:54:07.944Z"
+    }
+  ]
+}

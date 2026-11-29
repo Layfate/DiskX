@@ -1,0 +1,2450 @@
+dnsmasq[3954]: started, version 2.91 DNS disabled
+dnsmasq[3954]: compile time options: IPv6 GNU-getopt DBus no-UBus i18n IDN2 DHCP DHCPv6 no-Lua TFTP conntrack ipset nftset auth DNSSEC loop-detect inotify dumpfile
+dnsmasq-dhcp[3954]: DHCP, IP range 192.168.81.100 -- 192.168.81.150, lease time 10m
+dnsmasq-dhcp[3954]: DHCP, sockets bound exclusively to interface dsk-sys0
+dnsmasq-tftp[3954]: TFTP root is /tmp/diskora-storage.SphfuB/tftp  
+dnsmasq-dhcp[3954]: 2230249796 available DHCP range: 192.168.81.100 -- 192.168.81.150
+dnsmasq-dhcp[3954]: 2230249796 vendor class: PXEClient:Arch:00000:UNDI:002001
+dnsmasq-dhcp[3954]: 2230249796 user class: iPXE
+dnsmasq-dhcp[3954]: 2230249796 DHCPDISCOVER(dsk-sys0) 52:54:00:d5:03:01 
+dnsmasq-dhcp[3954]: 2230249796 tags: ipxe, dsk-sys0
+dnsmasq-dhcp[3954]: 2230249796 DHCPOFFER(dsk-sys0) 192.168.81.121 52:54:00:d5:03:01 
+dnsmasq-dhcp[3954]: 2230249796 requested options: 1:netmask, 3:router, 6:dns-server, 7:log-server, 
+dnsmasq-dhcp[3954]: 2230249796 requested options: 12:hostname, 15:domain-name, 17:root-path, 
+dnsmasq-dhcp[3954]: 2230249796 requested options: 26:mtu, 43:vendor-encap, 60:vendor-class, 
+dnsmasq-dhcp[3954]: 2230249796 requested options: 66:tftp-server, 67:bootfile-name, 119:domain-search, 
+dnsmasq-dhcp[3954]: 2230249796 requested options: 128, 129, 130, 131, 132, 133, 134, 135, 175, 
+dnsmasq-dhcp[3954]: 2230249796 requested options: 203
+dnsmasq-dhcp[3954]: 2230249796 next server: 192.168.81.1
+dnsmasq-dhcp[3954]: 2230249796 sent size:  1 option: 53 message-type  2
+dnsmasq-dhcp[3954]: 2230249796 sent size:  4 option: 54 server-identifier  192.168.81.1
+dnsmasq-dhcp[3954]: 2230249796 sent size:  4 option: 51 lease-time  10m
+dnsmasq-dhcp[3954]: 2230249796 sent size: 44 option: 67 bootfile-name  http://192.168.81.1:8080/boot/v1/entry.ipxe
+dnsmasq-dhcp[3954]: 2230249796 sent size:  4 option: 58 T1  5m
+dnsmasq-dhcp[3954]: 2230249796 sent size:  4 option: 59 T2  8m45s
+dnsmasq-dhcp[3954]: 2230249796 sent size:  4 option:  1 netmask  255.255.255.0
+dnsmasq-dhcp[3954]: 2230249796 sent size:  4 option: 28 broadcast  192.168.81.255
+dnsmasq-dhcp[3954]: 2230249796 sent size:  4 option:  3 router  192.168.81.1
+dnsmasq-dhcp[3954]: 2230249796 available DHCP range: 192.168.81.100 -- 192.168.81.150
+dnsmasq-dhcp[3954]: 2230249796 vendor class: PXEClient:Arch:00000:UNDI:002001
+dnsmasq-dhcp[3954]: 2230249796 user class: iPXE
+dnsmasq-dhcp[3954]: 2230249796 DHCPDISCOVER(dsk-sys0) 52:54:00:d5:03:01 
+dnsmasq-dhcp[3954]: 2230249796 tags: ipxe, dsk-sys0
+dnsmasq-dhcp[3954]: 2230249796 DHCPOFFER(dsk-sys0) 192.168.81.121 52:54:00:d5:03:01 
+dnsmasq-dhcp[3954]: 2230249796 requested options: 1:netmask, 3:router, 6:dns-server, 7:log-server, 
+dnsmasq-dhcp[3954]: 2230249796 requested options: 12:hostname, 15:domain-name, 17:root-path, 
+dnsmasq-dhcp[3954]: 2230249796 requested options: 26:mtu, 43:vendor-encap, 60:vendor-class, 
+dnsmasq-dhcp[3954]: 2230249796 requested options: 66:tftp-server, 67:bootfile-name, 119:domain-search, 
+dnsmasq-dhcp[3954]: 2230249796 requested options: 128, 129, 130, 131, 132, 133, 134, 135, 175, 
+dnsmasq-dhcp[3954]: 2230249796 requested options: 203
+dnsmasq-dhcp[3954]: 2230249796 next server: 192.168.81.1
+dnsmasq-dhcp[3954]: 2230249796 sent size:  1 option: 53 message-type  2
+dnsmasq-dhcp[3954]: 2230249796 sent size:  4 option: 54 server-identifier  192.168.81.1
+dnsmasq-dhcp[3954]: 2230249796 sent size:  4 option: 51 lease-time  10m
+dnsmasq-dhcp[3954]: 2230249796 sent size: 44 option: 67 bootfile-name  http://192.168.81.1:8080/boot/v1/entry.ipxe
+dnsmasq-dhcp[3954]: 2230249796 sent size:  4 option: 58 T1  5m
+dnsmasq-dhcp[3954]: 2230249796 sent size:  4 option: 59 T2  8m45s
+dnsmasq-dhcp[3954]: 2230249796 sent size:  4 option:  1 netmask  255.255.255.0
+dnsmasq-dhcp[3954]: 2230249796 sent size:  4 option: 28 broadcast  192.168.81.255
+dnsmasq-dhcp[3954]: 2230249796 sent size:  4 option:  3 router  192.168.81.1
+dnsmasq-dhcp[3954]: 2230249796 available DHCP range: 192.168.81.100 -- 192.168.81.150
+dnsmasq-dhcp[3954]: 2230249796 vendor class: PXEClient:Arch:00000:UNDI:002001
+dnsmasq-dhcp[3954]: 2230249796 user class: iPXE
+dnsmasq-dhcp[3954]: 2230249796 DHCPREQUEST(dsk-sys0) 192.168.81.121 52:54:00:d5:03:01 
+dnsmasq-dhcp[3954]: 2230249796 tags: ipxe, dsk-sys0
+dnsmasq-dhcp[3954]: 2230249796 DHCPACK(dsk-sys0) 192.168.81.121 52:54:00:d5:03:01 
+dnsmasq-dhcp[3954]: 2230249796 requested options: 1:netmask, 3:router, 6:dns-server, 7:log-server, 
+dnsmasq-dhcp[3954]: 2230249796 requested options: 12:hostname, 15:domain-name, 17:root-path, 
+dnsmasq-dhcp[3954]: 2230249796 requested options: 26:mtu, 43:vendor-encap, 60:vendor-class, 
+dnsmasq-dhcp[3954]: 2230249796 requested options: 66:tftp-server, 67:bootfile-name, 119:domain-search, 
+dnsmasq-dhcp[3954]: 2230249796 requested options: 128, 129, 130, 131, 132, 133, 134, 135, 175, 
+dnsmasq-dhcp[3954]: 2230249796 requested options: 203
+dnsmasq-dhcp[3954]: 2230249796 next server: 192.168.81.1
+dnsmasq-dhcp[3954]: 2230249796 sent size:  1 option: 53 message-type  5
+dnsmasq-dhcp[3954]: 2230249796 sent size:  4 option: 54 server-identifier  192.168.81.1
+dnsmasq-dhcp[3954]: 2230249796 sent size:  4 option: 51 lease-time  10m
+dnsmasq-dhcp[3954]: 2230249796 sent size: 44 option: 67 bootfile-name  http://192.168.81.1:8080/boot/v1/entry.ipxe
+dnsmasq-dhcp[3954]: 2230249796 sent size:  4 option: 58 T1  5m
+dnsmasq-dhcp[3954]: 2230249796 sent size:  4 option: 59 T2  8m45s
+dnsmasq-dhcp[3954]: 2230249796 sent size:  4 option:  1 netmask  255.255.255.0
+dnsmasq-dhcp[3954]: 2230249796 sent size:  4 option: 28 broadcast  192.168.81.255
+dnsmasq-dhcp[3954]: 2230249796 sent size:  4 option:  3 router  192.168.81.1
+dnsmasq-dhcp[3954]: 4258963655 available DHCP range: 192.168.81.100 -- 192.168.81.150
+dnsmasq-dhcp[3954]: 4258963655 vendor class: PXEClient:Arch:00007:UNDI:003000
+dnsmasq-dhcp[3954]: 4258963655 DHCPDISCOVER(dsk-sys0) 52:54:00:d5:03:02 
+dnsmasq-dhcp[3954]: 4258963655 tags: efi64, dsk-sys0
+dnsmasq-dhcp[3954]: 4258963655 DHCPOFFER(dsk-sys0) 192.168.81.122 52:54:00:d5:03:02 
+dnsmasq-dhcp[3954]: 4258963655 requested options: 1:netmask, 2:time-offset, 3:router, 4, 5, 
+dnsmasq-dhcp[3954]: 4258963655 requested options: 6:dns-server, 12:hostname, 13:boot-file-size, 
+dnsmasq-dhcp[3954]: 4258963655 requested options: 15:domain-name, 17:root-path, 18:extension-path, 
+dnsmasq-dhcp[3954]: 4258963655 requested options: 22:max-datagram-reassembly, 23:default-ttl, 
+dnsmasq-dhcp[3954]: 4258963655 requested options: 28:broadcast, 40:nis-domain, 41:nis-server, 
+dnsmasq-dhcp[3954]: 4258963655 requested options: 42:ntp-server, 43:vendor-encap, 50:requested-address, 
+dnsmasq-dhcp[3954]: 4258963655 requested options: 51:lease-time, 54:server-identifier, 58:T1, 
+dnsmasq-dhcp[3954]: 4258963655 requested options: 59:T2, 60:vendor-class, 66:tftp-server, 67:bootfile-name, 
+dnsmasq-dhcp[3954]: 4258963655 requested options: 97:client-machine-id, 128, 129, 130, 131, 
+dnsmasq-dhcp[3954]: 4258963655 requested options: 132, 133, 134, 135
+dnsmasq-dhcp[3954]: 4258963655 next server: 192.168.81.1
+dnsmasq-dhcp[3954]: 4258963655 broadcast response
+dnsmasq-dhcp[3954]: 4258963655 sent size:  1 option: 53 message-type  2
+dnsmasq-dhcp[3954]: 4258963655 sent size:  4 option: 54 server-identifier  192.168.81.1
+dnsmasq-dhcp[3954]: 4258963655 sent size:  4 option: 51 lease-time  10m
+dnsmasq-dhcp[3954]: 4258963655 sent size:  9 option: 67 bootfile-name  ipxe.efi
+dnsmasq-dhcp[3954]: 4258963655 sent size:  4 option: 58 T1  5m
+dnsmasq-dhcp[3954]: 4258963655 sent size:  4 option: 59 T2  8m45s
+dnsmasq-dhcp[3954]: 4258963655 sent size:  4 option:  1 netmask  255.255.255.0
+dnsmasq-dhcp[3954]: 4258963655 sent size:  4 option: 28 broadcast  192.168.81.255
+dnsmasq-dhcp[3954]: 4258963655 sent size:  4 option:  3 router  192.168.81.1
+dnsmasq-dhcp[3954]: 4258963655 available DHCP range: 192.168.81.100 -- 192.168.81.150
+dnsmasq-dhcp[3954]: 4258963655 vendor class: PXEClient:Arch:00007:UNDI:003000
+dnsmasq-dhcp[3954]: 4258963655 DHCPREQUEST(dsk-sys0) 192.168.81.122 52:54:00:d5:03:02 
+dnsmasq-dhcp[3954]: 4258963655 tags: efi64, dsk-sys0
+dnsmasq-dhcp[3954]: 4258963655 DHCPACK(dsk-sys0) 192.168.81.122 52:54:00:d5:03:02 
+dnsmasq-dhcp[3954]: 4258963655 requested options: 1:netmask, 2:time-offset, 3:router, 4, 5, 
+dnsmasq-dhcp[3954]: 4258963655 requested options: 6:dns-server, 12:hostname, 13:boot-file-size, 
+dnsmasq-dhcp[3954]: 4258963655 requested options: 15:domain-name, 17:root-path, 18:extension-path, 
+dnsmasq-dhcp[3954]: 4258963655 requested options: 22:max-datagram-reassembly, 23:default-ttl, 
+dnsmasq-dhcp[3954]: 4258963655 requested options: 28:broadcast, 40:nis-domain, 41:nis-server, 
+dnsmasq-dhcp[3954]: 4258963655 requested options: 42:ntp-server, 43:vendor-encap, 50:requested-address, 
+dnsmasq-dhcp[3954]: 4258963655 requested options: 51:lease-time, 54:server-identifier, 58:T1, 
+dnsmasq-dhcp[3954]: 4258963655 requested options: 59:T2, 60:vendor-class, 66:tftp-server, 67:bootfile-name, 
+dnsmasq-dhcp[3954]: 4258963655 requested options: 97:client-machine-id, 128, 129, 130, 131, 
+dnsmasq-dhcp[3954]: 4258963655 requested options: 132, 133, 134, 135
+dnsmasq-dhcp[3954]: 4258963655 next server: 192.168.81.1
+dnsmasq-dhcp[3954]: 4258963655 broadcast response
+dnsmasq-dhcp[3954]: 4258963655 sent size:  1 option: 53 message-type  5
+dnsmasq-dhcp[3954]: 4258963655 sent size:  4 option: 54 server-identifier  192.168.81.1
+dnsmasq-dhcp[3954]: 4258963655 sent size:  4 option: 51 lease-time  10m
+dnsmasq-dhcp[3954]: 4258963655 sent size:  9 option: 67 bootfile-name  ipxe.efi
+dnsmasq-dhcp[3954]: 4258963655 sent size:  4 option: 58 T1  5m
+dnsmasq-dhcp[3954]: 4258963655 sent size:  4 option: 59 T2  8m45s
+dnsmasq-dhcp[3954]: 4258963655 sent size:  4 option:  1 netmask  255.255.255.0
+dnsmasq-dhcp[3954]: 4258963655 sent size:  4 option: 28 broadcast  192.168.81.255
+dnsmasq-dhcp[3954]: 4258963655 sent size:  4 option:  3 router  192.168.81.1
+dnsmasq-tftp[3954]: error 8 User aborted the transfer received from 192.168.81.122
+dnsmasq-tftp[3954]: sent /tmp/diskora-storage.SphfuB/tftp/ipxe.efi to 192.168.81.122
+dnsmasq-tftp[3954]: sent /tmp/diskora-storage.SphfuB/tftp/ipxe.efi to 192.168.81.122
+dnsmasq-dhcp[3954]: 4134143080 available DHCP range: 192.168.81.100 -- 192.168.81.150
+dnsmasq-dhcp[3954]: 4134143080 vendor class: PXEClient:Arch:00007:UNDI:003010
+dnsmasq-dhcp[3954]: 4134143080 user class: iPXE
+dnsmasq-dhcp[3954]: 4134143080 DHCPDISCOVER(dsk-sys0) 52:54:00:d5:03:02 
+dnsmasq-dhcp[3954]: 4134143080 tags: ipxe, efi64, dsk-sys0
+dnsmasq-dhcp[3954]: 4134143080 DHCPOFFER(dsk-sys0) 192.168.81.122 52:54:00:d5:03:02 
+dnsmasq-dhcp[3954]: 4134143080 requested options: 1:netmask, 3:router, 6:dns-server, 7:log-server, 
+dnsmasq-dhcp[3954]: 4134143080 requested options: 12:hostname, 15:domain-name, 17:root-path, 
+dnsmasq-dhcp[3954]: 4134143080 requested options: 26:mtu, 43:vendor-encap, 60:vendor-class, 
+dnsmasq-dhcp[3954]: 4134143080 requested options: 66:tftp-server, 67:bootfile-name, 119:domain-search, 
+dnsmasq-dhcp[3954]: 4134143080 requested options: 128, 129, 130, 131, 132, 133, 134, 135, 175, 
+dnsmasq-dhcp[3954]: 4134143080 requested options: 203
+dnsmasq-dhcp[3954]: 4134143080 next server: 192.168.81.1
+dnsmasq-dhcp[3954]: 4134143080 broadcast response
+dnsmasq-dhcp[3954]: 4134143080 sent size:  1 option: 53 message-type  2
+dnsmasq-dhcp[3954]: 4134143080 sent size:  4 option: 54 server-identifier  192.168.81.1
+dnsmasq-dhcp[3954]: 4134143080 sent size:  4 option: 51 lease-time  10m
+dnsmasq-dhcp[3954]: 4134143080 sent size: 44 option: 67 bootfile-name  http://192.168.81.1:8080/boot/v1/entry.ipxe
+dnsmasq-dhcp[3954]: 4134143080 sent size:  4 option: 58 T1  5m
+dnsmasq-dhcp[3954]: 4134143080 sent size:  4 option: 59 T2  8m45s
+dnsmasq-dhcp[3954]: 4134143080 sent size:  4 option:  1 netmask  255.255.255.0
+dnsmasq-dhcp[3954]: 4134143080 sent size:  4 option: 28 broadcast  192.168.81.255
+dnsmasq-dhcp[3954]: 4134143080 sent size:  4 option:  3 router  192.168.81.1
+dnsmasq-dhcp[3954]: 4134143080 available DHCP range: 192.168.81.100 -- 192.168.81.150
+dnsmasq-dhcp[3954]: 4134143080 vendor class: PXEClient:Arch:00007:UNDI:003010
+dnsmasq-dhcp[3954]: 4134143080 user class: iPXE
+dnsmasq-dhcp[3954]: 4134143080 DHCPDISCOVER(dsk-sys0) 52:54:00:d5:03:02 
+dnsmasq-dhcp[3954]: 4134143080 tags: ipxe, efi64, dsk-sys0
+dnsmasq-dhcp[3954]: 4134143080 DHCPOFFER(dsk-sys0) 192.168.81.122 52:54:00:d5:03:02 
+dnsmasq-dhcp[3954]: 4134143080 requested options: 1:netmask, 3:router, 6:dns-server, 7:log-server, 
+dnsmasq-dhcp[3954]: 4134143080 requested options: 12:hostname, 15:domain-name, 17:root-path, 
+dnsmasq-dhcp[3954]: 4134143080 requested options: 26:mtu, 43:vendor-encap, 60:vendor-class, 
+dnsmasq-dhcp[3954]: 4134143080 requested options: 66:tftp-server, 67:bootfile-name, 119:domain-search, 
+dnsmasq-dhcp[3954]: 4134143080 requested options: 128, 129, 130, 131, 132, 133, 134, 135, 175, 
+dnsmasq-dhcp[3954]: 4134143080 requested options: 203
+dnsmasq-dhcp[3954]: 4134143080 next server: 192.168.81.1
+dnsmasq-dhcp[3954]: 4134143080 broadcast response
+dnsmasq-dhcp[3954]: 4134143080 sent size:  1 option: 53 message-type  2
+dnsmasq-dhcp[3954]: 4134143080 sent size:  4 option: 54 server-identifier  192.168.81.1
+dnsmasq-dhcp[3954]: 4134143080 sent size:  4 option: 51 lease-time  10m
+dnsmasq-dhcp[3954]: 4134143080 sent size: 44 option: 67 bootfile-name  http://192.168.81.1:8080/boot/v1/entry.ipxe
+dnsmasq-dhcp[3954]: 4134143080 sent size:  4 option: 58 T1  5m
+dnsmasq-dhcp[3954]: 4134143080 sent size:  4 option: 59 T2  8m45s
+dnsmasq-dhcp[3954]: 4134143080 sent size:  4 option:  1 netmask  255.255.255.0
+dnsmasq-dhcp[3954]: 4134143080 sent size:  4 option: 28 broadcast  192.168.81.255
+dnsmasq-dhcp[3954]: 4134143080 sent size:  4 option:  3 router  192.168.81.1
+dnsmasq-dhcp[3954]: 4134143080 available DHCP range: 192.168.81.100 -- 192.168.81.150
+dnsmasq-dhcp[3954]: 4134143080 vendor class: PXEClient:Arch:00007:UNDI:003010
+dnsmasq-dhcp[3954]: 4134143080 user class: iPXE
+dnsmasq-dhcp[3954]: 4134143080 DHCPREQUEST(dsk-sys0) 192.168.81.122 52:54:00:d5:03:02 
+dnsmasq-dhcp[3954]: 4134143080 tags: ipxe, efi64, dsk-sys0
+dnsmasq-dhcp[3954]: 4134143080 DHCPACK(dsk-sys0) 192.168.81.122 52:54:00:d5:03:02 
+dnsmasq-dhcp[3954]: 4134143080 requested options: 1:netmask, 3:router, 6:dns-server, 7:log-server, 
+dnsmasq-dhcp[3954]: 4134143080 requested options: 12:hostname, 15:domain-name, 17:root-path, 
+dnsmasq-dhcp[3954]: 4134143080 requested options: 26:mtu, 43:vendor-encap, 60:vendor-class, 
+dnsmasq-dhcp[3954]: 4134143080 requested options: 66:tftp-server, 67:bootfile-name, 119:domain-search, 
+dnsmasq-dhcp[3954]: 4134143080 requested options: 128, 129, 130, 131, 132, 133, 134, 135, 175, 
+dnsmasq-dhcp[3954]: 4134143080 requested options: 203
+dnsmasq-dhcp[3954]: 4134143080 next server: 192.168.81.1
+dnsmasq-dhcp[3954]: 4134143080 broadcast response
+dnsmasq-dhcp[3954]: 4134143080 sent size:  1 option: 53 message-type  5
+dnsmasq-dhcp[3954]: 4134143080 sent size:  4 option: 54 server-identifier  192.168.81.1
+dnsmasq-dhcp[3954]: 4134143080 sent size:  4 option: 51 lease-time  10m
+dnsmasq-dhcp[3954]: 4134143080 sent size: 44 option: 67 bootfile-name  http://192.168.81.1:8080/boot/v1/entry.ipxe
+dnsmasq-dhcp[3954]: 4134143080 sent size:  4 option: 58 T1  5m
+dnsmasq-dhcp[3954]: 4134143080 sent size:  4 option: 59 T2  8m45s
+dnsmasq-dhcp[3954]: 4134143080 sent size:  4 option:  1 netmask  255.255.255.0
+dnsmasq-dhcp[3954]: 4134143080 sent size:  4 option: 28 broadcast  192.168.81.255
+dnsmasq-dhcp[3954]: 4134143080 sent size:  4 option:  3 router  192.168.81.1
+dnsmasq-dhcp[3954]: 1217149710 available DHCP range: 192.168.81.100 -- 192.168.81.150
+dnsmasq-dhcp[3954]: 1217149710 vendor class: PXEClient:Arch:00007:UNDI:003000
+dnsmasq-dhcp[3954]: 1217149710 DHCPDISCOVER(dsk-sys0) 52:54:00:d5:03:02 
+dnsmasq-dhcp[3954]: 1217149710 tags: efi64, dsk-sys0
+dnsmasq-dhcp[3954]: 1217149710 DHCPOFFER(dsk-sys0) 192.168.81.122 52:54:00:d5:03:02 
+dnsmasq-dhcp[3954]: 1217149710 requested options: 1:netmask, 2:time-offset, 3:router, 4, 5, 
+dnsmasq-dhcp[3954]: 1217149710 requested options: 6:dns-server, 12:hostname, 13:boot-file-size, 
+dnsmasq-dhcp[3954]: 1217149710 requested options: 15:domain-name, 17:root-path, 18:extension-path, 
+dnsmasq-dhcp[3954]: 1217149710 requested options: 22:max-datagram-reassembly, 23:default-ttl, 
+dnsmasq-dhcp[3954]: 1217149710 requested options: 28:broadcast, 40:nis-domain, 41:nis-server, 
+dnsmasq-dhcp[3954]: 1217149710 requested options: 42:ntp-server, 43:vendor-encap, 50:requested-address, 
+dnsmasq-dhcp[3954]: 1217149710 requested options: 51:lease-time, 54:server-identifier, 58:T1, 
+dnsmasq-dhcp[3954]: 1217149710 requested options: 59:T2, 60:vendor-class, 66:tftp-server, 67:bootfile-name, 
+dnsmasq-dhcp[3954]: 1217149710 requested options: 97:client-machine-id, 128, 129, 130, 131, 
+dnsmasq-dhcp[3954]: 1217149710 requested options: 132, 133, 134, 135
+dnsmasq-dhcp[3954]: 1217149710 next server: 192.168.81.1
+dnsmasq-dhcp[3954]: 1217149710 broadcast response
+dnsmasq-dhcp[3954]: 1217149710 sent size:  1 option: 53 message-type  2
+dnsmasq-dhcp[3954]: 1217149710 sent size:  4 option: 54 server-identifier  192.168.81.1
+dnsmasq-dhcp[3954]: 1217149710 sent size:  4 option: 51 lease-time  10m
+dnsmasq-dhcp[3954]: 1217149710 sent size:  9 option: 67 bootfile-name  ipxe.efi
+dnsmasq-dhcp[3954]: 1217149710 sent size:  4 option: 58 T1  5m
+dnsmasq-dhcp[3954]: 1217149710 sent size:  4 option: 59 T2  8m45s
+dnsmasq-dhcp[3954]: 1217149710 sent size:  4 option:  1 netmask  255.255.255.0
+dnsmasq-dhcp[3954]: 1217149710 sent size:  4 option: 28 broadcast  192.168.81.255
+dnsmasq-dhcp[3954]: 1217149710 sent size:  4 option:  3 router  192.168.81.1
+dnsmasq-dhcp[3954]: 1217149710 available DHCP range: 192.168.81.100 -- 192.168.81.150
+dnsmasq-dhcp[3954]: 1217149710 vendor class: PXEClient:Arch:00007:UNDI:003000
+dnsmasq-dhcp[3954]: 1217149710 DHCPREQUEST(dsk-sys0) 192.168.81.122 52:54:00:d5:03:02 
+dnsmasq-dhcp[3954]: 1217149710 tags: efi64, dsk-sys0
+dnsmasq-dhcp[3954]: 1217149710 DHCPACK(dsk-sys0) 192.168.81.122 52:54:00:d5:03:02 
+dnsmasq-dhcp[3954]: 1217149710 requested options: 1:netmask, 2:time-offset, 3:router, 4, 5, 
+dnsmasq-dhcp[3954]: 1217149710 requested options: 6:dns-server, 12:hostname, 13:boot-file-size, 
+dnsmasq-dhcp[3954]: 1217149710 requested options: 15:domain-name, 17:root-path, 18:extension-path, 
+dnsmasq-dhcp[3954]: 1217149710 requested options: 22:max-datagram-reassembly, 23:default-ttl, 
+dnsmasq-dhcp[3954]: 1217149710 requested options: 28:broadcast, 40:nis-domain, 41:nis-server, 
+dnsmasq-dhcp[3954]: 1217149710 requested options: 42:ntp-server, 43:vendor-encap, 50:requested-address, 
+dnsmasq-dhcp[3954]: 1217149710 requested options: 51:lease-time, 54:server-identifier, 58:T1, 
+dnsmasq-dhcp[3954]: 1217149710 requested options: 59:T2, 60:vendor-class, 66:tftp-server, 67:bootfile-name, 
+dnsmasq-dhcp[3954]: 1217149710 requested options: 97:client-machine-id, 128, 129, 130, 131, 
+dnsmasq-dhcp[3954]: 1217149710 requested options: 132, 133, 134, 135
+dnsmasq-dhcp[3954]: 1217149710 next server: 192.168.81.1
+dnsmasq-dhcp[3954]: 1217149710 broadcast response
+dnsmasq-dhcp[3954]: 1217149710 sent size:  1 option: 53 message-type  5
+dnsmasq-dhcp[3954]: 1217149710 sent size:  4 option: 54 server-identifier  192.168.81.1
+dnsmasq-dhcp[3954]: 1217149710 sent size:  4 option: 51 lease-time  10m
+dnsmasq-dhcp[3954]: 1217149710 sent size:  9 option: 67 bootfile-name  ipxe.efi
+dnsmasq-dhcp[3954]: 1217149710 sent size:  4 option: 58 T1  5m
+dnsmasq-dhcp[3954]: 1217149710 sent size:  4 option: 59 T2  8m45s
+dnsmasq-dhcp[3954]: 1217149710 sent size:  4 option:  1 netmask  255.255.255.0
+dnsmasq-dhcp[3954]: 1217149710 sent size:  4 option: 28 broadcast  192.168.81.255
+dnsmasq-dhcp[3954]: 1217149710 sent size:  4 option:  3 router  192.168.81.1
+dnsmasq-tftp[3954]: error 8 User aborted the transfer received from 192.168.81.122
+dnsmasq-tftp[3954]: sent /tmp/diskora-storage.SphfuB/tftp/ipxe.efi to 192.168.81.122
+dnsmasq-tftp[3954]: sent /tmp/diskora-storage.SphfuB/tftp/ipxe.efi to 192.168.81.122
+dnsmasq-dhcp[3954]: 4134143080 available DHCP range: 192.168.81.100 -- 192.168.81.150
+dnsmasq-dhcp[3954]: 4134143080 vendor class: PXEClient:Arch:00007:UNDI:003010
+dnsmasq-dhcp[3954]: 4134143080 user class: iPXE
+dnsmasq-dhcp[3954]: 4134143080 DHCPDISCOVER(dsk-sys0) 52:54:00:d5:03:02 
+dnsmasq-dhcp[3954]: 4134143080 tags: ipxe, efi64, dsk-sys0
+dnsmasq-dhcp[3954]: 4134143080 DHCPOFFER(dsk-sys0) 192.168.81.122 52:54:00:d5:03:02 
+dnsmasq-dhcp[3954]: 4134143080 requested options: 1:netmask, 3:router, 6:dns-server, 7:log-server, 
+dnsmasq-dhcp[3954]: 4134143080 requested options: 12:hostname, 15:domain-name, 17:root-path, 
+dnsmasq-dhcp[3954]: 4134143080 requested options: 26:mtu, 43:vendor-encap, 60:vendor-class, 
+dnsmasq-dhcp[3954]: 4134143080 requested options: 66:tftp-server, 67:bootfile-name, 119:domain-search, 
+dnsmasq-dhcp[3954]: 4134143080 requested options: 128, 129, 130, 131, 132, 133, 134, 135, 175, 
+dnsmasq-dhcp[3954]: 4134143080 requested options: 203
+dnsmasq-dhcp[3954]: 4134143080 next server: 192.168.81.1
+dnsmasq-dhcp[3954]: 4134143080 broadcast response
+dnsmasq-dhcp[3954]: 4134143080 sent size:  1 option: 53 message-type  2
+dnsmasq-dhcp[3954]: 4134143080 sent size:  4 option: 54 server-identifier  192.168.81.1
+dnsmasq-dhcp[3954]: 4134143080 sent size:  4 option: 51 lease-time  10m
+dnsmasq-dhcp[3954]: 4134143080 sent size: 44 option: 67 bootfile-name  http://192.168.81.1:8080/boot/v1/entry.ipxe
+dnsmasq-dhcp[3954]: 4134143080 sent size:  4 option: 58 T1  5m
+dnsmasq-dhcp[3954]: 4134143080 sent size:  4 option: 59 T2  8m45s
+dnsmasq-dhcp[3954]: 4134143080 sent size:  4 option:  1 netmask  255.255.255.0
+dnsmasq-dhcp[3954]: 4134143080 sent size:  4 option: 28 broadcast  192.168.81.255
+dnsmasq-dhcp[3954]: 4134143080 sent size:  4 option:  3 router  192.168.81.1
+dnsmasq-dhcp[3954]: 4134143080 available DHCP range: 192.168.81.100 -- 192.168.81.150
+dnsmasq-dhcp[3954]: 4134143080 vendor class: PXEClient:Arch:00007:UNDI:003010
+dnsmasq-dhcp[3954]: 4134143080 user class: iPXE
+dnsmasq-dhcp[3954]: 4134143080 DHCPDISCOVER(dsk-sys0) 52:54:00:d5:03:02 
+dnsmasq-dhcp[3954]: 4134143080 tags: ipxe, efi64, dsk-sys0
+dnsmasq-dhcp[3954]: 4134143080 DHCPOFFER(dsk-sys0) 192.168.81.122 52:54:00:d5:03:02 
+dnsmasq-dhcp[3954]: 4134143080 requested options: 1:netmask, 3:router, 6:dns-server, 7:log-server, 
+dnsmasq-dhcp[3954]: 4134143080 requested options: 12:hostname, 15:domain-name, 17:root-path, 
+dnsmasq-dhcp[3954]: 4134143080 requested options: 26:mtu, 43:vendor-encap, 60:vendor-class, 
+dnsmasq-dhcp[3954]: 4134143080 requested options: 66:tftp-server, 67:bootfile-name, 119:domain-search, 
+dnsmasq-dhcp[3954]: 4134143080 requested options: 128, 129, 130, 131, 132, 133, 134, 135, 175, 
+dnsmasq-dhcp[3954]: 4134143080 requested options: 203
+dnsmasq-dhcp[3954]: 4134143080 next server: 192.168.81.1
+dnsmasq-dhcp[3954]: 4134143080 broadcast response
+dnsmasq-dhcp[3954]: 4134143080 sent size:  1 option: 53 message-type  2
+dnsmasq-dhcp[3954]: 4134143080 sent size:  4 option: 54 server-identifier  192.168.81.1
+dnsmasq-dhcp[3954]: 4134143080 sent size:  4 option: 51 lease-time  10m
+dnsmasq-dhcp[3954]: 4134143080 sent size: 44 option: 67 bootfile-name  http://192.168.81.1:8080/boot/v1/entry.ipxe
+dnsmasq-dhcp[3954]: 4134143080 sent size:  4 option: 58 T1  5m
+dnsmasq-dhcp[3954]: 4134143080 sent size:  4 option: 59 T2  8m45s
+dnsmasq-dhcp[3954]: 4134143080 sent size:  4 option:  1 netmask  255.255.255.0
+dnsmasq-dhcp[3954]: 4134143080 sent size:  4 option: 28 broadcast  192.168.81.255
+dnsmasq-dhcp[3954]: 4134143080 sent size:  4 option:  3 router  192.168.81.1
+dnsmasq-dhcp[3954]: 4134143080 available DHCP range: 192.168.81.100 -- 192.168.81.150
+dnsmasq-dhcp[3954]: 4134143080 vendor class: PXEClient:Arch:00007:UNDI:003010
+dnsmasq-dhcp[3954]: 4134143080 user class: iPXE
+dnsmasq-dhcp[3954]: 4134143080 DHCPREQUEST(dsk-sys0) 192.168.81.122 52:54:00:d5:03:02 
+dnsmasq-dhcp[3954]: 4134143080 tags: ipxe, efi64, dsk-sys0
+dnsmasq-dhcp[3954]: 4134143080 DHCPACK(dsk-sys0) 192.168.81.122 52:54:00:d5:03:02 
+dnsmasq-dhcp[3954]: 4134143080 requested options: 1:netmask, 3:router, 6:dns-server, 7:log-server, 
+dnsmasq-dhcp[3954]: 4134143080 requested options: 12:hostname, 15:domain-name, 17:root-path, 
+dnsmasq-dhcp[3954]: 4134143080 requested options: 26:mtu, 43:vendor-encap, 60:vendor-class, 
+dnsmasq-dhcp[3954]: 4134143080 requested options: 66:tftp-server, 67:bootfile-name, 119:domain-search, 
+dnsmasq-dhcp[3954]: 4134143080 requested options: 128, 129, 130, 131, 132, 133, 134, 135, 175, 
+dnsmasq-dhcp[3954]: 4134143080 requested options: 203
+dnsmasq-dhcp[3954]: 4134143080 next server: 192.168.81.1
+dnsmasq-dhcp[3954]: 4134143080 broadcast response
+dnsmasq-dhcp[3954]: 4134143080 sent size:  1 option: 53 message-type  5
+dnsmasq-dhcp[3954]: 4134143080 sent size:  4 option: 54 server-identifier  192.168.81.1
+dnsmasq-dhcp[3954]: 4134143080 sent size:  4 option: 51 lease-time  10m
+dnsmasq-dhcp[3954]: 4134143080 sent size: 44 option: 67 bootfile-name  http://192.168.81.1:8080/boot/v1/entry.ipxe
+dnsmasq-dhcp[3954]: 4134143080 sent size:  4 option: 58 T1  5m
+dnsmasq-dhcp[3954]: 4134143080 sent size:  4 option: 59 T2  8m45s
+dnsmasq-dhcp[3954]: 4134143080 sent size:  4 option:  1 netmask  255.255.255.0
+dnsmasq-dhcp[3954]: 4134143080 sent size:  4 option: 28 broadcast  192.168.81.255
+dnsmasq-dhcp[3954]: 4134143080 sent size:  4 option:  3 router  192.168.81.1
+dnsmasq-dhcp[3954]: 97151720 available DHCP range: 192.168.81.100 -- 192.168.81.150
+dnsmasq-dhcp[3954]: 97151720 vendor class: PXEClient:Arch:00007:UNDI:003000
+dnsmasq-dhcp[3954]: 97151720 DHCPDISCOVER(dsk-sys0) 52:54:00:d5:03:02 
+dnsmasq-dhcp[3954]: 97151720 tags: efi64, dsk-sys0
+dnsmasq-dhcp[3954]: 97151720 DHCPOFFER(dsk-sys0) 192.168.81.122 52:54:00:d5:03:02 
+dnsmasq-dhcp[3954]: 97151720 requested options: 1:netmask, 2:time-offset, 3:router, 4, 5, 
+dnsmasq-dhcp[3954]: 97151720 requested options: 6:dns-server, 12:hostname, 13:boot-file-size, 
+dnsmasq-dhcp[3954]: 97151720 requested options: 15:domain-name, 17:root-path, 18:extension-path, 
+dnsmasq-dhcp[3954]: 97151720 requested options: 22:max-datagram-reassembly, 23:default-ttl, 
+dnsmasq-dhcp[3954]: 97151720 requested options: 28:broadcast, 40:nis-domain, 41:nis-server, 
+dnsmasq-dhcp[3954]: 97151720 requested options: 42:ntp-server, 43:vendor-encap, 50:requested-address, 
+dnsmasq-dhcp[3954]: 97151720 requested options: 51:lease-time, 54:server-identifier, 58:T1, 
+dnsmasq-dhcp[3954]: 97151720 requested options: 59:T2, 60:vendor-class, 66:tftp-server, 67:bootfile-name, 
+dnsmasq-dhcp[3954]: 97151720 requested options: 97:client-machine-id, 128, 129, 130, 131, 
+dnsmasq-dhcp[3954]: 97151720 requested options: 132, 133, 134, 135
+dnsmasq-dhcp[3954]: 97151720 next server: 192.168.81.1
+dnsmasq-dhcp[3954]: 97151720 broadcast response
+dnsmasq-dhcp[3954]: 97151720 sent size:  1 option: 53 message-type  2
+dnsmasq-dhcp[3954]: 97151720 sent size:  4 option: 54 server-identifier  192.168.81.1
+dnsmasq-dhcp[3954]: 97151720 sent size:  4 option: 51 lease-time  10m
+dnsmasq-dhcp[3954]: 97151720 sent size:  9 option: 67 bootfile-name  ipxe.efi
+dnsmasq-dhcp[3954]: 97151720 sent size:  4 option: 58 T1  5m
+dnsmasq-dhcp[3954]: 97151720 sent size:  4 option: 59 T2  8m45s
+dnsmasq-dhcp[3954]: 97151720 sent size:  4 option:  1 netmask  255.255.255.0
+dnsmasq-dhcp[3954]: 97151720 sent size:  4 option: 28 broadcast  192.168.81.255
+dnsmasq-dhcp[3954]: 97151720 sent size:  4 option:  3 router  192.168.81.1
+dnsmasq-dhcp[3954]: 97151720 available DHCP range: 192.168.81.100 -- 192.168.81.150
+dnsmasq-dhcp[3954]: 97151720 vendor class: PXEClient:Arch:00007:UNDI:003000
+dnsmasq-dhcp[3954]: 97151720 DHCPREQUEST(dsk-sys0) 192.168.81.122 52:54:00:d5:03:02 
+dnsmasq-dhcp[3954]: 97151720 tags: efi64, dsk-sys0
+dnsmasq-dhcp[3954]: 97151720 DHCPACK(dsk-sys0) 192.168.81.122 52:54:00:d5:03:02 
+dnsmasq-dhcp[3954]: 97151720 requested options: 1:netmask, 2:time-offset, 3:router, 4, 5, 
+dnsmasq-dhcp[3954]: 97151720 requested options: 6:dns-server, 12:hostname, 13:boot-file-size, 
+dnsmasq-dhcp[3954]: 97151720 requested options: 15:domain-name, 17:root-path, 18:extension-path, 
+dnsmasq-dhcp[3954]: 97151720 requested options: 22:max-datagram-reassembly, 23:default-ttl, 
+dnsmasq-dhcp[3954]: 97151720 requested options: 28:broadcast, 40:nis-domain, 41:nis-server, 
+dnsmasq-dhcp[3954]: 97151720 requested options: 42:ntp-server, 43:vendor-encap, 50:requested-address, 
+dnsmasq-dhcp[3954]: 97151720 requested options: 51:lease-time, 54:server-identifier, 58:T1, 
+dnsmasq-dhcp[3954]: 97151720 requested options: 59:T2, 60:vendor-class, 66:tftp-server, 67:bootfile-name, 
+dnsmasq-dhcp[3954]: 97151720 requested options: 97:client-machine-id, 128, 129, 130, 131, 
+dnsmasq-dhcp[3954]: 97151720 requested options: 132, 133, 134, 135
+dnsmasq-dhcp[3954]: 97151720 next server: 192.168.81.1
+dnsmasq-dhcp[3954]: 97151720 broadcast response
+dnsmasq-dhcp[3954]: 97151720 sent size:  1 option: 53 message-type  5
+dnsmasq-dhcp[3954]: 97151720 sent size:  4 option: 54 server-identifier  192.168.81.1
+dnsmasq-dhcp[3954]: 97151720 sent size:  4 option: 51 lease-time  10m
+dnsmasq-dhcp[3954]: 97151720 sent size:  9 option: 67 bootfile-name  ipxe.efi
+dnsmasq-dhcp[3954]: 97151720 sent size:  4 option: 58 T1  5m
+dnsmasq-dhcp[3954]: 97151720 sent size:  4 option: 59 T2  8m45s
+dnsmasq-dhcp[3954]: 97151720 sent size:  4 option:  1 netmask  255.255.255.0
+dnsmasq-dhcp[3954]: 97151720 sent size:  4 option: 28 broadcast  192.168.81.255
+dnsmasq-dhcp[3954]: 97151720 sent size:  4 option:  3 router  192.168.81.1
+dnsmasq-tftp[3954]: error 8 User aborted the transfer received from 192.168.81.122
+dnsmasq-tftp[3954]: sent /tmp/diskora-storage.SphfuB/tftp/ipxe.efi to 192.168.81.122
+dnsmasq-tftp[3954]: sent /tmp/diskora-storage.SphfuB/tftp/ipxe.efi to 192.168.81.122
+dnsmasq-dhcp[3954]: 4134143080 available DHCP range: 192.168.81.100 -- 192.168.81.150
+dnsmasq-dhcp[3954]: 4134143080 vendor class: PXEClient:Arch:00007:UNDI:003010
+dnsmasq-dhcp[3954]: 4134143080 user class: iPXE
+dnsmasq-dhcp[3954]: 4134143080 DHCPDISCOVER(dsk-sys0) 52:54:00:d5:03:02 
+dnsmasq-dhcp[3954]: 4134143080 tags: ipxe, efi64, dsk-sys0
+dnsmasq-dhcp[3954]: 4134143080 DHCPOFFER(dsk-sys0) 192.168.81.122 52:54:00:d5:03:02 
+dnsmasq-dhcp[3954]: 4134143080 requested options: 1:netmask, 3:router, 6:dns-server, 7:log-server, 
+dnsmasq-dhcp[3954]: 4134143080 requested options: 12:hostname, 15:domain-name, 17:root-path, 
+dnsmasq-dhcp[3954]: 4134143080 requested options: 26:mtu, 43:vendor-encap, 60:vendor-class, 
+dnsmasq-dhcp[3954]: 4134143080 requested options: 66:tftp-server, 67:bootfile-name, 119:domain-search, 
+dnsmasq-dhcp[3954]: 4134143080 requested options: 128, 129, 130, 131, 132, 133, 134, 135, 175, 
+dnsmasq-dhcp[3954]: 4134143080 requested options: 203
+dnsmasq-dhcp[3954]: 4134143080 next server: 192.168.81.1
+dnsmasq-dhcp[3954]: 4134143080 broadcast response
+dnsmasq-dhcp[3954]: 4134143080 sent size:  1 option: 53 message-type  2
+dnsmasq-dhcp[3954]: 4134143080 sent size:  4 option: 54 server-identifier  192.168.81.1
+dnsmasq-dhcp[3954]: 4134143080 sent size:  4 option: 51 lease-time  10m
+dnsmasq-dhcp[3954]: 4134143080 sent size: 44 option: 67 bootfile-name  http://192.168.81.1:8080/boot/v1/entry.ipxe
+dnsmasq-dhcp[3954]: 4134143080 sent size:  4 option: 58 T1  5m
+dnsmasq-dhcp[3954]: 4134143080 sent size:  4 option: 59 T2  8m45s
+dnsmasq-dhcp[3954]: 4134143080 sent size:  4 option:  1 netmask  255.255.255.0
+dnsmasq-dhcp[3954]: 4134143080 sent size:  4 option: 28 broadcast  192.168.81.255
+dnsmasq-dhcp[3954]: 4134143080 sent size:  4 option:  3 router  192.168.81.1
+dnsmasq-dhcp[3954]: 4134143080 available DHCP range: 192.168.81.100 -- 192.168.81.150
+dnsmasq-dhcp[3954]: 4134143080 vendor class: PXEClient:Arch:00007:UNDI:003010
+dnsmasq-dhcp[3954]: 4134143080 user class: iPXE
+dnsmasq-dhcp[3954]: 4134143080 DHCPDISCOVER(dsk-sys0) 52:54:00:d5:03:02 
+dnsmasq-dhcp[3954]: 4134143080 tags: ipxe, efi64, dsk-sys0
+dnsmasq-dhcp[3954]: 4134143080 DHCPOFFER(dsk-sys0) 192.168.81.122 52:54:00:d5:03:02 
+dnsmasq-dhcp[3954]: 4134143080 requested options: 1:netmask, 3:router, 6:dns-server, 7:log-server, 
+dnsmasq-dhcp[3954]: 4134143080 requested options: 12:hostname, 15:domain-name, 17:root-path, 
+dnsmasq-dhcp[3954]: 4134143080 requested options: 26:mtu, 43:vendor-encap, 60:vendor-class, 
+dnsmasq-dhcp[3954]: 4134143080 requested options: 66:tftp-server, 67:bootfile-name, 119:domain-search, 
+dnsmasq-dhcp[3954]: 4134143080 requested options: 128, 129, 130, 131, 132, 133, 134, 135, 175, 
+dnsmasq-dhcp[3954]: 4134143080 requested options: 203
+dnsmasq-dhcp[3954]: 4134143080 next server: 192.168.81.1
+dnsmasq-dhcp[3954]: 4134143080 broadcast response
+dnsmasq-dhcp[3954]: 4134143080 sent size:  1 option: 53 message-type  2
+dnsmasq-dhcp[3954]: 4134143080 sent size:  4 option: 54 server-identifier  192.168.81.1
+dnsmasq-dhcp[3954]: 4134143080 sent size:  4 option: 51 lease-time  10m
+dnsmasq-dhcp[3954]: 4134143080 sent size: 44 option: 67 bootfile-name  http://192.168.81.1:8080/boot/v1/entry.ipxe
+dnsmasq-dhcp[3954]: 4134143080 sent size:  4 option: 58 T1  5m
+dnsmasq-dhcp[3954]: 4134143080 sent size:  4 option: 59 T2  8m45s
+dnsmasq-dhcp[3954]: 4134143080 sent size:  4 option:  1 netmask  255.255.255.0
+dnsmasq-dhcp[3954]: 4134143080 sent size:  4 option: 28 broadcast  192.168.81.255
+dnsmasq-dhcp[3954]: 4134143080 sent size:  4 option:  3 router  192.168.81.1
+dnsmasq-dhcp[3954]: 4134143080 available DHCP range: 192.168.81.100 -- 192.168.81.150
+dnsmasq-dhcp[3954]: 4134143080 vendor class: PXEClient:Arch:00007:UNDI:003010
+dnsmasq-dhcp[3954]: 4134143080 user class: iPXE
+dnsmasq-dhcp[3954]: 4134143080 DHCPREQUEST(dsk-sys0) 192.168.81.122 52:54:00:d5:03:02 
+dnsmasq-dhcp[3954]: 4134143080 tags: ipxe, efi64, dsk-sys0
+dnsmasq-dhcp[3954]: 4134143080 DHCPACK(dsk-sys0) 192.168.81.122 52:54:00:d5:03:02 
+dnsmasq-dhcp[3954]: 4134143080 requested options: 1:netmask, 3:router, 6:dns-server, 7:log-server, 
+dnsmasq-dhcp[3954]: 4134143080 requested options: 12:hostname, 15:domain-name, 17:root-path, 
+dnsmasq-dhcp[3954]: 4134143080 requested options: 26:mtu, 43:vendor-encap, 60:vendor-class, 
+dnsmasq-dhcp[3954]: 4134143080 requested options: 66:tftp-server, 67:bootfile-name, 119:domain-search, 
+dnsmasq-dhcp[3954]: 4134143080 requested options: 128, 129, 130, 131, 132, 133, 134, 135, 175, 
+dnsmasq-dhcp[3954]: 4134143080 requested options: 203
+dnsmasq-dhcp[3954]: 4134143080 next server: 192.168.81.1
+dnsmasq-dhcp[3954]: 4134143080 broadcast response
+dnsmasq-dhcp[3954]: 4134143080 sent size:  1 option: 53 message-type  5
+dnsmasq-dhcp[3954]: 4134143080 sent size:  4 option: 54 server-identifier  192.168.81.1
+dnsmasq-dhcp[3954]: 4134143080 sent size:  4 option: 51 lease-time  10m
+dnsmasq-dhcp[3954]: 4134143080 sent size: 44 option: 67 bootfile-name  http://192.168.81.1:8080/boot/v1/entry.ipxe
+dnsmasq-dhcp[3954]: 4134143080 sent size:  4 option: 58 T1  5m
+dnsmasq-dhcp[3954]: 4134143080 sent size:  4 option: 59 T2  8m45s
+dnsmasq-dhcp[3954]: 4134143080 sent size:  4 option:  1 netmask  255.255.255.0
+dnsmasq-dhcp[3954]: 4134143080 sent size:  4 option: 28 broadcast  192.168.81.255
+dnsmasq-dhcp[3954]: 4134143080 sent size:  4 option:  3 router  192.168.81.1
+dnsmasq-dhcp[3954]: 2591817813 available DHCP range: 192.168.81.100 -- 192.168.81.150
+dnsmasq-dhcp[3954]: 2591817813 vendor class: PXEClient:Arch:00007:UNDI:003000
+dnsmasq-dhcp[3954]: 2591817813 DHCPDISCOVER(dsk-sys0) 52:54:00:d5:03:02 
+dnsmasq-dhcp[3954]: 2591817813 tags: efi64, dsk-sys0
+dnsmasq-dhcp[3954]: 2591817813 DHCPOFFER(dsk-sys0) 192.168.81.122 52:54:00:d5:03:02 
+dnsmasq-dhcp[3954]: 2591817813 requested options: 1:netmask, 2:time-offset, 3:router, 4, 5, 
+dnsmasq-dhcp[3954]: 2591817813 requested options: 6:dns-server, 12:hostname, 13:boot-file-size, 
+dnsmasq-dhcp[3954]: 2591817813 requested options: 15:domain-name, 17:root-path, 18:extension-path, 
+dnsmasq-dhcp[3954]: 2591817813 requested options: 22:max-datagram-reassembly, 23:default-ttl, 
+dnsmasq-dhcp[3954]: 2591817813 requested options: 28:broadcast, 40:nis-domain, 41:nis-server, 
+dnsmasq-dhcp[3954]: 2591817813 requested options: 42:ntp-server, 43:vendor-encap, 50:requested-address, 
+dnsmasq-dhcp[3954]: 2591817813 requested options: 51:lease-time, 54:server-identifier, 58:T1, 
+dnsmasq-dhcp[3954]: 2591817813 requested options: 59:T2, 60:vendor-class, 66:tftp-server, 67:bootfile-name, 
+dnsmasq-dhcp[3954]: 2591817813 requested options: 97:client-machine-id, 128, 129, 130, 131, 
+dnsmasq-dhcp[3954]: 2591817813 requested options: 132, 133, 134, 135
+dnsmasq-dhcp[3954]: 2591817813 next server: 192.168.81.1
+dnsmasq-dhcp[3954]: 2591817813 broadcast response
+dnsmasq-dhcp[3954]: 2591817813 sent size:  1 option: 53 message-type  2
+dnsmasq-dhcp[3954]: 2591817813 sent size:  4 option: 54 server-identifier  192.168.81.1
+dnsmasq-dhcp[3954]: 2591817813 sent size:  4 option: 51 lease-time  10m
+dnsmasq-dhcp[3954]: 2591817813 sent size:  9 option: 67 bootfile-name  ipxe.efi
+dnsmasq-dhcp[3954]: 2591817813 sent size:  4 option: 58 T1  5m
+dnsmasq-dhcp[3954]: 2591817813 sent size:  4 option: 59 T2  8m45s
+dnsmasq-dhcp[3954]: 2591817813 sent size:  4 option:  1 netmask  255.255.255.0
+dnsmasq-dhcp[3954]: 2591817813 sent size:  4 option: 28 broadcast  192.168.81.255
+dnsmasq-dhcp[3954]: 2591817813 sent size:  4 option:  3 router  192.168.81.1
+dnsmasq-dhcp[3954]: 2591817813 available DHCP range: 192.168.81.100 -- 192.168.81.150
+dnsmasq-dhcp[3954]: 2591817813 vendor class: PXEClient:Arch:00007:UNDI:003000
+dnsmasq-dhcp[3954]: 2591817813 DHCPREQUEST(dsk-sys0) 192.168.81.122 52:54:00:d5:03:02 
+dnsmasq-dhcp[3954]: 2591817813 tags: efi64, dsk-sys0
+dnsmasq-dhcp[3954]: 2591817813 DHCPACK(dsk-sys0) 192.168.81.122 52:54:00:d5:03:02 
+dnsmasq-dhcp[3954]: 2591817813 requested options: 1:netmask, 2:time-offset, 3:router, 4, 5, 
+dnsmasq-dhcp[3954]: 2591817813 requested options: 6:dns-server, 12:hostname, 13:boot-file-size, 
+dnsmasq-dhcp[3954]: 2591817813 requested options: 15:domain-name, 17:root-path, 18:extension-path, 
+dnsmasq-dhcp[3954]: 2591817813 requested options: 22:max-datagram-reassembly, 23:default-ttl, 
+dnsmasq-dhcp[3954]: 2591817813 requested options: 28:broadcast, 40:nis-domain, 41:nis-server, 
+dnsmasq-dhcp[3954]: 2591817813 requested options: 42:ntp-server, 43:vendor-encap, 50:requested-address, 
+dnsmasq-dhcp[3954]: 2591817813 requested options: 51:lease-time, 54:server-identifier, 58:T1, 
+dnsmasq-dhcp[3954]: 2591817813 requested options: 59:T2, 60:vendor-class, 66:tftp-server, 67:bootfile-name, 
+dnsmasq-dhcp[3954]: 2591817813 requested options: 97:client-machine-id, 128, 129, 130, 131, 
+dnsmasq-dhcp[3954]: 2591817813 requested options: 132, 133, 134, 135
+dnsmasq-dhcp[3954]: 2591817813 next server: 192.168.81.1
+dnsmasq-dhcp[3954]: 2591817813 broadcast response
+dnsmasq-dhcp[3954]: 2591817813 sent size:  1 option: 53 message-type  5
+dnsmasq-dhcp[3954]: 2591817813 sent size:  4 option: 54 server-identifier  192.168.81.1
+dnsmasq-dhcp[3954]: 2591817813 sent size:  4 option: 51 lease-time  10m
+dnsmasq-dhcp[3954]: 2591817813 sent size:  9 option: 67 bootfile-name  ipxe.efi
+dnsmasq-dhcp[3954]: 2591817813 sent size:  4 option: 58 T1  5m
+dnsmasq-dhcp[3954]: 2591817813 sent size:  4 option: 59 T2  8m45s
+dnsmasq-dhcp[3954]: 2591817813 sent size:  4 option:  1 netmask  255.255.255.0
+dnsmasq-dhcp[3954]: 2591817813 sent size:  4 option: 28 broadcast  192.168.81.255
+dnsmasq-dhcp[3954]: 2591817813 sent size:  4 option:  3 router  192.168.81.1
+dnsmasq-tftp[3954]: error 8 User aborted the transfer received from 192.168.81.122
+dnsmasq-tftp[3954]: sent /tmp/diskora-storage.SphfuB/tftp/ipxe.efi to 192.168.81.122
+dnsmasq-tftp[3954]: sent /tmp/diskora-storage.SphfuB/tftp/ipxe.efi to 192.168.81.122
+dnsmasq-dhcp[3954]: 4134143080 available DHCP range: 192.168.81.100 -- 192.168.81.150
+dnsmasq-dhcp[3954]: 4134143080 vendor class: PXEClient:Arch:00007:UNDI:003010
+dnsmasq-dhcp[3954]: 4134143080 user class: iPXE
+dnsmasq-dhcp[3954]: 4134143080 DHCPDISCOVER(dsk-sys0) 52:54:00:d5:03:02 
+dnsmasq-dhcp[3954]: 4134143080 tags: ipxe, efi64, dsk-sys0
+dnsmasq-dhcp[3954]: 4134143080 DHCPOFFER(dsk-sys0) 192.168.81.122 52:54:00:d5:03:02 
+dnsmasq-dhcp[3954]: 4134143080 requested options: 1:netmask, 3:router, 6:dns-server, 7:log-server, 
+dnsmasq-dhcp[3954]: 4134143080 requested options: 12:hostname, 15:domain-name, 17:root-path, 
+dnsmasq-dhcp[3954]: 4134143080 requested options: 26:mtu, 43:vendor-encap, 60:vendor-class, 
+dnsmasq-dhcp[3954]: 4134143080 requested options: 66:tftp-server, 67:bootfile-name, 119:domain-search, 
+dnsmasq-dhcp[3954]: 4134143080 requested options: 128, 129, 130, 131, 132, 133, 134, 135, 175, 
+dnsmasq-dhcp[3954]: 4134143080 requested options: 203
+dnsmasq-dhcp[3954]: 4134143080 next server: 192.168.81.1
+dnsmasq-dhcp[3954]: 4134143080 broadcast response
+dnsmasq-dhcp[3954]: 4134143080 sent size:  1 option: 53 message-type  2
+dnsmasq-dhcp[3954]: 4134143080 sent size:  4 option: 54 server-identifier  192.168.81.1
+dnsmasq-dhcp[3954]: 4134143080 sent size:  4 option: 51 lease-time  10m
+dnsmasq-dhcp[3954]: 4134143080 sent size: 44 option: 67 bootfile-name  http://192.168.81.1:8080/boot/v1/entry.ipxe
+dnsmasq-dhcp[3954]: 4134143080 sent size:  4 option: 58 T1  5m
+dnsmasq-dhcp[3954]: 4134143080 sent size:  4 option: 59 T2  8m45s
+dnsmasq-dhcp[3954]: 4134143080 sent size:  4 option:  1 netmask  255.255.255.0
+dnsmasq-dhcp[3954]: 4134143080 sent size:  4 option: 28 broadcast  192.168.81.255
+dnsmasq-dhcp[3954]: 4134143080 sent size:  4 option:  3 router  192.168.81.1
+dnsmasq-dhcp[3954]: 4134143080 available DHCP range: 192.168.81.100 -- 192.168.81.150
+dnsmasq-dhcp[3954]: 4134143080 vendor class: PXEClient:Arch:00007:UNDI:003010
+dnsmasq-dhcp[3954]: 4134143080 user class: iPXE
+dnsmasq-dhcp[3954]: 4134143080 DHCPDISCOVER(dsk-sys0) 52:54:00:d5:03:02 
+dnsmasq-dhcp[3954]: 4134143080 tags: ipxe, efi64, dsk-sys0
+dnsmasq-dhcp[3954]: 4134143080 DHCPOFFER(dsk-sys0) 192.168.81.122 52:54:00:d5:03:02 
+dnsmasq-dhcp[3954]: 4134143080 requested options: 1:netmask, 3:router, 6:dns-server, 7:log-server, 
+dnsmasq-dhcp[3954]: 4134143080 requested options: 12:hostname, 15:domain-name, 17:root-path, 
+dnsmasq-dhcp[3954]: 4134143080 requested options: 26:mtu, 43:vendor-encap, 60:vendor-class, 
+dnsmasq-dhcp[3954]: 4134143080 requested options: 66:tftp-server, 67:bootfile-name, 119:domain-search, 
+dnsmasq-dhcp[3954]: 4134143080 requested options: 128, 129, 130, 131, 132, 133, 134, 135, 175, 
+dnsmasq-dhcp[3954]: 4134143080 requested options: 203
+dnsmasq-dhcp[3954]: 4134143080 next server: 192.168.81.1
+dnsmasq-dhcp[3954]: 4134143080 broadcast response
+dnsmasq-dhcp[3954]: 4134143080 sent size:  1 option: 53 message-type  2
+dnsmasq-dhcp[3954]: 4134143080 sent size:  4 option: 54 server-identifier  192.168.81.1
+dnsmasq-dhcp[3954]: 4134143080 sent size:  4 option: 51 lease-time  10m
+dnsmasq-dhcp[3954]: 4134143080 sent size: 44 option: 67 bootfile-name  http://192.168.81.1:8080/boot/v1/entry.ipxe
+dnsmasq-dhcp[3954]: 4134143080 sent size:  4 option: 58 T1  5m
+dnsmasq-dhcp[3954]: 4134143080 sent size:  4 option: 59 T2  8m45s
+dnsmasq-dhcp[3954]: 4134143080 sent size:  4 option:  1 netmask  255.255.255.0
+dnsmasq-dhcp[3954]: 4134143080 sent size:  4 option: 28 broadcast  192.168.81.255
+dnsmasq-dhcp[3954]: 4134143080 sent size:  4 option:  3 router  192.168.81.1
+dnsmasq-dhcp[3954]: 4134143080 available DHCP range: 192.168.81.100 -- 192.168.81.150
+dnsmasq-dhcp[3954]: 4134143080 vendor class: PXEClient:Arch:00007:UNDI:003010
+dnsmasq-dhcp[3954]: 4134143080 user class: iPXE
+dnsmasq-dhcp[3954]: 4134143080 DHCPREQUEST(dsk-sys0) 192.168.81.122 52:54:00:d5:03:02 
+dnsmasq-dhcp[3954]: 4134143080 tags: ipxe, efi64, dsk-sys0
+dnsmasq-dhcp[3954]: 4134143080 DHCPACK(dsk-sys0) 192.168.81.122 52:54:00:d5:03:02 
+dnsmasq-dhcp[3954]: 4134143080 requested options: 1:netmask, 3:router, 6:dns-server, 7:log-server, 
+dnsmasq-dhcp[3954]: 4134143080 requested options: 12:hostname, 15:domain-name, 17:root-path, 
+dnsmasq-dhcp[3954]: 4134143080 requested options: 26:mtu, 43:vendor-encap, 60:vendor-class, 
+dnsmasq-dhcp[3954]: 4134143080 requested options: 66:tftp-server, 67:bootfile-name, 119:domain-search, 
+dnsmasq-dhcp[3954]: 4134143080 requested options: 128, 129, 130, 131, 132, 133, 134, 135, 175, 
+dnsmasq-dhcp[3954]: 4134143080 requested options: 203
+dnsmasq-dhcp[3954]: 4134143080 next server: 192.168.81.1
+dnsmasq-dhcp[3954]: 4134143080 broadcast response
+dnsmasq-dhcp[3954]: 4134143080 sent size:  1 option: 53 message-type  5
+dnsmasq-dhcp[3954]: 4134143080 sent size:  4 option: 54 server-identifier  192.168.81.1
+dnsmasq-dhcp[3954]: 4134143080 sent size:  4 option: 51 lease-time  10m
+dnsmasq-dhcp[3954]: 4134143080 sent size: 44 option: 67 bootfile-name  http://192.168.81.1:8080/boot/v1/entry.ipxe
+dnsmasq-dhcp[3954]: 4134143080 sent size:  4 option: 58 T1  5m
+dnsmasq-dhcp[3954]: 4134143080 sent size:  4 option: 59 T2  8m45s
+dnsmasq-dhcp[3954]: 4134143080 sent size:  4 option:  1 netmask  255.255.255.0
+dnsmasq-dhcp[3954]: 4134143080 sent size:  4 option: 28 broadcast  192.168.81.255
+dnsmasq-dhcp[3954]: 4134143080 sent size:  4 option:  3 router  192.168.81.1
+dnsmasq-dhcp[3954]: 1471819823 available DHCP range: 192.168.81.100 -- 192.168.81.150
+dnsmasq-dhcp[3954]: 1471819823 vendor class: PXEClient:Arch:00007:UNDI:003000
+dnsmasq-dhcp[3954]: 1471819823 DHCPDISCOVER(dsk-sys0) 52:54:00:d5:03:02 
+dnsmasq-dhcp[3954]: 1471819823 tags: efi64, dsk-sys0
+dnsmasq-dhcp[3954]: 1471819823 DHCPOFFER(dsk-sys0) 192.168.81.122 52:54:00:d5:03:02 
+dnsmasq-dhcp[3954]: 1471819823 requested options: 1:netmask, 2:time-offset, 3:router, 4, 5, 
+dnsmasq-dhcp[3954]: 1471819823 requested options: 6:dns-server, 12:hostname, 13:boot-file-size, 
+dnsmasq-dhcp[3954]: 1471819823 requested options: 15:domain-name, 17:root-path, 18:extension-path, 
+dnsmasq-dhcp[3954]: 1471819823 requested options: 22:max-datagram-reassembly, 23:default-ttl, 
+dnsmasq-dhcp[3954]: 1471819823 requested options: 28:broadcast, 40:nis-domain, 41:nis-server, 
+dnsmasq-dhcp[3954]: 1471819823 requested options: 42:ntp-server, 43:vendor-encap, 50:requested-address, 
+dnsmasq-dhcp[3954]: 1471819823 requested options: 51:lease-time, 54:server-identifier, 58:T1, 
+dnsmasq-dhcp[3954]: 1471819823 requested options: 59:T2, 60:vendor-class, 66:tftp-server, 67:bootfile-name, 
+dnsmasq-dhcp[3954]: 1471819823 requested options: 97:client-machine-id, 128, 129, 130, 131, 
+dnsmasq-dhcp[3954]: 1471819823 requested options: 132, 133, 134, 135
+dnsmasq-dhcp[3954]: 1471819823 next server: 192.168.81.1
+dnsmasq-dhcp[3954]: 1471819823 broadcast response
+dnsmasq-dhcp[3954]: 1471819823 sent size:  1 option: 53 message-type  2
+dnsmasq-dhcp[3954]: 1471819823 sent size:  4 option: 54 server-identifier  192.168.81.1
+dnsmasq-dhcp[3954]: 1471819823 sent size:  4 option: 51 lease-time  10m
+dnsmasq-dhcp[3954]: 1471819823 sent size:  9 option: 67 bootfile-name  ipxe.efi
+dnsmasq-dhcp[3954]: 1471819823 sent size:  4 option: 58 T1  5m
+dnsmasq-dhcp[3954]: 1471819823 sent size:  4 option: 59 T2  8m45s
+dnsmasq-dhcp[3954]: 1471819823 sent size:  4 option:  1 netmask  255.255.255.0
+dnsmasq-dhcp[3954]: 1471819823 sent size:  4 option: 28 broadcast  192.168.81.255
+dnsmasq-dhcp[3954]: 1471819823 sent size:  4 option:  3 router  192.168.81.1
+dnsmasq-dhcp[3954]: 1471819823 available DHCP range: 192.168.81.100 -- 192.168.81.150
+dnsmasq-dhcp[3954]: 1471819823 vendor class: PXEClient:Arch:00007:UNDI:003000
+dnsmasq-dhcp[3954]: 1471819823 DHCPREQUEST(dsk-sys0) 192.168.81.122 52:54:00:d5:03:02 
+dnsmasq-dhcp[3954]: 1471819823 tags: efi64, dsk-sys0
+dnsmasq-dhcp[3954]: 1471819823 DHCPACK(dsk-sys0) 192.168.81.122 52:54:00:d5:03:02 
+dnsmasq-dhcp[3954]: 1471819823 requested options: 1:netmask, 2:time-offset, 3:router, 4, 5, 
+dnsmasq-dhcp[3954]: 1471819823 requested options: 6:dns-server, 12:hostname, 13:boot-file-size, 
+dnsmasq-dhcp[3954]: 1471819823 requested options: 15:domain-name, 17:root-path, 18:extension-path, 
+dnsmasq-dhcp[3954]: 1471819823 requested options: 22:max-datagram-reassembly, 23:default-ttl, 
+dnsmasq-dhcp[3954]: 1471819823 requested options: 28:broadcast, 40:nis-domain, 41:nis-server, 
+dnsmasq-dhcp[3954]: 1471819823 requested options: 42:ntp-server, 43:vendor-encap, 50:requested-address, 
+dnsmasq-dhcp[3954]: 1471819823 requested options: 51:lease-time, 54:server-identifier, 58:T1, 
+dnsmasq-dhcp[3954]: 1471819823 requested options: 59:T2, 60:vendor-class, 66:tftp-server, 67:bootfile-name, 
+dnsmasq-dhcp[3954]: 1471819823 requested options: 97:client-machine-id, 128, 129, 130, 131, 
+dnsmasq-dhcp[3954]: 1471819823 requested options: 132, 133, 134, 135
+dnsmasq-dhcp[3954]: 1471819823 next server: 192.168.81.1
+dnsmasq-dhcp[3954]: 1471819823 broadcast response
+dnsmasq-dhcp[3954]: 1471819823 sent size:  1 option: 53 message-type  5
+dnsmasq-dhcp[3954]: 1471819823 sent size:  4 option: 54 server-identifier  192.168.81.1
+dnsmasq-dhcp[3954]: 1471819823 sent size:  4 option: 51 lease-time  10m
+dnsmasq-dhcp[3954]: 1471819823 sent size:  9 option: 67 bootfile-name  ipxe.efi
+dnsmasq-dhcp[3954]: 1471819823 sent size:  4 option: 58 T1  5m
+dnsmasq-dhcp[3954]: 1471819823 sent size:  4 option: 59 T2  8m45s
+dnsmasq-dhcp[3954]: 1471819823 sent size:  4 option:  1 netmask  255.255.255.0
+dnsmasq-dhcp[3954]: 1471819823 sent size:  4 option: 28 broadcast  192.168.81.255
+dnsmasq-dhcp[3954]: 1471819823 sent size:  4 option:  3 router  192.168.81.1
+dnsmasq-tftp[3954]: error 8 User aborted the transfer received from 192.168.81.122
+dnsmasq-tftp[3954]: sent /tmp/diskora-storage.SphfuB/tftp/ipxe.efi to 192.168.81.122
+dnsmasq-tftp[3954]: sent /tmp/diskora-storage.SphfuB/tftp/ipxe.efi to 192.168.81.122
+dnsmasq-dhcp[3954]: 4134143080 available DHCP range: 192.168.81.100 -- 192.168.81.150
+dnsmasq-dhcp[3954]: 4134143080 vendor class: PXEClient:Arch:00007:UNDI:003010
+dnsmasq-dhcp[3954]: 4134143080 user class: iPXE
+dnsmasq-dhcp[3954]: 4134143080 DHCPDISCOVER(dsk-sys0) 52:54:00:d5:03:02 
+dnsmasq-dhcp[3954]: 4134143080 tags: ipxe, efi64, dsk-sys0
+dnsmasq-dhcp[3954]: 4134143080 DHCPOFFER(dsk-sys0) 192.168.81.122 52:54:00:d5:03:02 
+dnsmasq-dhcp[3954]: 4134143080 requested options: 1:netmask, 3:router, 6:dns-server, 7:log-server, 
+dnsmasq-dhcp[3954]: 4134143080 requested options: 12:hostname, 15:domain-name, 17:root-path, 
+dnsmasq-dhcp[3954]: 4134143080 requested options: 26:mtu, 43:vendor-encap, 60:vendor-class, 
+dnsmasq-dhcp[3954]: 4134143080 requested options: 66:tftp-server, 67:bootfile-name, 119:domain-search, 
+dnsmasq-dhcp[3954]: 4134143080 requested options: 128, 129, 130, 131, 132, 133, 134, 135, 175, 
+dnsmasq-dhcp[3954]: 4134143080 requested options: 203
+dnsmasq-dhcp[3954]: 4134143080 next server: 192.168.81.1
+dnsmasq-dhcp[3954]: 4134143080 broadcast response
+dnsmasq-dhcp[3954]: 4134143080 sent size:  1 option: 53 message-type  2
+dnsmasq-dhcp[3954]: 4134143080 sent size:  4 option: 54 server-identifier  192.168.81.1
+dnsmasq-dhcp[3954]: 4134143080 sent size:  4 option: 51 lease-time  10m
+dnsmasq-dhcp[3954]: 4134143080 sent size: 44 option: 67 bootfile-name  http://192.168.81.1:8080/boot/v1/entry.ipxe
+dnsmasq-dhcp[3954]: 4134143080 sent size:  4 option: 58 T1  5m
+dnsmasq-dhcp[3954]: 4134143080 sent size:  4 option: 59 T2  8m45s
+dnsmasq-dhcp[3954]: 4134143080 sent size:  4 option:  1 netmask  255.255.255.0
+dnsmasq-dhcp[3954]: 4134143080 sent size:  4 option: 28 broadcast  192.168.81.255
+dnsmasq-dhcp[3954]: 4134143080 sent size:  4 option:  3 router  192.168.81.1
+dnsmasq-dhcp[3954]: 4134143080 available DHCP range: 192.168.81.100 -- 192.168.81.150
+dnsmasq-dhcp[3954]: 4134143080 vendor class: PXEClient:Arch:00007:UNDI:003010
+dnsmasq-dhcp[3954]: 4134143080 user class: iPXE
+dnsmasq-dhcp[3954]: 4134143080 DHCPDISCOVER(dsk-sys0) 52:54:00:d5:03:02 
+dnsmasq-dhcp[3954]: 4134143080 tags: ipxe, efi64, dsk-sys0
+dnsmasq-dhcp[3954]: 4134143080 DHCPOFFER(dsk-sys0) 192.168.81.122 52:54:00:d5:03:02 
+dnsmasq-dhcp[3954]: 4134143080 requested options: 1:netmask, 3:router, 6:dns-server, 7:log-server, 
+dnsmasq-dhcp[3954]: 4134143080 requested options: 12:hostname, 15:domain-name, 17:root-path, 
+dnsmasq-dhcp[3954]: 4134143080 requested options: 26:mtu, 43:vendor-encap, 60:vendor-class, 
+dnsmasq-dhcp[3954]: 4134143080 requested options: 66:tftp-server, 67:bootfile-name, 119:domain-search, 
+dnsmasq-dhcp[3954]: 4134143080 requested options: 128, 129, 130, 131, 132, 133, 134, 135, 175, 
+dnsmasq-dhcp[3954]: 4134143080 requested options: 203
+dnsmasq-dhcp[3954]: 4134143080 next server: 192.168.81.1
+dnsmasq-dhcp[3954]: 4134143080 broadcast response
+dnsmasq-dhcp[3954]: 4134143080 sent size:  1 option: 53 message-type  2
+dnsmasq-dhcp[3954]: 4134143080 sent size:  4 option: 54 server-identifier  192.168.81.1
+dnsmasq-dhcp[3954]: 4134143080 sent size:  4 option: 51 lease-time  10m
+dnsmasq-dhcp[3954]: 4134143080 sent size: 44 option: 67 bootfile-name  http://192.168.81.1:8080/boot/v1/entry.ipxe
+dnsmasq-dhcp[3954]: 4134143080 sent size:  4 option: 58 T1  5m
+dnsmasq-dhcp[3954]: 4134143080 sent size:  4 option: 59 T2  8m45s
+dnsmasq-dhcp[3954]: 4134143080 sent size:  4 option:  1 netmask  255.255.255.0
+dnsmasq-dhcp[3954]: 4134143080 sent size:  4 option: 28 broadcast  192.168.81.255
+dnsmasq-dhcp[3954]: 4134143080 sent size:  4 option:  3 router  192.168.81.1
+dnsmasq-dhcp[3954]: 4134143080 available DHCP range: 192.168.81.100 -- 192.168.81.150
+dnsmasq-dhcp[3954]: 4134143080 vendor class: PXEClient:Arch:00007:UNDI:003010
+dnsmasq-dhcp[3954]: 4134143080 user class: iPXE
+dnsmasq-dhcp[3954]: 4134143080 DHCPREQUEST(dsk-sys0) 192.168.81.122 52:54:00:d5:03:02 
+dnsmasq-dhcp[3954]: 4134143080 tags: ipxe, efi64, dsk-sys0
+dnsmasq-dhcp[3954]: 4134143080 DHCPACK(dsk-sys0) 192.168.81.122 52:54:00:d5:03:02 
+dnsmasq-dhcp[3954]: 4134143080 requested options: 1:netmask, 3:router, 6:dns-server, 7:log-server, 
+dnsmasq-dhcp[3954]: 4134143080 requested options: 12:hostname, 15:domain-name, 17:root-path, 
+dnsmasq-dhcp[3954]: 4134143080 requested options: 26:mtu, 43:vendor-encap, 60:vendor-class, 
+dnsmasq-dhcp[3954]: 4134143080 requested options: 66:tftp-server, 67:bootfile-name, 119:domain-search, 
+dnsmasq-dhcp[3954]: 4134143080 requested options: 128, 129, 130, 131, 132, 133, 134, 135, 175, 
+dnsmasq-dhcp[3954]: 4134143080 requested options: 203
+dnsmasq-dhcp[3954]: 4134143080 next server: 192.168.81.1
+dnsmasq-dhcp[3954]: 4134143080 broadcast response
+dnsmasq-dhcp[3954]: 4134143080 sent size:  1 option: 53 message-type  5
+dnsmasq-dhcp[3954]: 4134143080 sent size:  4 option: 54 server-identifier  192.168.81.1
+dnsmasq-dhcp[3954]: 4134143080 sent size:  4 option: 51 lease-time  10m
+dnsmasq-dhcp[3954]: 4134143080 sent size: 44 option: 67 bootfile-name  http://192.168.81.1:8080/boot/v1/entry.ipxe
+dnsmasq-dhcp[3954]: 4134143080 sent size:  4 option: 58 T1  5m
+dnsmasq-dhcp[3954]: 4134143080 sent size:  4 option: 59 T2  8m45s
+dnsmasq-dhcp[3954]: 4134143080 sent size:  4 option:  1 netmask  255.255.255.0
+dnsmasq-dhcp[3954]: 4134143080 sent size:  4 option: 28 broadcast  192.168.81.255
+dnsmasq-dhcp[3954]: 4134143080 sent size:  4 option:  3 router  192.168.81.1
+dnsmasq-dhcp[3954]: 2117691401 available DHCP range: 192.168.81.100 -- 192.168.81.150
+dnsmasq-dhcp[3954]: 2117691401 vendor class: PXEClient:Arch:00007:UNDI:003000
+dnsmasq-dhcp[3954]: 2117691401 DHCPDISCOVER(dsk-sys0) 52:54:00:d5:03:02 
+dnsmasq-dhcp[3954]: 2117691401 tags: efi64, dsk-sys0
+dnsmasq-dhcp[3954]: 2117691401 DHCPOFFER(dsk-sys0) 192.168.81.122 52:54:00:d5:03:02 
+dnsmasq-dhcp[3954]: 2117691401 requested options: 1:netmask, 2:time-offset, 3:router, 4, 5, 
+dnsmasq-dhcp[3954]: 2117691401 requested options: 6:dns-server, 12:hostname, 13:boot-file-size, 
+dnsmasq-dhcp[3954]: 2117691401 requested options: 15:domain-name, 17:root-path, 18:extension-path, 
+dnsmasq-dhcp[3954]: 2117691401 requested options: 22:max-datagram-reassembly, 23:default-ttl, 
+dnsmasq-dhcp[3954]: 2117691401 requested options: 28:broadcast, 40:nis-domain, 41:nis-server, 
+dnsmasq-dhcp[3954]: 2117691401 requested options: 42:ntp-server, 43:vendor-encap, 50:requested-address, 
+dnsmasq-dhcp[3954]: 2117691401 requested options: 51:lease-time, 54:server-identifier, 58:T1, 
+dnsmasq-dhcp[3954]: 2117691401 requested options: 59:T2, 60:vendor-class, 66:tftp-server, 67:bootfile-name, 
+dnsmasq-dhcp[3954]: 2117691401 requested options: 97:client-machine-id, 128, 129, 130, 131, 
+dnsmasq-dhcp[3954]: 2117691401 requested options: 132, 133, 134, 135
+dnsmasq-dhcp[3954]: 2117691401 next server: 192.168.81.1
+dnsmasq-dhcp[3954]: 2117691401 broadcast response
+dnsmasq-dhcp[3954]: 2117691401 sent size:  1 option: 53 message-type  2
+dnsmasq-dhcp[3954]: 2117691401 sent size:  4 option: 54 server-identifier  192.168.81.1
+dnsmasq-dhcp[3954]: 2117691401 sent size:  4 option: 51 lease-time  10m
+dnsmasq-dhcp[3954]: 2117691401 sent size:  9 option: 67 bootfile-name  ipxe.efi
+dnsmasq-dhcp[3954]: 2117691401 sent size:  4 option: 58 T1  5m
+dnsmasq-dhcp[3954]: 2117691401 sent size:  4 option: 59 T2  8m45s
+dnsmasq-dhcp[3954]: 2117691401 sent size:  4 option:  1 netmask  255.255.255.0
+dnsmasq-dhcp[3954]: 2117691401 sent size:  4 option: 28 broadcast  192.168.81.255
+dnsmasq-dhcp[3954]: 2117691401 sent size:  4 option:  3 router  192.168.81.1
+dnsmasq-dhcp[3954]: 2117691401 available DHCP range: 192.168.81.100 -- 192.168.81.150
+dnsmasq-dhcp[3954]: 2117691401 vendor class: PXEClient:Arch:00007:UNDI:003000
+dnsmasq-dhcp[3954]: 2117691401 DHCPREQUEST(dsk-sys0) 192.168.81.122 52:54:00:d5:03:02 
+dnsmasq-dhcp[3954]: 2117691401 tags: efi64, dsk-sys0
+dnsmasq-dhcp[3954]: 2117691401 DHCPACK(dsk-sys0) 192.168.81.122 52:54:00:d5:03:02 
+dnsmasq-dhcp[3954]: 2117691401 requested options: 1:netmask, 2:time-offset, 3:router, 4, 5, 
+dnsmasq-dhcp[3954]: 2117691401 requested options: 6:dns-server, 12:hostname, 13:boot-file-size, 
+dnsmasq-dhcp[3954]: 2117691401 requested options: 15:domain-name, 17:root-path, 18:extension-path, 
+dnsmasq-dhcp[3954]: 2117691401 requested options: 22:max-datagram-reassembly, 23:default-ttl, 
+dnsmasq-dhcp[3954]: 2117691401 requested options: 28:broadcast, 40:nis-domain, 41:nis-server, 
+dnsmasq-dhcp[3954]: 2117691401 requested options: 42:ntp-server, 43:vendor-encap, 50:requested-address, 
+dnsmasq-dhcp[3954]: 2117691401 requested options: 51:lease-time, 54:server-identifier, 58:T1, 
+dnsmasq-dhcp[3954]: 2117691401 requested options: 59:T2, 60:vendor-class, 66:tftp-server, 67:bootfile-name, 
+dnsmasq-dhcp[3954]: 2117691401 requested options: 97:client-machine-id, 128, 129, 130, 131, 
+dnsmasq-dhcp[3954]: 2117691401 requested options: 132, 133, 134, 135
+dnsmasq-dhcp[3954]: 2117691401 next server: 192.168.81.1
+dnsmasq-dhcp[3954]: 2117691401 broadcast response
+dnsmasq-dhcp[3954]: 2117691401 sent size:  1 option: 53 message-type  5
+dnsmasq-dhcp[3954]: 2117691401 sent size:  4 option: 54 server-identifier  192.168.81.1
+dnsmasq-dhcp[3954]: 2117691401 sent size:  4 option: 51 lease-time  10m
+dnsmasq-dhcp[3954]: 2117691401 sent size:  9 option: 67 bootfile-name  ipxe.efi
+dnsmasq-dhcp[3954]: 2117691401 sent size:  4 option: 58 T1  5m
+dnsmasq-dhcp[3954]: 2117691401 sent size:  4 option: 59 T2  8m45s
+dnsmasq-dhcp[3954]: 2117691401 sent size:  4 option:  1 netmask  255.255.255.0
+dnsmasq-dhcp[3954]: 2117691401 sent size:  4 option: 28 broadcast  192.168.81.255
+dnsmasq-dhcp[3954]: 2117691401 sent size:  4 option:  3 router  192.168.81.1
+dnsmasq-tftp[3954]: error 8 User aborted the transfer received from 192.168.81.122
+dnsmasq-tftp[3954]: sent /tmp/diskora-storage.SphfuB/tftp/ipxe.efi to 192.168.81.122
+dnsmasq-tftp[3954]: sent /tmp/diskora-storage.SphfuB/tftp/ipxe.efi to 192.168.81.122
+dnsmasq-dhcp[3954]: 4134143080 available DHCP range: 192.168.81.100 -- 192.168.81.150
+dnsmasq-dhcp[3954]: 4134143080 vendor class: PXEClient:Arch:00007:UNDI:003010
+dnsmasq-dhcp[3954]: 4134143080 user class: iPXE
+dnsmasq-dhcp[3954]: 4134143080 DHCPDISCOVER(dsk-sys0) 52:54:00:d5:03:02 
+dnsmasq-dhcp[3954]: 4134143080 tags: ipxe, efi64, dsk-sys0
+dnsmasq-dhcp[3954]: 4134143080 DHCPOFFER(dsk-sys0) 192.168.81.122 52:54:00:d5:03:02 
+dnsmasq-dhcp[3954]: 4134143080 requested options: 1:netmask, 3:router, 6:dns-server, 7:log-server, 
+dnsmasq-dhcp[3954]: 4134143080 requested options: 12:hostname, 15:domain-name, 17:root-path, 
+dnsmasq-dhcp[3954]: 4134143080 requested options: 26:mtu, 43:vendor-encap, 60:vendor-class, 
+dnsmasq-dhcp[3954]: 4134143080 requested options: 66:tftp-server, 67:bootfile-name, 119:domain-search, 
+dnsmasq-dhcp[3954]: 4134143080 requested options: 128, 129, 130, 131, 132, 133, 134, 135, 175, 
+dnsmasq-dhcp[3954]: 4134143080 requested options: 203
+dnsmasq-dhcp[3954]: 4134143080 next server: 192.168.81.1
+dnsmasq-dhcp[3954]: 4134143080 broadcast response
+dnsmasq-dhcp[3954]: 4134143080 sent size:  1 option: 53 message-type  2
+dnsmasq-dhcp[3954]: 4134143080 sent size:  4 option: 54 server-identifier  192.168.81.1
+dnsmasq-dhcp[3954]: 4134143080 sent size:  4 option: 51 lease-time  10m
+dnsmasq-dhcp[3954]: 4134143080 sent size: 44 option: 67 bootfile-name  http://192.168.81.1:8080/boot/v1/entry.ipxe
+dnsmasq-dhcp[3954]: 4134143080 sent size:  4 option: 58 T1  5m
+dnsmasq-dhcp[3954]: 4134143080 sent size:  4 option: 59 T2  8m45s
+dnsmasq-dhcp[3954]: 4134143080 sent size:  4 option:  1 netmask  255.255.255.0
+dnsmasq-dhcp[3954]: 4134143080 sent size:  4 option: 28 broadcast  192.168.81.255
+dnsmasq-dhcp[3954]: 4134143080 sent size:  4 option:  3 router  192.168.81.1
+dnsmasq-dhcp[3954]: 4134143080 available DHCP range: 192.168.81.100 -- 192.168.81.150
+dnsmasq-dhcp[3954]: 4134143080 vendor class: PXEClient:Arch:00007:UNDI:003010
+dnsmasq-dhcp[3954]: 4134143080 user class: iPXE
+dnsmasq-dhcp[3954]: 4134143080 DHCPDISCOVER(dsk-sys0) 52:54:00:d5:03:02 
+dnsmasq-dhcp[3954]: 4134143080 tags: ipxe, efi64, dsk-sys0
+dnsmasq-dhcp[3954]: 4134143080 DHCPOFFER(dsk-sys0) 192.168.81.122 52:54:00:d5:03:02 
+dnsmasq-dhcp[3954]: 4134143080 requested options: 1:netmask, 3:router, 6:dns-server, 7:log-server, 
+dnsmasq-dhcp[3954]: 4134143080 requested options: 12:hostname, 15:domain-name, 17:root-path, 
+dnsmasq-dhcp[3954]: 4134143080 requested options: 26:mtu, 43:vendor-encap, 60:vendor-class, 
+dnsmasq-dhcp[3954]: 4134143080 requested options: 66:tftp-server, 67:bootfile-name, 119:domain-search, 
+dnsmasq-dhcp[3954]: 4134143080 requested options: 128, 129, 130, 131, 132, 133, 134, 135, 175, 
+dnsmasq-dhcp[3954]: 4134143080 requested options: 203
+dnsmasq-dhcp[3954]: 4134143080 next server: 192.168.81.1
+dnsmasq-dhcp[3954]: 4134143080 broadcast response
+dnsmasq-dhcp[3954]: 4134143080 sent size:  1 option: 53 message-type  2
+dnsmasq-dhcp[3954]: 4134143080 sent size:  4 option: 54 server-identifier  192.168.81.1
+dnsmasq-dhcp[3954]: 4134143080 sent size:  4 option: 51 lease-time  10m
+dnsmasq-dhcp[3954]: 4134143080 sent size: 44 option: 67 bootfile-name  http://192.168.81.1:8080/boot/v1/entry.ipxe
+dnsmasq-dhcp[3954]: 4134143080 sent size:  4 option: 58 T1  5m
+dnsmasq-dhcp[3954]: 4134143080 sent size:  4 option: 59 T2  8m45s
+dnsmasq-dhcp[3954]: 4134143080 sent size:  4 option:  1 netmask  255.255.255.0
+dnsmasq-dhcp[3954]: 4134143080 sent size:  4 option: 28 broadcast  192.168.81.255
+dnsmasq-dhcp[3954]: 4134143080 sent size:  4 option:  3 router  192.168.81.1
+dnsmasq-dhcp[3954]: 4134143080 available DHCP range: 192.168.81.100 -- 192.168.81.150
+dnsmasq-dhcp[3954]: 4134143080 vendor class: PXEClient:Arch:00007:UNDI:003010
+dnsmasq-dhcp[3954]: 4134143080 user class: iPXE
+dnsmasq-dhcp[3954]: 4134143080 DHCPREQUEST(dsk-sys0) 192.168.81.122 52:54:00:d5:03:02 
+dnsmasq-dhcp[3954]: 4134143080 tags: ipxe, efi64, dsk-sys0
+dnsmasq-dhcp[3954]: 4134143080 DHCPACK(dsk-sys0) 192.168.81.122 52:54:00:d5:03:02 
+dnsmasq-dhcp[3954]: 4134143080 requested options: 1:netmask, 3:router, 6:dns-server, 7:log-server, 
+dnsmasq-dhcp[3954]: 4134143080 requested options: 12:hostname, 15:domain-name, 17:root-path, 
+dnsmasq-dhcp[3954]: 4134143080 requested options: 26:mtu, 43:vendor-encap, 60:vendor-class, 
+dnsmasq-dhcp[3954]: 4134143080 requested options: 66:tftp-server, 67:bootfile-name, 119:domain-search, 
+dnsmasq-dhcp[3954]: 4134143080 requested options: 128, 129, 130, 131, 132, 133, 134, 135, 175, 
+dnsmasq-dhcp[3954]: 4134143080 requested options: 203
+dnsmasq-dhcp[3954]: 4134143080 next server: 192.168.81.1
+dnsmasq-dhcp[3954]: 4134143080 broadcast response
+dnsmasq-dhcp[3954]: 4134143080 sent size:  1 option: 53 message-type  5
+dnsmasq-dhcp[3954]: 4134143080 sent size:  4 option: 54 server-identifier  192.168.81.1
+dnsmasq-dhcp[3954]: 4134143080 sent size:  4 option: 51 lease-time  10m
+dnsmasq-dhcp[3954]: 4134143080 sent size: 44 option: 67 bootfile-name  http://192.168.81.1:8080/boot/v1/entry.ipxe
+dnsmasq-dhcp[3954]: 4134143080 sent size:  4 option: 58 T1  5m
+dnsmasq-dhcp[3954]: 4134143080 sent size:  4 option: 59 T2  8m45s
+dnsmasq-dhcp[3954]: 4134143080 sent size:  4 option:  1 netmask  255.255.255.0
+dnsmasq-dhcp[3954]: 4134143080 sent size:  4 option: 28 broadcast  192.168.81.255
+dnsmasq-dhcp[3954]: 4134143080 sent size:  4 option:  3 router  192.168.81.1
+dnsmasq-dhcp[3954]: 997693411 available DHCP range: 192.168.81.100 -- 192.168.81.150
+dnsmasq-dhcp[3954]: 997693411 vendor class: PXEClient:Arch:00007:UNDI:003000
+dnsmasq-dhcp[3954]: 997693411 DHCPDISCOVER(dsk-sys0) 52:54:00:d5:03:02 
+dnsmasq-dhcp[3954]: 997693411 tags: efi64, dsk-sys0
+dnsmasq-dhcp[3954]: 997693411 DHCPOFFER(dsk-sys0) 192.168.81.122 52:54:00:d5:03:02 
+dnsmasq-dhcp[3954]: 997693411 requested options: 1:netmask, 2:time-offset, 3:router, 4, 5, 
+dnsmasq-dhcp[3954]: 997693411 requested options: 6:dns-server, 12:hostname, 13:boot-file-size, 
+dnsmasq-dhcp[3954]: 997693411 requested options: 15:domain-name, 17:root-path, 18:extension-path, 
+dnsmasq-dhcp[3954]: 997693411 requested options: 22:max-datagram-reassembly, 23:default-ttl, 
+dnsmasq-dhcp[3954]: 997693411 requested options: 28:broadcast, 40:nis-domain, 41:nis-server, 
+dnsmasq-dhcp[3954]: 997693411 requested options: 42:ntp-server, 43:vendor-encap, 50:requested-address, 
+dnsmasq-dhcp[3954]: 997693411 requested options: 51:lease-time, 54:server-identifier, 58:T1, 
+dnsmasq-dhcp[3954]: 997693411 requested options: 59:T2, 60:vendor-class, 66:tftp-server, 67:bootfile-name, 
+dnsmasq-dhcp[3954]: 997693411 requested options: 97:client-machine-id, 128, 129, 130, 131, 
+dnsmasq-dhcp[3954]: 997693411 requested options: 132, 133, 134, 135
+dnsmasq-dhcp[3954]: 997693411 next server: 192.168.81.1
+dnsmasq-dhcp[3954]: 997693411 broadcast response
+dnsmasq-dhcp[3954]: 997693411 sent size:  1 option: 53 message-type  2
+dnsmasq-dhcp[3954]: 997693411 sent size:  4 option: 54 server-identifier  192.168.81.1
+dnsmasq-dhcp[3954]: 997693411 sent size:  4 option: 51 lease-time  10m
+dnsmasq-dhcp[3954]: 997693411 sent size:  9 option: 67 bootfile-name  ipxe.efi
+dnsmasq-dhcp[3954]: 997693411 sent size:  4 option: 58 T1  5m
+dnsmasq-dhcp[3954]: 997693411 sent size:  4 option: 59 T2  8m45s
+dnsmasq-dhcp[3954]: 997693411 sent size:  4 option:  1 netmask  255.255.255.0
+dnsmasq-dhcp[3954]: 997693411 sent size:  4 option: 28 broadcast  192.168.81.255
+dnsmasq-dhcp[3954]: 997693411 sent size:  4 option:  3 router  192.168.81.1
+dnsmasq-dhcp[3954]: 997693411 available DHCP range: 192.168.81.100 -- 192.168.81.150
+dnsmasq-dhcp[3954]: 997693411 vendor class: PXEClient:Arch:00007:UNDI:003000
+dnsmasq-dhcp[3954]: 997693411 DHCPREQUEST(dsk-sys0) 192.168.81.122 52:54:00:d5:03:02 
+dnsmasq-dhcp[3954]: 997693411 tags: efi64, dsk-sys0
+dnsmasq-dhcp[3954]: 997693411 DHCPACK(dsk-sys0) 192.168.81.122 52:54:00:d5:03:02 
+dnsmasq-dhcp[3954]: 997693411 requested options: 1:netmask, 2:time-offset, 3:router, 4, 5, 
+dnsmasq-dhcp[3954]: 997693411 requested options: 6:dns-server, 12:hostname, 13:boot-file-size, 
+dnsmasq-dhcp[3954]: 997693411 requested options: 15:domain-name, 17:root-path, 18:extension-path, 
+dnsmasq-dhcp[3954]: 997693411 requested options: 22:max-datagram-reassembly, 23:default-ttl, 
+dnsmasq-dhcp[3954]: 997693411 requested options: 28:broadcast, 40:nis-domain, 41:nis-server, 
+dnsmasq-dhcp[3954]: 997693411 requested options: 42:ntp-server, 43:vendor-encap, 50:requested-address, 
+dnsmasq-dhcp[3954]: 997693411 requested options: 51:lease-time, 54:server-identifier, 58:T1, 
+dnsmasq-dhcp[3954]: 997693411 requested options: 59:T2, 60:vendor-class, 66:tftp-server, 67:bootfile-name, 
+dnsmasq-dhcp[3954]: 997693411 requested options: 97:client-machine-id, 128, 129, 130, 131, 
+dnsmasq-dhcp[3954]: 997693411 requested options: 132, 133, 134, 135
+dnsmasq-dhcp[3954]: 997693411 next server: 192.168.81.1
+dnsmasq-dhcp[3954]: 997693411 broadcast response
+dnsmasq-dhcp[3954]: 997693411 sent size:  1 option: 53 message-type  5
+dnsmasq-dhcp[3954]: 997693411 sent size:  4 option: 54 server-identifier  192.168.81.1
+dnsmasq-dhcp[3954]: 997693411 sent size:  4 option: 51 lease-time  10m
+dnsmasq-dhcp[3954]: 997693411 sent size:  9 option: 67 bootfile-name  ipxe.efi
+dnsmasq-dhcp[3954]: 997693411 sent size:  4 option: 58 T1  5m
+dnsmasq-dhcp[3954]: 997693411 sent size:  4 option: 59 T2  8m45s
+dnsmasq-dhcp[3954]: 997693411 sent size:  4 option:  1 netmask  255.255.255.0
+dnsmasq-dhcp[3954]: 997693411 sent size:  4 option: 28 broadcast  192.168.81.255
+dnsmasq-dhcp[3954]: 997693411 sent size:  4 option:  3 router  192.168.81.1
+dnsmasq-tftp[3954]: error 8 User aborted the transfer received from 192.168.81.122
+dnsmasq-tftp[3954]: sent /tmp/diskora-storage.SphfuB/tftp/ipxe.efi to 192.168.81.122
+dnsmasq-tftp[3954]: sent /tmp/diskora-storage.SphfuB/tftp/ipxe.efi to 192.168.81.122
+dnsmasq-dhcp[3954]: 4134143080 available DHCP range: 192.168.81.100 -- 192.168.81.150
+dnsmasq-dhcp[3954]: 4134143080 vendor class: PXEClient:Arch:00007:UNDI:003010
+dnsmasq-dhcp[3954]: 4134143080 user class: iPXE
+dnsmasq-dhcp[3954]: 4134143080 DHCPDISCOVER(dsk-sys0) 52:54:00:d5:03:02 
+dnsmasq-dhcp[3954]: 4134143080 tags: ipxe, efi64, dsk-sys0
+dnsmasq-dhcp[3954]: 4134143080 DHCPOFFER(dsk-sys0) 192.168.81.122 52:54:00:d5:03:02 
+dnsmasq-dhcp[3954]: 4134143080 requested options: 1:netmask, 3:router, 6:dns-server, 7:log-server, 
+dnsmasq-dhcp[3954]: 4134143080 requested options: 12:hostname, 15:domain-name, 17:root-path, 
+dnsmasq-dhcp[3954]: 4134143080 requested options: 26:mtu, 43:vendor-encap, 60:vendor-class, 
+dnsmasq-dhcp[3954]: 4134143080 requested options: 66:tftp-server, 67:bootfile-name, 119:domain-search, 
+dnsmasq-dhcp[3954]: 4134143080 requested options: 128, 129, 130, 131, 132, 133, 134, 135, 175, 
+dnsmasq-dhcp[3954]: 4134143080 requested options: 203
+dnsmasq-dhcp[3954]: 4134143080 next server: 192.168.81.1
+dnsmasq-dhcp[3954]: 4134143080 broadcast response
+dnsmasq-dhcp[3954]: 4134143080 sent size:  1 option: 53 message-type  2
+dnsmasq-dhcp[3954]: 4134143080 sent size:  4 option: 54 server-identifier  192.168.81.1
+dnsmasq-dhcp[3954]: 4134143080 sent size:  4 option: 51 lease-time  10m
+dnsmasq-dhcp[3954]: 4134143080 sent size: 44 option: 67 bootfile-name  http://192.168.81.1:8080/boot/v1/entry.ipxe
+dnsmasq-dhcp[3954]: 4134143080 sent size:  4 option: 58 T1  5m
+dnsmasq-dhcp[3954]: 4134143080 sent size:  4 option: 59 T2  8m45s
+dnsmasq-dhcp[3954]: 4134143080 sent size:  4 option:  1 netmask  255.255.255.0
+dnsmasq-dhcp[3954]: 4134143080 sent size:  4 option: 28 broadcast  192.168.81.255
+dnsmasq-dhcp[3954]: 4134143080 sent size:  4 option:  3 router  192.168.81.1
+dnsmasq-dhcp[3954]: 4134143080 available DHCP range: 192.168.81.100 -- 192.168.81.150
+dnsmasq-dhcp[3954]: 4134143080 vendor class: PXEClient:Arch:00007:UNDI:003010
+dnsmasq-dhcp[3954]: 4134143080 user class: iPXE
+dnsmasq-dhcp[3954]: 4134143080 DHCPDISCOVER(dsk-sys0) 52:54:00:d5:03:02 
+dnsmasq-dhcp[3954]: 4134143080 tags: ipxe, efi64, dsk-sys0
+dnsmasq-dhcp[3954]: 4134143080 DHCPOFFER(dsk-sys0) 192.168.81.122 52:54:00:d5:03:02 
+dnsmasq-dhcp[3954]: 4134143080 requested options: 1:netmask, 3:router, 6:dns-server, 7:log-server, 
+dnsmasq-dhcp[3954]: 4134143080 requested options: 12:hostname, 15:domain-name, 17:root-path, 
+dnsmasq-dhcp[3954]: 4134143080 requested options: 26:mtu, 43:vendor-encap, 60:vendor-class, 
+dnsmasq-dhcp[3954]: 4134143080 requested options: 66:tftp-server, 67:bootfile-name, 119:domain-search, 
+dnsmasq-dhcp[3954]: 4134143080 requested options: 128, 129, 130, 131, 132, 133, 134, 135, 175, 
+dnsmasq-dhcp[3954]: 4134143080 requested options: 203
+dnsmasq-dhcp[3954]: 4134143080 next server: 192.168.81.1
+dnsmasq-dhcp[3954]: 4134143080 broadcast response
+dnsmasq-dhcp[3954]: 4134143080 sent size:  1 option: 53 message-type  2
+dnsmasq-dhcp[3954]: 4134143080 sent size:  4 option: 54 server-identifier  192.168.81.1
+dnsmasq-dhcp[3954]: 4134143080 sent size:  4 option: 51 lease-time  10m
+dnsmasq-dhcp[3954]: 4134143080 sent size: 44 option: 67 bootfile-name  http://192.168.81.1:8080/boot/v1/entry.ipxe
+dnsmasq-dhcp[3954]: 4134143080 sent size:  4 option: 58 T1  5m
+dnsmasq-dhcp[3954]: 4134143080 sent size:  4 option: 59 T2  8m45s
+dnsmasq-dhcp[3954]: 4134143080 sent size:  4 option:  1 netmask  255.255.255.0
+dnsmasq-dhcp[3954]: 4134143080 sent size:  4 option: 28 broadcast  192.168.81.255
+dnsmasq-dhcp[3954]: 4134143080 sent size:  4 option:  3 router  192.168.81.1
+dnsmasq-dhcp[3954]: 4134143080 available DHCP range: 192.168.81.100 -- 192.168.81.150
+dnsmasq-dhcp[3954]: 4134143080 vendor class: PXEClient:Arch:00007:UNDI:003010
+dnsmasq-dhcp[3954]: 4134143080 user class: iPXE
+dnsmasq-dhcp[3954]: 4134143080 DHCPREQUEST(dsk-sys0) 192.168.81.122 52:54:00:d5:03:02 
+dnsmasq-dhcp[3954]: 4134143080 tags: ipxe, efi64, dsk-sys0
+dnsmasq-dhcp[3954]: 4134143080 DHCPACK(dsk-sys0) 192.168.81.122 52:54:00:d5:03:02 
+dnsmasq-dhcp[3954]: 4134143080 requested options: 1:netmask, 3:router, 6:dns-server, 7:log-server, 
+dnsmasq-dhcp[3954]: 4134143080 requested options: 12:hostname, 15:domain-name, 17:root-path, 
+dnsmasq-dhcp[3954]: 4134143080 requested options: 26:mtu, 43:vendor-encap, 60:vendor-class, 
+dnsmasq-dhcp[3954]: 4134143080 requested options: 66:tftp-server, 67:bootfile-name, 119:domain-search, 
+dnsmasq-dhcp[3954]: 4134143080 requested options: 128, 129, 130, 131, 132, 133, 134, 135, 175, 
+dnsmasq-dhcp[3954]: 4134143080 requested options: 203
+dnsmasq-dhcp[3954]: 4134143080 next server: 192.168.81.1
+dnsmasq-dhcp[3954]: 4134143080 broadcast response
+dnsmasq-dhcp[3954]: 4134143080 sent size:  1 option: 53 message-type  5
+dnsmasq-dhcp[3954]: 4134143080 sent size:  4 option: 54 server-identifier  192.168.81.1
+dnsmasq-dhcp[3954]: 4134143080 sent size:  4 option: 51 lease-time  10m
+dnsmasq-dhcp[3954]: 4134143080 sent size: 44 option: 67 bootfile-name  http://192.168.81.1:8080/boot/v1/entry.ipxe
+dnsmasq-dhcp[3954]: 4134143080 sent size:  4 option: 58 T1  5m
+dnsmasq-dhcp[3954]: 4134143080 sent size:  4 option: 59 T2  8m45s
+dnsmasq-dhcp[3954]: 4134143080 sent size:  4 option:  1 netmask  255.255.255.0
+dnsmasq-dhcp[3954]: 4134143080 sent size:  4 option: 28 broadcast  192.168.81.255
+dnsmasq-dhcp[3954]: 4134143080 sent size:  4 option:  3 router  192.168.81.1
+dnsmasq-dhcp[3954]: 3492359504 available DHCP range: 192.168.81.100 -- 192.168.81.150
+dnsmasq-dhcp[3954]: 3492359504 vendor class: PXEClient:Arch:00007:UNDI:003000
+dnsmasq-dhcp[3954]: 3492359504 DHCPDISCOVER(dsk-sys0) 52:54:00:d5:03:02 
+dnsmasq-dhcp[3954]: 3492359504 tags: efi64, dsk-sys0
+dnsmasq-dhcp[3954]: 3492359504 DHCPOFFER(dsk-sys0) 192.168.81.122 52:54:00:d5:03:02 
+dnsmasq-dhcp[3954]: 3492359504 requested options: 1:netmask, 2:time-offset, 3:router, 4, 5, 
+dnsmasq-dhcp[3954]: 3492359504 requested options: 6:dns-server, 12:hostname, 13:boot-file-size, 
+dnsmasq-dhcp[3954]: 3492359504 requested options: 15:domain-name, 17:root-path, 18:extension-path, 
+dnsmasq-dhcp[3954]: 3492359504 requested options: 22:max-datagram-reassembly, 23:default-ttl, 
+dnsmasq-dhcp[3954]: 3492359504 requested options: 28:broadcast, 40:nis-domain, 41:nis-server, 
+dnsmasq-dhcp[3954]: 3492359504 requested options: 42:ntp-server, 43:vendor-encap, 50:requested-address, 
+dnsmasq-dhcp[3954]: 3492359504 requested options: 51:lease-time, 54:server-identifier, 58:T1, 
+dnsmasq-dhcp[3954]: 3492359504 requested options: 59:T2, 60:vendor-class, 66:tftp-server, 67:bootfile-name, 
+dnsmasq-dhcp[3954]: 3492359504 requested options: 97:client-machine-id, 128, 129, 130, 131, 
+dnsmasq-dhcp[3954]: 3492359504 requested options: 132, 133, 134, 135
+dnsmasq-dhcp[3954]: 3492359504 next server: 192.168.81.1
+dnsmasq-dhcp[3954]: 3492359504 broadcast response
+dnsmasq-dhcp[3954]: 3492359504 sent size:  1 option: 53 message-type  2
+dnsmasq-dhcp[3954]: 3492359504 sent size:  4 option: 54 server-identifier  192.168.81.1
+dnsmasq-dhcp[3954]: 3492359504 sent size:  4 option: 51 lease-time  10m
+dnsmasq-dhcp[3954]: 3492359504 sent size:  9 option: 67 bootfile-name  ipxe.efi
+dnsmasq-dhcp[3954]: 3492359504 sent size:  4 option: 58 T1  5m
+dnsmasq-dhcp[3954]: 3492359504 sent size:  4 option: 59 T2  8m45s
+dnsmasq-dhcp[3954]: 3492359504 sent size:  4 option:  1 netmask  255.255.255.0
+dnsmasq-dhcp[3954]: 3492359504 sent size:  4 option: 28 broadcast  192.168.81.255
+dnsmasq-dhcp[3954]: 3492359504 sent size:  4 option:  3 router  192.168.81.1
+dnsmasq-dhcp[3954]: 3492359504 available DHCP range: 192.168.81.100 -- 192.168.81.150
+dnsmasq-dhcp[3954]: 3492359504 vendor class: PXEClient:Arch:00007:UNDI:003000
+dnsmasq-dhcp[3954]: 3492359504 DHCPREQUEST(dsk-sys0) 192.168.81.122 52:54:00:d5:03:02 
+dnsmasq-dhcp[3954]: 3492359504 tags: efi64, dsk-sys0
+dnsmasq-dhcp[3954]: 3492359504 DHCPACK(dsk-sys0) 192.168.81.122 52:54:00:d5:03:02 
+dnsmasq-dhcp[3954]: 3492359504 requested options: 1:netmask, 2:time-offset, 3:router, 4, 5, 
+dnsmasq-dhcp[3954]: 3492359504 requested options: 6:dns-server, 12:hostname, 13:boot-file-size, 
+dnsmasq-dhcp[3954]: 3492359504 requested options: 15:domain-name, 17:root-path, 18:extension-path, 
+dnsmasq-dhcp[3954]: 3492359504 requested options: 22:max-datagram-reassembly, 23:default-ttl, 
+dnsmasq-dhcp[3954]: 3492359504 requested options: 28:broadcast, 40:nis-domain, 41:nis-server, 
+dnsmasq-dhcp[3954]: 3492359504 requested options: 42:ntp-server, 43:vendor-encap, 50:requested-address, 
+dnsmasq-dhcp[3954]: 3492359504 requested options: 51:lease-time, 54:server-identifier, 58:T1, 
+dnsmasq-dhcp[3954]: 3492359504 requested options: 59:T2, 60:vendor-class, 66:tftp-server, 67:bootfile-name, 
+dnsmasq-dhcp[3954]: 3492359504 requested options: 97:client-machine-id, 128, 129, 130, 131, 
+dnsmasq-dhcp[3954]: 3492359504 requested options: 132, 133, 134, 135
+dnsmasq-dhcp[3954]: 3492359504 next server: 192.168.81.1
+dnsmasq-dhcp[3954]: 3492359504 broadcast response
+dnsmasq-dhcp[3954]: 3492359504 sent size:  1 option: 53 message-type  5
+dnsmasq-dhcp[3954]: 3492359504 sent size:  4 option: 54 server-identifier  192.168.81.1
+dnsmasq-dhcp[3954]: 3492359504 sent size:  4 option: 51 lease-time  10m
+dnsmasq-dhcp[3954]: 3492359504 sent size:  9 option: 67 bootfile-name  ipxe.efi
+dnsmasq-dhcp[3954]: 3492359504 sent size:  4 option: 58 T1  5m
+dnsmasq-dhcp[3954]: 3492359504 sent size:  4 option: 59 T2  8m45s
+dnsmasq-dhcp[3954]: 3492359504 sent size:  4 option:  1 netmask  255.255.255.0
+dnsmasq-dhcp[3954]: 3492359504 sent size:  4 option: 28 broadcast  192.168.81.255
+dnsmasq-dhcp[3954]: 3492359504 sent size:  4 option:  3 router  192.168.81.1
+dnsmasq-tftp[3954]: error 8 User aborted the transfer received from 192.168.81.122
+dnsmasq-tftp[3954]: sent /tmp/diskora-storage.SphfuB/tftp/ipxe.efi to 192.168.81.122
+dnsmasq-tftp[3954]: sent /tmp/diskora-storage.SphfuB/tftp/ipxe.efi to 192.168.81.122
+dnsmasq-dhcp[3954]: 4134143080 available DHCP range: 192.168.81.100 -- 192.168.81.150
+dnsmasq-dhcp[3954]: 4134143080 vendor class: PXEClient:Arch:00007:UNDI:003010
+dnsmasq-dhcp[3954]: 4134143080 user class: iPXE
+dnsmasq-dhcp[3954]: 4134143080 DHCPDISCOVER(dsk-sys0) 52:54:00:d5:03:02 
+dnsmasq-dhcp[3954]: 4134143080 tags: ipxe, efi64, dsk-sys0
+dnsmasq-dhcp[3954]: 4134143080 DHCPOFFER(dsk-sys0) 192.168.81.122 52:54:00:d5:03:02 
+dnsmasq-dhcp[3954]: 4134143080 requested options: 1:netmask, 3:router, 6:dns-server, 7:log-server, 
+dnsmasq-dhcp[3954]: 4134143080 requested options: 12:hostname, 15:domain-name, 17:root-path, 
+dnsmasq-dhcp[3954]: 4134143080 requested options: 26:mtu, 43:vendor-encap, 60:vendor-class, 
+dnsmasq-dhcp[3954]: 4134143080 requested options: 66:tftp-server, 67:bootfile-name, 119:domain-search, 
+dnsmasq-dhcp[3954]: 4134143080 requested options: 128, 129, 130, 131, 132, 133, 134, 135, 175, 
+dnsmasq-dhcp[3954]: 4134143080 requested options: 203
+dnsmasq-dhcp[3954]: 4134143080 next server: 192.168.81.1
+dnsmasq-dhcp[3954]: 4134143080 broadcast response
+dnsmasq-dhcp[3954]: 4134143080 sent size:  1 option: 53 message-type  2
+dnsmasq-dhcp[3954]: 4134143080 sent size:  4 option: 54 server-identifier  192.168.81.1
+dnsmasq-dhcp[3954]: 4134143080 sent size:  4 option: 51 lease-time  10m
+dnsmasq-dhcp[3954]: 4134143080 sent size: 44 option: 67 bootfile-name  http://192.168.81.1:8080/boot/v1/entry.ipxe
+dnsmasq-dhcp[3954]: 4134143080 sent size:  4 option: 58 T1  5m
+dnsmasq-dhcp[3954]: 4134143080 sent size:  4 option: 59 T2  8m45s
+dnsmasq-dhcp[3954]: 4134143080 sent size:  4 option:  1 netmask  255.255.255.0
+dnsmasq-dhcp[3954]: 4134143080 sent size:  4 option: 28 broadcast  192.168.81.255
+dnsmasq-dhcp[3954]: 4134143080 sent size:  4 option:  3 router  192.168.81.1
+dnsmasq-dhcp[3954]: 4134143080 available DHCP range: 192.168.81.100 -- 192.168.81.150
+dnsmasq-dhcp[3954]: 4134143080 vendor class: PXEClient:Arch:00007:UNDI:003010
+dnsmasq-dhcp[3954]: 4134143080 user class: iPXE
+dnsmasq-dhcp[3954]: 4134143080 DHCPDISCOVER(dsk-sys0) 52:54:00:d5:03:02 
+dnsmasq-dhcp[3954]: 4134143080 tags: ipxe, efi64, dsk-sys0
+dnsmasq-dhcp[3954]: 4134143080 DHCPOFFER(dsk-sys0) 192.168.81.122 52:54:00:d5:03:02 
+dnsmasq-dhcp[3954]: 4134143080 requested options: 1:netmask, 3:router, 6:dns-server, 7:log-server, 
+dnsmasq-dhcp[3954]: 4134143080 requested options: 12:hostname, 15:domain-name, 17:root-path, 
+dnsmasq-dhcp[3954]: 4134143080 requested options: 26:mtu, 43:vendor-encap, 60:vendor-class, 
+dnsmasq-dhcp[3954]: 4134143080 requested options: 66:tftp-server, 67:bootfile-name, 119:domain-search, 
+dnsmasq-dhcp[3954]: 4134143080 requested options: 128, 129, 130, 131, 132, 133, 134, 135, 175, 
+dnsmasq-dhcp[3954]: 4134143080 requested options: 203
+dnsmasq-dhcp[3954]: 4134143080 next server: 192.168.81.1
+dnsmasq-dhcp[3954]: 4134143080 broadcast response
+dnsmasq-dhcp[3954]: 4134143080 sent size:  1 option: 53 message-type  2
+dnsmasq-dhcp[3954]: 4134143080 sent size:  4 option: 54 server-identifier  192.168.81.1
+dnsmasq-dhcp[3954]: 4134143080 sent size:  4 option: 51 lease-time  10m
+dnsmasq-dhcp[3954]: 4134143080 sent size: 44 option: 67 bootfile-name  http://192.168.81.1:8080/boot/v1/entry.ipxe
+dnsmasq-dhcp[3954]: 4134143080 sent size:  4 option: 58 T1  5m
+dnsmasq-dhcp[3954]: 4134143080 sent size:  4 option: 59 T2  8m45s
+dnsmasq-dhcp[3954]: 4134143080 sent size:  4 option:  1 netmask  255.255.255.0
+dnsmasq-dhcp[3954]: 4134143080 sent size:  4 option: 28 broadcast  192.168.81.255
+dnsmasq-dhcp[3954]: 4134143080 sent size:  4 option:  3 router  192.168.81.1
+dnsmasq-dhcp[3954]: 4134143080 available DHCP range: 192.168.81.100 -- 192.168.81.150
+dnsmasq-dhcp[3954]: 4134143080 vendor class: PXEClient:Arch:00007:UNDI:003010
+dnsmasq-dhcp[3954]: 4134143080 user class: iPXE
+dnsmasq-dhcp[3954]: 4134143080 DHCPREQUEST(dsk-sys0) 192.168.81.122 52:54:00:d5:03:02 
+dnsmasq-dhcp[3954]: 4134143080 tags: ipxe, efi64, dsk-sys0
+dnsmasq-dhcp[3954]: 4134143080 DHCPACK(dsk-sys0) 192.168.81.122 52:54:00:d5:03:02 
+dnsmasq-dhcp[3954]: 4134143080 requested options: 1:netmask, 3:router, 6:dns-server, 7:log-server, 
+dnsmasq-dhcp[3954]: 4134143080 requested options: 12:hostname, 15:domain-name, 17:root-path, 
+dnsmasq-dhcp[3954]: 4134143080 requested options: 26:mtu, 43:vendor-encap, 60:vendor-class, 
+dnsmasq-dhcp[3954]: 4134143080 requested options: 66:tftp-server, 67:bootfile-name, 119:domain-search, 
+dnsmasq-dhcp[3954]: 4134143080 requested options: 128, 129, 130, 131, 132, 133, 134, 135, 175, 
+dnsmasq-dhcp[3954]: 4134143080 requested options: 203
+dnsmasq-dhcp[3954]: 4134143080 next server: 192.168.81.1
+dnsmasq-dhcp[3954]: 4134143080 broadcast response
+dnsmasq-dhcp[3954]: 4134143080 sent size:  1 option: 53 message-type  5
+dnsmasq-dhcp[3954]: 4134143080 sent size:  4 option: 54 server-identifier  192.168.81.1
+dnsmasq-dhcp[3954]: 4134143080 sent size:  4 option: 51 lease-time  10m
+dnsmasq-dhcp[3954]: 4134143080 sent size: 44 option: 67 bootfile-name  http://192.168.81.1:8080/boot/v1/entry.ipxe
+dnsmasq-dhcp[3954]: 4134143080 sent size:  4 option: 58 T1  5m
+dnsmasq-dhcp[3954]: 4134143080 sent size:  4 option: 59 T2  8m45s
+dnsmasq-dhcp[3954]: 4134143080 sent size:  4 option:  1 netmask  255.255.255.0
+dnsmasq-dhcp[3954]: 4134143080 sent size:  4 option: 28 broadcast  192.168.81.255
+dnsmasq-dhcp[3954]: 4134143080 sent size:  4 option:  3 router  192.168.81.1
+dnsmasq-dhcp[3954]: 2372361514 available DHCP range: 192.168.81.100 -- 192.168.81.150
+dnsmasq-dhcp[3954]: 2372361514 vendor class: PXEClient:Arch:00007:UNDI:003000
+dnsmasq-dhcp[3954]: 2372361514 DHCPDISCOVER(dsk-sys0) 52:54:00:d5:03:02 
+dnsmasq-dhcp[3954]: 2372361514 tags: efi64, dsk-sys0
+dnsmasq-dhcp[3954]: 2372361514 DHCPOFFER(dsk-sys0) 192.168.81.122 52:54:00:d5:03:02 
+dnsmasq-dhcp[3954]: 2372361514 requested options: 1:netmask, 2:time-offset, 3:router, 4, 5, 
+dnsmasq-dhcp[3954]: 2372361514 requested options: 6:dns-server, 12:hostname, 13:boot-file-size, 
+dnsmasq-dhcp[3954]: 2372361514 requested options: 15:domain-name, 17:root-path, 18:extension-path, 
+dnsmasq-dhcp[3954]: 2372361514 requested options: 22:max-datagram-reassembly, 23:default-ttl, 
+dnsmasq-dhcp[3954]: 2372361514 requested options: 28:broadcast, 40:nis-domain, 41:nis-server, 
+dnsmasq-dhcp[3954]: 2372361514 requested options: 42:ntp-server, 43:vendor-encap, 50:requested-address, 
+dnsmasq-dhcp[3954]: 2372361514 requested options: 51:lease-time, 54:server-identifier, 58:T1, 
+dnsmasq-dhcp[3954]: 2372361514 requested options: 59:T2, 60:vendor-class, 66:tftp-server, 67:bootfile-name, 
+dnsmasq-dhcp[3954]: 2372361514 requested options: 97:client-machine-id, 128, 129, 130, 131, 
+dnsmasq-dhcp[3954]: 2372361514 requested options: 132, 133, 134, 135
+dnsmasq-dhcp[3954]: 2372361514 next server: 192.168.81.1
+dnsmasq-dhcp[3954]: 2372361514 broadcast response
+dnsmasq-dhcp[3954]: 2372361514 sent size:  1 option: 53 message-type  2
+dnsmasq-dhcp[3954]: 2372361514 sent size:  4 option: 54 server-identifier  192.168.81.1
+dnsmasq-dhcp[3954]: 2372361514 sent size:  4 option: 51 lease-time  10m
+dnsmasq-dhcp[3954]: 2372361514 sent size:  9 option: 67 bootfile-name  ipxe.efi
+dnsmasq-dhcp[3954]: 2372361514 sent size:  4 option: 58 T1  5m
+dnsmasq-dhcp[3954]: 2372361514 sent size:  4 option: 59 T2  8m45s
+dnsmasq-dhcp[3954]: 2372361514 sent size:  4 option:  1 netmask  255.255.255.0
+dnsmasq-dhcp[3954]: 2372361514 sent size:  4 option: 28 broadcast  192.168.81.255
+dnsmasq-dhcp[3954]: 2372361514 sent size:  4 option:  3 router  192.168.81.1
+dnsmasq-dhcp[3954]: 2372361514 available DHCP range: 192.168.81.100 -- 192.168.81.150
+dnsmasq-dhcp[3954]: 2372361514 vendor class: PXEClient:Arch:00007:UNDI:003000
+dnsmasq-dhcp[3954]: 2372361514 DHCPREQUEST(dsk-sys0) 192.168.81.122 52:54:00:d5:03:02 
+dnsmasq-dhcp[3954]: 2372361514 tags: efi64, dsk-sys0
+dnsmasq-dhcp[3954]: 2372361514 DHCPACK(dsk-sys0) 192.168.81.122 52:54:00:d5:03:02 
+dnsmasq-dhcp[3954]: 2372361514 requested options: 1:netmask, 2:time-offset, 3:router, 4, 5, 
+dnsmasq-dhcp[3954]: 2372361514 requested options: 6:dns-server, 12:hostname, 13:boot-file-size, 
+dnsmasq-dhcp[3954]: 2372361514 requested options: 15:domain-name, 17:root-path, 18:extension-path, 
+dnsmasq-dhcp[3954]: 2372361514 requested options: 22:max-datagram-reassembly, 23:default-ttl, 
+dnsmasq-dhcp[3954]: 2372361514 requested options: 28:broadcast, 40:nis-domain, 41:nis-server, 
+dnsmasq-dhcp[3954]: 2372361514 requested options: 42:ntp-server, 43:vendor-encap, 50:requested-address, 
+dnsmasq-dhcp[3954]: 2372361514 requested options: 51:lease-time, 54:server-identifier, 58:T1, 
+dnsmasq-dhcp[3954]: 2372361514 requested options: 59:T2, 60:vendor-class, 66:tftp-server, 67:bootfile-name, 
+dnsmasq-dhcp[3954]: 2372361514 requested options: 97:client-machine-id, 128, 129, 130, 131, 
+dnsmasq-dhcp[3954]: 2372361514 requested options: 132, 133, 134, 135
+dnsmasq-dhcp[3954]: 2372361514 next server: 192.168.81.1
+dnsmasq-dhcp[3954]: 2372361514 broadcast response
+dnsmasq-dhcp[3954]: 2372361514 sent size:  1 option: 53 message-type  5
+dnsmasq-dhcp[3954]: 2372361514 sent size:  4 option: 54 server-identifier  192.168.81.1
+dnsmasq-dhcp[3954]: 2372361514 sent size:  4 option: 51 lease-time  10m
+dnsmasq-dhcp[3954]: 2372361514 sent size:  9 option: 67 bootfile-name  ipxe.efi
+dnsmasq-dhcp[3954]: 2372361514 sent size:  4 option: 58 T1  5m
+dnsmasq-dhcp[3954]: 2372361514 sent size:  4 option: 59 T2  8m45s
+dnsmasq-dhcp[3954]: 2372361514 sent size:  4 option:  1 netmask  255.255.255.0
+dnsmasq-dhcp[3954]: 2372361514 sent size:  4 option: 28 broadcast  192.168.81.255
+dnsmasq-dhcp[3954]: 2372361514 sent size:  4 option:  3 router  192.168.81.1
+dnsmasq-tftp[3954]: error 8 User aborted the transfer received from 192.168.81.122
+dnsmasq-tftp[3954]: sent /tmp/diskora-storage.SphfuB/tftp/ipxe.efi to 192.168.81.122
+dnsmasq-tftp[3954]: sent /tmp/diskora-storage.SphfuB/tftp/ipxe.efi to 192.168.81.122
+dnsmasq-dhcp[3954]: 4134143080 available DHCP range: 192.168.81.100 -- 192.168.81.150
+dnsmasq-dhcp[3954]: 4134143080 vendor class: PXEClient:Arch:00007:UNDI:003010
+dnsmasq-dhcp[3954]: 4134143080 user class: iPXE
+dnsmasq-dhcp[3954]: 4134143080 DHCPDISCOVER(dsk-sys0) 52:54:00:d5:03:02 
+dnsmasq-dhcp[3954]: 4134143080 tags: ipxe, efi64, dsk-sys0
+dnsmasq-dhcp[3954]: 4134143080 DHCPOFFER(dsk-sys0) 192.168.81.122 52:54:00:d5:03:02 
+dnsmasq-dhcp[3954]: 4134143080 requested options: 1:netmask, 3:router, 6:dns-server, 7:log-server, 
+dnsmasq-dhcp[3954]: 4134143080 requested options: 12:hostname, 15:domain-name, 17:root-path, 
+dnsmasq-dhcp[3954]: 4134143080 requested options: 26:mtu, 43:vendor-encap, 60:vendor-class, 
+dnsmasq-dhcp[3954]: 4134143080 requested options: 66:tftp-server, 67:bootfile-name, 119:domain-search, 
+dnsmasq-dhcp[3954]: 4134143080 requested options: 128, 129, 130, 131, 132, 133, 134, 135, 175, 
+dnsmasq-dhcp[3954]: 4134143080 requested options: 203
+dnsmasq-dhcp[3954]: 4134143080 next server: 192.168.81.1
+dnsmasq-dhcp[3954]: 4134143080 broadcast response
+dnsmasq-dhcp[3954]: 4134143080 sent size:  1 option: 53 message-type  2
+dnsmasq-dhcp[3954]: 4134143080 sent size:  4 option: 54 server-identifier  192.168.81.1
+dnsmasq-dhcp[3954]: 4134143080 sent size:  4 option: 51 lease-time  10m
+dnsmasq-dhcp[3954]: 4134143080 sent size: 44 option: 67 bootfile-name  http://192.168.81.1:8080/boot/v1/entry.ipxe
+dnsmasq-dhcp[3954]: 4134143080 sent size:  4 option: 58 T1  5m
+dnsmasq-dhcp[3954]: 4134143080 sent size:  4 option: 59 T2  8m45s
+dnsmasq-dhcp[3954]: 4134143080 sent size:  4 option:  1 netmask  255.255.255.0
+dnsmasq-dhcp[3954]: 4134143080 sent size:  4 option: 28 broadcast  192.168.81.255
+dnsmasq-dhcp[3954]: 4134143080 sent size:  4 option:  3 router  192.168.81.1
+dnsmasq-dhcp[3954]: 4134143080 available DHCP range: 192.168.81.100 -- 192.168.81.150
+dnsmasq-dhcp[3954]: 4134143080 vendor class: PXEClient:Arch:00007:UNDI:003010
+dnsmasq-dhcp[3954]: 4134143080 user class: iPXE
+dnsmasq-dhcp[3954]: 4134143080 DHCPDISCOVER(dsk-sys0) 52:54:00:d5:03:02 
+dnsmasq-dhcp[3954]: 4134143080 tags: ipxe, efi64, dsk-sys0
+dnsmasq-dhcp[3954]: 4134143080 DHCPOFFER(dsk-sys0) 192.168.81.122 52:54:00:d5:03:02 
+dnsmasq-dhcp[3954]: 4134143080 requested options: 1:netmask, 3:router, 6:dns-server, 7:log-server, 
+dnsmasq-dhcp[3954]: 4134143080 requested options: 12:hostname, 15:domain-name, 17:root-path, 
+dnsmasq-dhcp[3954]: 4134143080 requested options: 26:mtu, 43:vendor-encap, 60:vendor-class, 
+dnsmasq-dhcp[3954]: 4134143080 requested options: 66:tftp-server, 67:bootfile-name, 119:domain-search, 
+dnsmasq-dhcp[3954]: 4134143080 requested options: 128, 129, 130, 131, 132, 133, 134, 135, 175, 
+dnsmasq-dhcp[3954]: 4134143080 requested options: 203
+dnsmasq-dhcp[3954]: 4134143080 next server: 192.168.81.1
+dnsmasq-dhcp[3954]: 4134143080 broadcast response
+dnsmasq-dhcp[3954]: 4134143080 sent size:  1 option: 53 message-type  2
+dnsmasq-dhcp[3954]: 4134143080 sent size:  4 option: 54 server-identifier  192.168.81.1
+dnsmasq-dhcp[3954]: 4134143080 sent size:  4 option: 51 lease-time  10m
+dnsmasq-dhcp[3954]: 4134143080 sent size: 44 option: 67 bootfile-name  http://192.168.81.1:8080/boot/v1/entry.ipxe
+dnsmasq-dhcp[3954]: 4134143080 sent size:  4 option: 58 T1  5m
+dnsmasq-dhcp[3954]: 4134143080 sent size:  4 option: 59 T2  8m45s
+dnsmasq-dhcp[3954]: 4134143080 sent size:  4 option:  1 netmask  255.255.255.0
+dnsmasq-dhcp[3954]: 4134143080 sent size:  4 option: 28 broadcast  192.168.81.255
+dnsmasq-dhcp[3954]: 4134143080 sent size:  4 option:  3 router  192.168.81.1
+dnsmasq-dhcp[3954]: 4134143080 available DHCP range: 192.168.81.100 -- 192.168.81.150
+dnsmasq-dhcp[3954]: 4134143080 vendor class: PXEClient:Arch:00007:UNDI:003010
+dnsmasq-dhcp[3954]: 4134143080 user class: iPXE
+dnsmasq-dhcp[3954]: 4134143080 DHCPREQUEST(dsk-sys0) 192.168.81.122 52:54:00:d5:03:02 
+dnsmasq-dhcp[3954]: 4134143080 tags: ipxe, efi64, dsk-sys0
+dnsmasq-dhcp[3954]: 4134143080 DHCPACK(dsk-sys0) 192.168.81.122 52:54:00:d5:03:02 
+dnsmasq-dhcp[3954]: 4134143080 requested options: 1:netmask, 3:router, 6:dns-server, 7:log-server, 
+dnsmasq-dhcp[3954]: 4134143080 requested options: 12:hostname, 15:domain-name, 17:root-path, 
+dnsmasq-dhcp[3954]: 4134143080 requested options: 26:mtu, 43:vendor-encap, 60:vendor-class, 
+dnsmasq-dhcp[3954]: 4134143080 requested options: 66:tftp-server, 67:bootfile-name, 119:domain-search, 
+dnsmasq-dhcp[3954]: 4134143080 requested options: 128, 129, 130, 131, 132, 133, 134, 135, 175, 
+dnsmasq-dhcp[3954]: 4134143080 requested options: 203
+dnsmasq-dhcp[3954]: 4134143080 next server: 192.168.81.1
+dnsmasq-dhcp[3954]: 4134143080 broadcast response
+dnsmasq-dhcp[3954]: 4134143080 sent size:  1 option: 53 message-type  5
+dnsmasq-dhcp[3954]: 4134143080 sent size:  4 option: 54 server-identifier  192.168.81.1
+dnsmasq-dhcp[3954]: 4134143080 sent size:  4 option: 51 lease-time  10m
+dnsmasq-dhcp[3954]: 4134143080 sent size: 44 option: 67 bootfile-name  http://192.168.81.1:8080/boot/v1/entry.ipxe
+dnsmasq-dhcp[3954]: 4134143080 sent size:  4 option: 58 T1  5m
+dnsmasq-dhcp[3954]: 4134143080 sent size:  4 option: 59 T2  8m45s
+dnsmasq-dhcp[3954]: 4134143080 sent size:  4 option:  1 netmask  255.255.255.0
+dnsmasq-dhcp[3954]: 4134143080 sent size:  4 option: 28 broadcast  192.168.81.255
+dnsmasq-dhcp[3954]: 4134143080 sent size:  4 option:  3 router  192.168.81.1
+dnsmasq-dhcp[3954]: 829151492 available DHCP range: 192.168.81.100 -- 192.168.81.150
+dnsmasq-dhcp[3954]: 829151492 vendor class: PXEClient:Arch:00007:UNDI:003000
+dnsmasq-dhcp[3954]: 829151492 DHCPDISCOVER(dsk-sys0) 52:54:00:d5:03:02 
+dnsmasq-dhcp[3954]: 829151492 tags: efi64, dsk-sys0
+dnsmasq-dhcp[3954]: 829151492 DHCPOFFER(dsk-sys0) 192.168.81.122 52:54:00:d5:03:02 
+dnsmasq-dhcp[3954]: 829151492 requested options: 1:netmask, 2:time-offset, 3:router, 4, 5, 
+dnsmasq-dhcp[3954]: 829151492 requested options: 6:dns-server, 12:hostname, 13:boot-file-size, 
+dnsmasq-dhcp[3954]: 829151492 requested options: 15:domain-name, 17:root-path, 18:extension-path, 
+dnsmasq-dhcp[3954]: 829151492 requested options: 22:max-datagram-reassembly, 23:default-ttl, 
+dnsmasq-dhcp[3954]: 829151492 requested options: 28:broadcast, 40:nis-domain, 41:nis-server, 
+dnsmasq-dhcp[3954]: 829151492 requested options: 42:ntp-server, 43:vendor-encap, 50:requested-address, 
+dnsmasq-dhcp[3954]: 829151492 requested options: 51:lease-time, 54:server-identifier, 58:T1, 
+dnsmasq-dhcp[3954]: 829151492 requested options: 59:T2, 60:vendor-class, 66:tftp-server, 67:bootfile-name, 
+dnsmasq-dhcp[3954]: 829151492 requested options: 97:client-machine-id, 128, 129, 130, 131, 
+dnsmasq-dhcp[3954]: 829151492 requested options: 132, 133, 134, 135
+dnsmasq-dhcp[3954]: 829151492 next server: 192.168.81.1
+dnsmasq-dhcp[3954]: 829151492 broadcast response
+dnsmasq-dhcp[3954]: 829151492 sent size:  1 option: 53 message-type  2
+dnsmasq-dhcp[3954]: 829151492 sent size:  4 option: 54 server-identifier  192.168.81.1
+dnsmasq-dhcp[3954]: 829151492 sent size:  4 option: 51 lease-time  10m
+dnsmasq-dhcp[3954]: 829151492 sent size:  9 option: 67 bootfile-name  ipxe.efi
+dnsmasq-dhcp[3954]: 829151492 sent size:  4 option: 58 T1  5m
+dnsmasq-dhcp[3954]: 829151492 sent size:  4 option: 59 T2  8m45s
+dnsmasq-dhcp[3954]: 829151492 sent size:  4 option:  1 netmask  255.255.255.0
+dnsmasq-dhcp[3954]: 829151492 sent size:  4 option: 28 broadcast  192.168.81.255
+dnsmasq-dhcp[3954]: 829151492 sent size:  4 option:  3 router  192.168.81.1
+dnsmasq-dhcp[3954]: 829151492 available DHCP range: 192.168.81.100 -- 192.168.81.150
+dnsmasq-dhcp[3954]: 829151492 vendor class: PXEClient:Arch:00007:UNDI:003000
+dnsmasq-dhcp[3954]: 829151492 DHCPREQUEST(dsk-sys0) 192.168.81.122 52:54:00:d5:03:02 
+dnsmasq-dhcp[3954]: 829151492 tags: efi64, dsk-sys0
+dnsmasq-dhcp[3954]: 829151492 DHCPACK(dsk-sys0) 192.168.81.122 52:54:00:d5:03:02 
+dnsmasq-dhcp[3954]: 829151492 requested options: 1:netmask, 2:time-offset, 3:router, 4, 5, 
+dnsmasq-dhcp[3954]: 829151492 requested options: 6:dns-server, 12:hostname, 13:boot-file-size, 
+dnsmasq-dhcp[3954]: 829151492 requested options: 15:domain-name, 17:root-path, 18:extension-path, 
+dnsmasq-dhcp[3954]: 829151492 requested options: 22:max-datagram-reassembly, 23:default-ttl, 
+dnsmasq-dhcp[3954]: 829151492 requested options: 28:broadcast, 40:nis-domain, 41:nis-server, 
+dnsmasq-dhcp[3954]: 829151492 requested options: 42:ntp-server, 43:vendor-encap, 50:requested-address, 
+dnsmasq-dhcp[3954]: 829151492 requested options: 51:lease-time, 54:server-identifier, 58:T1, 
+dnsmasq-dhcp[3954]: 829151492 requested options: 59:T2, 60:vendor-class, 66:tftp-server, 67:bootfile-name, 
+dnsmasq-dhcp[3954]: 829151492 requested options: 97:client-machine-id, 128, 129, 130, 131, 
+dnsmasq-dhcp[3954]: 829151492 requested options: 132, 133, 134, 135
+dnsmasq-dhcp[3954]: 829151492 next server: 192.168.81.1
+dnsmasq-dhcp[3954]: 829151492 broadcast response
+dnsmasq-dhcp[3954]: 829151492 sent size:  1 option: 53 message-type  5
+dnsmasq-dhcp[3954]: 829151492 sent size:  4 option: 54 server-identifier  192.168.81.1
+dnsmasq-dhcp[3954]: 829151492 sent size:  4 option: 51 lease-time  10m
+dnsmasq-dhcp[3954]: 829151492 sent size:  9 option: 67 bootfile-name  ipxe.efi
+dnsmasq-dhcp[3954]: 829151492 sent size:  4 option: 58 T1  5m
+dnsmasq-dhcp[3954]: 829151492 sent size:  4 option: 59 T2  8m45s
+dnsmasq-dhcp[3954]: 829151492 sent size:  4 option:  1 netmask  255.255.255.0
+dnsmasq-dhcp[3954]: 829151492 sent size:  4 option: 28 broadcast  192.168.81.255
+dnsmasq-dhcp[3954]: 829151492 sent size:  4 option:  3 router  192.168.81.1
+dnsmasq-tftp[3954]: error 8 User aborted the transfer received from 192.168.81.122
+dnsmasq-tftp[3954]: sent /tmp/diskora-storage.SphfuB/tftp/ipxe.efi to 192.168.81.122
+dnsmasq-tftp[3954]: sent /tmp/diskora-storage.SphfuB/tftp/ipxe.efi to 192.168.81.122
+dnsmasq-dhcp[3954]: 4134143080 available DHCP range: 192.168.81.100 -- 192.168.81.150
+dnsmasq-dhcp[3954]: 4134143080 vendor class: PXEClient:Arch:00007:UNDI:003010
+dnsmasq-dhcp[3954]: 4134143080 user class: iPXE
+dnsmasq-dhcp[3954]: 4134143080 DHCPDISCOVER(dsk-sys0) 52:54:00:d5:03:02 
+dnsmasq-dhcp[3954]: 4134143080 tags: ipxe, efi64, dsk-sys0
+dnsmasq-dhcp[3954]: 4134143080 DHCPOFFER(dsk-sys0) 192.168.81.122 52:54:00:d5:03:02 
+dnsmasq-dhcp[3954]: 4134143080 requested options: 1:netmask, 3:router, 6:dns-server, 7:log-server, 
+dnsmasq-dhcp[3954]: 4134143080 requested options: 12:hostname, 15:domain-name, 17:root-path, 
+dnsmasq-dhcp[3954]: 4134143080 requested options: 26:mtu, 43:vendor-encap, 60:vendor-class, 
+dnsmasq-dhcp[3954]: 4134143080 requested options: 66:tftp-server, 67:bootfile-name, 119:domain-search, 
+dnsmasq-dhcp[3954]: 4134143080 requested options: 128, 129, 130, 131, 132, 133, 134, 135, 175, 
+dnsmasq-dhcp[3954]: 4134143080 requested options: 203
+dnsmasq-dhcp[3954]: 4134143080 next server: 192.168.81.1
+dnsmasq-dhcp[3954]: 4134143080 broadcast response
+dnsmasq-dhcp[3954]: 4134143080 sent size:  1 option: 53 message-type  2
+dnsmasq-dhcp[3954]: 4134143080 sent size:  4 option: 54 server-identifier  192.168.81.1
+dnsmasq-dhcp[3954]: 4134143080 sent size:  4 option: 51 lease-time  10m
+dnsmasq-dhcp[3954]: 4134143080 sent size: 44 option: 67 bootfile-name  http://192.168.81.1:8080/boot/v1/entry.ipxe
+dnsmasq-dhcp[3954]: 4134143080 sent size:  4 option: 58 T1  5m
+dnsmasq-dhcp[3954]: 4134143080 sent size:  4 option: 59 T2  8m45s
+dnsmasq-dhcp[3954]: 4134143080 sent size:  4 option:  1 netmask  255.255.255.0
+dnsmasq-dhcp[3954]: 4134143080 sent size:  4 option: 28 broadcast  192.168.81.255
+dnsmasq-dhcp[3954]: 4134143080 sent size:  4 option:  3 router  192.168.81.1
+dnsmasq-dhcp[3954]: 4134143080 available DHCP range: 192.168.81.100 -- 192.168.81.150
+dnsmasq-dhcp[3954]: 4134143080 vendor class: PXEClient:Arch:00007:UNDI:003010
+dnsmasq-dhcp[3954]: 4134143080 user class: iPXE
+dnsmasq-dhcp[3954]: 4134143080 DHCPDISCOVER(dsk-sys0) 52:54:00:d5:03:02 
+dnsmasq-dhcp[3954]: 4134143080 tags: ipxe, efi64, dsk-sys0
+dnsmasq-dhcp[3954]: 4134143080 DHCPOFFER(dsk-sys0) 192.168.81.122 52:54:00:d5:03:02 
+dnsmasq-dhcp[3954]: 4134143080 requested options: 1:netmask, 3:router, 6:dns-server, 7:log-server, 
+dnsmasq-dhcp[3954]: 4134143080 requested options: 12:hostname, 15:domain-name, 17:root-path, 
+dnsmasq-dhcp[3954]: 4134143080 requested options: 26:mtu, 43:vendor-encap, 60:vendor-class, 
+dnsmasq-dhcp[3954]: 4134143080 requested options: 66:tftp-server, 67:bootfile-name, 119:domain-search, 
+dnsmasq-dhcp[3954]: 4134143080 requested options: 128, 129, 130, 131, 132, 133, 134, 135, 175, 
+dnsmasq-dhcp[3954]: 4134143080 requested options: 203
+dnsmasq-dhcp[3954]: 4134143080 next server: 192.168.81.1
+dnsmasq-dhcp[3954]: 4134143080 broadcast response
+dnsmasq-dhcp[3954]: 4134143080 sent size:  1 option: 53 message-type  2
+dnsmasq-dhcp[3954]: 4134143080 sent size:  4 option: 54 server-identifier  192.168.81.1
+dnsmasq-dhcp[3954]: 4134143080 sent size:  4 option: 51 lease-time  10m
+dnsmasq-dhcp[3954]: 4134143080 sent size: 44 option: 67 bootfile-name  http://192.168.81.1:8080/boot/v1/entry.ipxe
+dnsmasq-dhcp[3954]: 4134143080 sent size:  4 option: 58 T1  5m
+dnsmasq-dhcp[3954]: 4134143080 sent size:  4 option: 59 T2  8m45s
+dnsmasq-dhcp[3954]: 4134143080 sent size:  4 option:  1 netmask  255.255.255.0
+dnsmasq-dhcp[3954]: 4134143080 sent size:  4 option: 28 broadcast  192.168.81.255
+dnsmasq-dhcp[3954]: 4134143080 sent size:  4 option:  3 router  192.168.81.1
+dnsmasq-dhcp[3954]: 4134143080 available DHCP range: 192.168.81.100 -- 192.168.81.150
+dnsmasq-dhcp[3954]: 4134143080 vendor class: PXEClient:Arch:00007:UNDI:003010
+dnsmasq-dhcp[3954]: 4134143080 user class: iPXE
+dnsmasq-dhcp[3954]: 4134143080 DHCPREQUEST(dsk-sys0) 192.168.81.122 52:54:00:d5:03:02 
+dnsmasq-dhcp[3954]: 4134143080 tags: ipxe, efi64, dsk-sys0
+dnsmasq-dhcp[3954]: 4134143080 DHCPACK(dsk-sys0) 192.168.81.122 52:54:00:d5:03:02 
+dnsmasq-dhcp[3954]: 4134143080 requested options: 1:netmask, 3:router, 6:dns-server, 7:log-server, 
+dnsmasq-dhcp[3954]: 4134143080 requested options: 12:hostname, 15:domain-name, 17:root-path, 
+dnsmasq-dhcp[3954]: 4134143080 requested options: 26:mtu, 43:vendor-encap, 60:vendor-class, 
+dnsmasq-dhcp[3954]: 4134143080 requested options: 66:tftp-server, 67:bootfile-name, 119:domain-search, 
+dnsmasq-dhcp[3954]: 4134143080 requested options: 128, 129, 130, 131, 132, 133, 134, 135, 175, 
+dnsmasq-dhcp[3954]: 4134143080 requested options: 203
+dnsmasq-dhcp[3954]: 4134143080 next server: 192.168.81.1
+dnsmasq-dhcp[3954]: 4134143080 broadcast response
+dnsmasq-dhcp[3954]: 4134143080 sent size:  1 option: 53 message-type  5
+dnsmasq-dhcp[3954]: 4134143080 sent size:  4 option: 54 server-identifier  192.168.81.1
+dnsmasq-dhcp[3954]: 4134143080 sent size:  4 option: 51 lease-time  10m
+dnsmasq-dhcp[3954]: 4134143080 sent size: 44 option: 67 bootfile-name  http://192.168.81.1:8080/boot/v1/entry.ipxe
+dnsmasq-dhcp[3954]: 4134143080 sent size:  4 option: 58 T1  5m
+dnsmasq-dhcp[3954]: 4134143080 sent size:  4 option: 59 T2  8m45s
+dnsmasq-dhcp[3954]: 4134143080 sent size:  4 option:  1 netmask  255.255.255.0
+dnsmasq-dhcp[3954]: 4134143080 sent size:  4 option: 28 broadcast  192.168.81.255
+dnsmasq-dhcp[3954]: 4134143080 sent size:  4 option:  3 router  192.168.81.1
+dnsmasq-dhcp[3954]: 4004120798 available DHCP range: 192.168.81.100 -- 192.168.81.150
+dnsmasq-dhcp[3954]: 4004120798 vendor class: PXEClient:Arch:00007:UNDI:003000
+dnsmasq-dhcp[3954]: 4004120798 DHCPDISCOVER(dsk-sys0) 52:54:00:d5:03:02 
+dnsmasq-dhcp[3954]: 4004120798 tags: efi64, dsk-sys0
+dnsmasq-dhcp[3954]: 4004120798 DHCPOFFER(dsk-sys0) 192.168.81.122 52:54:00:d5:03:02 
+dnsmasq-dhcp[3954]: 4004120798 requested options: 1:netmask, 2:time-offset, 3:router, 4, 5, 
+dnsmasq-dhcp[3954]: 4004120798 requested options: 6:dns-server, 12:hostname, 13:boot-file-size, 
+dnsmasq-dhcp[3954]: 4004120798 requested options: 15:domain-name, 17:root-path, 18:extension-path, 
+dnsmasq-dhcp[3954]: 4004120798 requested options: 22:max-datagram-reassembly, 23:default-ttl, 
+dnsmasq-dhcp[3954]: 4004120798 requested options: 28:broadcast, 40:nis-domain, 41:nis-server, 
+dnsmasq-dhcp[3954]: 4004120798 requested options: 42:ntp-server, 43:vendor-encap, 50:requested-address, 
+dnsmasq-dhcp[3954]: 4004120798 requested options: 51:lease-time, 54:server-identifier, 58:T1, 
+dnsmasq-dhcp[3954]: 4004120798 requested options: 59:T2, 60:vendor-class, 66:tftp-server, 67:bootfile-name, 
+dnsmasq-dhcp[3954]: 4004120798 requested options: 97:client-machine-id, 128, 129, 130, 131, 
+dnsmasq-dhcp[3954]: 4004120798 requested options: 132, 133, 134, 135
+dnsmasq-dhcp[3954]: 4004120798 next server: 192.168.81.1
+dnsmasq-dhcp[3954]: 4004120798 broadcast response
+dnsmasq-dhcp[3954]: 4004120798 sent size:  1 option: 53 message-type  2
+dnsmasq-dhcp[3954]: 4004120798 sent size:  4 option: 54 server-identifier  192.168.81.1
+dnsmasq-dhcp[3954]: 4004120798 sent size:  4 option: 51 lease-time  10m
+dnsmasq-dhcp[3954]: 4004120798 sent size:  9 option: 67 bootfile-name  ipxe.efi
+dnsmasq-dhcp[3954]: 4004120798 sent size:  4 option: 58 T1  5m
+dnsmasq-dhcp[3954]: 4004120798 sent size:  4 option: 59 T2  8m45s
+dnsmasq-dhcp[3954]: 4004120798 sent size:  4 option:  1 netmask  255.255.255.0
+dnsmasq-dhcp[3954]: 4004120798 sent size:  4 option: 28 broadcast  192.168.81.255
+dnsmasq-dhcp[3954]: 4004120798 sent size:  4 option:  3 router  192.168.81.1
+dnsmasq-dhcp[3954]: 4004120798 available DHCP range: 192.168.81.100 -- 192.168.81.150
+dnsmasq-dhcp[3954]: 4004120798 vendor class: PXEClient:Arch:00007:UNDI:003000
+dnsmasq-dhcp[3954]: 4004120798 DHCPREQUEST(dsk-sys0) 192.168.81.122 52:54:00:d5:03:02 
+dnsmasq-dhcp[3954]: 4004120798 tags: efi64, dsk-sys0
+dnsmasq-dhcp[3954]: 4004120798 DHCPACK(dsk-sys0) 192.168.81.122 52:54:00:d5:03:02 
+dnsmasq-dhcp[3954]: 4004120798 requested options: 1:netmask, 2:time-offset, 3:router, 4, 5, 
+dnsmasq-dhcp[3954]: 4004120798 requested options: 6:dns-server, 12:hostname, 13:boot-file-size, 
+dnsmasq-dhcp[3954]: 4004120798 requested options: 15:domain-name, 17:root-path, 18:extension-path, 
+dnsmasq-dhcp[3954]: 4004120798 requested options: 22:max-datagram-reassembly, 23:default-ttl, 
+dnsmasq-dhcp[3954]: 4004120798 requested options: 28:broadcast, 40:nis-domain, 41:nis-server, 
+dnsmasq-dhcp[3954]: 4004120798 requested options: 42:ntp-server, 43:vendor-encap, 50:requested-address, 
+dnsmasq-dhcp[3954]: 4004120798 requested options: 51:lease-time, 54:server-identifier, 58:T1, 
+dnsmasq-dhcp[3954]: 4004120798 requested options: 59:T2, 60:vendor-class, 66:tftp-server, 67:bootfile-name, 
+dnsmasq-dhcp[3954]: 4004120798 requested options: 97:client-machine-id, 128, 129, 130, 131, 
+dnsmasq-dhcp[3954]: 4004120798 requested options: 132, 133, 134, 135
+dnsmasq-dhcp[3954]: 4004120798 next server: 192.168.81.1
+dnsmasq-dhcp[3954]: 4004120798 broadcast response
+dnsmasq-dhcp[3954]: 4004120798 sent size:  1 option: 53 message-type  5
+dnsmasq-dhcp[3954]: 4004120798 sent size:  4 option: 54 server-identifier  192.168.81.1
+dnsmasq-dhcp[3954]: 4004120798 sent size:  4 option: 51 lease-time  10m
+dnsmasq-dhcp[3954]: 4004120798 sent size:  9 option: 67 bootfile-name  ipxe.efi
+dnsmasq-dhcp[3954]: 4004120798 sent size:  4 option: 58 T1  5m
+dnsmasq-dhcp[3954]: 4004120798 sent size:  4 option: 59 T2  8m45s
+dnsmasq-dhcp[3954]: 4004120798 sent size:  4 option:  1 netmask  255.255.255.0
+dnsmasq-dhcp[3954]: 4004120798 sent size:  4 option: 28 broadcast  192.168.81.255
+dnsmasq-dhcp[3954]: 4004120798 sent size:  4 option:  3 router  192.168.81.1
+dnsmasq-tftp[3954]: error 8 User aborted the transfer received from 192.168.81.122
+dnsmasq-tftp[3954]: sent /tmp/diskora-storage.SphfuB/tftp/ipxe.efi to 192.168.81.122
+dnsmasq-tftp[3954]: sent /tmp/diskora-storage.SphfuB/tftp/ipxe.efi to 192.168.81.122
+dnsmasq-dhcp[3954]: 4134143080 available DHCP range: 192.168.81.100 -- 192.168.81.150
+dnsmasq-dhcp[3954]: 4134143080 vendor class: PXEClient:Arch:00007:UNDI:003010
+dnsmasq-dhcp[3954]: 4134143080 user class: iPXE
+dnsmasq-dhcp[3954]: 4134143080 DHCPDISCOVER(dsk-sys0) 52:54:00:d5:03:02 
+dnsmasq-dhcp[3954]: 4134143080 tags: ipxe, efi64, dsk-sys0
+dnsmasq-dhcp[3954]: 4134143080 DHCPOFFER(dsk-sys0) 192.168.81.122 52:54:00:d5:03:02 
+dnsmasq-dhcp[3954]: 4134143080 requested options: 1:netmask, 3:router, 6:dns-server, 7:log-server, 
+dnsmasq-dhcp[3954]: 4134143080 requested options: 12:hostname, 15:domain-name, 17:root-path, 
+dnsmasq-dhcp[3954]: 4134143080 requested options: 26:mtu, 43:vendor-encap, 60:vendor-class, 
+dnsmasq-dhcp[3954]: 4134143080 requested options: 66:tftp-server, 67:bootfile-name, 119:domain-search, 
+dnsmasq-dhcp[3954]: 4134143080 requested options: 128, 129, 130, 131, 132, 133, 134, 135, 175, 
+dnsmasq-dhcp[3954]: 4134143080 requested options: 203
+dnsmasq-dhcp[3954]: 4134143080 next server: 192.168.81.1
+dnsmasq-dhcp[3954]: 4134143080 broadcast response
+dnsmasq-dhcp[3954]: 4134143080 sent size:  1 option: 53 message-type  2
+dnsmasq-dhcp[3954]: 4134143080 sent size:  4 option: 54 server-identifier  192.168.81.1
+dnsmasq-dhcp[3954]: 4134143080 sent size:  4 option: 51 lease-time  10m
+dnsmasq-dhcp[3954]: 4134143080 sent size: 44 option: 67 bootfile-name  http://192.168.81.1:8080/boot/v1/entry.ipxe
+dnsmasq-dhcp[3954]: 4134143080 sent size:  4 option: 58 T1  5m
+dnsmasq-dhcp[3954]: 4134143080 sent size:  4 option: 59 T2  8m45s
+dnsmasq-dhcp[3954]: 4134143080 sent size:  4 option:  1 netmask  255.255.255.0
+dnsmasq-dhcp[3954]: 4134143080 sent size:  4 option: 28 broadcast  192.168.81.255
+dnsmasq-dhcp[3954]: 4134143080 sent size:  4 option:  3 router  192.168.81.1
+dnsmasq-dhcp[3954]: 4134143080 available DHCP range: 192.168.81.100 -- 192.168.81.150
+dnsmasq-dhcp[3954]: 4134143080 vendor class: PXEClient:Arch:00007:UNDI:003010
+dnsmasq-dhcp[3954]: 4134143080 user class: iPXE
+dnsmasq-dhcp[3954]: 4134143080 DHCPDISCOVER(dsk-sys0) 52:54:00:d5:03:02 
+dnsmasq-dhcp[3954]: 4134143080 tags: ipxe, efi64, dsk-sys0
+dnsmasq-dhcp[3954]: 4134143080 DHCPOFFER(dsk-sys0) 192.168.81.122 52:54:00:d5:03:02 
+dnsmasq-dhcp[3954]: 4134143080 requested options: 1:netmask, 3:router, 6:dns-server, 7:log-server, 
+dnsmasq-dhcp[3954]: 4134143080 requested options: 12:hostname, 15:domain-name, 17:root-path, 
+dnsmasq-dhcp[3954]: 4134143080 requested options: 26:mtu, 43:vendor-encap, 60:vendor-class, 
+dnsmasq-dhcp[3954]: 4134143080 requested options: 66:tftp-server, 67:bootfile-name, 119:domain-search, 
+dnsmasq-dhcp[3954]: 4134143080 requested options: 128, 129, 130, 131, 132, 133, 134, 135, 175, 
+dnsmasq-dhcp[3954]: 4134143080 requested options: 203
+dnsmasq-dhcp[3954]: 4134143080 next server: 192.168.81.1
+dnsmasq-dhcp[3954]: 4134143080 broadcast response
+dnsmasq-dhcp[3954]: 4134143080 sent size:  1 option: 53 message-type  2
+dnsmasq-dhcp[3954]: 4134143080 sent size:  4 option: 54 server-identifier  192.168.81.1
+dnsmasq-dhcp[3954]: 4134143080 sent size:  4 option: 51 lease-time  10m
+dnsmasq-dhcp[3954]: 4134143080 sent size: 44 option: 67 bootfile-name  http://192.168.81.1:8080/boot/v1/entry.ipxe
+dnsmasq-dhcp[3954]: 4134143080 sent size:  4 option: 58 T1  5m
+dnsmasq-dhcp[3954]: 4134143080 sent size:  4 option: 59 T2  8m45s
+dnsmasq-dhcp[3954]: 4134143080 sent size:  4 option:  1 netmask  255.255.255.0
+dnsmasq-dhcp[3954]: 4134143080 sent size:  4 option: 28 broadcast  192.168.81.255
+dnsmasq-dhcp[3954]: 4134143080 sent size:  4 option:  3 router  192.168.81.1
+dnsmasq-dhcp[3954]: 4134143080 available DHCP range: 192.168.81.100 -- 192.168.81.150
+dnsmasq-dhcp[3954]: 4134143080 vendor class: PXEClient:Arch:00007:UNDI:003010
+dnsmasq-dhcp[3954]: 4134143080 user class: iPXE
+dnsmasq-dhcp[3954]: 4134143080 DHCPREQUEST(dsk-sys0) 192.168.81.122 52:54:00:d5:03:02 
+dnsmasq-dhcp[3954]: 4134143080 tags: ipxe, efi64, dsk-sys0
+dnsmasq-dhcp[3954]: 4134143080 DHCPACK(dsk-sys0) 192.168.81.122 52:54:00:d5:03:02 
+dnsmasq-dhcp[3954]: 4134143080 requested options: 1:netmask, 3:router, 6:dns-server, 7:log-server, 
+dnsmasq-dhcp[3954]: 4134143080 requested options: 12:hostname, 15:domain-name, 17:root-path, 
+dnsmasq-dhcp[3954]: 4134143080 requested options: 26:mtu, 43:vendor-encap, 60:vendor-class, 
+dnsmasq-dhcp[3954]: 4134143080 requested options: 66:tftp-server, 67:bootfile-name, 119:domain-search, 
+dnsmasq-dhcp[3954]: 4134143080 requested options: 128, 129, 130, 131, 132, 133, 134, 135, 175, 
+dnsmasq-dhcp[3954]: 4134143080 requested options: 203
+dnsmasq-dhcp[3954]: 4134143080 next server: 192.168.81.1
+dnsmasq-dhcp[3954]: 4134143080 broadcast response
+dnsmasq-dhcp[3954]: 4134143080 sent size:  1 option: 53 message-type  5
+dnsmasq-dhcp[3954]: 4134143080 sent size:  4 option: 54 server-identifier  192.168.81.1
+dnsmasq-dhcp[3954]: 4134143080 sent size:  4 option: 51 lease-time  10m
+dnsmasq-dhcp[3954]: 4134143080 sent size: 44 option: 67 bootfile-name  http://192.168.81.1:8080/boot/v1/entry.ipxe
+dnsmasq-dhcp[3954]: 4134143080 sent size:  4 option: 58 T1  5m
+dnsmasq-dhcp[3954]: 4134143080 sent size:  4 option: 59 T2  8m45s
+dnsmasq-dhcp[3954]: 4134143080 sent size:  4 option:  1 netmask  255.255.255.0
+dnsmasq-dhcp[3954]: 4134143080 sent size:  4 option: 28 broadcast  192.168.81.255
+dnsmasq-dhcp[3954]: 4134143080 sent size:  4 option:  3 router  192.168.81.1
+dnsmasq-dhcp[3954]: 3307334840 available DHCP range: 192.168.81.100 -- 192.168.81.150
+dnsmasq-dhcp[3954]: 3307334840 vendor class: PXEClient:Arch:00007:UNDI:003000
+dnsmasq-dhcp[3954]: 3307334840 DHCPDISCOVER(dsk-sys0) 52:54:00:d5:03:02 
+dnsmasq-dhcp[3954]: 3307334840 tags: efi64, dsk-sys0
+dnsmasq-dhcp[3954]: 3307334840 DHCPOFFER(dsk-sys0) 192.168.81.122 52:54:00:d5:03:02 
+dnsmasq-dhcp[3954]: 3307334840 requested options: 1:netmask, 2:time-offset, 3:router, 4, 5, 
+dnsmasq-dhcp[3954]: 3307334840 requested options: 6:dns-server, 12:hostname, 13:boot-file-size, 
+dnsmasq-dhcp[3954]: 3307334840 requested options: 15:domain-name, 17:root-path, 18:extension-path, 
+dnsmasq-dhcp[3954]: 3307334840 requested options: 22:max-datagram-reassembly, 23:default-ttl, 
+dnsmasq-dhcp[3954]: 3307334840 requested options: 28:broadcast, 40:nis-domain, 41:nis-server, 
+dnsmasq-dhcp[3954]: 3307334840 requested options: 42:ntp-server, 43:vendor-encap, 50:requested-address, 
+dnsmasq-dhcp[3954]: 3307334840 requested options: 51:lease-time, 54:server-identifier, 58:T1, 
+dnsmasq-dhcp[3954]: 3307334840 requested options: 59:T2, 60:vendor-class, 66:tftp-server, 67:bootfile-name, 
+dnsmasq-dhcp[3954]: 3307334840 requested options: 97:client-machine-id, 128, 129, 130, 131, 
+dnsmasq-dhcp[3954]: 3307334840 requested options: 132, 133, 134, 135
+dnsmasq-dhcp[3954]: 3307334840 next server: 192.168.81.1
+dnsmasq-dhcp[3954]: 3307334840 broadcast response
+dnsmasq-dhcp[3954]: 3307334840 sent size:  1 option: 53 message-type  2
+dnsmasq-dhcp[3954]: 3307334840 sent size:  4 option: 54 server-identifier  192.168.81.1
+dnsmasq-dhcp[3954]: 3307334840 sent size:  4 option: 51 lease-time  10m
+dnsmasq-dhcp[3954]: 3307334840 sent size:  9 option: 67 bootfile-name  ipxe.efi
+dnsmasq-dhcp[3954]: 3307334840 sent size:  4 option: 58 T1  5m
+dnsmasq-dhcp[3954]: 3307334840 sent size:  4 option: 59 T2  8m45s
+dnsmasq-dhcp[3954]: 3307334840 sent size:  4 option:  1 netmask  255.255.255.0
+dnsmasq-dhcp[3954]: 3307334840 sent size:  4 option: 28 broadcast  192.168.81.255
+dnsmasq-dhcp[3954]: 3307334840 sent size:  4 option:  3 router  192.168.81.1
+dnsmasq-dhcp[3954]: 3307334840 available DHCP range: 192.168.81.100 -- 192.168.81.150
+dnsmasq-dhcp[3954]: 3307334840 vendor class: PXEClient:Arch:00007:UNDI:003000
+dnsmasq-dhcp[3954]: 3307334840 DHCPREQUEST(dsk-sys0) 192.168.81.122 52:54:00:d5:03:02 
+dnsmasq-dhcp[3954]: 3307334840 tags: efi64, dsk-sys0
+dnsmasq-dhcp[3954]: 3307334840 DHCPACK(dsk-sys0) 192.168.81.122 52:54:00:d5:03:02 
+dnsmasq-dhcp[3954]: 3307334840 requested options: 1:netmask, 2:time-offset, 3:router, 4, 5, 
+dnsmasq-dhcp[3954]: 3307334840 requested options: 6:dns-server, 12:hostname, 13:boot-file-size, 
+dnsmasq-dhcp[3954]: 3307334840 requested options: 15:domain-name, 17:root-path, 18:extension-path, 
+dnsmasq-dhcp[3954]: 3307334840 requested options: 22:max-datagram-reassembly, 23:default-ttl, 
+dnsmasq-dhcp[3954]: 3307334840 requested options: 28:broadcast, 40:nis-domain, 41:nis-server, 
+dnsmasq-dhcp[3954]: 3307334840 requested options: 42:ntp-server, 43:vendor-encap, 50:requested-address, 
+dnsmasq-dhcp[3954]: 3307334840 requested options: 51:lease-time, 54:server-identifier, 58:T1, 
+dnsmasq-dhcp[3954]: 3307334840 requested options: 59:T2, 60:vendor-class, 66:tftp-server, 67:bootfile-name, 
+dnsmasq-dhcp[3954]: 3307334840 requested options: 97:client-machine-id, 128, 129, 130, 131, 
+dnsmasq-dhcp[3954]: 3307334840 requested options: 132, 133, 134, 135
+dnsmasq-dhcp[3954]: 3307334840 next server: 192.168.81.1
+dnsmasq-dhcp[3954]: 3307334840 broadcast response
+dnsmasq-dhcp[3954]: 3307334840 sent size:  1 option: 53 message-type  5
+dnsmasq-dhcp[3954]: 3307334840 sent size:  4 option: 54 server-identifier  192.168.81.1
+dnsmasq-dhcp[3954]: 3307334840 sent size:  4 option: 51 lease-time  10m
+dnsmasq-dhcp[3954]: 3307334840 sent size:  9 option: 67 bootfile-name  ipxe.efi
+dnsmasq-dhcp[3954]: 3307334840 sent size:  4 option: 58 T1  5m
+dnsmasq-dhcp[3954]: 3307334840 sent size:  4 option: 59 T2  8m45s
+dnsmasq-dhcp[3954]: 3307334840 sent size:  4 option:  1 netmask  255.255.255.0
+dnsmasq-dhcp[3954]: 3307334840 sent size:  4 option: 28 broadcast  192.168.81.255
+dnsmasq-dhcp[3954]: 3307334840 sent size:  4 option:  3 router  192.168.81.1
+dnsmasq-tftp[3954]: error 8 User aborted the transfer received from 192.168.81.122
+dnsmasq-tftp[3954]: sent /tmp/diskora-storage.SphfuB/tftp/ipxe.efi to 192.168.81.122
+dnsmasq-tftp[3954]: sent /tmp/diskora-storage.SphfuB/tftp/ipxe.efi to 192.168.81.122
+dnsmasq-dhcp[3954]: 4134143080 available DHCP range: 192.168.81.100 -- 192.168.81.150
+dnsmasq-dhcp[3954]: 4134143080 vendor class: PXEClient:Arch:00007:UNDI:003010
+dnsmasq-dhcp[3954]: 4134143080 user class: iPXE
+dnsmasq-dhcp[3954]: 4134143080 DHCPDISCOVER(dsk-sys0) 52:54:00:d5:03:02 
+dnsmasq-dhcp[3954]: 4134143080 tags: ipxe, efi64, dsk-sys0
+dnsmasq-dhcp[3954]: 4134143080 DHCPOFFER(dsk-sys0) 192.168.81.122 52:54:00:d5:03:02 
+dnsmasq-dhcp[3954]: 4134143080 requested options: 1:netmask, 3:router, 6:dns-server, 7:log-server, 
+dnsmasq-dhcp[3954]: 4134143080 requested options: 12:hostname, 15:domain-name, 17:root-path, 
+dnsmasq-dhcp[3954]: 4134143080 requested options: 26:mtu, 43:vendor-encap, 60:vendor-class, 
+dnsmasq-dhcp[3954]: 4134143080 requested options: 66:tftp-server, 67:bootfile-name, 119:domain-search, 
+dnsmasq-dhcp[3954]: 4134143080 requested options: 128, 129, 130, 131, 132, 133, 134, 135, 175, 
+dnsmasq-dhcp[3954]: 4134143080 requested options: 203
+dnsmasq-dhcp[3954]: 4134143080 next server: 192.168.81.1
+dnsmasq-dhcp[3954]: 4134143080 broadcast response
+dnsmasq-dhcp[3954]: 4134143080 sent size:  1 option: 53 message-type  2
+dnsmasq-dhcp[3954]: 4134143080 sent size:  4 option: 54 server-identifier  192.168.81.1
+dnsmasq-dhcp[3954]: 4134143080 sent size:  4 option: 51 lease-time  10m
+dnsmasq-dhcp[3954]: 4134143080 sent size: 44 option: 67 bootfile-name  http://192.168.81.1:8080/boot/v1/entry.ipxe
+dnsmasq-dhcp[3954]: 4134143080 sent size:  4 option: 58 T1  5m
+dnsmasq-dhcp[3954]: 4134143080 sent size:  4 option: 59 T2  8m45s
+dnsmasq-dhcp[3954]: 4134143080 sent size:  4 option:  1 netmask  255.255.255.0
+dnsmasq-dhcp[3954]: 4134143080 sent size:  4 option: 28 broadcast  192.168.81.255
+dnsmasq-dhcp[3954]: 4134143080 sent size:  4 option:  3 router  192.168.81.1
+dnsmasq-dhcp[3954]: 4134143080 available DHCP range: 192.168.81.100 -- 192.168.81.150
+dnsmasq-dhcp[3954]: 4134143080 vendor class: PXEClient:Arch:00007:UNDI:003010
+dnsmasq-dhcp[3954]: 4134143080 user class: iPXE
+dnsmasq-dhcp[3954]: 4134143080 DHCPDISCOVER(dsk-sys0) 52:54:00:d5:03:02 
+dnsmasq-dhcp[3954]: 4134143080 tags: ipxe, efi64, dsk-sys0
+dnsmasq-dhcp[3954]: 4134143080 DHCPOFFER(dsk-sys0) 192.168.81.122 52:54:00:d5:03:02 
+dnsmasq-dhcp[3954]: 4134143080 requested options: 1:netmask, 3:router, 6:dns-server, 7:log-server, 
+dnsmasq-dhcp[3954]: 4134143080 requested options: 12:hostname, 15:domain-name, 17:root-path, 
+dnsmasq-dhcp[3954]: 4134143080 requested options: 26:mtu, 43:vendor-encap, 60:vendor-class, 
+dnsmasq-dhcp[3954]: 4134143080 requested options: 66:tftp-server, 67:bootfile-name, 119:domain-search, 
+dnsmasq-dhcp[3954]: 4134143080 requested options: 128, 129, 130, 131, 132, 133, 134, 135, 175, 
+dnsmasq-dhcp[3954]: 4134143080 requested options: 203
+dnsmasq-dhcp[3954]: 4134143080 next server: 192.168.81.1
+dnsmasq-dhcp[3954]: 4134143080 broadcast response
+dnsmasq-dhcp[3954]: 4134143080 sent size:  1 option: 53 message-type  2
+dnsmasq-dhcp[3954]: 4134143080 sent size:  4 option: 54 server-identifier  192.168.81.1
+dnsmasq-dhcp[3954]: 4134143080 sent size:  4 option: 51 lease-time  10m
+dnsmasq-dhcp[3954]: 4134143080 sent size: 44 option: 67 bootfile-name  http://192.168.81.1:8080/boot/v1/entry.ipxe
+dnsmasq-dhcp[3954]: 4134143080 sent size:  4 option: 58 T1  5m
+dnsmasq-dhcp[3954]: 4134143080 sent size:  4 option: 59 T2  8m45s
+dnsmasq-dhcp[3954]: 4134143080 sent size:  4 option:  1 netmask  255.255.255.0
+dnsmasq-dhcp[3954]: 4134143080 sent size:  4 option: 28 broadcast  192.168.81.255
+dnsmasq-dhcp[3954]: 4134143080 sent size:  4 option:  3 router  192.168.81.1
+dnsmasq-dhcp[3954]: 4134143080 available DHCP range: 192.168.81.100 -- 192.168.81.150
+dnsmasq-dhcp[3954]: 4134143080 vendor class: PXEClient:Arch:00007:UNDI:003010
+dnsmasq-dhcp[3954]: 4134143080 user class: iPXE
+dnsmasq-dhcp[3954]: 4134143080 DHCPREQUEST(dsk-sys0) 192.168.81.122 52:54:00:d5:03:02 
+dnsmasq-dhcp[3954]: 4134143080 tags: ipxe, efi64, dsk-sys0
+dnsmasq-dhcp[3954]: 4134143080 DHCPACK(dsk-sys0) 192.168.81.122 52:54:00:d5:03:02 
+dnsmasq-dhcp[3954]: 4134143080 requested options: 1:netmask, 3:router, 6:dns-server, 7:log-server, 
+dnsmasq-dhcp[3954]: 4134143080 requested options: 12:hostname, 15:domain-name, 17:root-path, 
+dnsmasq-dhcp[3954]: 4134143080 requested options: 26:mtu, 43:vendor-encap, 60:vendor-class, 
+dnsmasq-dhcp[3954]: 4134143080 requested options: 66:tftp-server, 67:bootfile-name, 119:domain-search, 
+dnsmasq-dhcp[3954]: 4134143080 requested options: 128, 129, 130, 131, 132, 133, 134, 135, 175, 
+dnsmasq-dhcp[3954]: 4134143080 requested options: 203
+dnsmasq-dhcp[3954]: 4134143080 next server: 192.168.81.1
+dnsmasq-dhcp[3954]: 4134143080 broadcast response
+dnsmasq-dhcp[3954]: 4134143080 sent size:  1 option: 53 message-type  5
+dnsmasq-dhcp[3954]: 4134143080 sent size:  4 option: 54 server-identifier  192.168.81.1
+dnsmasq-dhcp[3954]: 4134143080 sent size:  4 option: 51 lease-time  10m
+dnsmasq-dhcp[3954]: 4134143080 sent size: 44 option: 67 bootfile-name  http://192.168.81.1:8080/boot/v1/entry.ipxe
+dnsmasq-dhcp[3954]: 4134143080 sent size:  4 option: 58 T1  5m
+dnsmasq-dhcp[3954]: 4134143080 sent size:  4 option: 59 T2  8m45s
+dnsmasq-dhcp[3954]: 4134143080 sent size:  4 option:  1 netmask  255.255.255.0
+dnsmasq-dhcp[3954]: 4134143080 sent size:  4 option: 28 broadcast  192.168.81.255
+dnsmasq-dhcp[3954]: 4134143080 sent size:  4 option:  3 router  192.168.81.1
+dnsmasq-dhcp[3954]: 694868464 available DHCP range: 192.168.81.100 -- 192.168.81.150
+dnsmasq-dhcp[3954]: 694868464 vendor class: PXEClient:Arch:00007:UNDI:003000
+dnsmasq-dhcp[3954]: 694868464 DHCPDISCOVER(dsk-sys0) 52:54:00:d5:03:02 
+dnsmasq-dhcp[3954]: 694868464 tags: efi64, dsk-sys0
+dnsmasq-dhcp[3954]: 694868464 DHCPOFFER(dsk-sys0) 192.168.81.122 52:54:00:d5:03:02 
+dnsmasq-dhcp[3954]: 694868464 requested options: 1:netmask, 2:time-offset, 3:router, 4, 5, 
+dnsmasq-dhcp[3954]: 694868464 requested options: 6:dns-server, 12:hostname, 13:boot-file-size, 
+dnsmasq-dhcp[3954]: 694868464 requested options: 15:domain-name, 17:root-path, 18:extension-path, 
+dnsmasq-dhcp[3954]: 694868464 requested options: 22:max-datagram-reassembly, 23:default-ttl, 
+dnsmasq-dhcp[3954]: 694868464 requested options: 28:broadcast, 40:nis-domain, 41:nis-server, 
+dnsmasq-dhcp[3954]: 694868464 requested options: 42:ntp-server, 43:vendor-encap, 50:requested-address, 
+dnsmasq-dhcp[3954]: 694868464 requested options: 51:lease-time, 54:server-identifier, 58:T1, 
+dnsmasq-dhcp[3954]: 694868464 requested options: 59:T2, 60:vendor-class, 66:tftp-server, 67:bootfile-name, 
+dnsmasq-dhcp[3954]: 694868464 requested options: 97:client-machine-id, 128, 129, 130, 131, 
+dnsmasq-dhcp[3954]: 694868464 requested options: 132, 133, 134, 135
+dnsmasq-dhcp[3954]: 694868464 next server: 192.168.81.1
+dnsmasq-dhcp[3954]: 694868464 broadcast response
+dnsmasq-dhcp[3954]: 694868464 sent size:  1 option: 53 message-type  2
+dnsmasq-dhcp[3954]: 694868464 sent size:  4 option: 54 server-identifier  192.168.81.1
+dnsmasq-dhcp[3954]: 694868464 sent size:  4 option: 51 lease-time  10m
+dnsmasq-dhcp[3954]: 694868464 sent size:  9 option: 67 bootfile-name  ipxe.efi
+dnsmasq-dhcp[3954]: 694868464 sent size:  4 option: 58 T1  5m
+dnsmasq-dhcp[3954]: 694868464 sent size:  4 option: 59 T2  8m45s
+dnsmasq-dhcp[3954]: 694868464 sent size:  4 option:  1 netmask  255.255.255.0
+dnsmasq-dhcp[3954]: 694868464 sent size:  4 option: 28 broadcast  192.168.81.255
+dnsmasq-dhcp[3954]: 694868464 sent size:  4 option:  3 router  192.168.81.1
+dnsmasq-dhcp[3954]: 694868464 available DHCP range: 192.168.81.100 -- 192.168.81.150
+dnsmasq-dhcp[3954]: 694868464 vendor class: PXEClient:Arch:00007:UNDI:003000
+dnsmasq-dhcp[3954]: 694868464 DHCPREQUEST(dsk-sys0) 192.168.81.122 52:54:00:d5:03:02 
+dnsmasq-dhcp[3954]: 694868464 tags: efi64, dsk-sys0
+dnsmasq-dhcp[3954]: 694868464 DHCPACK(dsk-sys0) 192.168.81.122 52:54:00:d5:03:02 
+dnsmasq-dhcp[3954]: 694868464 requested options: 1:netmask, 2:time-offset, 3:router, 4, 5, 
+dnsmasq-dhcp[3954]: 694868464 requested options: 6:dns-server, 12:hostname, 13:boot-file-size, 
+dnsmasq-dhcp[3954]: 694868464 requested options: 15:domain-name, 17:root-path, 18:extension-path, 
+dnsmasq-dhcp[3954]: 694868464 requested options: 22:max-datagram-reassembly, 23:default-ttl, 
+dnsmasq-dhcp[3954]: 694868464 requested options: 28:broadcast, 40:nis-domain, 41:nis-server, 
+dnsmasq-dhcp[3954]: 694868464 requested options: 42:ntp-server, 43:vendor-encap, 50:requested-address, 
+dnsmasq-dhcp[3954]: 694868464 requested options: 51:lease-time, 54:server-identifier, 58:T1, 
+dnsmasq-dhcp[3954]: 694868464 requested options: 59:T2, 60:vendor-class, 66:tftp-server, 67:bootfile-name, 
+dnsmasq-dhcp[3954]: 694868464 requested options: 97:client-machine-id, 128, 129, 130, 131, 
+dnsmasq-dhcp[3954]: 694868464 requested options: 132, 133, 134, 135
+dnsmasq-dhcp[3954]: 694868464 next server: 192.168.81.1
+dnsmasq-dhcp[3954]: 694868464 broadcast response
+dnsmasq-dhcp[3954]: 694868464 sent size:  1 option: 53 message-type  5
+dnsmasq-dhcp[3954]: 694868464 sent size:  4 option: 54 server-identifier  192.168.81.1
+dnsmasq-dhcp[3954]: 694868464 sent size:  4 option: 51 lease-time  10m
+dnsmasq-dhcp[3954]: 694868464 sent size:  9 option: 67 bootfile-name  ipxe.efi
+dnsmasq-dhcp[3954]: 694868464 sent size:  4 option: 58 T1  5m
+dnsmasq-dhcp[3954]: 694868464 sent size:  4 option: 59 T2  8m45s
+dnsmasq-dhcp[3954]: 694868464 sent size:  4 option:  1 netmask  255.255.255.0
+dnsmasq-dhcp[3954]: 694868464 sent size:  4 option: 28 broadcast  192.168.81.255
+dnsmasq-dhcp[3954]: 694868464 sent size:  4 option:  3 router  192.168.81.1
+dnsmasq-dhcp[3954]: 694868464 available DHCP range: 192.168.81.100 -- 192.168.81.150
+dnsmasq-dhcp[3954]: 694868464 vendor class: PXEClient:Arch:00007:UNDI:003000
+dnsmasq-dhcp[3954]: 694868464 DHCPREQUEST(dsk-sys0) 192.168.81.122 52:54:00:d5:03:02 
+dnsmasq-dhcp[3954]: 694868464 tags: efi64, dsk-sys0
+dnsmasq-dhcp[3954]: 694868464 DHCPACK(dsk-sys0) 192.168.81.122 52:54:00:d5:03:02 
+dnsmasq-dhcp[3954]: 694868464 requested options: 1:netmask, 2:time-offset, 3:router, 4, 5, 
+dnsmasq-dhcp[3954]: 694868464 requested options: 6:dns-server, 12:hostname, 13:boot-file-size, 
+dnsmasq-dhcp[3954]: 694868464 requested options: 15:domain-name, 17:root-path, 18:extension-path, 
+dnsmasq-dhcp[3954]: 694868464 requested options: 22:max-datagram-reassembly, 23:default-ttl, 
+dnsmasq-dhcp[3954]: 694868464 requested options: 28:broadcast, 40:nis-domain, 41:nis-server, 
+dnsmasq-dhcp[3954]: 694868464 requested options: 42:ntp-server, 43:vendor-encap, 50:requested-address, 
+dnsmasq-dhcp[3954]: 694868464 requested options: 51:lease-time, 54:server-identifier, 58:T1, 
+dnsmasq-dhcp[3954]: 694868464 requested options: 59:T2, 60:vendor-class, 66:tftp-server, 67:bootfile-name, 
+dnsmasq-dhcp[3954]: 694868464 requested options: 97:client-machine-id, 128, 129, 130, 131, 
+dnsmasq-dhcp[3954]: 694868464 requested options: 132, 133, 134, 135
+dnsmasq-dhcp[3954]: 694868464 next server: 192.168.81.1
+dnsmasq-dhcp[3954]: 694868464 broadcast response
+dnsmasq-dhcp[3954]: 694868464 sent size:  1 option: 53 message-type  5
+dnsmasq-dhcp[3954]: 694868464 sent size:  4 option: 54 server-identifier  192.168.81.1
+dnsmasq-dhcp[3954]: 694868464 sent size:  4 option: 51 lease-time  10m
+dnsmasq-dhcp[3954]: 694868464 sent size:  9 option: 67 bootfile-name  ipxe.efi
+dnsmasq-dhcp[3954]: 694868464 sent size:  4 option: 58 T1  5m
+dnsmasq-dhcp[3954]: 694868464 sent size:  4 option: 59 T2  8m45s
+dnsmasq-dhcp[3954]: 694868464 sent size:  4 option:  1 netmask  255.255.255.0
+dnsmasq-dhcp[3954]: 694868464 sent size:  4 option: 28 broadcast  192.168.81.255
+dnsmasq-dhcp[3954]: 694868464 sent size:  4 option:  3 router  192.168.81.1
+dnsmasq-tftp[3954]: error 8 User aborted the transfer received from 192.168.81.122
+dnsmasq-tftp[3954]: sent /tmp/diskora-storage.SphfuB/tftp/ipxe.efi to 192.168.81.122
+dnsmasq-tftp[3954]: sent /tmp/diskora-storage.SphfuB/tftp/ipxe.efi to 192.168.81.122
+dnsmasq-dhcp[3954]: 4134143080 available DHCP range: 192.168.81.100 -- 192.168.81.150
+dnsmasq-dhcp[3954]: 4134143080 vendor class: PXEClient:Arch:00007:UNDI:003010
+dnsmasq-dhcp[3954]: 4134143080 user class: iPXE
+dnsmasq-dhcp[3954]: 4134143080 DHCPDISCOVER(dsk-sys0) 52:54:00:d5:03:02 
+dnsmasq-dhcp[3954]: 4134143080 tags: ipxe, efi64, dsk-sys0
+dnsmasq-dhcp[3954]: 4134143080 DHCPOFFER(dsk-sys0) 192.168.81.122 52:54:00:d5:03:02 
+dnsmasq-dhcp[3954]: 4134143080 requested options: 1:netmask, 3:router, 6:dns-server, 7:log-server, 
+dnsmasq-dhcp[3954]: 4134143080 requested options: 12:hostname, 15:domain-name, 17:root-path, 
+dnsmasq-dhcp[3954]: 4134143080 requested options: 26:mtu, 43:vendor-encap, 60:vendor-class, 
+dnsmasq-dhcp[3954]: 4134143080 requested options: 66:tftp-server, 67:bootfile-name, 119:domain-search, 
+dnsmasq-dhcp[3954]: 4134143080 requested options: 128, 129, 130, 131, 132, 133, 134, 135, 175, 
+dnsmasq-dhcp[3954]: 4134143080 requested options: 203
+dnsmasq-dhcp[3954]: 4134143080 next server: 192.168.81.1
+dnsmasq-dhcp[3954]: 4134143080 broadcast response
+dnsmasq-dhcp[3954]: 4134143080 sent size:  1 option: 53 message-type  2
+dnsmasq-dhcp[3954]: 4134143080 sent size:  4 option: 54 server-identifier  192.168.81.1
+dnsmasq-dhcp[3954]: 4134143080 sent size:  4 option: 51 lease-time  10m
+dnsmasq-dhcp[3954]: 4134143080 sent size: 44 option: 67 bootfile-name  http://192.168.81.1:8080/boot/v1/entry.ipxe
+dnsmasq-dhcp[3954]: 4134143080 sent size:  4 option: 58 T1  5m
+dnsmasq-dhcp[3954]: 4134143080 sent size:  4 option: 59 T2  8m45s
+dnsmasq-dhcp[3954]: 4134143080 sent size:  4 option:  1 netmask  255.255.255.0
+dnsmasq-dhcp[3954]: 4134143080 sent size:  4 option: 28 broadcast  192.168.81.255
+dnsmasq-dhcp[3954]: 4134143080 sent size:  4 option:  3 router  192.168.81.1
+dnsmasq-dhcp[3954]: 4134143080 available DHCP range: 192.168.81.100 -- 192.168.81.150
+dnsmasq-dhcp[3954]: 4134143080 vendor class: PXEClient:Arch:00007:UNDI:003010
+dnsmasq-dhcp[3954]: 4134143080 user class: iPXE
+dnsmasq-dhcp[3954]: 4134143080 DHCPDISCOVER(dsk-sys0) 52:54:00:d5:03:02 
+dnsmasq-dhcp[3954]: 4134143080 tags: ipxe, efi64, dsk-sys0
+dnsmasq-dhcp[3954]: 4134143080 DHCPOFFER(dsk-sys0) 192.168.81.122 52:54:00:d5:03:02 
+dnsmasq-dhcp[3954]: 4134143080 requested options: 1:netmask, 3:router, 6:dns-server, 7:log-server, 
+dnsmasq-dhcp[3954]: 4134143080 requested options: 12:hostname, 15:domain-name, 17:root-path, 
+dnsmasq-dhcp[3954]: 4134143080 requested options: 26:mtu, 43:vendor-encap, 60:vendor-class, 
+dnsmasq-dhcp[3954]: 4134143080 requested options: 66:tftp-server, 67:bootfile-name, 119:domain-search, 
+dnsmasq-dhcp[3954]: 4134143080 requested options: 128, 129, 130, 131, 132, 133, 134, 135, 175, 
+dnsmasq-dhcp[3954]: 4134143080 requested options: 203
+dnsmasq-dhcp[3954]: 4134143080 next server: 192.168.81.1
+dnsmasq-dhcp[3954]: 4134143080 broadcast response
+dnsmasq-dhcp[3954]: 4134143080 sent size:  1 option: 53 message-type  2
+dnsmasq-dhcp[3954]: 4134143080 sent size:  4 option: 54 server-identifier  192.168.81.1
+dnsmasq-dhcp[3954]: 4134143080 sent size:  4 option: 51 lease-time  10m
+dnsmasq-dhcp[3954]: 4134143080 sent size: 44 option: 67 bootfile-name  http://192.168.81.1:8080/boot/v1/entry.ipxe
+dnsmasq-dhcp[3954]: 4134143080 sent size:  4 option: 58 T1  5m
+dnsmasq-dhcp[3954]: 4134143080 sent size:  4 option: 59 T2  8m45s
+dnsmasq-dhcp[3954]: 4134143080 sent size:  4 option:  1 netmask  255.255.255.0
+dnsmasq-dhcp[3954]: 4134143080 sent size:  4 option: 28 broadcast  192.168.81.255
+dnsmasq-dhcp[3954]: 4134143080 sent size:  4 option:  3 router  192.168.81.1
+dnsmasq-dhcp[3954]: 4134143080 available DHCP range: 192.168.81.100 -- 192.168.81.150
+dnsmasq-dhcp[3954]: 4134143080 vendor class: PXEClient:Arch:00007:UNDI:003010
+dnsmasq-dhcp[3954]: 4134143080 user class: iPXE
+dnsmasq-dhcp[3954]: 4134143080 DHCPREQUEST(dsk-sys0) 192.168.81.122 52:54:00:d5:03:02 
+dnsmasq-dhcp[3954]: 4134143080 tags: ipxe, efi64, dsk-sys0
+dnsmasq-dhcp[3954]: 4134143080 DHCPACK(dsk-sys0) 192.168.81.122 52:54:00:d5:03:02 
+dnsmasq-dhcp[3954]: 4134143080 requested options: 1:netmask, 3:router, 6:dns-server, 7:log-server, 
+dnsmasq-dhcp[3954]: 4134143080 requested options: 12:hostname, 15:domain-name, 17:root-path, 
+dnsmasq-dhcp[3954]: 4134143080 requested options: 26:mtu, 43:vendor-encap, 60:vendor-class, 
+dnsmasq-dhcp[3954]: 4134143080 requested options: 66:tftp-server, 67:bootfile-name, 119:domain-search, 
+dnsmasq-dhcp[3954]: 4134143080 requested options: 128, 129, 130, 131, 132, 133, 134, 135, 175, 
+dnsmasq-dhcp[3954]: 4134143080 requested options: 203
+dnsmasq-dhcp[3954]: 4134143080 next server: 192.168.81.1
+dnsmasq-dhcp[3954]: 4134143080 broadcast response
+dnsmasq-dhcp[3954]: 4134143080 sent size:  1 option: 53 message-type  5
+dnsmasq-dhcp[3954]: 4134143080 sent size:  4 option: 54 server-identifier  192.168.81.1
+dnsmasq-dhcp[3954]: 4134143080 sent size:  4 option: 51 lease-time  10m
+dnsmasq-dhcp[3954]: 4134143080 sent size: 44 option: 67 bootfile-name  http://192.168.81.1:8080/boot/v1/entry.ipxe
+dnsmasq-dhcp[3954]: 4134143080 sent size:  4 option: 58 T1  5m
+dnsmasq-dhcp[3954]: 4134143080 sent size:  4 option: 59 T2  8m45s
+dnsmasq-dhcp[3954]: 4134143080 sent size:  4 option:  1 netmask  255.255.255.0
+dnsmasq-dhcp[3954]: 4134143080 sent size:  4 option: 28 broadcast  192.168.81.255
+dnsmasq-dhcp[3954]: 4134143080 sent size:  4 option:  3 router  192.168.81.1
+dnsmasq-dhcp[3954]: 766113374 available DHCP range: 192.168.81.100 -- 192.168.81.150
+dnsmasq-dhcp[3954]: 766113374 vendor class: PXEClient:Arch:00000:UNDI:002001
+dnsmasq-dhcp[3954]: 766113374 user class: iPXE
+dnsmasq-dhcp[3954]: 766113374 DHCPDISCOVER(dsk-sys0) 52:54:00:d5:03:01 
+dnsmasq-dhcp[3954]: 766113374 tags: ipxe, dsk-sys0
+dnsmasq-dhcp[3954]: 766113374 DHCPOFFER(dsk-sys0) 192.168.81.121 52:54:00:d5:03:01 
+dnsmasq-dhcp[3954]: 766113374 requested options: 1:netmask, 3:router, 6:dns-server, 7:log-server, 
+dnsmasq-dhcp[3954]: 766113374 requested options: 12:hostname, 15:domain-name, 17:root-path, 
+dnsmasq-dhcp[3954]: 766113374 requested options: 26:mtu, 43:vendor-encap, 60:vendor-class, 
+dnsmasq-dhcp[3954]: 766113374 requested options: 66:tftp-server, 67:bootfile-name, 119:domain-search, 
+dnsmasq-dhcp[3954]: 766113374 requested options: 128, 129, 130, 131, 132, 133, 134, 135, 175, 
+dnsmasq-dhcp[3954]: 766113374 requested options: 203
+dnsmasq-dhcp[3954]: 766113374 next server: 192.168.81.1
+dnsmasq-dhcp[3954]: 766113374 sent size:  1 option: 53 message-type  2
+dnsmasq-dhcp[3954]: 766113374 sent size:  4 option: 54 server-identifier  192.168.81.1
+dnsmasq-dhcp[3954]: 766113374 sent size:  4 option: 51 lease-time  10m
+dnsmasq-dhcp[3954]: 766113374 sent size: 44 option: 67 bootfile-name  http://192.168.81.1:8080/boot/v1/entry.ipxe
+dnsmasq-dhcp[3954]: 766113374 sent size:  4 option: 58 T1  5m
+dnsmasq-dhcp[3954]: 766113374 sent size:  4 option: 59 T2  8m45s
+dnsmasq-dhcp[3954]: 766113374 sent size:  4 option:  1 netmask  255.255.255.0
+dnsmasq-dhcp[3954]: 766113374 sent size:  4 option: 28 broadcast  192.168.81.255
+dnsmasq-dhcp[3954]: 766113374 sent size:  4 option:  3 router  192.168.81.1
+dnsmasq-dhcp[3954]: 766113374 available DHCP range: 192.168.81.100 -- 192.168.81.150
+dnsmasq-dhcp[3954]: 766113374 vendor class: PXEClient:Arch:00000:UNDI:002001
+dnsmasq-dhcp[3954]: 766113374 user class: iPXE
+dnsmasq-dhcp[3954]: 766113374 DHCPDISCOVER(dsk-sys0) 52:54:00:d5:03:01 
+dnsmasq-dhcp[3954]: 766113374 tags: ipxe, dsk-sys0
+dnsmasq-dhcp[3954]: 766113374 DHCPOFFER(dsk-sys0) 192.168.81.121 52:54:00:d5:03:01 
+dnsmasq-dhcp[3954]: 766113374 requested options: 1:netmask, 3:router, 6:dns-server, 7:log-server, 
+dnsmasq-dhcp[3954]: 766113374 requested options: 12:hostname, 15:domain-name, 17:root-path, 
+dnsmasq-dhcp[3954]: 766113374 requested options: 26:mtu, 43:vendor-encap, 60:vendor-class, 
+dnsmasq-dhcp[3954]: 766113374 requested options: 66:tftp-server, 67:bootfile-name, 119:domain-search, 
+dnsmasq-dhcp[3954]: 766113374 requested options: 128, 129, 130, 131, 132, 133, 134, 135, 175, 
+dnsmasq-dhcp[3954]: 766113374 requested options: 203
+dnsmasq-dhcp[3954]: 766113374 next server: 192.168.81.1
+dnsmasq-dhcp[3954]: 766113374 sent size:  1 option: 53 message-type  2
+dnsmasq-dhcp[3954]: 766113374 sent size:  4 option: 54 server-identifier  192.168.81.1
+dnsmasq-dhcp[3954]: 766113374 sent size:  4 option: 51 lease-time  10m
+dnsmasq-dhcp[3954]: 766113374 sent size: 44 option: 67 bootfile-name  http://192.168.81.1:8080/boot/v1/entry.ipxe
+dnsmasq-dhcp[3954]: 766113374 sent size:  4 option: 58 T1  5m
+dnsmasq-dhcp[3954]: 766113374 sent size:  4 option: 59 T2  8m45s
+dnsmasq-dhcp[3954]: 766113374 sent size:  4 option:  1 netmask  255.255.255.0
+dnsmasq-dhcp[3954]: 766113374 sent size:  4 option: 28 broadcast  192.168.81.255
+dnsmasq-dhcp[3954]: 766113374 sent size:  4 option:  3 router  192.168.81.1
+dnsmasq-dhcp[3954]: 766113374 available DHCP range: 192.168.81.100 -- 192.168.81.150
+dnsmasq-dhcp[3954]: 766113374 vendor class: PXEClient:Arch:00000:UNDI:002001
+dnsmasq-dhcp[3954]: 766113374 user class: iPXE
+dnsmasq-dhcp[3954]: 766113374 DHCPREQUEST(dsk-sys0) 192.168.81.121 52:54:00:d5:03:01 
+dnsmasq-dhcp[3954]: 766113374 tags: ipxe, dsk-sys0
+dnsmasq-dhcp[3954]: 766113374 DHCPACK(dsk-sys0) 192.168.81.121 52:54:00:d5:03:01 
+dnsmasq-dhcp[3954]: 766113374 requested options: 1:netmask, 3:router, 6:dns-server, 7:log-server, 
+dnsmasq-dhcp[3954]: 766113374 requested options: 12:hostname, 15:domain-name, 17:root-path, 
+dnsmasq-dhcp[3954]: 766113374 requested options: 26:mtu, 43:vendor-encap, 60:vendor-class, 
+dnsmasq-dhcp[3954]: 766113374 requested options: 66:tftp-server, 67:bootfile-name, 119:domain-search, 
+dnsmasq-dhcp[3954]: 766113374 requested options: 128, 129, 130, 131, 132, 133, 134, 135, 175, 
+dnsmasq-dhcp[3954]: 766113374 requested options: 203
+dnsmasq-dhcp[3954]: 766113374 next server: 192.168.81.1
+dnsmasq-dhcp[3954]: 766113374 sent size:  1 option: 53 message-type  5
+dnsmasq-dhcp[3954]: 766113374 sent size:  4 option: 54 server-identifier  192.168.81.1
+dnsmasq-dhcp[3954]: 766113374 sent size:  4 option: 51 lease-time  10m
+dnsmasq-dhcp[3954]: 766113374 sent size: 44 option: 67 bootfile-name  http://192.168.81.1:8080/boot/v1/entry.ipxe
+dnsmasq-dhcp[3954]: 766113374 sent size:  4 option: 58 T1  5m
+dnsmasq-dhcp[3954]: 766113374 sent size:  4 option: 59 T2  8m45s
+dnsmasq-dhcp[3954]: 766113374 sent size:  4 option:  1 netmask  255.255.255.0
+dnsmasq-dhcp[3954]: 766113374 sent size:  4 option: 28 broadcast  192.168.81.255
+dnsmasq-dhcp[3954]: 766113374 sent size:  4 option:  3 router  192.168.81.1
+dnsmasq-dhcp[3954]: 1449186930 available DHCP range: 192.168.81.100 -- 192.168.81.150
+dnsmasq-dhcp[3954]: 1449186930 vendor class: PXEClient:Arch:00000:UNDI:002001
+dnsmasq-dhcp[3954]: 1449186930 user class: iPXE
+dnsmasq-dhcp[3954]: 1449186930 DHCPDISCOVER(dsk-sys0) 52:54:00:d5:03:01 
+dnsmasq-dhcp[3954]: 1449186930 tags: ipxe, dsk-sys0
+dnsmasq-dhcp[3954]: 1449186930 DHCPOFFER(dsk-sys0) 192.168.81.121 52:54:00:d5:03:01 
+dnsmasq-dhcp[3954]: 1449186930 requested options: 1:netmask, 3:router, 6:dns-server, 7:log-server, 
+dnsmasq-dhcp[3954]: 1449186930 requested options: 12:hostname, 15:domain-name, 17:root-path, 
+dnsmasq-dhcp[3954]: 1449186930 requested options: 26:mtu, 43:vendor-encap, 60:vendor-class, 
+dnsmasq-dhcp[3954]: 1449186930 requested options: 66:tftp-server, 67:bootfile-name, 119:domain-search, 
+dnsmasq-dhcp[3954]: 1449186930 requested options: 128, 129, 130, 131, 132, 133, 134, 135, 175, 
+dnsmasq-dhcp[3954]: 1449186930 requested options: 203
+dnsmasq-dhcp[3954]: 1449186930 next server: 192.168.81.1
+dnsmasq-dhcp[3954]: 1449186930 sent size:  1 option: 53 message-type  2
+dnsmasq-dhcp[3954]: 1449186930 sent size:  4 option: 54 server-identifier  192.168.81.1
+dnsmasq-dhcp[3954]: 1449186930 sent size:  4 option: 51 lease-time  10m
+dnsmasq-dhcp[3954]: 1449186930 sent size: 44 option: 67 bootfile-name  http://192.168.81.1:8080/boot/v1/entry.ipxe
+dnsmasq-dhcp[3954]: 1449186930 sent size:  4 option: 58 T1  5m
+dnsmasq-dhcp[3954]: 1449186930 sent size:  4 option: 59 T2  8m45s
+dnsmasq-dhcp[3954]: 1449186930 sent size:  4 option:  1 netmask  255.255.255.0
+dnsmasq-dhcp[3954]: 1449186930 sent size:  4 option: 28 broadcast  192.168.81.255
+dnsmasq-dhcp[3954]: 1449186930 sent size:  4 option:  3 router  192.168.81.1
+dnsmasq-dhcp[3954]: 1449186930 available DHCP range: 192.168.81.100 -- 192.168.81.150
+dnsmasq-dhcp[3954]: 1449186930 vendor class: PXEClient:Arch:00000:UNDI:002001
+dnsmasq-dhcp[3954]: 1449186930 user class: iPXE
+dnsmasq-dhcp[3954]: 1449186930 DHCPDISCOVER(dsk-sys0) 52:54:00:d5:03:01 
+dnsmasq-dhcp[3954]: 1449186930 tags: ipxe, dsk-sys0
+dnsmasq-dhcp[3954]: 1449186930 DHCPOFFER(dsk-sys0) 192.168.81.121 52:54:00:d5:03:01 
+dnsmasq-dhcp[3954]: 1449186930 requested options: 1:netmask, 3:router, 6:dns-server, 7:log-server, 
+dnsmasq-dhcp[3954]: 1449186930 requested options: 12:hostname, 15:domain-name, 17:root-path, 
+dnsmasq-dhcp[3954]: 1449186930 requested options: 26:mtu, 43:vendor-encap, 60:vendor-class, 
+dnsmasq-dhcp[3954]: 1449186930 requested options: 66:tftp-server, 67:bootfile-name, 119:domain-search, 
+dnsmasq-dhcp[3954]: 1449186930 requested options: 128, 129, 130, 131, 132, 133, 134, 135, 175, 
+dnsmasq-dhcp[3954]: 1449186930 requested options: 203
+dnsmasq-dhcp[3954]: 1449186930 next server: 192.168.81.1
+dnsmasq-dhcp[3954]: 1449186930 sent size:  1 option: 53 message-type  2
+dnsmasq-dhcp[3954]: 1449186930 sent size:  4 option: 54 server-identifier  192.168.81.1
+dnsmasq-dhcp[3954]: 1449186930 sent size:  4 option: 51 lease-time  10m
+dnsmasq-dhcp[3954]: 1449186930 sent size: 44 option: 67 bootfile-name  http://192.168.81.1:8080/boot/v1/entry.ipxe
+dnsmasq-dhcp[3954]: 1449186930 sent size:  4 option: 58 T1  5m
+dnsmasq-dhcp[3954]: 1449186930 sent size:  4 option: 59 T2  8m45s
+dnsmasq-dhcp[3954]: 1449186930 sent size:  4 option:  1 netmask  255.255.255.0
+dnsmasq-dhcp[3954]: 1449186930 sent size:  4 option: 28 broadcast  192.168.81.255
+dnsmasq-dhcp[3954]: 1449186930 sent size:  4 option:  3 router  192.168.81.1
+dnsmasq-dhcp[3954]: 1449186930 available DHCP range: 192.168.81.100 -- 192.168.81.150
+dnsmasq-dhcp[3954]: 1449186930 vendor class: PXEClient:Arch:00000:UNDI:002001
+dnsmasq-dhcp[3954]: 1449186930 user class: iPXE
+dnsmasq-dhcp[3954]: 1449186930 DHCPREQUEST(dsk-sys0) 192.168.81.121 52:54:00:d5:03:01 
+dnsmasq-dhcp[3954]: 1449186930 tags: ipxe, dsk-sys0
+dnsmasq-dhcp[3954]: 1449186930 DHCPACK(dsk-sys0) 192.168.81.121 52:54:00:d5:03:01 
+dnsmasq-dhcp[3954]: 1449186930 requested options: 1:netmask, 3:router, 6:dns-server, 7:log-server, 
+dnsmasq-dhcp[3954]: 1449186930 requested options: 12:hostname, 15:domain-name, 17:root-path, 
+dnsmasq-dhcp[3954]: 1449186930 requested options: 26:mtu, 43:vendor-encap, 60:vendor-class, 
+dnsmasq-dhcp[3954]: 1449186930 requested options: 66:tftp-server, 67:bootfile-name, 119:domain-search, 
+dnsmasq-dhcp[3954]: 1449186930 requested options: 128, 129, 130, 131, 132, 133, 134, 135, 175, 
+dnsmasq-dhcp[3954]: 1449186930 requested options: 203
+dnsmasq-dhcp[3954]: 1449186930 next server: 192.168.81.1
+dnsmasq-dhcp[3954]: 1449186930 sent size:  1 option: 53 message-type  5
+dnsmasq-dhcp[3954]: 1449186930 sent size:  4 option: 54 server-identifier  192.168.81.1
+dnsmasq-dhcp[3954]: 1449186930 sent size:  4 option: 51 lease-time  10m
+dnsmasq-dhcp[3954]: 1449186930 sent size: 44 option: 67 bootfile-name  http://192.168.81.1:8080/boot/v1/entry.ipxe
+dnsmasq-dhcp[3954]: 1449186930 sent size:  4 option: 58 T1  5m
+dnsmasq-dhcp[3954]: 1449186930 sent size:  4 option: 59 T2  8m45s
+dnsmasq-dhcp[3954]: 1449186930 sent size:  4 option:  1 netmask  255.255.255.0
+dnsmasq-dhcp[3954]: 1449186930 sent size:  4 option: 28 broadcast  192.168.81.255
+dnsmasq-dhcp[3954]: 1449186930 sent size:  4 option:  3 router  192.168.81.1
+dnsmasq-dhcp[3954]: 935713609 available DHCP range: 192.168.81.100 -- 192.168.81.150
+dnsmasq-dhcp[3954]: 935713609 vendor class: PXEClient:Arch:00000:UNDI:002001
+dnsmasq-dhcp[3954]: 935713609 user class: iPXE
+dnsmasq-dhcp[3954]: 935713609 DHCPDISCOVER(dsk-sys0) 52:54:00:d5:03:01 
+dnsmasq-dhcp[3954]: 935713609 tags: ipxe, dsk-sys0
+dnsmasq-dhcp[3954]: 935713609 DHCPOFFER(dsk-sys0) 192.168.81.121 52:54:00:d5:03:01 
+dnsmasq-dhcp[3954]: 935713609 requested options: 1:netmask, 3:router, 6:dns-server, 7:log-server, 
+dnsmasq-dhcp[3954]: 935713609 requested options: 12:hostname, 15:domain-name, 17:root-path, 
+dnsmasq-dhcp[3954]: 935713609 requested options: 26:mtu, 43:vendor-encap, 60:vendor-class, 
+dnsmasq-dhcp[3954]: 935713609 requested options: 66:tftp-server, 67:bootfile-name, 119:domain-search, 
+dnsmasq-dhcp[3954]: 935713609 requested options: 128, 129, 130, 131, 132, 133, 134, 135, 175, 
+dnsmasq-dhcp[3954]: 935713609 requested options: 203
+dnsmasq-dhcp[3954]: 935713609 next server: 192.168.81.1
+dnsmasq-dhcp[3954]: 935713609 sent size:  1 option: 53 message-type  2
+dnsmasq-dhcp[3954]: 935713609 sent size:  4 option: 54 server-identifier  192.168.81.1
+dnsmasq-dhcp[3954]: 935713609 sent size:  4 option: 51 lease-time  10m
+dnsmasq-dhcp[3954]: 935713609 sent size: 44 option: 67 bootfile-name  http://192.168.81.1:8080/boot/v1/entry.ipxe
+dnsmasq-dhcp[3954]: 935713609 sent size:  4 option: 58 T1  5m
+dnsmasq-dhcp[3954]: 935713609 sent size:  4 option: 59 T2  8m45s
+dnsmasq-dhcp[3954]: 935713609 sent size:  4 option:  1 netmask  255.255.255.0
+dnsmasq-dhcp[3954]: 935713609 sent size:  4 option: 28 broadcast  192.168.81.255
+dnsmasq-dhcp[3954]: 935713609 sent size:  4 option:  3 router  192.168.81.1
+dnsmasq-dhcp[3954]: 935713609 available DHCP range: 192.168.81.100 -- 192.168.81.150
+dnsmasq-dhcp[3954]: 935713609 vendor class: PXEClient:Arch:00000:UNDI:002001
+dnsmasq-dhcp[3954]: 935713609 user class: iPXE
+dnsmasq-dhcp[3954]: 935713609 DHCPDISCOVER(dsk-sys0) 52:54:00:d5:03:01 
+dnsmasq-dhcp[3954]: 935713609 tags: ipxe, dsk-sys0
+dnsmasq-dhcp[3954]: 935713609 DHCPOFFER(dsk-sys0) 192.168.81.121 52:54:00:d5:03:01 
+dnsmasq-dhcp[3954]: 935713609 requested options: 1:netmask, 3:router, 6:dns-server, 7:log-server, 
+dnsmasq-dhcp[3954]: 935713609 requested options: 12:hostname, 15:domain-name, 17:root-path, 
+dnsmasq-dhcp[3954]: 935713609 requested options: 26:mtu, 43:vendor-encap, 60:vendor-class, 
+dnsmasq-dhcp[3954]: 935713609 requested options: 66:tftp-server, 67:bootfile-name, 119:domain-search, 
+dnsmasq-dhcp[3954]: 935713609 requested options: 128, 129, 130, 131, 132, 133, 134, 135, 175, 
+dnsmasq-dhcp[3954]: 935713609 requested options: 203
+dnsmasq-dhcp[3954]: 935713609 next server: 192.168.81.1
+dnsmasq-dhcp[3954]: 935713609 sent size:  1 option: 53 message-type  2
+dnsmasq-dhcp[3954]: 935713609 sent size:  4 option: 54 server-identifier  192.168.81.1
+dnsmasq-dhcp[3954]: 935713609 sent size:  4 option: 51 lease-time  10m
+dnsmasq-dhcp[3954]: 935713609 sent size: 44 option: 67 bootfile-name  http://192.168.81.1:8080/boot/v1/entry.ipxe
+dnsmasq-dhcp[3954]: 935713609 sent size:  4 option: 58 T1  5m
+dnsmasq-dhcp[3954]: 935713609 sent size:  4 option: 59 T2  8m45s
+dnsmasq-dhcp[3954]: 935713609 sent size:  4 option:  1 netmask  255.255.255.0
+dnsmasq-dhcp[3954]: 935713609 sent size:  4 option: 28 broadcast  192.168.81.255
+dnsmasq-dhcp[3954]: 935713609 sent size:  4 option:  3 router  192.168.81.1
+dnsmasq-dhcp[3954]: 935713609 available DHCP range: 192.168.81.100 -- 192.168.81.150
+dnsmasq-dhcp[3954]: 935713609 vendor class: PXEClient:Arch:00000:UNDI:002001
+dnsmasq-dhcp[3954]: 935713609 user class: iPXE
+dnsmasq-dhcp[3954]: 935713609 DHCPREQUEST(dsk-sys0) 192.168.81.121 52:54:00:d5:03:01 
+dnsmasq-dhcp[3954]: 935713609 tags: ipxe, dsk-sys0
+dnsmasq-dhcp[3954]: 935713609 DHCPACK(dsk-sys0) 192.168.81.121 52:54:00:d5:03:01 
+dnsmasq-dhcp[3954]: 935713609 requested options: 1:netmask, 3:router, 6:dns-server, 7:log-server, 
+dnsmasq-dhcp[3954]: 935713609 requested options: 12:hostname, 15:domain-name, 17:root-path, 
+dnsmasq-dhcp[3954]: 935713609 requested options: 26:mtu, 43:vendor-encap, 60:vendor-class, 
+dnsmasq-dhcp[3954]: 935713609 requested options: 66:tftp-server, 67:bootfile-name, 119:domain-search, 
+dnsmasq-dhcp[3954]: 935713609 requested options: 128, 129, 130, 131, 132, 133, 134, 135, 175, 
+dnsmasq-dhcp[3954]: 935713609 requested options: 203
+dnsmasq-dhcp[3954]: 935713609 next server: 192.168.81.1
+dnsmasq-dhcp[3954]: 935713609 sent size:  1 option: 53 message-type  5
+dnsmasq-dhcp[3954]: 935713609 sent size:  4 option: 54 server-identifier  192.168.81.1
+dnsmasq-dhcp[3954]: 935713609 sent size:  4 option: 51 lease-time  10m
+dnsmasq-dhcp[3954]: 935713609 sent size: 44 option: 67 bootfile-name  http://192.168.81.1:8080/boot/v1/entry.ipxe
+dnsmasq-dhcp[3954]: 935713609 sent size:  4 option: 58 T1  5m
+dnsmasq-dhcp[3954]: 935713609 sent size:  4 option: 59 T2  8m45s
+dnsmasq-dhcp[3954]: 935713609 sent size:  4 option:  1 netmask  255.255.255.0
+dnsmasq-dhcp[3954]: 935713609 sent size:  4 option: 28 broadcast  192.168.81.255
+dnsmasq-dhcp[3954]: 935713609 sent size:  4 option:  3 router  192.168.81.1
+dnsmasq-dhcp[3954]: 3805083186 available DHCP range: 192.168.81.100 -- 192.168.81.150
+dnsmasq-dhcp[3954]: 3805083186 vendor class: PXEClient:Arch:00000:UNDI:002001
+dnsmasq-dhcp[3954]: 3805083186 user class: iPXE
+dnsmasq-dhcp[3954]: 3805083186 DHCPDISCOVER(dsk-sys0) 52:54:00:d5:04:02 
+dnsmasq-dhcp[3954]: 3805083186 tags: ipxe, dsk-sys0
+dnsmasq-dhcp[3954]: 3805083186 DHCPOFFER(dsk-sys0) 192.168.81.135 52:54:00:d5:04:02 
+dnsmasq-dhcp[3954]: 3805083186 requested options: 1:netmask, 3:router, 6:dns-server, 7:log-server, 
+dnsmasq-dhcp[3954]: 3805083186 requested options: 12:hostname, 15:domain-name, 17:root-path, 
+dnsmasq-dhcp[3954]: 3805083186 requested options: 26:mtu, 43:vendor-encap, 60:vendor-class, 
+dnsmasq-dhcp[3954]: 3805083186 requested options: 66:tftp-server, 67:bootfile-name, 119:domain-search, 
+dnsmasq-dhcp[3954]: 3805083186 requested options: 128, 129, 130, 131, 132, 133, 134, 135, 175, 
+dnsmasq-dhcp[3954]: 3805083186 requested options: 203
+dnsmasq-dhcp[3954]: 3805083186 next server: 192.168.81.1
+dnsmasq-dhcp[3954]: 3805083186 sent size:  1 option: 53 message-type  2
+dnsmasq-dhcp[3954]: 3805083186 sent size:  4 option: 54 server-identifier  192.168.81.1
+dnsmasq-dhcp[3954]: 3805083186 sent size:  4 option: 51 lease-time  10m
+dnsmasq-dhcp[3954]: 3805083186 sent size: 44 option: 67 bootfile-name  http://192.168.81.1:8080/boot/v1/entry.ipxe
+dnsmasq-dhcp[3954]: 3805083186 sent size:  4 option: 58 T1  5m
+dnsmasq-dhcp[3954]: 3805083186 sent size:  4 option: 59 T2  8m45s
+dnsmasq-dhcp[3954]: 3805083186 sent size:  4 option:  1 netmask  255.255.255.0
+dnsmasq-dhcp[3954]: 3805083186 sent size:  4 option: 28 broadcast  192.168.81.255
+dnsmasq-dhcp[3954]: 3805083186 sent size:  4 option:  3 router  192.168.81.1
+dnsmasq-dhcp[3954]: 1276736037 available DHCP range: 192.168.81.100 -- 192.168.81.150
+dnsmasq-dhcp[3954]: 1276736037 vendor class: PXEClient:Arch:00000:UNDI:002001
+dnsmasq-dhcp[3954]: 1276736037 user class: iPXE
+dnsmasq-dhcp[3954]: 1276736037 DHCPDISCOVER(dsk-sys0) 52:54:00:d5:04:03 
+dnsmasq-dhcp[3954]: 1276736037 tags: ipxe, dsk-sys0
+dnsmasq-dhcp[3954]: 1276736037 DHCPOFFER(dsk-sys0) 192.168.81.136 52:54:00:d5:04:03 
+dnsmasq-dhcp[3954]: 1276736037 requested options: 1:netmask, 3:router, 6:dns-server, 7:log-server, 
+dnsmasq-dhcp[3954]: 1276736037 requested options: 12:hostname, 15:domain-name, 17:root-path, 
+dnsmasq-dhcp[3954]: 1276736037 requested options: 26:mtu, 43:vendor-encap, 60:vendor-class, 
+dnsmasq-dhcp[3954]: 1276736037 requested options: 66:tftp-server, 67:bootfile-name, 119:domain-search, 
+dnsmasq-dhcp[3954]: 1276736037 requested options: 128, 129, 130, 131, 132, 133, 134, 135, 175, 
+dnsmasq-dhcp[3954]: 1276736037 requested options: 203
+dnsmasq-dhcp[3954]: 1276736037 next server: 192.168.81.1
+dnsmasq-dhcp[3954]: 1276736037 sent size:  1 option: 53 message-type  2
+dnsmasq-dhcp[3954]: 1276736037 sent size:  4 option: 54 server-identifier  192.168.81.1
+dnsmasq-dhcp[3954]: 1276736037 sent size:  4 option: 51 lease-time  10m
+dnsmasq-dhcp[3954]: 1276736037 sent size: 44 option: 67 bootfile-name  http://192.168.81.1:8080/boot/v1/entry.ipxe
+dnsmasq-dhcp[3954]: 1276736037 sent size:  4 option: 58 T1  5m
+dnsmasq-dhcp[3954]: 1276736037 sent size:  4 option: 59 T2  8m45s
+dnsmasq-dhcp[3954]: 1276736037 sent size:  4 option:  1 netmask  255.255.255.0
+dnsmasq-dhcp[3954]: 1276736037 sent size:  4 option: 28 broadcast  192.168.81.255
+dnsmasq-dhcp[3954]: 1276736037 sent size:  4 option:  3 router  192.168.81.1
+dnsmasq-dhcp[3954]: 1409611804 available DHCP range: 192.168.81.100 -- 192.168.81.150
+dnsmasq-dhcp[3954]: 1409611804 vendor class: PXEClient:Arch:00000:UNDI:002001
+dnsmasq-dhcp[3954]: 1409611804 user class: iPXE
+dnsmasq-dhcp[3954]: 1409611804 DHCPDISCOVER(dsk-sys0) 52:54:00:d5:04:01 
+dnsmasq-dhcp[3954]: 1409611804 tags: ipxe, dsk-sys0
+dnsmasq-dhcp[3954]: 1409611804 DHCPOFFER(dsk-sys0) 192.168.81.134 52:54:00:d5:04:01 
+dnsmasq-dhcp[3954]: 1409611804 requested options: 1:netmask, 3:router, 6:dns-server, 7:log-server, 
+dnsmasq-dhcp[3954]: 1409611804 requested options: 12:hostname, 15:domain-name, 17:root-path, 
+dnsmasq-dhcp[3954]: 1409611804 requested options: 26:mtu, 43:vendor-encap, 60:vendor-class, 
+dnsmasq-dhcp[3954]: 1409611804 requested options: 66:tftp-server, 67:bootfile-name, 119:domain-search, 
+dnsmasq-dhcp[3954]: 1409611804 requested options: 128, 129, 130, 131, 132, 133, 134, 135, 175, 
+dnsmasq-dhcp[3954]: 1409611804 requested options: 203
+dnsmasq-dhcp[3954]: 1409611804 next server: 192.168.81.1
+dnsmasq-dhcp[3954]: 1409611804 sent size:  1 option: 53 message-type  2
+dnsmasq-dhcp[3954]: 1409611804 sent size:  4 option: 54 server-identifier  192.168.81.1
+dnsmasq-dhcp[3954]: 1409611804 sent size:  4 option: 51 lease-time  10m
+dnsmasq-dhcp[3954]: 1409611804 sent size: 44 option: 67 bootfile-name  http://192.168.81.1:8080/boot/v1/entry.ipxe
+dnsmasq-dhcp[3954]: 1409611804 sent size:  4 option: 58 T1  5m
+dnsmasq-dhcp[3954]: 1409611804 sent size:  4 option: 59 T2  8m45s
+dnsmasq-dhcp[3954]: 1409611804 sent size:  4 option:  1 netmask  255.255.255.0
+dnsmasq-dhcp[3954]: 1409611804 sent size:  4 option: 28 broadcast  192.168.81.255
+dnsmasq-dhcp[3954]: 1409611804 sent size:  4 option:  3 router  192.168.81.1
+dnsmasq-dhcp[3954]: 3805083186 available DHCP range: 192.168.81.100 -- 192.168.81.150
+dnsmasq-dhcp[3954]: 3805083186 vendor class: PXEClient:Arch:00000:UNDI:002001
+dnsmasq-dhcp[3954]: 3805083186 user class: iPXE
+dnsmasq-dhcp[3954]: 3805083186 DHCPDISCOVER(dsk-sys0) 52:54:00:d5:04:02 
+dnsmasq-dhcp[3954]: 3805083186 tags: ipxe, dsk-sys0
+dnsmasq-dhcp[3954]: 3805083186 DHCPOFFER(dsk-sys0) 192.168.81.135 52:54:00:d5:04:02 
+dnsmasq-dhcp[3954]: 3805083186 requested options: 1:netmask, 3:router, 6:dns-server, 7:log-server, 
+dnsmasq-dhcp[3954]: 3805083186 requested options: 12:hostname, 15:domain-name, 17:root-path, 
+dnsmasq-dhcp[3954]: 3805083186 requested options: 26:mtu, 43:vendor-encap, 60:vendor-class, 
+dnsmasq-dhcp[3954]: 3805083186 requested options: 66:tftp-server, 67:bootfile-name, 119:domain-search, 
+dnsmasq-dhcp[3954]: 3805083186 requested options: 128, 129, 130, 131, 132, 133, 134, 135, 175, 
+dnsmasq-dhcp[3954]: 3805083186 requested options: 203
+dnsmasq-dhcp[3954]: 3805083186 next server: 192.168.81.1
+dnsmasq-dhcp[3954]: 3805083186 sent size:  1 option: 53 message-type  2
+dnsmasq-dhcp[3954]: 3805083186 sent size:  4 option: 54 server-identifier  192.168.81.1
+dnsmasq-dhcp[3954]: 3805083186 sent size:  4 option: 51 lease-time  10m
+dnsmasq-dhcp[3954]: 3805083186 sent size: 44 option: 67 bootfile-name  http://192.168.81.1:8080/boot/v1/entry.ipxe
+dnsmasq-dhcp[3954]: 3805083186 sent size:  4 option: 58 T1  5m
+dnsmasq-dhcp[3954]: 3805083186 sent size:  4 option: 59 T2  8m45s
+dnsmasq-dhcp[3954]: 3805083186 sent size:  4 option:  1 netmask  255.255.255.0
+dnsmasq-dhcp[3954]: 3805083186 sent size:  4 option: 28 broadcast  192.168.81.255
+dnsmasq-dhcp[3954]: 3805083186 sent size:  4 option:  3 router  192.168.81.1
+dnsmasq-dhcp[3954]: 1276736037 available DHCP range: 192.168.81.100 -- 192.168.81.150
+dnsmasq-dhcp[3954]: 1276736037 vendor class: PXEClient:Arch:00000:UNDI:002001
+dnsmasq-dhcp[3954]: 1276736037 user class: iPXE
+dnsmasq-dhcp[3954]: 1276736037 DHCPDISCOVER(dsk-sys0) 52:54:00:d5:04:03 
+dnsmasq-dhcp[3954]: 1276736037 tags: ipxe, dsk-sys0
+dnsmasq-dhcp[3954]: 1276736037 DHCPOFFER(dsk-sys0) 192.168.81.136 52:54:00:d5:04:03 
+dnsmasq-dhcp[3954]: 1276736037 requested options: 1:netmask, 3:router, 6:dns-server, 7:log-server, 
+dnsmasq-dhcp[3954]: 1276736037 requested options: 12:hostname, 15:domain-name, 17:root-path, 
+dnsmasq-dhcp[3954]: 1276736037 requested options: 26:mtu, 43:vendor-encap, 60:vendor-class, 
+dnsmasq-dhcp[3954]: 1276736037 requested options: 66:tftp-server, 67:bootfile-name, 119:domain-search, 
+dnsmasq-dhcp[3954]: 1276736037 requested options: 128, 129, 130, 131, 132, 133, 134, 135, 175, 
+dnsmasq-dhcp[3954]: 1276736037 requested options: 203
+dnsmasq-dhcp[3954]: 1276736037 next server: 192.168.81.1
+dnsmasq-dhcp[3954]: 1276736037 sent size:  1 option: 53 message-type  2
+dnsmasq-dhcp[3954]: 1276736037 sent size:  4 option: 54 server-identifier  192.168.81.1
+dnsmasq-dhcp[3954]: 1276736037 sent size:  4 option: 51 lease-time  10m
+dnsmasq-dhcp[3954]: 1276736037 sent size: 44 option: 67 bootfile-name  http://192.168.81.1:8080/boot/v1/entry.ipxe
+dnsmasq-dhcp[3954]: 1276736037 sent size:  4 option: 58 T1  5m
+dnsmasq-dhcp[3954]: 1276736037 sent size:  4 option: 59 T2  8m45s
+dnsmasq-dhcp[3954]: 1276736037 sent size:  4 option:  1 netmask  255.255.255.0
+dnsmasq-dhcp[3954]: 1276736037 sent size:  4 option: 28 broadcast  192.168.81.255
+dnsmasq-dhcp[3954]: 1276736037 sent size:  4 option:  3 router  192.168.81.1
+dnsmasq-dhcp[3954]: 1409611804 available DHCP range: 192.168.81.100 -- 192.168.81.150
+dnsmasq-dhcp[3954]: 1409611804 vendor class: PXEClient:Arch:00000:UNDI:002001
+dnsmasq-dhcp[3954]: 1409611804 user class: iPXE
+dnsmasq-dhcp[3954]: 1409611804 DHCPDISCOVER(dsk-sys0) 52:54:00:d5:04:01 
+dnsmasq-dhcp[3954]: 1409611804 tags: ipxe, dsk-sys0
+dnsmasq-dhcp[3954]: 1409611804 DHCPOFFER(dsk-sys0) 192.168.81.134 52:54:00:d5:04:01 
+dnsmasq-dhcp[3954]: 1409611804 requested options: 1:netmask, 3:router, 6:dns-server, 7:log-server, 
+dnsmasq-dhcp[3954]: 1409611804 requested options: 12:hostname, 15:domain-name, 17:root-path, 
+dnsmasq-dhcp[3954]: 1409611804 requested options: 26:mtu, 43:vendor-encap, 60:vendor-class, 
+dnsmasq-dhcp[3954]: 1409611804 requested options: 66:tftp-server, 67:bootfile-name, 119:domain-search, 
+dnsmasq-dhcp[3954]: 1409611804 requested options: 128, 129, 130, 131, 132, 133, 134, 135, 175, 
+dnsmasq-dhcp[3954]: 1409611804 requested options: 203
+dnsmasq-dhcp[3954]: 1409611804 next server: 192.168.81.1
+dnsmasq-dhcp[3954]: 1409611804 sent size:  1 option: 53 message-type  2
+dnsmasq-dhcp[3954]: 1409611804 sent size:  4 option: 54 server-identifier  192.168.81.1
+dnsmasq-dhcp[3954]: 1409611804 sent size:  4 option: 51 lease-time  10m
+dnsmasq-dhcp[3954]: 1409611804 sent size: 44 option: 67 bootfile-name  http://192.168.81.1:8080/boot/v1/entry.ipxe
+dnsmasq-dhcp[3954]: 1409611804 sent size:  4 option: 58 T1  5m
+dnsmasq-dhcp[3954]: 1409611804 sent size:  4 option: 59 T2  8m45s
+dnsmasq-dhcp[3954]: 1409611804 sent size:  4 option:  1 netmask  255.255.255.0
+dnsmasq-dhcp[3954]: 1409611804 sent size:  4 option: 28 broadcast  192.168.81.255
+dnsmasq-dhcp[3954]: 1409611804 sent size:  4 option:  3 router  192.168.81.1
+dnsmasq-dhcp[3954]: 3805083186 available DHCP range: 192.168.81.100 -- 192.168.81.150
+dnsmasq-dhcp[3954]: 3805083186 vendor class: PXEClient:Arch:00000:UNDI:002001
+dnsmasq-dhcp[3954]: 3805083186 user class: iPXE
+dnsmasq-dhcp[3954]: 3805083186 DHCPREQUEST(dsk-sys0) 192.168.81.135 52:54:00:d5:04:02 
+dnsmasq-dhcp[3954]: 3805083186 tags: ipxe, dsk-sys0
+dnsmasq-dhcp[3954]: 3805083186 DHCPACK(dsk-sys0) 192.168.81.135 52:54:00:d5:04:02 
+dnsmasq-dhcp[3954]: 3805083186 requested options: 1:netmask, 3:router, 6:dns-server, 7:log-server, 
+dnsmasq-dhcp[3954]: 3805083186 requested options: 12:hostname, 15:domain-name, 17:root-path, 
+dnsmasq-dhcp[3954]: 3805083186 requested options: 26:mtu, 43:vendor-encap, 60:vendor-class, 
+dnsmasq-dhcp[3954]: 3805083186 requested options: 66:tftp-server, 67:bootfile-name, 119:domain-search, 
+dnsmasq-dhcp[3954]: 3805083186 requested options: 128, 129, 130, 131, 132, 133, 134, 135, 175, 
+dnsmasq-dhcp[3954]: 3805083186 requested options: 203
+dnsmasq-dhcp[3954]: 3805083186 next server: 192.168.81.1
+dnsmasq-dhcp[3954]: 3805083186 sent size:  1 option: 53 message-type  5
+dnsmasq-dhcp[3954]: 3805083186 sent size:  4 option: 54 server-identifier  192.168.81.1
+dnsmasq-dhcp[3954]: 3805083186 sent size:  4 option: 51 lease-time  10m
+dnsmasq-dhcp[3954]: 3805083186 sent size: 44 option: 67 bootfile-name  http://192.168.81.1:8080/boot/v1/entry.ipxe
+dnsmasq-dhcp[3954]: 3805083186 sent size:  4 option: 58 T1  5m
+dnsmasq-dhcp[3954]: 3805083186 sent size:  4 option: 59 T2  8m45s
+dnsmasq-dhcp[3954]: 3805083186 sent size:  4 option:  1 netmask  255.255.255.0
+dnsmasq-dhcp[3954]: 3805083186 sent size:  4 option: 28 broadcast  192.168.81.255
+dnsmasq-dhcp[3954]: 3805083186 sent size:  4 option:  3 router  192.168.81.1
+dnsmasq-dhcp[3954]: 1276736037 available DHCP range: 192.168.81.100 -- 192.168.81.150
+dnsmasq-dhcp[3954]: 1276736037 vendor class: PXEClient:Arch:00000:UNDI:002001
+dnsmasq-dhcp[3954]: 1276736037 user class: iPXE
+dnsmasq-dhcp[3954]: 1276736037 DHCPDISCOVER(dsk-sys0) 52:54:00:d5:04:03 
+dnsmasq-dhcp[3954]: 1276736037 tags: ipxe, dsk-sys0
+dnsmasq-dhcp[3954]: 1276736037 DHCPOFFER(dsk-sys0) 192.168.81.136 52:54:00:d5:04:03 
+dnsmasq-dhcp[3954]: 1276736037 requested options: 1:netmask, 3:router, 6:dns-server, 7:log-server, 
+dnsmasq-dhcp[3954]: 1276736037 requested options: 12:hostname, 15:domain-name, 17:root-path, 
+dnsmasq-dhcp[3954]: 1276736037 requested options: 26:mtu, 43:vendor-encap, 60:vendor-class, 
+dnsmasq-dhcp[3954]: 1276736037 requested options: 66:tftp-server, 67:bootfile-name, 119:domain-search, 
+dnsmasq-dhcp[3954]: 1276736037 requested options: 128, 129, 130, 131, 132, 133, 134, 135, 175, 
+dnsmasq-dhcp[3954]: 1276736037 requested options: 203
+dnsmasq-dhcp[3954]: 1276736037 next server: 192.168.81.1
+dnsmasq-dhcp[3954]: 1276736037 sent size:  1 option: 53 message-type  2
+dnsmasq-dhcp[3954]: 1276736037 sent size:  4 option: 54 server-identifier  192.168.81.1
+dnsmasq-dhcp[3954]: 1276736037 sent size:  4 option: 51 lease-time  10m
+dnsmasq-dhcp[3954]: 1276736037 sent size: 44 option: 67 bootfile-name  http://192.168.81.1:8080/boot/v1/entry.ipxe
+dnsmasq-dhcp[3954]: 1276736037 sent size:  4 option: 58 T1  5m
+dnsmasq-dhcp[3954]: 1276736037 sent size:  4 option: 59 T2  8m45s
+dnsmasq-dhcp[3954]: 1276736037 sent size:  4 option:  1 netmask  255.255.255.0
+dnsmasq-dhcp[3954]: 1276736037 sent size:  4 option: 28 broadcast  192.168.81.255
+dnsmasq-dhcp[3954]: 1276736037 sent size:  4 option:  3 router  192.168.81.1
+dnsmasq-dhcp[3954]: 1409611804 available DHCP range: 192.168.81.100 -- 192.168.81.150
+dnsmasq-dhcp[3954]: 1409611804 vendor class: PXEClient:Arch:00000:UNDI:002001
+dnsmasq-dhcp[3954]: 1409611804 user class: iPXE
+dnsmasq-dhcp[3954]: 1409611804 DHCPDISCOVER(dsk-sys0) 52:54:00:d5:04:01 
+dnsmasq-dhcp[3954]: 1409611804 tags: ipxe, dsk-sys0
+dnsmasq-dhcp[3954]: 1409611804 DHCPOFFER(dsk-sys0) 192.168.81.134 52:54:00:d5:04:01 
+dnsmasq-dhcp[3954]: 1409611804 requested options: 1:netmask, 3:router, 6:dns-server, 7:log-server, 
+dnsmasq-dhcp[3954]: 1409611804 requested options: 12:hostname, 15:domain-name, 17:root-path, 
+dnsmasq-dhcp[3954]: 1409611804 requested options: 26:mtu, 43:vendor-encap, 60:vendor-class, 
+dnsmasq-dhcp[3954]: 1409611804 requested options: 66:tftp-server, 67:bootfile-name, 119:domain-search, 
+dnsmasq-dhcp[3954]: 1409611804 requested options: 128, 129, 130, 131, 132, 133, 134, 135, 175, 
+dnsmasq-dhcp[3954]: 1409611804 requested options: 203
+dnsmasq-dhcp[3954]: 1409611804 next server: 192.168.81.1
+dnsmasq-dhcp[3954]: 1409611804 sent size:  1 option: 53 message-type  2
+dnsmasq-dhcp[3954]: 1409611804 sent size:  4 option: 54 server-identifier  192.168.81.1
+dnsmasq-dhcp[3954]: 1409611804 sent size:  4 option: 51 lease-time  10m
+dnsmasq-dhcp[3954]: 1409611804 sent size: 44 option: 67 bootfile-name  http://192.168.81.1:8080/boot/v1/entry.ipxe
+dnsmasq-dhcp[3954]: 1409611804 sent size:  4 option: 58 T1  5m
+dnsmasq-dhcp[3954]: 1409611804 sent size:  4 option: 59 T2  8m45s
+dnsmasq-dhcp[3954]: 1409611804 sent size:  4 option:  1 netmask  255.255.255.0
+dnsmasq-dhcp[3954]: 1409611804 sent size:  4 option: 28 broadcast  192.168.81.255
+dnsmasq-dhcp[3954]: 1409611804 sent size:  4 option:  3 router  192.168.81.1
+dnsmasq-dhcp[3954]: 3805083186 available DHCP range: 192.168.81.100 -- 192.168.81.150
+dnsmasq-dhcp[3954]: 3805083186 vendor class: PXEClient:Arch:00000:UNDI:002001
+dnsmasq-dhcp[3954]: 3805083186 user class: iPXE
+dnsmasq-dhcp[3954]: 3805083186 DHCPREQUEST(dsk-sys0) 192.168.81.135 52:54:00:d5:04:02 
+dnsmasq-dhcp[3954]: 3805083186 tags: ipxe, dsk-sys0
+dnsmasq-dhcp[3954]: 3805083186 DHCPACK(dsk-sys0) 192.168.81.135 52:54:00:d5:04:02 
+dnsmasq-dhcp[3954]: 3805083186 requested options: 1:netmask, 3:router, 6:dns-server, 7:log-server, 
+dnsmasq-dhcp[3954]: 3805083186 requested options: 12:hostname, 15:domain-name, 17:root-path, 
+dnsmasq-dhcp[3954]: 3805083186 requested options: 26:mtu, 43:vendor-encap, 60:vendor-class, 
+dnsmasq-dhcp[3954]: 3805083186 requested options: 66:tftp-server, 67:bootfile-name, 119:domain-search, 
+dnsmasq-dhcp[3954]: 3805083186 requested options: 128, 129, 130, 131, 132, 133, 134, 135, 175, 
+dnsmasq-dhcp[3954]: 3805083186 requested options: 203
+dnsmasq-dhcp[3954]: 3805083186 next server: 192.168.81.1
+dnsmasq-dhcp[3954]: 3805083186 sent size:  1 option: 53 message-type  5
+dnsmasq-dhcp[3954]: 3805083186 sent size:  4 option: 54 server-identifier  192.168.81.1
+dnsmasq-dhcp[3954]: 3805083186 sent size:  4 option: 51 lease-time  10m
+dnsmasq-dhcp[3954]: 3805083186 sent size: 44 option: 67 bootfile-name  http://192.168.81.1:8080/boot/v1/entry.ipxe
+dnsmasq-dhcp[3954]: 3805083186 sent size:  4 option: 58 T1  5m
+dnsmasq-dhcp[3954]: 3805083186 sent size:  4 option: 59 T2  8m45s
+dnsmasq-dhcp[3954]: 3805083186 sent size:  4 option:  1 netmask  255.255.255.0
+dnsmasq-dhcp[3954]: 3805083186 sent size:  4 option: 28 broadcast  192.168.81.255
+dnsmasq-dhcp[3954]: 3805083186 sent size:  4 option:  3 router  192.168.81.1
+dnsmasq-dhcp[3954]: 3805083186 available DHCP range: 192.168.81.100 -- 192.168.81.150
+dnsmasq-dhcp[3954]: 3805083186 vendor class: PXEClient:Arch:00000:UNDI:002001
+dnsmasq-dhcp[3954]: 3805083186 user class: iPXE
+dnsmasq-dhcp[3954]: 3805083186 DHCPREQUEST(dsk-sys0) 192.168.81.135 52:54:00:d5:04:02 
+dnsmasq-dhcp[3954]: 3805083186 tags: ipxe, dsk-sys0
+dnsmasq-dhcp[3954]: 3805083186 DHCPACK(dsk-sys0) 192.168.81.135 52:54:00:d5:04:02 
+dnsmasq-dhcp[3954]: 3805083186 requested options: 1:netmask, 3:router, 6:dns-server, 7:log-server, 
+dnsmasq-dhcp[3954]: 3805083186 requested options: 12:hostname, 15:domain-name, 17:root-path, 
+dnsmasq-dhcp[3954]: 3805083186 requested options: 26:mtu, 43:vendor-encap, 60:vendor-class, 
+dnsmasq-dhcp[3954]: 3805083186 requested options: 66:tftp-server, 67:bootfile-name, 119:domain-search, 
+dnsmasq-dhcp[3954]: 3805083186 requested options: 128, 129, 130, 131, 132, 133, 134, 135, 175, 
+dnsmasq-dhcp[3954]: 3805083186 requested options: 203
+dnsmasq-dhcp[3954]: 3805083186 next server: 192.168.81.1
+dnsmasq-dhcp[3954]: 3805083186 sent size:  1 option: 53 message-type  5
+dnsmasq-dhcp[3954]: 3805083186 sent size:  4 option: 54 server-identifier  192.168.81.1
+dnsmasq-dhcp[3954]: 3805083186 sent size:  4 option: 51 lease-time  10m
+dnsmasq-dhcp[3954]: 3805083186 sent size: 44 option: 67 bootfile-name  http://192.168.81.1:8080/boot/v1/entry.ipxe
+dnsmasq-dhcp[3954]: 3805083186 sent size:  4 option: 58 T1  5m
+dnsmasq-dhcp[3954]: 3805083186 sent size:  4 option: 59 T2  8m45s
+dnsmasq-dhcp[3954]: 3805083186 sent size:  4 option:  1 netmask  255.255.255.0
+dnsmasq-dhcp[3954]: 3805083186 sent size:  4 option: 28 broadcast  192.168.81.255
+dnsmasq-dhcp[3954]: 3805083186 sent size:  4 option:  3 router  192.168.81.1
+dnsmasq-dhcp[3954]: 3805083186 available DHCP range: 192.168.81.100 -- 192.168.81.150
+dnsmasq-dhcp[3954]: 3805083186 vendor class: PXEClient:Arch:00000:UNDI:002001
+dnsmasq-dhcp[3954]: 3805083186 user class: iPXE
+dnsmasq-dhcp[3954]: 3805083186 DHCPREQUEST(dsk-sys0) 192.168.81.135 52:54:00:d5:04:02 
+dnsmasq-dhcp[3954]: 3805083186 tags: ipxe, dsk-sys0
+dnsmasq-dhcp[3954]: 3805083186 DHCPACK(dsk-sys0) 192.168.81.135 52:54:00:d5:04:02 
+dnsmasq-dhcp[3954]: 3805083186 requested options: 1:netmask, 3:router, 6:dns-server, 7:log-server, 
+dnsmasq-dhcp[3954]: 3805083186 requested options: 12:hostname, 15:domain-name, 17:root-path, 
+dnsmasq-dhcp[3954]: 3805083186 requested options: 26:mtu, 43:vendor-encap, 60:vendor-class, 
+dnsmasq-dhcp[3954]: 3805083186 requested options: 66:tftp-server, 67:bootfile-name, 119:domain-search, 
+dnsmasq-dhcp[3954]: 3805083186 requested options: 128, 129, 130, 131, 132, 133, 134, 135, 175, 
+dnsmasq-dhcp[3954]: 3805083186 requested options: 203
+dnsmasq-dhcp[3954]: 3805083186 next server: 192.168.81.1
+dnsmasq-dhcp[3954]: 3805083186 sent size:  1 option: 53 message-type  5
+dnsmasq-dhcp[3954]: 3805083186 sent size:  4 option: 54 server-identifier  192.168.81.1
+dnsmasq-dhcp[3954]: 3805083186 sent size:  4 option: 51 lease-time  10m
+dnsmasq-dhcp[3954]: 3805083186 sent size: 44 option: 67 bootfile-name  http://192.168.81.1:8080/boot/v1/entry.ipxe
+dnsmasq-dhcp[3954]: 3805083186 sent size:  4 option: 58 T1  5m
+dnsmasq-dhcp[3954]: 3805083186 sent size:  4 option: 59 T2  8m45s
+dnsmasq-dhcp[3954]: 3805083186 sent size:  4 option:  1 netmask  255.255.255.0
+dnsmasq-dhcp[3954]: 3805083186 sent size:  4 option: 28 broadcast  192.168.81.255
+dnsmasq-dhcp[3954]: 3805083186 sent size:  4 option:  3 router  192.168.81.1
+dnsmasq-dhcp[3954]: 1276736037 available DHCP range: 192.168.81.100 -- 192.168.81.150
+dnsmasq-dhcp[3954]: 1276736037 vendor class: PXEClient:Arch:00000:UNDI:002001
+dnsmasq-dhcp[3954]: 1276736037 user class: iPXE
+dnsmasq-dhcp[3954]: 1276736037 DHCPREQUEST(dsk-sys0) 192.168.81.136 52:54:00:d5:04:03 
+dnsmasq-dhcp[3954]: 1276736037 tags: ipxe, dsk-sys0
+dnsmasq-dhcp[3954]: 1276736037 DHCPACK(dsk-sys0) 192.168.81.136 52:54:00:d5:04:03 
+dnsmasq-dhcp[3954]: 1276736037 requested options: 1:netmask, 3:router, 6:dns-server, 7:log-server, 
+dnsmasq-dhcp[3954]: 1276736037 requested options: 12:hostname, 15:domain-name, 17:root-path, 
+dnsmasq-dhcp[3954]: 1276736037 requested options: 26:mtu, 43:vendor-encap, 60:vendor-class, 
+dnsmasq-dhcp[3954]: 1276736037 requested options: 66:tftp-server, 67:bootfile-name, 119:domain-search, 
+dnsmasq-dhcp[3954]: 1276736037 requested options: 128, 129, 130, 131, 132, 133, 134, 135, 175, 
+dnsmasq-dhcp[3954]: 1276736037 requested options: 203
+dnsmasq-dhcp[3954]: 1276736037 next server: 192.168.81.1
+dnsmasq-dhcp[3954]: 1276736037 sent size:  1 option: 53 message-type  5
+dnsmasq-dhcp[3954]: 1276736037 sent size:  4 option: 54 server-identifier  192.168.81.1
+dnsmasq-dhcp[3954]: 1276736037 sent size:  4 option: 51 lease-time  10m
+dnsmasq-dhcp[3954]: 1276736037 sent size: 44 option: 67 bootfile-name  http://192.168.81.1:8080/boot/v1/entry.ipxe
+dnsmasq-dhcp[3954]: 1276736037 sent size:  4 option: 58 T1  5m
+dnsmasq-dhcp[3954]: 1276736037 sent size:  4 option: 59 T2  8m45s
+dnsmasq-dhcp[3954]: 1276736037 sent size:  4 option:  1 netmask  255.255.255.0
+dnsmasq-dhcp[3954]: 1276736037 sent size:  4 option: 28 broadcast  192.168.81.255
+dnsmasq-dhcp[3954]: 1276736037 sent size:  4 option:  3 router  192.168.81.1
+dnsmasq-dhcp[3954]: 1276736037 available DHCP range: 192.168.81.100 -- 192.168.81.150
+dnsmasq-dhcp[3954]: 1276736037 vendor class: PXEClient:Arch:00000:UNDI:002001
+dnsmasq-dhcp[3954]: 1276736037 user class: iPXE
+dnsmasq-dhcp[3954]: 1276736037 DHCPREQUEST(dsk-sys0) 192.168.81.136 52:54:00:d5:04:03 
+dnsmasq-dhcp[3954]: 1276736037 tags: ipxe, dsk-sys0
+dnsmasq-dhcp[3954]: 1276736037 DHCPACK(dsk-sys0) 192.168.81.136 52:54:00:d5:04:03 
+dnsmasq-dhcp[3954]: 1276736037 requested options: 1:netmask, 3:router, 6:dns-server, 7:log-server, 
+dnsmasq-dhcp[3954]: 1276736037 requested options: 12:hostname, 15:domain-name, 17:root-path, 
+dnsmasq-dhcp[3954]: 1276736037 requested options: 26:mtu, 43:vendor-encap, 60:vendor-class, 
+dnsmasq-dhcp[3954]: 1276736037 requested options: 66:tftp-server, 67:bootfile-name, 119:domain-search, 
+dnsmasq-dhcp[3954]: 1276736037 requested options: 128, 129, 130, 131, 132, 133, 134, 135, 175, 
+dnsmasq-dhcp[3954]: 1276736037 requested options: 203
+dnsmasq-dhcp[3954]: 1276736037 next server: 192.168.81.1
+dnsmasq-dhcp[3954]: 1276736037 sent size:  1 option: 53 message-type  5
+dnsmasq-dhcp[3954]: 1276736037 sent size:  4 option: 54 server-identifier  192.168.81.1
+dnsmasq-dhcp[3954]: 1276736037 sent size:  4 option: 51 lease-time  10m
+dnsmasq-dhcp[3954]: 1276736037 sent size: 44 option: 67 bootfile-name  http://192.168.81.1:8080/boot/v1/entry.ipxe
+dnsmasq-dhcp[3954]: 1276736037 sent size:  4 option: 58 T1  5m
+dnsmasq-dhcp[3954]: 1276736037 sent size:  4 option: 59 T2  8m45s
+dnsmasq-dhcp[3954]: 1276736037 sent size:  4 option:  1 netmask  255.255.255.0
+dnsmasq-dhcp[3954]: 1276736037 sent size:  4 option: 28 broadcast  192.168.81.255
+dnsmasq-dhcp[3954]: 1276736037 sent size:  4 option:  3 router  192.168.81.1
+dnsmasq-dhcp[3954]: 1276736037 available DHCP range: 192.168.81.100 -- 192.168.81.150
+dnsmasq-dhcp[3954]: 1276736037 vendor class: PXEClient:Arch:00000:UNDI:002001
+dnsmasq-dhcp[3954]: 1276736037 user class: iPXE
+dnsmasq-dhcp[3954]: 1276736037 DHCPREQUEST(dsk-sys0) 192.168.81.136 52:54:00:d5:04:03 
+dnsmasq-dhcp[3954]: 1276736037 tags: ipxe, dsk-sys0
+dnsmasq-dhcp[3954]: 1276736037 DHCPACK(dsk-sys0) 192.168.81.136 52:54:00:d5:04:03 
+dnsmasq-dhcp[3954]: 1276736037 requested options: 1:netmask, 3:router, 6:dns-server, 7:log-server, 
+dnsmasq-dhcp[3954]: 1276736037 requested options: 12:hostname, 15:domain-name, 17:root-path, 
+dnsmasq-dhcp[3954]: 1276736037 requested options: 26:mtu, 43:vendor-encap, 60:vendor-class, 
+dnsmasq-dhcp[3954]: 1276736037 requested options: 66:tftp-server, 67:bootfile-name, 119:domain-search, 
+dnsmasq-dhcp[3954]: 1276736037 requested options: 128, 129, 130, 131, 132, 133, 134, 135, 175, 
+dnsmasq-dhcp[3954]: 1276736037 requested options: 203
+dnsmasq-dhcp[3954]: 1276736037 next server: 192.168.81.1
+dnsmasq-dhcp[3954]: 1276736037 sent size:  1 option: 53 message-type  5
+dnsmasq-dhcp[3954]: 1276736037 sent size:  4 option: 54 server-identifier  192.168.81.1
+dnsmasq-dhcp[3954]: 1276736037 sent size:  4 option: 51 lease-time  10m
+dnsmasq-dhcp[3954]: 1276736037 sent size: 44 option: 67 bootfile-name  http://192.168.81.1:8080/boot/v1/entry.ipxe
+dnsmasq-dhcp[3954]: 1276736037 sent size:  4 option: 58 T1  5m
+dnsmasq-dhcp[3954]: 1276736037 sent size:  4 option: 59 T2  8m45s
+dnsmasq-dhcp[3954]: 1276736037 sent size:  4 option:  1 netmask  255.255.255.0
+dnsmasq-dhcp[3954]: 1276736037 sent size:  4 option: 28 broadcast  192.168.81.255
+dnsmasq-dhcp[3954]: 1276736037 sent size:  4 option:  3 router  192.168.81.1
+dnsmasq-dhcp[3954]: 3805083186 available DHCP range: 192.168.81.100 -- 192.168.81.150
+dnsmasq-dhcp[3954]: 3805083186 vendor class: PXEClient:Arch:00000:UNDI:002001
+dnsmasq-dhcp[3954]: 3805083186 user class: iPXE
+dnsmasq-dhcp[3954]: 3805083186 DHCPREQUEST(dsk-sys0) 192.168.81.135 52:54:00:d5:04:02 
+dnsmasq-dhcp[3954]: 3805083186 tags: ipxe, dsk-sys0
+dnsmasq-dhcp[3954]: 3805083186 DHCPACK(dsk-sys0) 192.168.81.135 52:54:00:d5:04:02 
+dnsmasq-dhcp[3954]: 3805083186 requested options: 1:netmask, 3:router, 6:dns-server, 7:log-server, 
+dnsmasq-dhcp[3954]: 3805083186 requested options: 12:hostname, 15:domain-name, 17:root-path, 
+dnsmasq-dhcp[3954]: 3805083186 requested options: 26:mtu, 43:vendor-encap, 60:vendor-class, 
+dnsmasq-dhcp[3954]: 3805083186 requested options: 66:tftp-server, 67:bootfile-name, 119:domain-search, 
+dnsmasq-dhcp[3954]: 3805083186 requested options: 128, 129, 130, 131, 132, 133, 134, 135, 175, 
+dnsmasq-dhcp[3954]: 3805083186 requested options: 203
+dnsmasq-dhcp[3954]: 3805083186 next server: 192.168.81.1
+dnsmasq-dhcp[3954]: 3805083186 sent size:  1 option: 53 message-type  5
+dnsmasq-dhcp[3954]: 3805083186 sent size:  4 option: 54 server-identifier  192.168.81.1
+dnsmasq-dhcp[3954]: 3805083186 sent size:  4 option: 51 lease-time  10m
+dnsmasq-dhcp[3954]: 3805083186 sent size: 44 option: 67 bootfile-name  http://192.168.81.1:8080/boot/v1/entry.ipxe
+dnsmasq-dhcp[3954]: 3805083186 sent size:  4 option: 58 T1  5m
+dnsmasq-dhcp[3954]: 3805083186 sent size:  4 option: 59 T2  8m45s
+dnsmasq-dhcp[3954]: 3805083186 sent size:  4 option:  1 netmask  255.255.255.0
+dnsmasq-dhcp[3954]: 3805083186 sent size:  4 option: 28 broadcast  192.168.81.255
+dnsmasq-dhcp[3954]: 3805083186 sent size:  4 option:  3 router  192.168.81.1
+dnsmasq-dhcp[3954]: 1409611804 available DHCP range: 192.168.81.100 -- 192.168.81.150
+dnsmasq-dhcp[3954]: 1409611804 vendor class: PXEClient:Arch:00000:UNDI:002001
+dnsmasq-dhcp[3954]: 1409611804 user class: iPXE
+dnsmasq-dhcp[3954]: 1409611804 DHCPDISCOVER(dsk-sys0) 52:54:00:d5:04:01 
+dnsmasq-dhcp[3954]: 1409611804 tags: ipxe, dsk-sys0
+dnsmasq-dhcp[3954]: 1409611804 DHCPOFFER(dsk-sys0) 192.168.81.134 52:54:00:d5:04:01 
+dnsmasq-dhcp[3954]: 1409611804 requested options: 1:netmask, 3:router, 6:dns-server, 7:log-server, 
+dnsmasq-dhcp[3954]: 1409611804 requested options: 12:hostname, 15:domain-name, 17:root-path, 
+dnsmasq-dhcp[3954]: 1409611804 requested options: 26:mtu, 43:vendor-encap, 60:vendor-class, 
+dnsmasq-dhcp[3954]: 1409611804 requested options: 66:tftp-server, 67:bootfile-name, 119:domain-search, 
+dnsmasq-dhcp[3954]: 1409611804 requested options: 128, 129, 130, 131, 132, 133, 134, 135, 175, 
+dnsmasq-dhcp[3954]: 1409611804 requested options: 203
+dnsmasq-dhcp[3954]: 1409611804 next server: 192.168.81.1
+dnsmasq-dhcp[3954]: 1409611804 sent size:  1 option: 53 message-type  2
+dnsmasq-dhcp[3954]: 1409611804 sent size:  4 option: 54 server-identifier  192.168.81.1
+dnsmasq-dhcp[3954]: 1409611804 sent size:  4 option: 51 lease-time  10m
+dnsmasq-dhcp[3954]: 1409611804 sent size: 44 option: 67 bootfile-name  http://192.168.81.1:8080/boot/v1/entry.ipxe
+dnsmasq-dhcp[3954]: 1409611804 sent size:  4 option: 58 T1  5m
+dnsmasq-dhcp[3954]: 1409611804 sent size:  4 option: 59 T2  8m45s
+dnsmasq-dhcp[3954]: 1409611804 sent size:  4 option:  1 netmask  255.255.255.0
+dnsmasq-dhcp[3954]: 1409611804 sent size:  4 option: 28 broadcast  192.168.81.255
+dnsmasq-dhcp[3954]: 1409611804 sent size:  4 option:  3 router  192.168.81.1
+dnsmasq-dhcp[3954]: 1276736037 available DHCP range: 192.168.81.100 -- 192.168.81.150
+dnsmasq-dhcp[3954]: 1276736037 vendor class: PXEClient:Arch:00000:UNDI:002001
+dnsmasq-dhcp[3954]: 1276736037 user class: iPXE
+dnsmasq-dhcp[3954]: 1276736037 DHCPREQUEST(dsk-sys0) 192.168.81.136 52:54:00:d5:04:03 
+dnsmasq-dhcp[3954]: 1276736037 tags: ipxe, dsk-sys0
+dnsmasq-dhcp[3954]: 1276736037 DHCPACK(dsk-sys0) 192.168.81.136 52:54:00:d5:04:03 
+dnsmasq-dhcp[3954]: 1276736037 requested options: 1:netmask, 3:router, 6:dns-server, 7:log-server, 
+dnsmasq-dhcp[3954]: 1276736037 requested options: 12:hostname, 15:domain-name, 17:root-path, 
+dnsmasq-dhcp[3954]: 1276736037 requested options: 26:mtu, 43:vendor-encap, 60:vendor-class, 
+dnsmasq-dhcp[3954]: 1276736037 requested options: 66:tftp-server, 67:bootfile-name, 119:domain-search, 
+dnsmasq-dhcp[3954]: 1276736037 requested options: 128, 129, 130, 131, 132, 133, 134, 135, 175, 
+dnsmasq-dhcp[3954]: 1276736037 requested options: 203
+dnsmasq-dhcp[3954]: 1276736037 next server: 192.168.81.1
+dnsmasq-dhcp[3954]: 1276736037 sent size:  1 option: 53 message-type  5
+dnsmasq-dhcp[3954]: 1276736037 sent size:  4 option: 54 server-identifier  192.168.81.1
+dnsmasq-dhcp[3954]: 1276736037 sent size:  4 option: 51 lease-time  10m
+dnsmasq-dhcp[3954]: 1276736037 sent size: 44 option: 67 bootfile-name  http://192.168.81.1:8080/boot/v1/entry.ipxe
+dnsmasq-dhcp[3954]: 1276736037 sent size:  4 option: 58 T1  5m
+dnsmasq-dhcp[3954]: 1276736037 sent size:  4 option: 59 T2  8m45s
+dnsmasq-dhcp[3954]: 1276736037 sent size:  4 option:  1 netmask  255.255.255.0
+dnsmasq-dhcp[3954]: 1276736037 sent size:  4 option: 28 broadcast  192.168.81.255
+dnsmasq-dhcp[3954]: 1276736037 sent size:  4 option:  3 router  192.168.81.1
+dnsmasq-dhcp[3954]: 1409611804 available DHCP range: 192.168.81.100 -- 192.168.81.150
+dnsmasq-dhcp[3954]: 1409611804 vendor class: PXEClient:Arch:00000:UNDI:002001
+dnsmasq-dhcp[3954]: 1409611804 user class: iPXE
+dnsmasq-dhcp[3954]: 1409611804 DHCPREQUEST(dsk-sys0) 192.168.81.134 52:54:00:d5:04:01 
+dnsmasq-dhcp[3954]: 1409611804 tags: ipxe, dsk-sys0
+dnsmasq-dhcp[3954]: 1409611804 DHCPACK(dsk-sys0) 192.168.81.134 52:54:00:d5:04:01 
+dnsmasq-dhcp[3954]: 1409611804 requested options: 1:netmask, 3:router, 6:dns-server, 7:log-server, 
+dnsmasq-dhcp[3954]: 1409611804 requested options: 12:hostname, 15:domain-name, 17:root-path, 
+dnsmasq-dhcp[3954]: 1409611804 requested options: 26:mtu, 43:vendor-encap, 60:vendor-class, 
+dnsmasq-dhcp[3954]: 1409611804 requested options: 66:tftp-server, 67:bootfile-name, 119:domain-search, 
+dnsmasq-dhcp[3954]: 1409611804 requested options: 128, 129, 130, 131, 132, 133, 134, 135, 175, 
+dnsmasq-dhcp[3954]: 1409611804 requested options: 203
+dnsmasq-dhcp[3954]: 1409611804 next server: 192.168.81.1
+dnsmasq-dhcp[3954]: 1409611804 sent size:  1 option: 53 message-type  5
+dnsmasq-dhcp[3954]: 1409611804 sent size:  4 option: 54 server-identifier  192.168.81.1
+dnsmasq-dhcp[3954]: 1409611804 sent size:  4 option: 51 lease-time  10m
+dnsmasq-dhcp[3954]: 1409611804 sent size: 44 option: 67 bootfile-name  http://192.168.81.1:8080/boot/v1/entry.ipxe
+dnsmasq-dhcp[3954]: 1409611804 sent size:  4 option: 58 T1  5m
+dnsmasq-dhcp[3954]: 1409611804 sent size:  4 option: 59 T2  8m45s
+dnsmasq-dhcp[3954]: 1409611804 sent size:  4 option:  1 netmask  255.255.255.0
+dnsmasq-dhcp[3954]: 1409611804 sent size:  4 option: 28 broadcast  192.168.81.255
+dnsmasq-dhcp[3954]: 1409611804 sent size:  4 option:  3 router  192.168.81.1
+dnsmasq-dhcp[3954]: 1647452202 available DHCP range: 192.168.81.100 -- 192.168.81.150
+dnsmasq-dhcp[3954]: 1647452202 vendor class: PXEClient:Arch:00007:UNDI:003000
+dnsmasq-dhcp[3954]: 1647452202 DHCPDISCOVER(dsk-sys0) 52:54:00:d5:03:02 
+dnsmasq-dhcp[3954]: 1647452202 tags: efi64, dsk-sys0
+dnsmasq-dhcp[3954]: 1647452202 DHCPOFFER(dsk-sys0) 192.168.81.122 52:54:00:d5:03:02 
+dnsmasq-dhcp[3954]: 1647452202 requested options: 1:netmask, 2:time-offset, 3:router, 4, 5, 
+dnsmasq-dhcp[3954]: 1647452202 requested options: 6:dns-server, 12:hostname, 13:boot-file-size, 
+dnsmasq-dhcp[3954]: 1647452202 requested options: 15:domain-name, 17:root-path, 18:extension-path, 
+dnsmasq-dhcp[3954]: 1647452202 requested options: 22:max-datagram-reassembly, 23:default-ttl, 
+dnsmasq-dhcp[3954]: 1647452202 requested options: 28:broadcast, 40:nis-domain, 41:nis-server, 
+dnsmasq-dhcp[3954]: 1647452202 requested options: 42:ntp-server, 43:vendor-encap, 50:requested-address, 
+dnsmasq-dhcp[3954]: 1647452202 requested options: 51:lease-time, 54:server-identifier, 58:T1, 
+dnsmasq-dhcp[3954]: 1647452202 requested options: 59:T2, 60:vendor-class, 66:tftp-server, 67:bootfile-name, 
+dnsmasq-dhcp[3954]: 1647452202 requested options: 97:client-machine-id, 128, 129, 130, 131, 
+dnsmasq-dhcp[3954]: 1647452202 requested options: 132, 133, 134, 135
+dnsmasq-dhcp[3954]: 1647452202 next server: 192.168.81.1
+dnsmasq-dhcp[3954]: 1647452202 broadcast response
+dnsmasq-dhcp[3954]: 1647452202 sent size:  1 option: 53 message-type  2
+dnsmasq-dhcp[3954]: 1647452202 sent size:  4 option: 54 server-identifier  192.168.81.1
+dnsmasq-dhcp[3954]: 1647452202 sent size:  4 option: 51 lease-time  10m
+dnsmasq-dhcp[3954]: 1647452202 sent size:  9 option: 67 bootfile-name  ipxe.efi
+dnsmasq-dhcp[3954]: 1647452202 sent size:  4 option: 58 T1  5m
+dnsmasq-dhcp[3954]: 1647452202 sent size:  4 option: 59 T2  8m45s
+dnsmasq-dhcp[3954]: 1647452202 sent size:  4 option:  1 netmask  255.255.255.0
+dnsmasq-dhcp[3954]: 1647452202 sent size:  4 option: 28 broadcast  192.168.81.255
+dnsmasq-dhcp[3954]: 1647452202 sent size:  4 option:  3 router  192.168.81.1
+dnsmasq-dhcp[3954]: 1647452202 available DHCP range: 192.168.81.100 -- 192.168.81.150
+dnsmasq-dhcp[3954]: 1647452202 vendor class: PXEClient:Arch:00007:UNDI:003000
+dnsmasq-dhcp[3954]: 1647452202 DHCPREQUEST(dsk-sys0) 192.168.81.122 52:54:00:d5:03:02 
+dnsmasq-dhcp[3954]: 1647452202 tags: efi64, dsk-sys0
+dnsmasq-dhcp[3954]: 1647452202 DHCPACK(dsk-sys0) 192.168.81.122 52:54:00:d5:03:02 
+dnsmasq-dhcp[3954]: 1647452202 requested options: 1:netmask, 2:time-offset, 3:router, 4, 5, 
+dnsmasq-dhcp[3954]: 1647452202 requested options: 6:dns-server, 12:hostname, 13:boot-file-size, 
+dnsmasq-dhcp[3954]: 1647452202 requested options: 15:domain-name, 17:root-path, 18:extension-path, 
+dnsmasq-dhcp[3954]: 1647452202 requested options: 22:max-datagram-reassembly, 23:default-ttl, 
+dnsmasq-dhcp[3954]: 1647452202 requested options: 28:broadcast, 40:nis-domain, 41:nis-server, 
+dnsmasq-dhcp[3954]: 1647452202 requested options: 42:ntp-server, 43:vendor-encap, 50:requested-address, 
+dnsmasq-dhcp[3954]: 1647452202 requested options: 51:lease-time, 54:server-identifier, 58:T1, 
+dnsmasq-dhcp[3954]: 1647452202 requested options: 59:T2, 60:vendor-class, 66:tftp-server, 67:bootfile-name, 
+dnsmasq-dhcp[3954]: 1647452202 requested options: 97:client-machine-id, 128, 129, 130, 131, 
+dnsmasq-dhcp[3954]: 1647452202 requested options: 132, 133, 134, 135
+dnsmasq-dhcp[3954]: 1647452202 next server: 192.168.81.1
+dnsmasq-dhcp[3954]: 1647452202 broadcast response
+dnsmasq-dhcp[3954]: 1647452202 sent size:  1 option: 53 message-type  5
+dnsmasq-dhcp[3954]: 1647452202 sent size:  4 option: 54 server-identifier  192.168.81.1
+dnsmasq-dhcp[3954]: 1647452202 sent size:  4 option: 51 lease-time  10m
+dnsmasq-dhcp[3954]: 1647452202 sent size:  9 option: 67 bootfile-name  ipxe.efi
+dnsmasq-dhcp[3954]: 1647452202 sent size:  4 option: 58 T1  5m
+dnsmasq-dhcp[3954]: 1647452202 sent size:  4 option: 59 T2  8m45s
+dnsmasq-dhcp[3954]: 1647452202 sent size:  4 option:  1 netmask  255.255.255.0
+dnsmasq-dhcp[3954]: 1647452202 sent size:  4 option: 28 broadcast  192.168.81.255
+dnsmasq-dhcp[3954]: 1647452202 sent size:  4 option:  3 router  192.168.81.1
+dnsmasq-tftp[3954]: error 8 User aborted the transfer received from 192.168.81.122
+dnsmasq-tftp[3954]: sent /tmp/diskora-storage.SphfuB/tftp/ipxe.efi to 192.168.81.122
+dnsmasq-tftp[3954]: sent /tmp/diskora-storage.SphfuB/tftp/ipxe.efi to 192.168.81.122
+dnsmasq-dhcp[3954]: 4134143080 available DHCP range: 192.168.81.100 -- 192.168.81.150
+dnsmasq-dhcp[3954]: 4134143080 vendor class: PXEClient:Arch:00007:UNDI:003010
+dnsmasq-dhcp[3954]: 4134143080 user class: iPXE
+dnsmasq-dhcp[3954]: 4134143080 DHCPDISCOVER(dsk-sys0) 52:54:00:d5:03:02 
+dnsmasq-dhcp[3954]: 4134143080 tags: ipxe, efi64, dsk-sys0
+dnsmasq-dhcp[3954]: 4134143080 DHCPOFFER(dsk-sys0) 192.168.81.122 52:54:00:d5:03:02 
+dnsmasq-dhcp[3954]: 4134143080 requested options: 1:netmask, 3:router, 6:dns-server, 7:log-server, 
+dnsmasq-dhcp[3954]: 4134143080 requested options: 12:hostname, 15:domain-name, 17:root-path, 
+dnsmasq-dhcp[3954]: 4134143080 requested options: 26:mtu, 43:vendor-encap, 60:vendor-class, 
+dnsmasq-dhcp[3954]: 4134143080 requested options: 66:tftp-server, 67:bootfile-name, 119:domain-search, 
+dnsmasq-dhcp[3954]: 4134143080 requested options: 128, 129, 130, 131, 132, 133, 134, 135, 175, 
+dnsmasq-dhcp[3954]: 4134143080 requested options: 203
+dnsmasq-dhcp[3954]: 4134143080 next server: 192.168.81.1
+dnsmasq-dhcp[3954]: 4134143080 broadcast response
+dnsmasq-dhcp[3954]: 4134143080 sent size:  1 option: 53 message-type  2
+dnsmasq-dhcp[3954]: 4134143080 sent size:  4 option: 54 server-identifier  192.168.81.1
+dnsmasq-dhcp[3954]: 4134143080 sent size:  4 option: 51 lease-time  10m
+dnsmasq-dhcp[3954]: 4134143080 sent size: 44 option: 67 bootfile-name  http://192.168.81.1:8080/boot/v1/entry.ipxe
+dnsmasq-dhcp[3954]: 4134143080 sent size:  4 option: 58 T1  5m
+dnsmasq-dhcp[3954]: 4134143080 sent size:  4 option: 59 T2  8m45s
+dnsmasq-dhcp[3954]: 4134143080 sent size:  4 option:  1 netmask  255.255.255.0
+dnsmasq-dhcp[3954]: 4134143080 sent size:  4 option: 28 broadcast  192.168.81.255
+dnsmasq-dhcp[3954]: 4134143080 sent size:  4 option:  3 router  192.168.81.1
+dnsmasq-dhcp[3954]: 4134143080 available DHCP range: 192.168.81.100 -- 192.168.81.150
+dnsmasq-dhcp[3954]: 4134143080 vendor class: PXEClient:Arch:00007:UNDI:003010
+dnsmasq-dhcp[3954]: 4134143080 user class: iPXE
+dnsmasq-dhcp[3954]: 4134143080 DHCPDISCOVER(dsk-sys0) 52:54:00:d5:03:02 
+dnsmasq-dhcp[3954]: 4134143080 tags: ipxe, efi64, dsk-sys0
+dnsmasq-dhcp[3954]: 4134143080 DHCPOFFER(dsk-sys0) 192.168.81.122 52:54:00:d5:03:02 
+dnsmasq-dhcp[3954]: 4134143080 requested options: 1:netmask, 3:router, 6:dns-server, 7:log-server, 
+dnsmasq-dhcp[3954]: 4134143080 requested options: 12:hostname, 15:domain-name, 17:root-path, 
+dnsmasq-dhcp[3954]: 4134143080 requested options: 26:mtu, 43:vendor-encap, 60:vendor-class, 
+dnsmasq-dhcp[3954]: 4134143080 requested options: 66:tftp-server, 67:bootfile-name, 119:domain-search, 
+dnsmasq-dhcp[3954]: 4134143080 requested options: 128, 129, 130, 131, 132, 133, 134, 135, 175, 
+dnsmasq-dhcp[3954]: 4134143080 requested options: 203
+dnsmasq-dhcp[3954]: 4134143080 next server: 192.168.81.1
+dnsmasq-dhcp[3954]: 4134143080 broadcast response
+dnsmasq-dhcp[3954]: 4134143080 sent size:  1 option: 53 message-type  2
+dnsmasq-dhcp[3954]: 4134143080 sent size:  4 option: 54 server-identifier  192.168.81.1
+dnsmasq-dhcp[3954]: 4134143080 sent size:  4 option: 51 lease-time  10m
+dnsmasq-dhcp[3954]: 4134143080 sent size: 44 option: 67 bootfile-name  http://192.168.81.1:8080/boot/v1/entry.ipxe
+dnsmasq-dhcp[3954]: 4134143080 sent size:  4 option: 58 T1  5m
+dnsmasq-dhcp[3954]: 4134143080 sent size:  4 option: 59 T2  8m45s
+dnsmasq-dhcp[3954]: 4134143080 sent size:  4 option:  1 netmask  255.255.255.0
+dnsmasq-dhcp[3954]: 4134143080 sent size:  4 option: 28 broadcast  192.168.81.255
+dnsmasq-dhcp[3954]: 4134143080 sent size:  4 option:  3 router  192.168.81.1
+dnsmasq-dhcp[3954]: 4134143080 available DHCP range: 192.168.81.100 -- 192.168.81.150
+dnsmasq-dhcp[3954]: 4134143080 vendor class: PXEClient:Arch:00007:UNDI:003010
+dnsmasq-dhcp[3954]: 4134143080 user class: iPXE
+dnsmasq-dhcp[3954]: 4134143080 DHCPREQUEST(dsk-sys0) 192.168.81.122 52:54:00:d5:03:02 
+dnsmasq-dhcp[3954]: 4134143080 tags: ipxe, efi64, dsk-sys0
+dnsmasq-dhcp[3954]: 4134143080 DHCPACK(dsk-sys0) 192.168.81.122 52:54:00:d5:03:02 
+dnsmasq-dhcp[3954]: 4134143080 requested options: 1:netmask, 3:router, 6:dns-server, 7:log-server, 
+dnsmasq-dhcp[3954]: 4134143080 requested options: 12:hostname, 15:domain-name, 17:root-path, 
+dnsmasq-dhcp[3954]: 4134143080 requested options: 26:mtu, 43:vendor-encap, 60:vendor-class, 
+dnsmasq-dhcp[3954]: 4134143080 requested options: 66:tftp-server, 67:bootfile-name, 119:domain-search, 
+dnsmasq-dhcp[3954]: 4134143080 requested options: 128, 129, 130, 131, 132, 133, 134, 135, 175, 
+dnsmasq-dhcp[3954]: 4134143080 requested options: 203
+dnsmasq-dhcp[3954]: 4134143080 next server: 192.168.81.1
+dnsmasq-dhcp[3954]: 4134143080 broadcast response
+dnsmasq-dhcp[3954]: 4134143080 sent size:  1 option: 53 message-type  5
+dnsmasq-dhcp[3954]: 4134143080 sent size:  4 option: 54 server-identifier  192.168.81.1
+dnsmasq-dhcp[3954]: 4134143080 sent size:  4 option: 51 lease-time  10m
+dnsmasq-dhcp[3954]: 4134143080 sent size: 44 option: 67 bootfile-name  http://192.168.81.1:8080/boot/v1/entry.ipxe
+dnsmasq-dhcp[3954]: 4134143080 sent size:  4 option: 58 T1  5m
+dnsmasq-dhcp[3954]: 4134143080 sent size:  4 option: 59 T2  8m45s
+dnsmasq-dhcp[3954]: 4134143080 sent size:  4 option:  1 netmask  255.255.255.0
+dnsmasq-dhcp[3954]: 4134143080 sent size:  4 option: 28 broadcast  192.168.81.255
+dnsmasq-dhcp[3954]: 4134143080 sent size:  4 option:  3 router  192.168.81.1
+dnsmasq[3954]: exiting on receipt of SIGTERM

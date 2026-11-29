@@ -1,0 +1,4 @@
+job:      7eb8a106-587d-4109-a9b7-8b6fd469fd5f
+kind:     image.rollback
+state:    succeeded
+result:   {"image_id":"105647b2-fb6f-4101-9154-226e4d82c3f5","number":1,"previous_version_id":"518be0c3-2ae0-4b92-8f81-0aecbf2997b1","version_id":"2ab107c4-21a7-45b3-97dc-188cdf2d5dc9"}

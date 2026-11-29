@@ -1,0 +1,8 @@
+total 82248
+32768 -rw-r----- 1 root         dsk-rehearse   33554432 Nov 29 08:16 diskora-20261129T081602Z-3747531a.2ab107c4-21a7-45b3-97dc-188cdf2d5dc9.raw
+32768 -rw-r----- 1 root         dsk-rehearse   33554432 Nov 29 08:16 diskora-20261129T081602Z-3747531a.518be0c3-2ae0-4b92-8f81-0aecbf2997b1.raw
+12288 -rw-r----- 1 root         dsk-rehearse   67108864 Nov 29 08:16 diskora-20261129T081602Z-3747531a.679b702c-a32b-4eef-855a-52a35b32d837.raw
+ 4096 -rw-r----- 1 root         dsk-rehearse   16777216 Nov 29 08:16 diskora-20261129T081602Z-3747531a.a3152719-f16c-43c6-bfc4-4f3f8d50c5a4.raw
+    0 -rw-r----- 1 root         dsk-rehearse 3221225472 Nov 29 08:16 diskora-20261129T081602Z-3747531a.c7d0f484-8b14-4701-8cdd-9504d81ff81d.raw
+  324 -rw-r--r-- 1 dsk-rehearse dsk-rehearse     331776 Nov 29 08:16 diskora-20261129T081602Z-3747531a.catalog.db
+    4 -rw-r--r-- 1 dsk-rehearse dsk-rehearse       2358 Nov 29 08:16 diskora-20261129T081602Z-3747531a.manifest.json

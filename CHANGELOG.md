@@ -322,6 +322,31 @@ Each release records the evidence behind its gate. Untested paths are not claime
 
 ### Evidence
 
+- **Faults, boot timing, backup and restore on real LVM and LIO, all
+  passing, VMs only**
+  ([evidence](docs/lab/evidence/storage-rehearsal-2026-11-29/)): CI run
+  46239902948, commit `88ed368`. All 53 steps passed, none skipped.
+
+  | Scenario | Result |
+  | --- | --- |
+  | Boot timing | UEFI: five cold boots at 16 s, five warm boots at 16 s |
+  | Degraded links | 43 s at 20 ms + 1% loss, 105 s at 50 ms + 2% (16 s baseline) |
+  | Link loss | A 20 s outage with a write pending: the write completed after it, in the same session |
+  | Client power loss | The session ended after 45 s; the flushed write survived; the next boot got the same volume |
+  | Server power loss | dm-flakey dropped every write after a flushed marker. `thin_check` passed; the marker survived; the base was unchanged; the client booted onto its data again |
+  | Backup and restore | 5 versions, 3.37 GB apparent and 84 MB on disk (sparse exports). A tampered set was refused. The restored bases are byte-equal, and a restored client booted |
+
+- **Package lifecycle, all passing, VM only**
+  ([evidence](docs/lab/evidence/package-lifecycle-2026-11-29/)): CI run
+  46239902948. The last v0.7.0 commit (schema 4) went through install,
+  upgrade, a refused downgrade, rollback, a second upgrade, remove,
+  reinstall and purge, as the current packages under systemd. The agent
+  package installed and purged cleanly. The packages are reproducible.
+- **Upgrade and API surface tests** (Windows 11 dev host and Ubuntu CI):
+  `apps/server/tests/upgrade.rs` has 9 tests, `api_surface.rs` 2, and the
+  soak summarizer 8 Python tests. The helper's sparse export has a unit
+  test.
+
 - **System-disk rehearsal on real LVM and LIO, all passing, VMs only**
   ([evidence](docs/lab/evidence/storage-rehearsal-2026-11-28/)): CI run
   46167517306 on GitHub Ubuntu 24.04 with KVM, using kernel 7.0.0-1020-azure,

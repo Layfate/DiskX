@@ -1,0 +1,8 @@
+date: 2026-11-29T07:57:10Z
+kernel: 7.0.0-1020-azure
+PRETTY_NAME="Ubuntu 24.04.5 LTS"
+systemd: systemd 255 (255.4-1ubuntu8.19)
+dpkg: Debian 'dpkg' package management program version 1.22.6 (amd64).
+diskora_0.1.0~ci0.v07_amd64.deb: 0.1.0~ci0.v07 sha256 1e09550186b7f0bac853e7da91cae41e4d78abe589a25863ed16a206b48edf99
+diskora_0.1.0~ci1.88ed368_amd64.deb: 0.1.0~ci1.88ed368 sha256 d22002d8a7d584150611dfd817fee8458ed688a1f2a852889203e41705f4996e
+diskora-agent_0.1.0~ci1.88ed368_amd64.deb: 0.1.0~ci1.88ed368 sha256 e7ae09611d26cac11c9ce8ae715b56de5962fbda5b6c20bda1f5354831eb15e9

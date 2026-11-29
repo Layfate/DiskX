@@ -1,0 +1,61 @@
+{
+  "format": 1,
+  "diskora_version": "0.1.0",
+  "backup_id": "3747531a-9d18-4e94-9373-3fc16e434b8c",
+  "created_at": "2026-11-29T08:16:02.998Z",
+  "prefix": "diskora-20261129T081602Z-3747531a",
+  "catalog_file": "diskora-20261129T081602Z-3747531a.catalog.db",
+  "catalog_sha256": "d775854379cca4b9ead52facd38d3398ca36364be024d94da737ebff20dabeef",
+  "versions": [
+    {
+      "id": "c7d0f484-8b14-4701-8cdd-9504d81ff81d",
+      "image_id": "47bbcb0c-ca3a-4fb5-baee-ffeb39e7241e",
+      "image_name": "fill",
+      "number": 1,
+      "state": "published",
+      "size": 3221225472,
+      "blake3": "cbd1657052518c204c9a7de4d6203a4f3138f3b14a29500cc0ab95ccce50566f",
+      "file": "diskora-20261129T081602Z-3747531a.c7d0f484-8b14-4701-8cdd-9504d81ff81d.raw"
+    },
+    {
+      "id": "2ab107c4-21a7-45b3-97dc-188cdf2d5dc9",
+      "image_id": "105647b2-fb6f-4101-9154-226e4d82c3f5",
+      "image_name": "game",
+      "number": 1,
+      "state": "published",
+      "size": 33554432,
+      "blake3": "fd17da9a7b8dc0beccb5a0e353c3073457abe52c1b6f7cc1056fa53f25b4d194",
+      "file": "diskora-20261129T081602Z-3747531a.2ab107c4-21a7-45b3-97dc-188cdf2d5dc9.raw"
+    },
+    {
+      "id": "518be0c3-2ae0-4b92-8f81-0aecbf2997b1",
+      "image_id": "105647b2-fb6f-4101-9154-226e4d82c3f5",
+      "image_name": "game",
+      "number": 2,
+      "state": "published",
+      "size": 33554432,
+      "blake3": "bc060f22090a2efbd623ab3b1bc5295f55b1d4e41826a3c070c5f091d4afd180",
+      "file": "diskora-20261129T081602Z-3747531a.518be0c3-2ae0-4b92-8f81-0aecbf2997b1.raw"
+    },
+    {
+      "id": "a3152719-f16c-43c6-bfc4-4f3f8d50c5a4",
+      "image_id": "309bf0f8-f4d5-4e85-9170-07a85cd0a4f5",
+      "image_name": "legacy",
+      "number": 1,
+      "state": "published",
+      "size": 16777216,
+      "blake3": "96784f683ac89c2bcfc73700588ce6312ba23e0699a1bf0e837eaf8b8e9038ad",
+      "file": "diskora-20261129T081602Z-3747531a.a3152719-f16c-43c6-bfc4-4f3f8d50c5a4.raw"
+    },
+    {
+      "id": "679b702c-a32b-4eef-855a-52a35b32d837",
+      "image_id": "5de8eea3-5a2e-4e99-8867-58bdd61b39d0",
+      "image_name": "uefi",
+      "number": 1,
+      "state": "published",
+      "size": 67108864,
+      "blake3": "6df7192d23635d94fe9fe7ae193800f9ed4b97f0db9cfd007aa799a29bf6d5ec",
+      "file": "diskora-20261129T081602Z-3747531a.679b702c-a32b-4eef-855a-52a35b32d837.raw"
+    }
+  ]
+}

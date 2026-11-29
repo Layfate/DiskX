@@ -1,0 +1,10 @@
+allowed_uids = [997]
+socket_gid = 986
+socket = "/tmp/diskora-storage.SphfuB/run/helper.sock"
+volume_group = "dskrh"
+thin_pool = "pool"
+portal = "192.168.81.1:3260"
+iqn_prefix = "iqn.2026-11.invalid.diskora"
+import_dirs = ["/tmp/diskora-storage.SphfuB/import", "/tmp/diskora-storage.SphfuB/backup"]
+export_dirs = ["/tmp/diskora-storage.SphfuB/export", "/tmp/diskora-storage.SphfuB/backup"]
+cache_volume = "nvme"

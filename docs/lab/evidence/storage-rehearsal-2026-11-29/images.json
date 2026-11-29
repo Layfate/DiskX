@@ -1,0 +1,92 @@
+{
+  "images": [
+    {
+      "id": "309bf0f8-f4d5-4e85-9170-07a85cd0a4f5",
+      "name": "legacy",
+      "kind": "system",
+      "published_version_id": "a3152719-f16c-43c6-bfc4-4f3f8d50c5a4",
+      "created_at": "2026-11-29T07:54:07.509Z",
+      "published_version": 1,
+      "versions": [
+        {
+          "id": "a3152719-f16c-43c6-bfc4-4f3f8d50c5a4",
+          "image_id": "309bf0f8-f4d5-4e85-9170-07a85cd0a4f5",
+          "number": 1,
+          "state": "published",
+          "source_format": "raw",
+          "architecture": "x86_64",
+          "os_build": null,
+          "driver_profile": null,
+          "virtual_size": 16777216,
+          "partition_layout": "mbr",
+          "boot_files": null,
+          "blake3": "96784f683ac89c2bcfc73700588ce6312ba23e0699a1bf0e837eaf8b8e9038ad",
+          "parent_version_id": null,
+          "volume_name": "dsk-v-a3152719f16c43c6bfc44f3f8d50c5a4",
+          "volume_uuid": "mhN33i-9vWb-fu9r-UfUG-SJDt-Nh5r-E3amYO",
+          "note": null,
+          "created_at": "2026-11-29T07:54:07.536Z",
+          "validated_at": "2026-11-29T07:54:07.943Z",
+          "published_at": "2026-11-29T07:54:07.979Z",
+          "retired_at": null,
+          "retired_reason": null
+        }
+      ],
+      "publications": [
+        {
+          "seq": 1,
+          "version_id": "a3152719-f16c-43c6-bfc4-4f3f8d50c5a4",
+          "previous_id": null,
+          "action": "publish",
+          "actor": "bootstrap",
+          "job_id": "ffb1ddd0-8ab2-4660-948a-668f29ada61e",
+          "at": "2026-11-29T07:54:07.980Z"
+        }
+      ]
+    },
+    {
+      "id": "5de8eea3-5a2e-4e99-8867-58bdd61b39d0",
+      "name": "uefi",
+      "kind": "system",
+      "published_version_id": "679b702c-a32b-4eef-855a-52a35b32d837",
+      "created_at": "2026-11-29T07:54:08.062Z",
+      "published_version": 1,
+      "versions": [
+        {
+          "id": "679b702c-a32b-4eef-855a-52a35b32d837",
+          "image_id": "5de8eea3-5a2e-4e99-8867-58bdd61b39d0",
+          "number": 1,
+          "state": "published",
+          "source_format": "raw",
+          "architecture": "x86_64",
+          "os_build": null,
+          "driver_profile": null,
+          "virtual_size": 67108864,
+          "partition_layout": "gpt",
+          "boot_files": null,
+          "blake3": "6df7192d23635d94fe9fe7ae193800f9ed4b97f0db9cfd007aa799a29bf6d5ec",
+          "parent_version_id": null,
+          "volume_name": "dsk-v-679b702ca32b4eef855a52a35b32d837",
+          "volume_uuid": "9gxJVy-6NB5-vftx-WyYN-WI1U-klJD-ULaLdC",
+          "note": null,
+          "created_at": "2026-11-29T07:54:08.087Z",
+          "validated_at": "2026-11-29T07:54:08.448Z",
+          "published_at": "2026-11-29T07:54:08.502Z",
+          "retired_at": null,
+          "retired_reason": null
+        }
+      ],
+      "publications": [
+        {
+          "seq": 2,
+          "version_id": "679b702c-a32b-4eef-855a-52a35b32d837",
+          "previous_id": null,
+          "action": "publish",
+          "actor": "bootstrap",
+          "job_id": "496d97e0-fe34-48b9-aa7b-461048eb03f4",
+          "at": "2026-11-29T07:54:08.502Z"
+        }
+      ]
+    }
+  ]
+}

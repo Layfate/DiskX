@@ -1,0 +1,1 @@
+/sys/kernel/config/target/iscsi/iqn.2026-11.invalid.diskora:dsk-c-4fd6c80a8d0d447c870d68194f860a85

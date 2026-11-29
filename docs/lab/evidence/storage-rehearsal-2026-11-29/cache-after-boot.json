@@ -1,0 +1,15 @@
+{
+  "attached": true,
+  "cache_volume": "nvme",
+  "configured": true,
+  "dirty_blocks": 0,
+  "mode": "writethrough",
+  "read_hit_ratio": 0.6625,
+  "read_hits": 53,
+  "read_misses": 27,
+  "size_bytes": 268435456,
+  "total_blocks": 3968,
+  "used_blocks": 8,
+  "write_hits": 0,
+  "write_misses": 0
+}

@@ -1,0 +1,26 @@
+{
+  "id": "234be0d4-76df-4437-b1d7-411cc7dc15e6",
+  "kind": "backup.restore",
+  "state": "succeeded",
+  "attempt": 1,
+  "progress_done": 67108864,
+  "progress_total": 67108864,
+  "error_code": null,
+  "error_message": null,
+  "actor": "restore",
+  "correlation_id": "4c1a1a26-814a-459a-9f06-ec1074785724",
+  "idempotency_key": null,
+  "resource": "backup",
+  "payload": {
+    "manifest": "/tmp/diskora-storage.SphfuB/backup/diskora-20261129T081602Z-3747531a.manifest.json"
+  },
+  "result": {
+    "already_present": 0,
+    "backup_id": "3747531a-9d18-4e94-9373-3fc16e434b8c",
+    "restored": 5
+  },
+  "cancel_requested": false,
+  "created_at": "2026-11-29T08:16:09.744Z",
+  "started_at": "2026-11-29T08:16:10.810Z",
+  "finished_at": "2026-11-29T08:16:16.994Z"
+}

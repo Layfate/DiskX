@@ -1,0 +1,4 @@
+job:      f9d27c4b-4e6e-4251-a0d6-03b70540368b
+kind:     client.reset
+state:    succeeded
+result:   {"client_id":"8f2d3538-f3ae-48ae-bee3-a105dcb04c9c","game_disks":[],"reset":true,"session_id":"5d3f45df-49f8-4635-9f99-bb8d215056b3"}

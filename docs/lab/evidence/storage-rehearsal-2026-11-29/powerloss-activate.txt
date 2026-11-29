@@ -1,0 +1,1 @@
+  15 logical volume(s) in volume group "dskrh" now active

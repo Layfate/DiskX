@@ -1,0 +1,12 @@
+750 root:diskora /etc/diskora
+600 diskora:diskora /etc/diskora/admin.token
+640 root:diskora /etc/diskora/diskora.toml
+644 root:root /etc/diskora/helper.toml
+750 diskora:diskora /var/lib/diskora
+770 root:diskora /var/lib/diskora/backups
+640 diskora:diskora /var/lib/diskora/catalog.db
+640 diskora:diskora /var/lib/diskora/catalog.db-shm
+640 diskora:diskora /var/lib/diskora/catalog.db-wal
+770 root:diskora /var/lib/diskora/export
+755 root:root /var/lib/diskora/import
+755 root:root /var/lib/diskora/tftp

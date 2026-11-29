@@ -1,0 +1,25 @@
+{
+  "path": "/var/lib/diskora/catalog.db",
+  "state": "current",
+  "applied": [
+    1,
+    2,
+    3,
+    4,
+    5
+  ],
+  "known": [
+    1,
+    2,
+    3,
+    4,
+    5
+  ],
+  "copies": [
+    {
+      "path": "/var/lib/diskora/catalog.db.pre-migration-4",
+      "schema": 4,
+      "generation": 0
+    }
+  ]
+}

@@ -1,0 +1,29 @@
+[admin]
+listen = "127.0.0.1:7481"
+token_file = "/tmp/diskora-storage.SphfuB/admin.token"
+
+[catalog]
+path = "/tmp/diskora-storage.SphfuB/state/catalog.db"
+
+[boot]
+mode = "proxy"
+interface = "dsk-sys0"
+subnet = "192.168.81.0/24"
+boot_address = "192.168.81.1"
+http_port = 8080
+tftp_root = "/tmp/diskora-storage.SphfuB/tftp"
+
+[storage]
+helper_socket = "/tmp/diskora-storage.SphfuB/run/helper.sock"
+portal = "192.168.81.1:3260"
+initiator_prefix = "iqn.2026-11.invalid.diskora"
+max_data_percent = 85
+snapshot_retention = 3
+
+[storage.bootstorm]
+max_booting = 16
+boot_window_seconds = 20
+retry_seconds = 5
+
+[backup]
+dir = "/tmp/diskora-storage.SphfuB/backup"

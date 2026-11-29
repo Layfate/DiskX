@@ -1,0 +1,5 @@
+job 48a8d1d7-5343-42d7-b87c-075aedb6d10b (cache.attach) queued
+job:      48a8d1d7-5343-42d7-b87c-075aedb6d10b
+kind:     cache.attach
+state:    succeeded
+result:   {"attached":true,"cache_volume":"nvme","configured":true,"dirty_blocks":0,"mode":"writethrough","read_hits":0,"read_misses":0,"size_bytes":268435456,"total_blocks":3968,"used_blocks":0,"write_hits":0,"write_misses":0}

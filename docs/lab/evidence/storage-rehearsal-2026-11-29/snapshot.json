@@ -1,0 +1,30 @@
+{
+  "id": "d54765e9-06c1-43f7-a906-d31528bc3cd1",
+  "kind": "snapshot.create",
+  "state": "succeeded",
+  "attempt": 1,
+  "progress_done": 0,
+  "progress_total": 0,
+  "error_code": null,
+  "error_message": null,
+  "actor": "bootstrap",
+  "correlation_id": "b04451de-3c48-4cc4-8b81-ffad9b478a53",
+  "idempotency_key": null,
+  "resource": "client:eb8917f3-f8f2-4a71-a17b-7935033c72a2",
+  "payload": {
+    "client_id": "eb8917f3-f8f2-4a71-a17b-7935033c72a2",
+    "keep": true,
+    "label": "rehearsal"
+  },
+  "result": {
+    "client_id": "eb8917f3-f8f2-4a71-a17b-7935033c72a2",
+    "consistency": "crash-consistent",
+    "pruned": [],
+    "session_id": "b4b84155-668c-425a-9ed8-24310b5b9968",
+    "snapshot_id": "1c86f53d-ed1d-4268-a0cb-9db233495804"
+  },
+  "cancel_requested": false,
+  "created_at": "2026-11-29T08:12:44.490Z",
+  "started_at": "2026-11-29T08:12:44.490Z",
+  "finished_at": "2026-11-29T08:12:44.917Z"
+}

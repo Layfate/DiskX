@@ -1,0 +1,16 @@
+Target: iqn.2026-11.invalid.diskora:dsk-c-c5c01f07db8b4e0f90c02e18da68e8d5 (non-flash)
+	Current Portal: 192.168.81.1:3260,1
+	Persistent Portal: 192.168.81.1:3260,1
+		**********
+		Interface:
+		**********
+		Iface Name: dsk-host
+		Iface Transport: tcp
+		Iface Initiatorname: iqn.2026-11.invalid.diskora:client-525400d50701
+		Iface IPaddress: 192.168.81.1
+		Iface HWaddress: default
+		Iface Netdev: default
+		SID: 8
+		iSCSI Connection State: LOGGED IN
+		iSCSI Session State: LOGGED_IN
+		Internal iscsid Session State: NO CHANGE

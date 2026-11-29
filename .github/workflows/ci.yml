@@ -217,8 +217,9 @@ jobs:
       - name: Package lint
         run: |
           sudo apt-get update && sudo apt-get install -y --no-install-recommends lintian
-          # Advisory: the packages are built without debhelper.
-          lintian --no-tag-display-limit dist/new/*.deb || true
+          # Errors fail the job. Warnings are shown: no man pages yet, and
+          # postinst checks the server with systemctl after the restart.
+          lintian --no-tag-display-limit --fail-on error dist/new/*.deb
       - name: Lifecycle
         run: |
           sudo env EVIDENCE_DIR="$PWD/evidence/package" tests/package/lifecycle.sh \

@@ -1,0 +1,4 @@
+job:      84ea54f4-afb8-4e6b-97cf-a7287b58361d
+kind:     image.import
+state:    succeeded
+result:   {"blake3":"cbd1657052518c204c9a7de4d6203a4f3138f3b14a29500cc0ab95ccce50566f","image_id":"47bbcb0c-ca3a-4fb5-baee-ffeb39e7241e","number":1,"partition_layout":"none","version_id":"c7d0f484-8b14-4701-8cdd-9504d81ff81d","virtual_size":3221225472}

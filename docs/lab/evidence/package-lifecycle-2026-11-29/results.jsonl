@@ -1,0 +1,10 @@
+{"scenario":"install","step":"fresh","status":"passed","detail":{"version":"0.1.0~ci0.v07"}}
+{"scenario":"upgrade","step":"in-place","status":"passed","detail":{"from":"0.1.0~ci0.v07","to":"0.1.0~ci1.88ed368","copy_schema":4,"catalog_sha256_before":"1fe8f6113488865c546d2faa55b21482662ce4be19d4f505eeefa09bc3131489"}}
+{"scenario":"downgrade","step":"refused-and-unchanged","status":"passed","detail":null}
+{"scenario":"downgrade","step":"recovered-by-reupgrade","status":"passed","detail":null}
+{"scenario":"rollback","step":"catalog-and-package","status":"passed","detail":{"set_aside":"/var/lib/diskora/catalog.db.rolled-back-20261129T075745Z"}}
+{"scenario":"upgrade","step":"again-after-rollback","status":"passed","detail":{"copies":2}}
+{"scenario":"uninstall","step":"remove-keeps-config-and-data","status":"passed","detail":null}
+{"scenario":"uninstall","step":"reinstall-reuses-data","status":"passed","detail":null}
+{"scenario":"uninstall","step":"purge","status":"passed","detail":null}
+{"scenario":"agent","step":"install-and-purge","status":"passed","detail":null}

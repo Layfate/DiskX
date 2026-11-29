@@ -1,0 +1,53 @@
+{"scenario":"setup","step":"thin-pool","status":"passed","detail":{"loop":"/dev/loop2","size":"4G","cache_device":"/dev/loop3"}}
+{"scenario":"helper","step":"peer-checks","status":"passed","detail":null}
+{"scenario":"images","step":"legacy","status":"passed","detail":{"volume":"dsk-v-a3152719f16c43c6bfc44f3f8d50c5a4","attr":"Vri-a-tz--"}}
+{"scenario":"images","step":"uefi","status":"passed","detail":{"volume":"dsk-v-679b702ca32b4eef855a52a35b32d837","attr":"Vri-a-tz--"}}
+{"scenario":"legacy","step":"sanboot","status":"passed","detail":{"seconds_to_ready":9,"session":"e4179a2e-1b6e-4c89-aacc-4abf7b0a5376"}}
+{"scenario":"detach","step":"refused-while-attached","status":"passed","detail":null}
+{"scenario":"detach","step":"accepted-after-detach","status":"passed","detail":null}
+{"scenario":"uefi","step":"sanboot","status":"passed","detail":{"seconds_to_ready":16}}
+{"scenario":"boot-timing","step":"cold-1","status":"passed","detail":{"mode":"cold","seconds_to_ready":16}}
+{"scenario":"boot-timing","step":"cold-2","status":"passed","detail":{"mode":"cold","seconds_to_ready":16}}
+{"scenario":"boot-timing","step":"cold-3","status":"passed","detail":{"mode":"cold","seconds_to_ready":16}}
+{"scenario":"boot-timing","step":"cold-4","status":"passed","detail":{"mode":"cold","seconds_to_ready":16}}
+{"scenario":"boot-timing","step":"cold-5","status":"passed","detail":{"mode":"cold","seconds_to_ready":16}}
+{"scenario":"boot-timing","step":"cold-summary","status":"passed","detail":{"runs": 5, "median": 16, "min": 16, "max": 16, "seconds": [16, 16, 16, 16, 16]}}
+{"scenario":"boot-timing","step":"warm-1","status":"passed","detail":{"mode":"warm","seconds_to_ready":16}}
+{"scenario":"boot-timing","step":"warm-2","status":"passed","detail":{"mode":"warm","seconds_to_ready":16}}
+{"scenario":"boot-timing","step":"warm-3","status":"passed","detail":{"mode":"warm","seconds_to_ready":16}}
+{"scenario":"boot-timing","step":"warm-4","status":"passed","detail":{"mode":"warm","seconds_to_ready":16}}
+{"scenario":"boot-timing","step":"warm-5","status":"passed","detail":{"mode":"warm","seconds_to_ready":16}}
+{"scenario":"boot-timing","step":"warm-summary","status":"passed","detail":{"runs": 5, "median": 16, "min": 16, "max": 16, "seconds": [16, 16, 16, 16, 16]}}
+{"scenario":"degraded","step":"uefi-20ms-1%","status":"passed","detail":{"delay":"20ms","loss":"1%","seconds_to_ready":43,"baseline_seconds":16}}
+{"scenario":"degraded","step":"uefi-50ms-2%","status":"passed","detail":{"delay":"50ms","loss":"2%","seconds_to_ready":105,"baseline_seconds":16}}
+{"scenario":"disposable","step":"two-boots","status":"passed","detail":{"first":"dsk-c-873cd3407b6742d590e2f98781b7ce31","second":"dsk-c-62f786fb231141ce9762de5fde32d2c2"}}
+{"scenario":"cache","step":"attached","status":"passed","detail":{"segtypes":"cache thin-pool "}}
+{"scenario":"cache","step":"boot-through-cache","status":"passed","detail":{"reads_before":0,"reads_after":80,"seconds_to_ready":45}}
+{"scenario":"write","step":"flushed-to-private-volume","status":"passed","detail":{"volume":"dsk-c-b4b84155668c425a9ed824310b5b9968"}}
+{"scenario":"write","step":"survives-reboot","status":"passed","detail":null}
+{"scenario":"snapshot","step":"restore","status":"passed","detail":{"snapshot":"1c86f53d-ed1d-4268-a0cb-9db233495804"}}
+{"scenario":"cache","step":"detached-data-on-pool","status":"passed","detail":{"segtypes":"linear thin-pool "}}
+{"scenario":"games","step":"lun1-private-write","status":"passed","detail":{"game_disk":"dsk-g-5a2591a97feb453fb2c1e798e893a451"}}
+{"scenario":"games","step":"clients-isolated","status":"passed","detail":null}
+{"scenario":"games","step":"staged-incremental-update","status":"passed","detail":{"written_bytes":1048576}}
+{"scenario":"games","step":"running-client-keeps-version","status":"passed","detail":null}
+{"scenario":"games","step":"next-boot-gets-new-version","status":"passed","detail":null}
+{"scenario":"games","step":"rollback","status":"passed","detail":null}
+{"scenario":"games","step":"scheduled-promotion","status":"passed","detail":{"at":"2026-11-29T08:13:00Z"}}
+{"scenario":"games","step":"reset-removes-game-disks","status":"passed","detail":null}
+{"scenario":"storm","step":"bounded-and-all-ready","status":"passed","detail":{"peak_booting":2,"deferred":3,"seconds_to_ready":[14,14,35]}}
+{"scenario":"admission","step":"refused-past-threshold","status":"passed","detail":{"data_percent":1.2}}
+{"scenario":"kill-helper","step":"pointer-kept-and-cleaned","status":"passed","detail":{"version":2,"job":"52d945a0-f220-405c-b5f1-370b89cdab8a"}}
+{"scenario":"kill-server","step":"pointer-kept-and-cleaned","status":"passed","detail":{"version":3,"job":"78841fb6-752a-489e-ad09-29ad778d4576"}}
+{"scenario":"link-loss","step":"session-recovers","status":"passed","detail":{"outage_seconds":20,"write_completed_after_seconds":25}}
+{"scenario":"client-power-loss","step":"detach-and-reboot","status":"passed","detail":{"seconds_to_detach":45}}
+{"scenario":"power-loss","step":"thin-metadata-consistent","status":"passed","detail":null}
+{"scenario":"power-loss","step":"flushed-data-survives","status":"passed","detail":{"initiator_cache":"write back"}}
+{"scenario":"power-loss","step":"service-recovers","status":"passed","detail":null}
+{"scenario":"exhaustion","step":"writer-gets-io-error","status":"passed","detail":{"pool_data_percent":"100.00"}}
+{"scenario":"exhaustion","step":"others-isolated","status":"passed","detail":null}
+{"scenario":"exhaustion","step":"recovered-after-reset","status":"passed","detail":{"pool_data_percent":"51.20"}}
+{"scenario":"backup","step":"create","status":"passed","detail":{"versions":5,"apparent_bytes":3372554550,"allocated_bytes":84226048}}
+{"scenario":"restore","step":"tampered-refused","status":"passed","detail":null}
+{"scenario":"restore","step":"bases-identical","status":"passed","detail":{"job":"234be0d4-76df-4437-b1d7-411cc7dc15e6"}}
+{"scenario":"restore","step":"client-boot","status":"passed","detail":{"seconds_to_ready":16}}

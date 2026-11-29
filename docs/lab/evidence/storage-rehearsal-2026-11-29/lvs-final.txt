@@ -1,0 +1,12 @@
+  LV                                     LV UUID                                LSize   Attr       Origin                                 LV Tags Data% 
+  dsk-c-4fd6c80a8d0d447c870d68194f860a85 OVBflX-DHBO-is47-smI5-QunE-Lqnp-6SCT0d  64.00m Vwi-aotz-- dsk-v-679b702ca32b4eef855a52a35b32d837 diskora 18.75 
+  dsk-v-2ab107c421a745b397dc188cdf2d5dc9 VEnNlP-Wd8c-Gt1Z-eSnO-rHPN-luer-KNDmQx  32.00m Vri-a-tz--                                        diskora 100.00
+  dsk-v-518be0c32ae04b928f810aecbf2997b1 CbKwUm-UgGy-qbG4-ubl5-mJBe-XLtc-QPeMS1  32.00m Vri-a-tz--                                        diskora 100.00
+  dsk-v-679b702ca32b4eef855a52a35b32d837 7Uc6qX-kpwR-oXL5-M9J4-veFZ-AURc-VK3h4j  64.00m Vri-a-tz--                                        diskora 18.75 
+  dsk-v-a3152719f16c43c6bfc44f3f8d50c5a4 J4c5bu-AnYf-PW1v-sGcV-Zjme-1XFg-NjsX8z  16.00m Vri-a-tz--                                        diskora 25.00 
+  dsk-v-c7d0f4848b1447018cdd9504d81ff81d dafras-Z1GJ-G9II-INVd-s6J1-Kc4T-hugbSP   3.00g Vri-a-tz--                                        diskora 0.00  
+  [lvol0_pmspare]                        n3jbTY-lcdG-ZxZ8-c69n-8xkN-Prye-eJxLXJ  64.00m ewi-------                                                      
+  nvme                                   Lv1MQF-XSyv-uBYC-Gjr0-bpUv-3kop-3LYLGY 256.00m -wi-a-----                                                      
+  pool                                   KhdJe3-muWP-HzLi-Lj3Y-Q6Jz-g4Dm-bEA5XO   4.00g twi-aotz--                                                1.95  
+  [pool_tdata]                           Aksdy5-k3ui-WSgI-aO4e-WCMe-d4pe-z64Q9B   4.00g Twi-ao----                                                      
+  [pool_tmeta]                           LLGeBX-cbif-abMR-yvN8-cO0N-OtZr-ZD1eqZ  64.00m ewi-ao----                                                      

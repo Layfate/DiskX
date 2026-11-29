@@ -1,0 +1,95 @@
+2026-11-29T07:57:12+00:00 runnervm0j63q systemd[1]: Starting diskora-server.service - Diskora control plane (catalog, admin API, boot listener)...
+2026-11-29T07:57:12+00:00 runnervm0j63q diskora[8990]: /etc/diskora/diskora.toml: valid (boot mode: disabled)
+2026-11-29T07:57:12+00:00 runnervm0j63q systemd[1]: Started diskora-server.service - Diskora control plane (catalog, admin API, boot listener).
+2026-11-29T07:57:12+00:00 runnervm0j63q diskora-server[8995]: 2026-11-29T07:57:12.753682Z  INFO diskora_server::server: admin listener ready addr=127.0.0.1:7480
+2026-11-29T07:57:16+00:00 runnervm0j63q diskora-server[8995]: 2026-11-29T07:57:16.485427Z  INFO diskora_server::api: operator created operator=before-upgrade role=viewer actor=bootstrap
+2026-11-29T07:57:18+00:00 runnervm0j63q diskora-server[8995]: 2026-11-29T07:57:18.445534Z  INFO diskora_server::server: shutting down
+2026-11-29T07:57:18+00:00 runnervm0j63q systemd[1]: Stopping diskora-server.service - Diskora control plane (catalog, admin API, boot listener)...
+2026-11-29T07:57:18+00:00 runnervm0j63q systemd[1]: diskora-server.service: Deactivated successfully.
+2026-11-29T07:57:18+00:00 runnervm0j63q systemd[1]: Stopped diskora-server.service - Diskora control plane (catalog, admin API, boot listener).
+2026-11-29T07:57:20+00:00 runnervm0j63q systemd[1]: Starting diskora-server.service - Diskora control plane (catalog, admin API, boot listener)...
+2026-11-29T07:57:20+00:00 runnervm0j63q diskora[9270]: /etc/diskora/diskora.toml: valid (boot mode: disabled)
+2026-11-29T07:57:20+00:00 runnervm0j63q diskora-server[9272]: 2026-11-29T07:57:20.675540Z  INFO diskora_server::db: catalog copied before upgrading its schema copy=/var/lib/diskora/catalog.db.pre-migration-4 from=4 to=5
+2026-11-29T07:57:20+00:00 runnervm0j63q diskora-server[9272]: 2026-11-29T07:57:20.677608Z  INFO diskora_server::server: admin listener ready addr=127.0.0.1:7480
+2026-11-29T07:57:20+00:00 runnervm0j63q systemd[1]: Started diskora-server.service - Diskora control plane (catalog, admin API, boot listener).
+2026-11-29T07:57:24+00:00 runnervm0j63q diskora-server[9272]: 2026-11-29T07:57:24.247079Z  INFO diskora_server::api: operator created operator=after-upgrade role=viewer actor=bootstrap
+2026-11-29T07:57:24+00:00 runnervm0j63q systemd[1]: Stopping diskora-server.service - Diskora control plane (catalog, admin API, boot listener)...
+2026-11-29T07:57:24+00:00 runnervm0j63q diskora-server[9272]: 2026-11-29T07:57:24.269734Z  INFO diskora_server::server: shutting down
+2026-11-29T07:57:24+00:00 runnervm0j63q systemd[1]: diskora-server.service: Deactivated successfully.
+2026-11-29T07:57:24+00:00 runnervm0j63q systemd[1]: Stopped diskora-server.service - Diskora control plane (catalog, admin API, boot listener).
+2026-11-29T07:57:26+00:00 runnervm0j63q systemd[1]: Starting diskora-server.service - Diskora control plane (catalog, admin API, boot listener)...
+2026-11-29T07:57:26+00:00 runnervm0j63q diskora[9520]: /etc/diskora/diskora.toml: valid (boot mode: disabled)
+2026-11-29T07:57:26+00:00 runnervm0j63q systemd[1]: Started diskora-server.service - Diskora control plane (catalog, admin API, boot listener).
+2026-11-29T07:57:26+00:00 runnervm0j63q diskora-server[9525]: 2026-11-29T07:57:26.132966Z ERROR diskora_server: cannot open catalog: catalog migration failed: migration 5 was previously applied but is missing in the resolved migrations
+2026-11-29T07:57:26+00:00 runnervm0j63q systemd[1]: diskora-server.service: Main process exited, code=exited, status=1/FAILURE
+2026-11-29T07:57:26+00:00 runnervm0j63q systemd[1]: diskora-server.service: Failed with result 'exit-code'.
+2026-11-29T07:57:28+00:00 runnervm0j63q systemd[1]: diskora-server.service: Scheduled restart job, restart counter is at 1.
+2026-11-29T07:57:28+00:00 runnervm0j63q systemd[1]: Starting diskora-server.service - Diskora control plane (catalog, admin API, boot listener)...
+2026-11-29T07:57:28+00:00 runnervm0j63q diskora[9543]: /etc/diskora/diskora.toml: valid (boot mode: disabled)
+2026-11-29T07:57:28+00:00 runnervm0j63q systemd[1]: Started diskora-server.service - Diskora control plane (catalog, admin API, boot listener).
+2026-11-29T07:57:28+00:00 runnervm0j63q diskora-server[9545]: 2026-11-29T07:57:28.223013Z ERROR diskora_server: cannot open catalog: catalog migration failed: migration 5 was previously applied but is missing in the resolved migrations
+2026-11-29T07:57:28+00:00 runnervm0j63q systemd[1]: diskora-server.service: Main process exited, code=exited, status=1/FAILURE
+2026-11-29T07:57:28+00:00 runnervm0j63q systemd[1]: diskora-server.service: Failed with result 'exit-code'.
+2026-11-29T07:57:30+00:00 runnervm0j63q systemd[1]: diskora-server.service: Scheduled restart job, restart counter is at 2.
+2026-11-29T07:57:30+00:00 runnervm0j63q systemd[1]: Starting diskora-server.service - Diskora control plane (catalog, admin API, boot listener)...
+2026-11-29T07:57:30+00:00 runnervm0j63q diskora[9616]: /etc/diskora/diskora.toml: valid (boot mode: disabled)
+2026-11-29T07:57:30+00:00 runnervm0j63q systemd[1]: Started diskora-server.service - Diskora control plane (catalog, admin API, boot listener).
+2026-11-29T07:57:30+00:00 runnervm0j63q diskora-server[9621]: 2026-11-29T07:57:30.455959Z ERROR diskora_server: cannot open catalog: catalog migration failed: migration 5 was previously applied but is missing in the resolved migrations
+2026-11-29T07:57:30+00:00 runnervm0j63q systemd[1]: diskora-server.service: Main process exited, code=exited, status=1/FAILURE
+2026-11-29T07:57:30+00:00 runnervm0j63q systemd[1]: diskora-server.service: Failed with result 'exit-code'.
+2026-11-29T07:57:32+00:00 runnervm0j63q systemd[1]: diskora-server.service: Scheduled restart job, restart counter is at 3.
+2026-11-29T07:57:32+00:00 runnervm0j63q systemd[1]: Starting diskora-server.service - Diskora control plane (catalog, admin API, boot listener)...
+2026-11-29T07:57:32+00:00 runnervm0j63q diskora[9636]: /etc/diskora/diskora.toml: valid (boot mode: disabled)
+2026-11-29T07:57:32+00:00 runnervm0j63q systemd[1]: Started diskora-server.service - Diskora control plane (catalog, admin API, boot listener).
+2026-11-29T07:57:32+00:00 runnervm0j63q diskora-server[9643]: 2026-11-29T07:57:32.707002Z ERROR diskora_server: cannot open catalog: catalog migration failed: migration 5 was previously applied but is missing in the resolved migrations
+2026-11-29T07:57:32+00:00 runnervm0j63q systemd[1]: diskora-server.service: Main process exited, code=exited, status=1/FAILURE
+2026-11-29T07:57:32+00:00 runnervm0j63q systemd[1]: diskora-server.service: Failed with result 'exit-code'.
+2026-11-29T07:57:34+00:00 runnervm0j63q systemd[1]: diskora-server.service: Scheduled restart job, restart counter is at 4.
+2026-11-29T07:57:34+00:00 runnervm0j63q systemd[1]: Starting diskora-server.service - Diskora control plane (catalog, admin API, boot listener)...
+2026-11-29T07:57:34+00:00 runnervm0j63q diskora[9662]: /etc/diskora/diskora.toml: valid (boot mode: disabled)
+2026-11-29T07:57:34+00:00 runnervm0j63q systemd[1]: Started diskora-server.service - Diskora control plane (catalog, admin API, boot listener).
+2026-11-29T07:57:34+00:00 runnervm0j63q diskora-server[9667]: 2026-11-29T07:57:34.960702Z ERROR diskora_server: cannot open catalog: catalog migration failed: migration 5 was previously applied but is missing in the resolved migrations
+2026-11-29T07:57:34+00:00 runnervm0j63q systemd[1]: diskora-server.service: Main process exited, code=exited, status=1/FAILURE
+2026-11-29T07:57:34+00:00 runnervm0j63q systemd[1]: diskora-server.service: Failed with result 'exit-code'.
+2026-11-29T07:57:37+00:00 runnervm0j63q systemd[1]: diskora-server.service: Scheduled restart job, restart counter is at 5.
+2026-11-29T07:57:37+00:00 runnervm0j63q systemd[1]: Starting diskora-server.service - Diskora control plane (catalog, admin API, boot listener)...
+2026-11-29T07:57:37+00:00 runnervm0j63q diskora[9686]: /etc/diskora/diskora.toml: valid (boot mode: disabled)
+2026-11-29T07:57:37+00:00 runnervm0j63q systemd[1]: Started diskora-server.service - Diskora control plane (catalog, admin API, boot listener).
+2026-11-29T07:57:37+00:00 runnervm0j63q diskora-server[9691]: 2026-11-29T07:57:37.210808Z ERROR diskora_server: cannot open catalog: catalog migration failed: migration 5 was previously applied but is missing in the resolved migrations
+2026-11-29T07:57:37+00:00 runnervm0j63q systemd[1]: diskora-server.service: Main process exited, code=exited, status=1/FAILURE
+2026-11-29T07:57:37+00:00 runnervm0j63q systemd[1]: diskora-server.service: Failed with result 'exit-code'.
+2026-11-29T07:57:37+00:00 runnervm0j63q systemd[1]: Stopped diskora-server.service - Diskora control plane (catalog, admin API, boot listener).
+2026-11-29T07:57:41+00:00 runnervm0j63q systemd[1]: Starting diskora-server.service - Diskora control plane (catalog, admin API, boot listener)...
+2026-11-29T07:57:41+00:00 runnervm0j63q diskora[9874]: /etc/diskora/diskora.toml: valid (boot mode: disabled)
+2026-11-29T07:57:41+00:00 runnervm0j63q diskora-server[9879]: 2026-11-29T07:57:41.720399Z  INFO diskora_server::server: admin listener ready addr=127.0.0.1:7480
+2026-11-29T07:57:41+00:00 runnervm0j63q systemd[1]: Started diskora-server.service - Diskora control plane (catalog, admin API, boot listener).
+2026-11-29T07:57:45+00:00 runnervm0j63q systemd[1]: Stopping diskora-server.service - Diskora control plane (catalog, admin API, boot listener)...
+2026-11-29T07:57:45+00:00 runnervm0j63q diskora-server[9879]: 2026-11-29T07:57:45.240719Z  INFO diskora_server::server: shutting down
+2026-11-29T07:57:45+00:00 runnervm0j63q systemd[1]: diskora-server.service: Deactivated successfully.
+2026-11-29T07:57:45+00:00 runnervm0j63q systemd[1]: Stopped diskora-server.service - Diskora control plane (catalog, admin API, boot listener).
+2026-11-29T07:57:47+00:00 runnervm0j63q systemd[1]: Starting diskora-server.service - Diskora control plane (catalog, admin API, boot listener)...
+2026-11-29T07:57:47+00:00 runnervm0j63q diskora[10091]: /etc/diskora/diskora.toml: valid (boot mode: disabled)
+2026-11-29T07:57:47+00:00 runnervm0j63q systemd[1]: Started diskora-server.service - Diskora control plane (catalog, admin API, boot listener).
+2026-11-29T07:57:47+00:00 runnervm0j63q diskora-server[10093]: 2026-11-29T07:57:47.106687Z  INFO diskora_server::server: admin listener ready addr=127.0.0.1:7480
+2026-11-29T07:57:50+00:00 runnervm0j63q diskora-server[10093]: 2026-11-29T07:57:50.564699Z  INFO diskora_server::api: operator created operator=after-rollback role=viewer actor=bootstrap
+2026-11-29T07:57:52+00:00 runnervm0j63q diskora-server[10093]: 2026-11-29T07:57:52.382867Z  INFO diskora_server::server: shutting down
+2026-11-29T07:57:52+00:00 runnervm0j63q systemd[1]: Stopping diskora-server.service - Diskora control plane (catalog, admin API, boot listener)...
+2026-11-29T07:57:52+00:00 runnervm0j63q systemd[1]: diskora-server.service: Deactivated successfully.
+2026-11-29T07:57:52+00:00 runnervm0j63q systemd[1]: Stopped diskora-server.service - Diskora control plane (catalog, admin API, boot listener).
+2026-11-29T07:57:52+00:00 runnervm0j63q systemd[1]: Starting diskora-server.service - Diskora control plane (catalog, admin API, boot listener)...
+2026-11-29T07:57:52+00:00 runnervm0j63q diskora[10318]: /etc/diskora/diskora.toml: valid (boot mode: disabled)
+2026-11-29T07:57:52+00:00 runnervm0j63q diskora-server[10323]: 2026-11-29T07:57:52.510573Z  INFO diskora_server::db: catalog copied before upgrading its schema copy=/var/lib/diskora/catalog.db.pre-migration-4 from=4 to=5
+2026-11-29T07:57:52+00:00 runnervm0j63q diskora-server[10323]: 2026-11-29T07:57:52.512553Z  INFO diskora_server::server: admin listener ready addr=127.0.0.1:7480
+2026-11-29T07:57:52+00:00 runnervm0j63q systemd[1]: Started diskora-server.service - Diskora control plane (catalog, admin API, boot listener).
+2026-11-29T07:57:56+00:00 runnervm0j63q diskora-server[10323]: 2026-11-29T07:57:56.947495Z  INFO diskora_server::server: shutting down
+2026-11-29T07:57:56+00:00 runnervm0j63q systemd[1]: Stopping diskora-server.service - Diskora control plane (catalog, admin API, boot listener)...
+2026-11-29T07:57:56+00:00 runnervm0j63q systemd[1]: diskora-server.service: Deactivated successfully.
+2026-11-29T07:57:56+00:00 runnervm0j63q systemd[1]: Stopped diskora-server.service - Diskora control plane (catalog, admin API, boot listener).
+2026-11-29T07:58:01+00:00 runnervm0j63q systemd[1]: Starting diskora-server.service - Diskora control plane (catalog, admin API, boot listener)...
+2026-11-29T07:58:01+00:00 runnervm0j63q diskora[11039]: /etc/diskora/diskora.toml: valid (boot mode: disabled)
+2026-11-29T07:58:01+00:00 runnervm0j63q diskora-server[11044]: 2026-11-29T07:58:01.318538Z  INFO diskora_server::server: admin listener ready addr=127.0.0.1:7480
+2026-11-29T07:58:01+00:00 runnervm0j63q systemd[1]: Started diskora-server.service - Diskora control plane (catalog, admin API, boot listener).
+2026-11-29T07:58:05+00:00 runnervm0j63q systemd[1]: Stopping diskora-server.service - Diskora control plane (catalog, admin API, boot listener)...
+2026-11-29T07:58:05+00:00 runnervm0j63q diskora-server[11044]: 2026-11-29T07:58:05.488844Z  INFO diskora_server::server: shutting down
+2026-11-29T07:58:05+00:00 runnervm0j63q systemd[1]: diskora-server.service: Deactivated successfully.
+2026-11-29T07:58:05+00:00 runnervm0j63q systemd[1]: Stopped diskora-server.service - Diskora control plane (catalog, admin API, boot listener).

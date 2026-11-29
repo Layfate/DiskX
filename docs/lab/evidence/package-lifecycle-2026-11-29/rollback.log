@@ -1,0 +1,1 @@
+2026-11-29T07:57:45.254885Z  INFO diskora_server::upgrade: catalog rolled back to a pre-migration copy copy=/var/lib/diskora/catalog.db.pre-migration-4 schema=4

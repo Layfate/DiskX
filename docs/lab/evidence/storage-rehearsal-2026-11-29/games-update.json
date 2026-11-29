@@ -1,0 +1,35 @@
+{
+  "id": "87dde700-d51a-4493-8dbe-fc73d96e2260",
+  "kind": "image.update",
+  "state": "succeeded",
+  "attempt": 1,
+  "progress_done": 33554432,
+  "progress_total": 33554432,
+  "error_code": null,
+  "error_message": null,
+  "actor": "bootstrap",
+  "correlation_id": "e301b06f-82f8-490c-a187-47da74547783",
+  "idempotency_key": null,
+  "resource": "image:105647b2-fb6f-4101-9154-226e4d82c3f5",
+  "payload": {
+    "image_id": "105647b2-fb6f-4101-9154-226e4d82c3f5",
+    "note": "rehearsal patch",
+    "parent_id": "2ab107c4-21a7-45b3-97dc-188cdf2d5dc9",
+    "path": "/tmp/diskora-storage.SphfuB/import/game-v2.img"
+  },
+  "result": {
+    "blake3": "bc060f22090a2efbd623ab3b1bc5295f55b1d4e41826a3c070c5f091d4afd180",
+    "compared_bytes": 33554432,
+    "image_id": "105647b2-fb6f-4101-9154-226e4d82c3f5",
+    "number": 2,
+    "parent_number": 1,
+    "parent_version_id": "2ab107c4-21a7-45b3-97dc-188cdf2d5dc9",
+    "version_id": "518be0c3-2ae0-4b92-8f81-0aecbf2997b1",
+    "virtual_size": 33554432,
+    "written_bytes": 1048576
+  },
+  "cancel_requested": false,
+  "created_at": "2026-11-29T08:12:50.727Z",
+  "started_at": "2026-11-29T08:12:50.729Z",
+  "finished_at": "2026-11-29T08:12:51.190Z"
+}

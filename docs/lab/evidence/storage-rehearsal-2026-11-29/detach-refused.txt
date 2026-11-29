@@ -1,0 +1,5 @@
+job e00305f2-4ac1-4cf9-97d3-8fc69f29f186 (client.reset) queued
+job:      e00305f2-4ac1-4cf9-97d3-8fc69f29f186
+kind:     client.reset
+state:    failed
+error:    session_attached: the client is still logged in to session e4179a2e-1b6e-4c89-aacc-4abf7b0a5376: storage helper refused target_remove: busy: iqn.2026-11.invalid.diskora:client-525400d50301 still logged in to dsk-c-e4179a2e1b6e4c89aacc4abf7b0a5376

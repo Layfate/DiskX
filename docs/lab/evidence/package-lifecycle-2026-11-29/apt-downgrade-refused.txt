@@ -1,0 +1,29 @@
+Reading package lists...
+Building dependency tree...
+Reading state information...
+Suggested packages:
+  ipxe
+The following packages will be DOWNGRADED:
+  diskora
+0 upgraded, 0 newly installed, 1 downgraded, 0 to remove and 42 not upgraded.
+Need to get 0 B/6757 kB of archives.
+After this operation, 4596 kB disk space will be freed.
+Get:1 /home/runner/work/diskora/diskora/dist/old/diskora_0.1.0~ci0.v07_amd64.deb diskora amd64 0.1.0~ci0.v07 [6757 kB]
+dpkg: warning: downgrading diskora from 0.1.0~ci1.88ed368 to 0.1.0~ci0.v07
+(Reading database ... (Reading database ... 5%(Reading database ... 10%(Reading database ... 15%(Reading database ... 20%(Reading database ... 25%(Reading database ... 30%(Reading database ... 35%(Reading database ... 40%(Reading database ... 45%(Reading database ... 50%(Reading database ... 55%(Reading database ... 60%(Reading database ... 65%(Reading database ... 70%(Reading database ... 75%(Reading database ... 80%(Reading database ... 85%(Reading database ... 90%(Reading database ... 95%(Reading database ... 100%(Reading database ... 221778 files and directories currently installed.)
+Preparing to unpack .../diskora_0.1.0~ci0.v07_amd64.deb ...
+Unpacking diskora (0.1.0~ci0.v07) over (0.1.0~ci1.88ed368) ...
+Setting up diskora (0.1.0~ci0.v07) ...
+enabled
+diskora: diskora-server did not start; see journalctl -u diskora-server
+diskora: after a downgrade, roll the catalog back first (docs/upgrade.md)
+
+Running kernel seems to be up-to-date.
+
+No services need to be restarted.
+
+No containers need to be restarted.
+
+No user sessions are running outdated binaries.
+
+No VM guests are running outdated hypervisor (qemu) binaries on this host.

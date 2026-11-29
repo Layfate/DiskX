@@ -57,6 +57,11 @@ glibc_floor() {
     objdump -T "$@" 2>/dev/null | grep -o 'GLIBC_[0-9][0-9.]*' | sed 's/GLIBC_//' | sort -uV | tail -n 1
 }
 
+# Debian ships stripped binaries; strip is deterministic.
+strip_all() {
+    strip --strip-unneeded --remove-section=.comment --remove-section=.note "$@"
+}
+
 doc_files() { # dest
     install -d -m 0755 "$1"
     install -m 0644 "$REPO/README.md" "$REPO/CHANGELOG.md" "$REPO/SECURITY.md" "$REPO/BENCHMARKS.md" "$1/"
@@ -70,7 +75,7 @@ doc_files() { # dest
         echo "Source: https://github.com/Layfate/diskora"
         echo
         echo "Files: *"
-        echo "Copyright: Diskora contributors"
+        echo "Copyright: 2026 Diskora contributors"
         echo "License: Apache-2.0"
         echo " On Debian systems, the full text is in /usr/share/common-licenses/Apache-2.0."
         if [ -f "$REPO/THIRD-PARTY-NOTICES.md" ]; then
@@ -80,6 +85,9 @@ doc_files() { # dest
         fi
     } > "$1/copyright"
     chmod 0644 "$1/copyright"
+    # Native package: the upstream changelog is the package changelog.
+    gzip -9n < "$REPO/CHANGELOG.md" > "$1/changelog.gz"
+    chmod 0644 "$1/changelog.gz"
     [ ! -f "$REPO/THIRD-PARTY-NOTICES.md" ] || install -m 0644 "$REPO/THIRD-PARTY-NOTICES.md" "$1/"
 }
 
@@ -102,6 +110,7 @@ R=$WORK/diskora
 install -d -m 0755 "$R/usr/bin" "$R/usr/lib/systemd/system" "$R/usr/lib/sysusers.d" \
     "$R/usr/share/diskora/examples" "$R/usr/share/diskora/default"
 install -m 0755 "$BIN/diskora" "$BIN/diskora-server" "$BIN/diskora-helper" "$R/usr/bin/"
+strip_all "$R"/usr/bin/*
 install -m 0644 "$REPO/boot/systemd/diskora-server.service" "$REPO/boot/systemd/diskora-helper.service" \
     "$REPO/boot/systemd/diskora-dnsmasq.service" "$R/usr/lib/systemd/system/"
 install -m 0644 "$HERE/diskora.sysusers" "$R/usr/lib/sysusers.d/diskora.conf"
@@ -131,10 +140,12 @@ finish "$R" control.diskora diskora
 A=$WORK/agent
 install -d -m 0755 "$A/usr/bin" "$A/usr/lib/systemd/system" "$A/usr/share/diskora/examples"
 install -m 0755 "$BIN/diskora-agent" "$A/usr/bin/"
+strip_all "$A"/usr/bin/*
 install -m 0644 "$REPO/boot/systemd/diskora-agent.service" "$A/usr/lib/systemd/system/"
 install -m 0644 "$REPO/config/agent.example.toml" "$A/usr/share/diskora/examples/"
 install -d -m 0755 "$A/usr/share/doc/diskora-agent"
-install -m 0644 "$R/usr/share/doc/diskora/copyright" "$A/usr/share/doc/diskora-agent/"
+install -m 0644 "$R/usr/share/doc/diskora/copyright" "$R/usr/share/doc/diskora/changelog.gz" \
+    "$A/usr/share/doc/diskora-agent/"
 for s in postinst prerm postrm; do
     install -D -m 0755 "$HERE/diskora-agent.$s" "$A/DEBIAN/$s"
 done

@@ -1,0 +1,2 @@
+  0 logical volume(s) in volume group "dskrh" now active
+  0 logical volume(s) in volume group "dskrh" now active

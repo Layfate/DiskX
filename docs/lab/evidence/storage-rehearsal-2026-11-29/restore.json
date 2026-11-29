@@ -1,0 +1,10 @@
+{
+  "backup_id": "3747531a-9d18-4e94-9373-3fc16e434b8c",
+  "created_at": "2026-11-29T08:16:02.998Z",
+  "versions_verified": 5,
+  "sessions_settled": 9,
+  "game_disks_settled": 0,
+  "snapshots_settled": 1,
+  "drafts_retired": 0,
+  "restore_job": "234be0d4-76df-4437-b1d7-411cc7dc15e6"
+}

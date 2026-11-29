@@ -1,0 +1,1 @@
+  Logical volume "dsk-v-c7d0f4848b1447018cdd9504d81ff81d" successfully removed.

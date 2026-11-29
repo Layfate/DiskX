@@ -1,0 +1,80 @@
+[07:54:03] creating a disposable thin pool on a loop device
+[07:54:04] setup / thin-pool: passed
+[07:54:04] building isolated network
+[07:54:07] === helper peer checks
+[07:54:07] helper / peer-checks: passed
+[07:54:07] === images: import and publish on the real pool
+[07:54:08] images / legacy: passed
+[07:54:08] images / uefi: passed
+[07:54:08] === legacy persistent boot, then verified detach
+[07:54:22] legacy / sanboot: passed
+[07:54:22] detach / refused-while-attached: passed
+[07:55:02] detach / accepted-after-detach: passed
+[07:55:02] === uefi persistent boot
+[07:55:23] uefi / sanboot: passed
+[07:55:24] === boot timing: five cold and five warm UEFI boots
+[07:57:07] boot-timing / cold-1: passed
+[07:58:08] boot-timing / cold-2: passed
+[07:59:10] boot-timing / cold-3: passed
+[08:00:11] boot-timing / cold-4: passed
+[08:01:14] boot-timing / cold-5: passed
+[08:01:14] boot-timing / cold-summary: passed
+[08:02:15] boot-timing / warm-1: passed
+[08:03:17] boot-timing / warm-2: passed
+[08:04:19] boot-timing / warm-3: passed
+[08:05:21] boot-timing / warm-4: passed
+[08:06:23] boot-timing / warm-5: passed
+[08:06:23] boot-timing / warm-summary: passed
+[08:06:23] === degraded link: delay and loss on the server's boot/storage interface
+[08:07:47] degraded / uefi-20ms-1%: passed
+[08:10:01] degraded / uefi-50ms-2%: passed
+[08:10:01] === disposable: a new volume per boot
+[08:11:10] disposable / two-boots: passed
+[08:11:10] === cache: writethrough dm-cache in front of the pool's data
+[08:11:10] cache / attached: passed
+[08:12:41] cache / boot-through-cache: passed
+[08:12:41] === guest write through a real initiator, persistence, snapshot and restore
+[08:12:43] write / flushed-to-private-volume: passed
+[08:12:44] write / survives-reboot: passed
+[08:12:46] snapshot / restore: passed
+[08:12:46] === cache: detach keeps every acknowledged write on the pool
+[08:12:46] cache / detached-data-on-pool: passed
+[08:12:46] === games: a shared game base on LUN 1, private writes, staged update, promotion, rollback
+[08:12:49] games / lun1-private-write: passed
+[08:12:50] games / clients-isolated: passed
+[08:12:51] games / staged-incremental-update: passed
+[08:12:51] games / running-client-keeps-version: passed
+[08:12:52] games / next-boot-gets-new-version: passed
+[08:12:54] games / rollback: passed
+[08:13:00] games / scheduled-promotion: passed
+[08:13:01] games / reset-removes-game-disks: passed
+[08:13:01] === storm: three clients at once, max_booting = 2
+[08:13:38] storm / bounded-and-all-ready: passed
+[08:13:39] === admission: thresholds read from the real pool
+[08:13:41] admission / refused-past-threshold: passed
+[08:13:41] === faults: SIGKILL mid-import
+[08:13:50] kill-helper / pointer-kept-and-cleaned: passed
+[08:13:53] kill-server / pointer-kept-and-cleaned: passed
+[08:13:53] === link loss: the client's iSCSI traffic is dropped for 20 s during a write
+[08:14:20] link-loss / session-recovers: passed
+[08:14:20] === client power loss: the client vanishes mid-session, without a logout
+[08:15:07] client-power-loss / detach-and-reboot: passed
+[08:15:07] === server power loss: every write after a flush point is lost
+[08:15:10] power-loss / thin-metadata-consistent: passed
+[08:15:10] power-loss / flushed-data-survives: passed
+[08:15:13] power-loss / service-recovers: passed
+[08:15:13] === exhaustion: fill the thin pool's data under active clients
+[08:16:00] exhaustion / writer-gets-io-error: passed
+[08:16:01] exhaustion / others-isolated: passed
+[08:16:02] exhaustion / recovered-after-reset: passed
+[08:16:02] === backup, then restore onto an emptied pool and catalog
+[08:16:06] backup / create: passed
+[08:16:08] restore / tampered-refused: passed
+[08:16:17] restore / bases-identical: passed
+[08:16:38] restore / client-boot: passed
+[08:17:19] error: line 227: "$BIN/diskora" --config "$W/diskora.toml" "$@"
+[08:17:19] error: line 228: "$BIN/diskora" --config "$W/diskora.toml" "$@"
+[08:17:19] error: line 245: "$BIN/diskora" --config "$W/diskora.toml" "$@"
+[08:17:19] error: line 246: "$BIN/diskora" --config "$W/diskora.toml" "$@"
+[08:17:20] error: line 254: "$BIN/diskora" --config "$W/diskora.toml" "$@"
+[08:17:20] REHEARSAL PASSED

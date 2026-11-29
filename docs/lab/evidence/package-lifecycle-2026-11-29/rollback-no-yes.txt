@@ -1,0 +1,1 @@
+rollback replaces the catalog with its copy from before the last upgrade; changes made since then are left out. Stop diskora-server, then run again with --yes.
