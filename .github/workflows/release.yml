@@ -61,7 +61,7 @@ jobs:
           [ "$type" = tag ] || { echo "$TAG is a lightweight tag; releases need a signed annotated tag" >&2; exit 1; }
           verified=$(gh api "repos/$GITHUB_REPOSITORY/git/tags/$(jq -r .object.sha <<< "$ref")" -q .verification.verified)
           [ "$verified" = true ] || { echo "GitHub does not verify the signature on $TAG" >&2; exit 1; }
-      - uses: pnpm/action-setup@b906affcce14559ad1aafd4ab0e942779e9f58b1 # v4
+      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
         with:
           package_json_file: web/package.json
       - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
