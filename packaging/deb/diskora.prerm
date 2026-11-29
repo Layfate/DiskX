@@ -1,0 +1,12 @@
+#!/bin/sh
+# diskora prerm. Removal stops the services; an upgrade leaves them running
+# until the new postinst restarts them.
+set -e
+
+if [ "$1" = remove ] && [ -d /run/systemd/system ]; then
+    # dnsmasq first, so no client is sent to a server that is going away.
+    deb-systemd-invoke stop diskora-dnsmasq.service diskora-server.service diskora-helper.service \
+        > /dev/null || true
+fi
+
+exit 0

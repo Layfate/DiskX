@@ -3,6 +3,8 @@ Description=Diskora client agent (telemetry and authorized reboot/shutdown)
 Documentation=file:///usr/share/doc/diskora/management.md
 After=network-online.target
 Wants=network-online.target
+# Installed and enabled by the package before it is configured.
+ConditionPathExists=/etc/diskora/agent.toml
 
 [Service]
 Type=exec

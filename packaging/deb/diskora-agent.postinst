@@ -1,0 +1,24 @@
+#!/bin/sh
+# diskora-agent postinst. The agent is enabled, but its unit starts only
+# once /etc/diskora/agent.toml exists (see the example in
+# /usr/share/diskora/examples).
+set -e
+
+if [ "$1" = configure ]; then
+    install -d -m 0755 /etc/diskora
+    deb-systemd-helper unmask diskora-agent.service > /dev/null || true
+    if [ -z "$2" ]; then
+        deb-systemd-helper enable diskora-agent.service > /dev/null || true
+    else
+        deb-systemd-helper update-state diskora-agent.service > /dev/null || true
+    fi
+    if [ -d /run/systemd/system ]; then
+        systemctl --system daemon-reload > /dev/null || true
+        if [ -e /etc/diskora/agent.toml ]; then
+            deb-systemd-invoke restart diskora-agent.service || \
+                echo "diskora-agent: did not start; see journalctl -u diskora-agent" >&2
+        fi
+    fi
+fi
+
+exit 0

@@ -137,8 +137,8 @@ jobs:
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
       - run: sudo apt-get update && sudo apt-get install -y busybox-static shellcheck
-      - run: shellcheck boot/diagnostic/build.sh tests/boot/run.sh tests/iscsi/rehearse.sh tests/physical/record.sh tests/storage/rehearse.sh benchmarks/run-fio.sh
-      - run: shellcheck --shell=sh boot/diagnostic/init
+      - run: shellcheck boot/diagnostic/build.sh tests/boot/run.sh tests/iscsi/rehearse.sh tests/physical/record.sh tests/storage/rehearse.sh benchmarks/run-fio.sh packaging/deb/build.sh tests/package/lifecycle.sh
+      - run: shellcheck --shell=sh boot/diagnostic/init packaging/deb/diskora.postinst packaging/deb/diskora.prerm packaging/deb/diskora.postrm packaging/deb/diskora-agent.postinst packaging/deb/diskora-agent.prerm packaging/deb/diskora-agent.postrm
       - name: systemd unit hardening (exposure ceilings)
         run: |
           # systemd-analyze scores exposure from 0.0 (confined) to 10.0;
@@ -163,6 +163,74 @@ jobs:
           KERNEL=/tmp/vmlinuz boot/diagnostic/build.sh /tmp/a
           KERNEL=/tmp/vmlinuz boot/diagnostic/build.sh /tmp/b
           diff /tmp/a/SHA256SUMS /tmp/b/SHA256SUMS
+
+  package:
+    name: packages (build, install, upgrade, rollback, uninstall)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    env:
+      # The previous release's stand-in: the last v0.7.0 commit (catalog
+      # schema 4). Its own units, configs and docs go in its package.
+      PREVIOUS_COMMIT: 840962553f17cac7b24a572363b95343651a5be1
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          fetch-depth: 0
+      - uses: pnpm/action-setup@b906affcce14559ad1aafd4ab0e942779e9f58b1 # v4
+        with:
+          package_json_file: web/package.json
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
+        with:
+          node-version: 24
+          cache: pnpm
+          cache-dependency-path: web/pnpm-lock.yaml
+      - run: pnpm --dir web install --frozen-lockfile && pnpm --dir web build
+      - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2
+      - run: cargo build --release --locked
+      - name: Build the previous release
+        run: |
+          git worktree add /tmp/previous "$PREVIOUS_COMMIT"
+          CARGO_TARGET_DIR=/tmp/previous-target cargo build --release --locked \
+            --manifest-path /tmp/previous/Cargo.toml
+      - name: Build packages
+        run: |
+          packaging/deb/build.sh --version "0.1.0~ci1.$(git rev-parse --short HEAD)" \
+            --ui web/dist --out dist/new
+          packaging/deb/build.sh --version "0.1.0~ci0.v07" --src /tmp/previous \
+            --bin /tmp/previous-target/release --out dist/old
+          # Reproducible: the same inputs give the same bytes.
+          packaging/deb/build.sh --version "0.1.0~ci1.$(git rev-parse --short HEAD)" \
+            --ui web/dist --out dist/again
+          (cd dist/new && sha256sum ./*.deb) > dist/new.sha256
+          (cd dist/again && sha256sum ./*.deb) | diff dist/new.sha256 -
+          dpkg-deb -I dist/new/diskora_*.deb
+          dpkg-deb -c dist/new/diskora_*.deb
+      - name: Package lint
+        run: |
+          sudo apt-get update && sudo apt-get install -y --no-install-recommends lintian
+          # Advisory: the packages are built without debhelper.
+          lintian --no-tag-display-limit dist/new/*.deb || true
+      - name: Lifecycle
+        run: |
+          sudo env EVIDENCE_DIR="$PWD/evidence/package" tests/package/lifecycle.sh \
+            dist/old/diskora_*.deb dist/new/diskora_*.deb dist/new/diskora-agent_*.deb
+      - name: Show results
+        if: always()
+        run: |
+          sudo chown -R "$(id -u)" evidence || true
+          cat evidence/package/results.jsonl 2>/dev/null || true
+          tail -n 40 evidence/package/harness.log 2>/dev/null || true
+          tail -n 40 evidence/package/journal-server.txt 2>/dev/null || true
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        if: always()
+        with:
+          name: package-evidence
+          path: evidence/
+          retention-days: 30
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: diskora-deb
+          path: dist/new/*.deb
 
   boot-harness:
     name: boot harness (${{ matrix.scenario }})

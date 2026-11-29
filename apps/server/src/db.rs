@@ -1,7 +1,7 @@
 //! SQLite catalog: clients and their assignments. Images, storage sessions,
 //! snapshots and jobs live in [`crate::storage::catalog`] on the same pool.
 
-use std::path::Path;
+use std::path::{Path, PathBuf};
 use std::str::FromStr;
 use std::time::Duration;
 
@@ -185,11 +185,109 @@ pub enum StoreError {
     Corrupt(String),
     #[error("catalog migration failed: {0}")]
     Migrate(#[from] sqlx::migrate::MigrateError),
+    #[error(
+        "the catalog was upgraded by a newer Diskora (schema {applied}); this version knows \
+         schema {known} at most. Reinstall the newer version, or stop the service and restore \
+         the copy taken before that upgrade ({path}.pre-migration-*)"
+    )]
+    NewerCatalog {
+        applied: i64,
+        known: i64,
+        path: String,
+    },
     #[error("catalog error: {0}")]
     Database(#[from] sqlx::Error),
 }
 
 const CLIENT_COLUMNS: &str = "id, mac, state, profile, image_id, version_id, writeback";
+
+/// The schema versions this build knows, oldest first.
+pub fn known_migrations() -> Vec<i64> {
+    MIGRATOR.iter().map(|m| m.version).collect()
+}
+
+/// Before any migration runs: refuse a catalog from a newer Diskora, and
+/// keep a consistent copy of a catalog that is about to be migrated.
+async fn guard_upgrade(pool: &SqlitePool, path: &Path) -> Result<(), StoreError> {
+    let has_table: Option<String> = sqlx::query_scalar(
+        "SELECT name FROM sqlite_master WHERE type = 'table' AND name = '_sqlx_migrations'",
+    )
+    .fetch_optional(pool)
+    .await?;
+    if has_table.is_none() {
+        return Ok(());
+    }
+    let applied: Vec<i64> = sqlx::query_scalar(
+        "SELECT version FROM _sqlx_migrations WHERE success = 1 ORDER BY version",
+    )
+    .fetch_all(pool)
+    .await?;
+    let known = known_migrations();
+    let known_max = known.iter().copied().max().unwrap_or(0);
+    if let Some(&newer) = applied.iter().find(|v| !known.contains(v)) {
+        return Err(StoreError::NewerCatalog {
+            applied: newer.max(applied.iter().copied().max().unwrap_or(newer)),
+            known: known_max,
+            path: path.display().to_string(),
+        });
+    }
+    let Some(&applied_max) = applied.iter().max() else {
+        return Ok(());
+    };
+    if known.iter().any(|v| !applied.contains(v)) {
+        let copy = PathBuf::from(format!("{}.pre-migration-{applied_max}", path.display()));
+        let fresh = PathBuf::from(format!("{}.partial", copy.display()));
+        let io = |e: std::io::Error| StoreError::Corrupt(format!("pre-migration copy: {e}"));
+        match std::fs::remove_file(&fresh) {
+            Err(e) if e.kind() != std::io::ErrorKind::NotFound => return Err(io(e)),
+            _ => {}
+        }
+        sqlx::query("VACUUM INTO ?1")
+            .bind(fresh.to_string_lossy().into_owned())
+            .execute(pool)
+            .await?;
+        std::fs::OpenOptions::new()
+            .write(true)
+            .open(&fresh)
+            .and_then(|f| f.sync_all())
+            .map_err(io)?;
+        // A restart loop over a failing migration takes the same copy each
+        // time; keep one. A different copy under the same schema (upgraded,
+        // rolled back, used, upgraded again) is the newer state: keep it,
+        // and the earlier ones as .1 and .2.
+        if copy.exists()
+            && std::fs::read(&copy).map_err(io)? == std::fs::read(&fresh).map_err(io)?
+        {
+            std::fs::remove_file(&fresh).map_err(io)?;
+            return Ok(());
+        }
+        rotate_copies(&copy).map_err(io)?;
+        std::fs::rename(&fresh, &copy).map_err(io)?;
+        tracing::info!(copy = %copy.display(), from = applied_max, to = known_max,
+            "catalog copied before upgrading its schema");
+    }
+    Ok(())
+}
+
+/// Earlier pre-migration copies kept per schema, besides the newest.
+const COPY_GENERATIONS: u32 = 2;
+
+fn rotate_copies(copy: &Path) -> std::io::Result<()> {
+    let generation = |n: u32| {
+        if n == 0 {
+            copy.to_path_buf()
+        } else {
+            PathBuf::from(format!("{}.{n}", copy.display()))
+        }
+    };
+    for n in (0..COPY_GENERATIONS).rev() {
+        let from = generation(n);
+        if from.exists() {
+            std::fs::rename(&from, generation(n + 1))?;
+        }
+    }
+    Ok(())
+}
 
 #[derive(Clone)]
 pub struct ClientStore {
@@ -210,6 +308,7 @@ impl ClientStore {
             .max_connections(4)
             .connect_with(options)
             .await?;
+        guard_upgrade(&pool, path).await?;
         MIGRATOR.run(&pool).await?;
         Ok(Self { pool })
     }

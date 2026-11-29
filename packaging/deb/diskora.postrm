@@ -1,0 +1,33 @@
+#!/bin/sh
+# diskora postrm. Removal keeps /etc/diskora and /var/lib/diskora. Purge
+# deletes the configuration this package generated, and still keeps
+# /var/lib/diskora: the catalog, backups and image files are the
+# operator's to delete (docs/upgrade.md#uninstall).
+set -e
+
+UNITS="diskora-server.service diskora-helper.service diskora-dnsmasq.service"
+
+case "$1" in
+    remove)
+        if [ -d /run/systemd/system ]; then
+            systemctl --system daemon-reload > /dev/null || true
+        fi
+        for unit in $UNITS; do
+            deb-systemd-helper mask "$unit" > /dev/null || true
+        done
+        ;;
+    purge)
+        for unit in $UNITS; do
+            deb-systemd-helper purge "$unit" > /dev/null || true
+            deb-systemd-helper unmask "$unit" > /dev/null || true
+        done
+        rm -f /etc/diskora/diskora.toml /etc/diskora/helper.toml /etc/diskora/admin.token \
+            /etc/diskora/dnsmasq.conf
+        rmdir /etc/diskora 2> /dev/null || true
+        if [ -d /var/lib/diskora ]; then
+            echo "diskora: /var/lib/diskora (catalog, backups, images) was kept; delete it yourself if it is no longer needed" >&2
+        fi
+        ;;
+esac
+
+exit 0

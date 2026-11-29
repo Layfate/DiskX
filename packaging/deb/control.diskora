@@ -1,0 +1,20 @@
+Package: diskora
+Version: @VERSION@
+Architecture: amd64
+Maintainer: Diskora maintainers <343918192+Layfate@users.noreply.github.com>
+Installed-Size: @SIZE@
+Depends: libc6 (>= @GLIBC@), libgcc-s1, systemd, init-system-helpers (>= 1.54)
+Recommends: lvm2, thin-provisioning-tools, dnsmasq-base, kmod
+Suggests: ipxe, open-iscsi
+Section: admin
+Priority: optional
+Homepage: https://github.com/Layfate/diskora
+Description: diskless boot and network storage for managed fleets
+ Diskora boots fleets of PCs (cafés, schools, labs) from the network:
+ PXE/iPXE through dnsmasq, system and game disks served over iSCSI by
+ Linux LIO from LVM thin volumes, with private writes per client.
+ .
+ This package holds the control plane (diskora-server), the operator CLI
+ (diskora), the storage helper (diskora-helper), their systemd units and
+ the web dashboard. Boot services start disabled: nothing answers DHCP
+ until an interface and segment are configured and approved.

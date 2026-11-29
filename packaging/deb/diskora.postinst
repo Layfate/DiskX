@@ -1,0 +1,80 @@
+#!/bin/sh
+# diskora postinst. A fresh install creates the service account, a
+# loopback-only configuration with boot disabled, a bootstrap token, and
+# starts diskora-server. An upgrade keeps every file under /etc/diskora and
+# restarts the services that were running; diskora-server copies the
+# catalog before it migrates it (docs/upgrade.md).
+set -e
+
+ETC=/etc/diskora
+STATE=/var/lib/diskora
+DEFAULTS=/usr/share/diskora/default
+
+if [ "$1" = configure ]; then
+    systemd-sysusers diskora.conf
+    uid=$(id -u diskora)
+    gid=$(getent group diskora | cut -d: -f3)
+
+    install -d -m 0750 -o root -g diskora "$ETC"
+    install -d -m 0750 -o diskora -g diskora "$STATE"
+    # Image sources the helper (root) reads; exports and backups the helper
+    # writes and the server reads back.
+    install -d -m 0755 -o root -g root "$STATE/import" "$STATE/tftp"
+    install -d -m 0770 -o root -g diskora "$STATE/export" "$STATE/backups"
+
+    if [ ! -e "$ETC/diskora.toml" ]; then
+        install -m 0640 -o root -g diskora "$DEFAULTS/diskora.toml" "$ETC/diskora.toml"
+    fi
+    if [ ! -e "$ETC/helper.toml" ]; then
+        sed -e "s/^allowed_uids = \[998\]/allowed_uids = [$uid]/" \
+            -e "s/^socket_gid = 998/socket_gid = $gid/" \
+            "$DEFAULTS/helper.toml" > "$ETC/helper.toml.new"
+        chmod 0644 "$ETC/helper.toml.new"
+        mv "$ETC/helper.toml.new" "$ETC/helper.toml"
+    fi
+    if [ ! -e "$ETC/admin.token" ]; then
+        old=$(umask)
+        umask 0077
+        head -c 32 /dev/urandom | base64 > "$ETC/admin.token.new"
+        umask "$old"
+        chown diskora:diskora "$ETC/admin.token.new"
+        mv "$ETC/admin.token.new" "$ETC/admin.token"
+    fi
+
+    for unit in diskora-server.service diskora-helper.service diskora-dnsmasq.service; do
+        deb-systemd-helper unmask "$unit" > /dev/null || true
+    done
+    if [ -d /run/systemd/system ]; then
+        systemctl --system daemon-reload > /dev/null || true
+    fi
+    # Enabled on first install only: the server (loopback, boot disabled).
+    # The helper and dnsmasq need configuration and an explicit enable.
+    if [ -z "$2" ]; then
+        deb-systemd-helper enable diskora-server.service > /dev/null || true
+    else
+        deb-systemd-helper update-state diskora-server.service > /dev/null || true
+    fi
+    deb-systemd-helper update-state diskora-helper.service > /dev/null || true
+    deb-systemd-helper update-state diskora-dnsmasq.service > /dev/null || true
+
+    if [ -d /run/systemd/system ]; then
+        # The helper first: the server reconciles storage against it.
+        if [ -n "$2" ]; then
+            deb-systemd-invoke try-restart diskora-helper.service || true
+        fi
+        if [ -z "$2" ] || deb-systemd-helper is-enabled diskora-server.service; then
+            # A server that exits at once (a catalog from a newer Diskora,
+            # a bad configuration) is "activating" again two seconds later.
+            if ! deb-systemd-invoke restart diskora-server.service \
+                || ! { sleep 2; systemctl is-active --quiet diskora-server.service; }; then
+                echo "diskora: diskora-server did not start; see journalctl -u diskora-server" >&2
+                echo "diskora: after a downgrade, roll the catalog back first (docs/upgrade.md)" >&2
+            fi
+        fi
+        if [ -n "$2" ]; then
+            deb-systemd-invoke try-restart diskora-dnsmasq.service || true
+        fi
+    fi
+fi
+
+exit 0

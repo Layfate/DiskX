@@ -1,0 +1,7 @@
+# SHA-256 of each released migration. A released migration never changes:
+# add a new file instead, and its line here (apps/server/tests/upgrade.rs).
+ae3a2b753a2bb13caf4160aa106254a8150884a08b1b733dd2ff7e8cca18a637  0001_clients.sql
+6e4dccf4511953b69572afca19f0ac378b50d221a0271d10dd57ffd31148acd7  0002_storage.sql
+e674a7331980128a3fc800510ee877b4d2ba21739c6a1a8b33a0fd81eff86ae9  0003_games.sql
+078af2d99e3aa7f4ddf93a965b8b3bce5f0bc71da1a37e8178a1c235bad4c76f  0004_operators_fleet.sql
+20cf0280edcefd7a4add16e477e440d96771da22f07f2dbe0e9fd9d7b951b876  0005_alerts_backups.sql

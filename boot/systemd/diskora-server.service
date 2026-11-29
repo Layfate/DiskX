@@ -7,7 +7,11 @@ Wants=network-online.target
 Wants=diskora-helper.service
 
 [Service]
-Type=exec
+# READY=1 once every listener is bound, so `systemctl start` and package
+# upgrades see a server that exits at startup as a failure.
+Type=notify
+NotifyAccess=main
+TimeoutStartSec=90s
 User=diskora
 Group=diskora
 ExecStartPre=/usr/bin/diskora config check --config /etc/diskora/diskora.toml

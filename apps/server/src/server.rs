@@ -364,7 +364,10 @@ impl BoundServer {
             })
         };
 
+        // Every listener is bound and serving.
+        crate::notify::notify("READY=1");
         shutdown.await;
+        crate::notify::notify("STOPPING=1");
         tracing::info!("shutting down");
         alerts.abort();
         let _ = tx.send(true);
